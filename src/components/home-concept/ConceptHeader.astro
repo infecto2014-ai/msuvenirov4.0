@@ -15,7 +15,7 @@ const links = [
 <header class="concept-header" data-concept-header>
   <div class="header-line">
     <a class="brand" href="/" aria-label="Мастерская сувениров — на главную">
-      <Logo size={46} />
+      <Logo size={46} headerMotion />
     </a>
 
     <nav class="desktop-nav" aria-label="Главное меню">
@@ -136,26 +136,15 @@ const links = [
   }
 
   .brand {
-    position: relative;
     display: grid;
     align-items: center;
     min-height: 44px;
     margin-inline-end: auto;
+    text-decoration: none;
   }
 
   .brand :global(.logo svg) {
     height: clamp(1.9rem, 3.35vw, 3.25rem);
-  }
-
-  .brand::after {
-    position: absolute;
-    inset: auto 5% 0;
-    height: clamp(.25rem, .6vw, .55rem);
-    background: var(--merch-lime);
-    clip-path: polygon(0 95%, 17% 58%, 39% 28%, 68% 10%, 100% 12%, 93% 34%, 100% 45%, 75% 49%, 39% 63%, 12% 88%);
-    transform: rotate(-3deg);
-    pointer-events: none;
-    content: '';
   }
 
   .desktop-nav,

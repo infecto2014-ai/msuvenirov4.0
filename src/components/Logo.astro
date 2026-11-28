@@ -5,15 +5,16 @@ import logoSvg from '@/assets/logo.svg?raw';
 
 interface Props {
   inverse?: boolean;
+  headerMotion?: boolean;
   /** height in px */
   size?: number;
   class?: string;
 }
-const { inverse = false, size = 44, class: cls } = Astro.props;
+const { inverse = false, headerMotion = false, size = 44, class: cls } = Astro.props;
 const svg = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
 ---
 
-<span class:list={['logo', { inverse }, cls]} style={`--logo-h: ${size}px`} set:html={svg} />
+<span class:list={['logo', { inverse }, cls]} data-logo-motion={headerMotion || undefined} style={`--logo-h: ${size}px`} set:html={svg} />
 
 <style>
   .logo {
@@ -30,4 +31,31 @@ const svg = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" 
     height: var(--logo-h);
     width: auto;
   }
+  .logo[data-logo-motion] {
+    --logo-turn-angle: 14deg;
+    --logo-drop-scale: 1.075;
+    color: var(--merch-ink, #101010);
+  }
+  [data-logo-motion] :global([data-logo-shirt]) {
+    transform-box: view-box;
+    transform-origin: 154px 30px;
+  }
+  [data-logo-motion] :global([data-logo-drop]) {
+    fill: var(--merch-lime, #c8ff00);
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  [data-logo-motion] :global([data-logo-outline]) {
+    stroke: currentColor;
+    stroke-width: 0.85px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  @media (max-width: 560px) {
+    .logo[data-logo-motion] { --logo-drop-scale: 1.12; }
+  }
 </style>
+
+<script>
+  import '@/scripts/header-logo';
+</script>

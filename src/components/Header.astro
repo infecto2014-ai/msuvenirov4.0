@@ -21,7 +21,7 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
 <header class="hdr" data-header>
   <div class="hdr-in">
     <a class="hdr-logo" href="/" aria-label="Мастерская сувениров — на главную">
-      <Logo size={44} />
+      <Logo size={44} headerMotion />
     </a>
 
     <nav class="hdr-nav" aria-label="Главное меню">
@@ -262,10 +262,7 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
     min-height: 44px;
     flex: none;
     border-radius: 8px;
-    transition: opacity var(--t-fast) ease;
-  }
-  .hdr-logo:hover {
-    opacity: 0.8;
+    text-decoration: none;
   }
 
   /* desktop menu */
