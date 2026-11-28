@@ -28,6 +28,10 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
       <figure class="location-map" data-print-reveal>
         <a href={site.yandexMapsOrg} target="_blank" rel="noopener noreferrer">
           <img src="/img/merch/equator-map.svg" width="880" height="560" alt="" loading="lazy" decoding="async" />
+          <svg class="map-trace" viewBox="0 0 880 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path pathLength="1" d="M918 355 795 317 758 305 716 292 639 269 574 250 560 246 494 222"/>
+            <circle cx="466" cy="317" r="15"/>
+          </svg>
           <span class="map-label">
             Открыть в Яндекс Картах <span aria-hidden="true">↗</span>
             <span class="visually-hidden"> (новая вкладка)</span>
@@ -267,6 +271,28 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
 
     .location-map img {
       clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+    }
+  }
+
+  .map-trace { display: none; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .location-map[data-entered] .map-trace { display: block; position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--merch-lime); stroke-width: 7; }
+    .map-trace path { stroke-linecap: round; stroke-dasharray: 1; animation: draw-route 2s both; filter: drop-shadow(0 1px 2px #101010); }
+    .map-trace circle { transform-box: fill-box; transform-origin: center; animation: mark-stop 2s both; }
+    @keyframes draw-route { 0% { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } 65%,85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes mark-stop { 0%,65% { scale: .2; opacity: 0; } 80% { opacity: 1; } to { scale: 2; opacity: 0; } }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .location-map { view-timeline-name: --print-progress; }
+      .location-map[data-entered] .map-trace path, .location-map[data-entered] .map-trace circle {
+        animation-timeline: --print-progress;
+        animation-duration: auto;
+        animation-range: entry 8% entry 92%;
+      }
+      @media (max-width: 48rem) {
+        .location-map[data-entered] .map-trace path, .location-map[data-entered] .map-trace circle { animation-range: entry 12% entry 78%; }
+      }
     }
   }
 </style>

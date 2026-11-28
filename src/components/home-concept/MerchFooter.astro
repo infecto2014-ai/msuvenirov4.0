@@ -8,7 +8,6 @@ const socials = [
   { label: 'MAX', href: site.social.max },
   { label: 'ВКонтакте', href: site.social.vk },
 ];
-let letterIndex = 0;
 ---
 
 <footer class="merch-footer">
@@ -55,9 +54,7 @@ let letterIndex = 0;
       <span class="visually-hidden">{site.name}</span>
       {site.name.split(' ').map(word => (
         <span class="footer-name-line" aria-hidden="true">
-          {Array.from(word).map(letter => (
-            <span class="footer-letter" style={`--letter: ${letterIndex++}`}>{letter}</span>
-          ))}
+          <span class="footer-plate" data-word={word}><span class="footer-ink">{word}</span></span>
         </span>
       ))}
     </p>
@@ -226,36 +223,69 @@ let letterIndex = 0;
     white-space: nowrap;
   }
 
-  .footer-letter {
-    display: inline-block;
+  .footer-plate, .footer-ink {
+    display: block;
+    width: max-content;
+  }
+
+  .footer-plate {
+    position: relative;
+  }
+
+  .footer-plate::before {
+    position: absolute;
+    inset: 0;
+    content: attr(data-word);
+    color: transparent;
+    -webkit-text-stroke: max(1px, .008em) var(--merch-lime);
+    opacity: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .footer-name[data-entered] .footer-letter {
+    .footer-name[data-entered] .footer-plate {
       transform: translateY(var(--slit, 0em));
-      animation: footer-letter-in 640ms var(--ease-out) backwards;
-      animation-delay: min(calc(var(--letter) * 16ms), 240ms);
       transition: transform 320ms var(--ease-out);
     }
 
-    @keyframes footer-letter-in {
-      from { transform: translateY(100%); }
+    .footer-name-line {
+      --dry: polygon(-16% -20%, -15% -20%, 0% 120%, -16% 120%);
+      --wet: polygon(-16% -20%, 100% -20%, 116% 120%, -16% 120%);
+      --register: -.16em;
     }
-  }
-
-  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-    .footer-name[data-entered] .footer-letter {
-      animation-duration: 320ms;
-      animation-delay: 0ms;
+    .footer-name-line:last-child {
+      --dry: polygon(116% -20%, 116% -20%, 116% 120%, 100% 120%);
+      --wet: polygon(0% -20%, 116% -20%, 116% 120%, -16% 120%);
+      --register: .16em;
+    }
+    .footer-name[data-entered] .footer-plate::before {
+      animation: plate-register 1.05s var(--ease-drawer) both;
+    }
+    .footer-name[data-entered] .footer-ink {
+      animation: fill-plate 1.05s var(--ease-drawer) both;
+    }
+    @keyframes fill-plate {
+      0%, 12% { clip-path: var(--dry); }
+      100% { clip-path: var(--wet); }
+    }
+    @keyframes plate-register {
+      0% { opacity: .95; transform: translateX(var(--register)); }
+      64% { opacity: 1; transform: none; }
+      100% { opacity: 0; transform: none; }
+    }
+    @supports (animation-timeline: view()) {
+      .footer-name { view-timeline: --footer-type block; }
+      .footer-name[data-entered] .footer-plate::before,
+      .footer-name[data-entered] .footer-ink {
+        animation-timeline: --footer-type;
+        animation-range: entry 35% entry 100%;
+        animation-timing-function: linear;
+      }
     }
   }
 
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .footer-name { --slit: .32em; }
     .footer-name:hover { --slit: 0em; }
-    .footer-name[data-entered]:hover .footer-letter {
-      transition-delay: min(calc(var(--letter) * 12ms), 210ms);
-    }
   }
 
   @media (max-width: 42rem) {

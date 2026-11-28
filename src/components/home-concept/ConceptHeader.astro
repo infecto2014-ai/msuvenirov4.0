@@ -374,6 +374,17 @@ const links = [
       from { opacity: 0; transform: translateY(-.4rem); }
     }
 
+    .desktop-catalog[open] > summary:not(:focus-visible) + .catalog-panel .catalog-grid > section,
+    .mobile-menu[open] > summary:not(:focus-visible) + .mobile-panel > :is(details, a) {
+      animation: pull-catalog 330ms var(--ease-out) var(--column-delay, 0ms) backwards;
+    }
+    .catalog-grid > :nth-child(2), .mobile-panel > :nth-child(2) { --column-delay: 45ms; }
+    .catalog-grid > :nth-child(3), .mobile-panel > :nth-child(n+3) { --column-delay: 85ms; }
+    @keyframes pull-catalog {
+      from { clip-path: inset(0 0 90%); transform: translateY(-.85rem); }
+      to { clip-path: inset(-8px); transform: none; }
+    }
+
     @supports selector(details::details-content) {
       .dropdown::details-content {
         transition: content-visibility var(--menu-speed) allow-discrete;

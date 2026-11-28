@@ -12,6 +12,7 @@ import { whyItems } from '@/data/merch-order';
         <span>выбирают нас</span>
       </h2>
       <figure class="why-figure" data-print-reveal>
+        <div class="press-bed">
         <Image
           src={heatPress}
           alt="Открытый термопресс и футболка с принтом"
@@ -22,6 +23,7 @@ import { whyItems } from '@/data/merch-order';
           loading="lazy"
           decoding="async"
         />
+        </div>
         <figcaption>Иллюстрация процесса печати</figcaption>
       </figure>
     </div>
@@ -130,23 +132,6 @@ import { whyItems } from '@/data/merch-order';
     line-height: 1.45;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .why-figure[data-entered] img {
-      animation: press-reveal .42s var(--ease-out);
-    }
-
-    @keyframes press-reveal {
-      from { clip-path: inset(0 12% 0 0); }
-      to { clip-path: inset(0); }
-    }
-  }
-
-  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-    .why-figure[data-entered] img {
-      animation-duration: .25s;
-    }
-  }
-
   @media (min-width: 761px) {
     .why-inner {
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -159,6 +144,31 @@ import { whyItems } from '@/data/merch-order';
 
     .why-list {
       padding-top: clamp(0rem, 1cqi, .9rem);
+    }
+  }
+
+  .press-bed { position: relative; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .why-figure[data-entered] img { animation: ink-transfer 1.15s cubic-bezier(.28,.03,.2,1) both; }
+    .why-figure[data-entered] .press-bed::after {
+      content: ''; position: absolute; inset: 0 auto 0 0; width: 3.5%;
+      background: linear-gradient(90deg, #101010, var(--merch-lime) 65%, #101010 69%);
+      animation: platen-pass 1.15s cubic-bezier(.28,.03,.2,1) both;
+    }
+    @keyframes platen-pass { from { transform: translateX(-105%); } to { transform: translateX(2900%); } }
+    @keyframes ink-transfer { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .why-figure { view-timeline-name: --print-progress; }
+      .why-figure[data-entered] img, .why-figure[data-entered] .press-bed::after {
+        animation-timeline: --print-progress;
+        animation-duration: auto;
+        animation-range: entry 8% entry 92%;
+      }
+      @media (max-width: 48rem) {
+        .why-figure[data-entered] img, .why-figure[data-entered] .press-bed::after { animation-range: entry 12% entry 78%; }
+      }
     }
   }
 </style>

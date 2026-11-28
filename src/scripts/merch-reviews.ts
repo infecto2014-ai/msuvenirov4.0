@@ -19,7 +19,9 @@ if (reviews) {
 
   const select = (index: number, animate: boolean) => {
     if (index === selected) return;
+    reviews.setAttribute('data-review-interacted', '');
     reviews.toggleAttribute('data-review-motion', animate);
+    reviews.toggleAttribute('data-review-instant', !animate);
     tabs[selected].setAttribute('aria-selected', 'false');
     tabs[selected].tabIndex = -1;
     panels[selected].dataset.selected = 'false';

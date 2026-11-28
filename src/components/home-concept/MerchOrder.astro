@@ -19,7 +19,8 @@ import { site } from '@/data/site';
       </div>
     </div>
 
-    <ol class="order-sheet" role="list" data-print-reveal>
+    <div class="ticket-slot" data-print-reveal>
+    <ol class="order-sheet" role="list">
       {orderSteps.map(({ title, text }, index) => (
         <li class="order-step">
           <span class="step-number" aria-hidden="true"><span>{index + 1}</span></span>
@@ -30,6 +31,7 @@ import { site } from '@/data/site';
         </li>
       ))}
     </ol>
+    </div>
   </div>
 </section>
 
@@ -180,41 +182,6 @@ import { site } from '@/data/site';
     text-wrap: pretty;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .order-sheet[data-entered] .step-number span {
-      animation: step-stamp .36s var(--ease-out);
-    }
-
-    .order-sheet[data-entered] .order-step:nth-child(2) .step-number span {
-      animation-delay: .08s;
-    }
-
-    .order-sheet[data-entered] .order-step:nth-child(3) .step-number span {
-      animation-delay: .16s;
-    }
-
-    .order-sheet[data-entered] .order-step:nth-child(4) .step-number span {
-      animation-delay: .24s;
-    }
-
-    @keyframes step-stamp {
-      40% {
-        background-color: var(--merch-lime);
-        transform: scale(1.14);
-      }
-    }
-  }
-
-  @media (min-width: 49rem) and (prefers-reduced-motion: no-preference) {
-    .order-sheet[data-entered] {
-      animation: ticket-feed .38s var(--ease-out);
-    }
-
-    @keyframes ticket-feed {
-      from { transform: translateY(10px); }
-    }
-  }
-
   @media (min-width: 49rem) {
     .order-inner {
       grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);
@@ -223,6 +190,45 @@ import { site } from '@/data/site';
 
     .order-intro {
       padding-block-start: clamp(1.25rem, 3.25cqi, 3rem);
+    }
+  }
+
+  .ticket-slot { position: relative; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticket-slot[data-entered] { overflow: clip; }
+    .ticket-slot[data-entered]::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+      pointer-events: none;
+      background: linear-gradient(to top, var(--merch-ink), transparent .15rem, rgb(16 16 16 / .18) .35rem, transparent 1.2rem);
+      animation: slot-edge 1.2s var(--ease) both;
+    }
+    .ticket-slot[data-entered] .order-sheet { animation: paper-feed 1.2s var(--ease) both; }
+    @keyframes paper-feed {
+      from { clip-path: inset(0 0 var(--unprinted, 90%) 0); }
+      44%, 50% { clip-path: inset(0 0 46% 0); }
+      to { clip-path: inset(0); }
+    }
+    @keyframes slot-edge {
+      from { transform: translateY(calc(-1 * var(--unprinted, 90%))); }
+      44%, 50% { transform: translateY(-46%); }
+      90% { opacity: 1; }
+      to { transform: none; opacity: 0; }
+    }
+  }
+  @media (max-width: 48rem) { .ticket-slot { --unprinted: 73%; } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ticket-slot { view-timeline-name: --print-progress; }
+      .ticket-slot[data-entered]::after, .ticket-slot[data-entered] .order-sheet {
+        animation-timeline: --print-progress;
+        animation-duration: auto;
+        animation-range: entry 8% entry 92%;
+      }
+      @media (max-width: 48rem) {
+        .ticket-slot[data-entered]::after, .ticket-slot[data-entered] .order-sheet { animation-range: entry 12% entry 78%; }
+      }
     }
   }
 </style>

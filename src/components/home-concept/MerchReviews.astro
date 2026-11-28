@@ -1,6 +1,7 @@
 ---
 import { homeReviews } from '@/data/home';
 import { site } from '@/data/site';
+import ReviewType from './ReviewType.astro';
 
 const stories = [
   { review: homeReviews[0], label: 'Очень быстрая и качественная печать…', original: `${site.twoGis}/review/312030839` },
@@ -26,7 +27,7 @@ const stories = [
       <a class="reviews-all" href="/otzyvy">Все отзывы <span aria-hidden="true">↗</span></a>
     </header>
 
-    <div class="reviews-desktop">
+    <div class="reviews-desktop" data-print-reveal>
       <div class="review-tabs" role="tablist" aria-label="Истории клиентов" aria-orientation="vertical">
         <span class="review-marker" data-review-marker aria-hidden="true"></span>
         {stories.map(({ review, label }, index) => (
@@ -57,7 +58,7 @@ const stories = [
           data-selected={index === 0 ? 'true' : 'false'}
           inert={index !== 0}
         >
-          <blockquote class="review-quote"><p>{excerpt ?? review.text}</p></blockquote>
+          <blockquote class="review-quote"><p><ReviewType text={excerpt ?? review.text} /></p></blockquote>
           <div class="review-meta">
             <span>{review.name} · {review.source}</span>
             {sourceLink && (
@@ -74,9 +75,9 @@ const stories = [
 
     <div class="reviews-accordion">
       {stories.map(({ review, label, sourceLink, sourceLabel }, index) => (
-        <details class="review-story" name="review-story" open={index === 0}>
+        <details class="review-story" name="review-story" open={index === 0} data-print-reveal>
           <summary>
-            <span>{label}</span>
+            <span class="story-label"><ReviewType text={label} /></span>
             <span class="review-sign" aria-hidden="true"></span>
           </summary>
           <blockquote class="review-story-text"><p>{review.text}</p></blockquote>
@@ -211,7 +212,7 @@ const stories = [
   .review-sign::after { transform: rotate(90deg); }
   .review-story[open] .review-sign::after { display: none; }
 
-  .review-story[open] summary span:first-child {
+  .review-story[open] > summary > .story-label {
     border-inline-start: .275rem solid var(--merch-lime);
     padding-inline-start: .65rem;
   }
@@ -392,6 +393,7 @@ const stories = [
     }
 
     .review-quote {
+      view-timeline: --first-quote block;
       font-size: clamp(2.55rem, 5.85cqi, 6.15rem);
       font-weight: 750;
       line-height: 1.03;
@@ -407,12 +409,13 @@ const stories = [
       transition: transform 220ms var(--ease);
     }
 
-    .merch-reviews[data-review-motion] .review-panel {
-      transition: opacity 180ms var(--ease-out), visibility 180ms step-end;
+    .reviews-desktop[data-entered] .review-quotation {
+      animation: drop-quotation 600ms var(--ease-out);
     }
-
-    .merch-reviews[data-review-motion] .review-panel[data-selected='true'] {
-      transition: opacity 220ms var(--ease-out);
+    @keyframes drop-quotation {
+      from { transform: translateY(-.25em) rotate(-20deg) scale(1.4) skewX(-12deg); }
+      64% { transform: scaleY(.82) skewX(-12deg); }
+      to { transform: skewX(-12deg); }
     }
 
     .review-story[open]::details-content {

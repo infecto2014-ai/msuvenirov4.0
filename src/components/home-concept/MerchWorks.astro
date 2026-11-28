@@ -40,6 +40,7 @@ const works = layout.map((item) => {
             data-title={work.title}
             data-description={description}
           >
+            <span class="work-proof" aria-hidden="true"></span>
             <img
               src={work.src}
               {srcset}
@@ -140,11 +141,46 @@ const works = layout.map((item) => {
   }
 
   .work-photo {
+    position: relative;
     display: block;
     height: 100%;
     overflow: hidden;
     background: #181818;
     cursor: zoom-in;
+  }
+
+  .work-proof {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+    --top: calc(var(--wipe) + 3%);
+    --bottom: calc(var(--wipe) - 3%);
+  }
+
+  .work-proof img {
+    filter: grayscale(1) contrast(1.32);
+    clip-path: polygon(var(--top) 0, 100% 0, 100% 100%, var(--bottom) 100%);
+  }
+
+  .work-proof[data-reverse] img {
+    clip-path: polygon(0 0, var(--top) 0, var(--bottom) 100%, 0 100%);
+  }
+
+  .work-proof:not(:empty)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--merch-lime);
+    clip-path: polygon(var(--top) 0, calc(var(--top) + 2px) 0, calc(var(--bottom) + 2px) 100%, var(--bottom) 100%);
+  }
+
+  .work-photo:focus-visible .work-proof {
+    visibility: hidden;
+  }
+
+  .work-photo:focus-visible > img {
+    transform: none !important;
   }
 
   .work-photo img {
@@ -253,6 +289,44 @@ const works = layout.map((item) => {
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .works-dialog[data-transit] {
+      overflow: visible;
+      background: transparent;
+    }
+
+    .works-dialog[data-transit]::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--works-black);
+      animation: caption-in 240ms ease-out 190ms both;
+      pointer-events: none;
+    }
+
+    .works-dialog[data-closing]::before {
+      visibility: hidden;
+    }
+
+    .works-dialog[open]::backdrop {
+      animation: caption-in 380ms ease-out;
+    }
+
+    .works-dialog[data-closing]::backdrop {
+      opacity: 0;
+      transition: opacity 340ms ease-in;
+    }
+
+    .works-dialog img {
+      transform-origin: 0 0;
+      max-height: min(70dvh, max(5rem, calc(100dvh - 10rem)));
+    }
+
+    .works-dialog[data-closing] :is(form, figcaption) {
+      visibility: hidden;
+    }
+
     .works-dialog[open] figcaption {
       animation: caption-in 170ms var(--ease-out) 280ms both;
     }

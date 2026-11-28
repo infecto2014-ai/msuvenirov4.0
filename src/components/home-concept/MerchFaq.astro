@@ -9,7 +9,7 @@ const orderQuestions = merchFaq.slice(6);
 <section class="merch-faq" id="faq" aria-labelledby="merch-faq-title">
   <div class="faq-inner">
     <div class="faq-intro">
-      <h2 class="merch-section-title faq-title" id="merch-faq-title">
+      <h2 class="merch-section-title faq-title" id="merch-faq-title" data-print-reveal>
         <span>Частые</span>
         <span>вопросы</span>
       </h2>
@@ -214,20 +214,25 @@ const orderQuestions = merchFaq.slice(6);
     }
 
     .faq-item[open] > .faq-question:not(:focus-visible) + :is(.faq-answer, .faq-extra-list) {
-      animation: answer-reveal .18s var(--ease-out);
+      transform-origin: center top;
+      animation: sheet-fold .46s ease-out;
     }
 
-    @keyframes answer-reveal {
-      from {
-        opacity: .76;
-        transform: translateY(-3px);
-      }
-    }
   }
 
   @media (min-width: 761px) {
     .faq-inner {
       grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-title[data-entered] span { animation: cut-line .85s cubic-bezier(.18,.72,.2,1) both; }
+    .faq-title[data-entered] span + span { --offset: 24%; animation-delay: .12s; }
+    @keyframes cut-line {
+      from { translate: var(--offset,-22%) 0; clip-path: inset(0 0 99% 0); }
+      to { translate: 0; clip-path: inset(-10%); }
+    }
+    @keyframes sheet-fold { from { transform: perspective(620px) rotateX(-55deg); opacity: .45; } }
   }
 </style>

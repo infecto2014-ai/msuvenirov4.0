@@ -234,4 +234,38 @@ const { image } = Astro.props;
       padding-inline: clamp(.75rem, 1.8cqi, 1.7rem) .25rem;
     }
   }
+
+  @media (min-width: 56rem) {
+    .hero {
+      /* Let the artwork fill taller desktop windows without widening short ones. */
+      max-width: clamp(105rem, 168svh, 146rem);
+    }
+
+    .hero-stage {
+      --hero-height: max(29rem, calc(100dvh - var(--merch-header-size)));
+    }
+
+    .merch-flight {
+      inset: auto 10.7% calc(12.5% + 14 * var(--hero-unit) + clamp(0px, 42rem - 100dvh, 1.8rem)) auto;
+      font-size: max(11rem, 26 * var(--hero-unit));
+    }
+
+    .hero-copy {
+      inset-block-end: clamp(1.8rem, 5%, 4.5rem);
+      width: min(38%, 45rem);
+    }
+
+    .hero-copy p {
+      font-size: clamp(1.25rem, 2.05 * var(--hero-unit), 2.35rem);
+    }
+
+    .hero-strike {
+      height: clamp(3.5rem, 6.1 * var(--hero-unit), 8.75rem);
+    }
+
+    .hero-order {
+      min-height: clamp(3.5rem, 5.9 * var(--hero-unit), 6.75rem);
+      font-size: clamp(1.35rem, 2.9 * var(--hero-unit), 3.3rem);
+    }
+  }
 </style>
