@@ -1,0 +1,146 @@
+.tshirt-colors-basic,
+.tshirt-colors-option,
+.tshirt-colors-trigger,
+.tshirt-colors-trigger-end,
+.tshirt-colors-selected {
+  display: flex;
+  align-items: center;
+}
+
+.tshirt-colors-basic { flex-wrap: wrap; column-gap: .8rem; }
+
+.tc .tshirt-colors-option,
+.tc .tshirt-colors-trigger {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--merch-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tc .tshirt-colors-option {
+  justify-content: flex-start;
+  gap: .45rem;
+  padding: .25rem .2rem;
+  font-size: .875rem;
+  text-align: start;
+}
+
+.tc .tshirt-colors-option[aria-pressed="true"] {
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: .28em;
+  text-decoration-thickness: 2px;
+}
+
+.tshirt-colors-dot {
+  flex: 0 0 auto;
+  inline-size: .88rem;
+  block-size: .88rem;
+  border: 1px solid rgb(17 17 17 / 24%);
+  border-radius: 50%;
+  transition: box-shadow .16s ease;
+}
+
+.tshirt-colors-option:is([aria-pressed="true"], :hover) .tshirt-colors-dot {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--merch-ink);
+}
+
+.tshirt-colors-basic-min,
+.tshirt-colors-selected,
+.tshirt-colors-adjustment {
+  color: var(--tc-muted, #555);
+  font-size: .875rem;
+}
+
+.tc .tshirt-colors-trigger {
+  justify-content: space-between;
+  inline-size: 100%;
+  gap: .45rem;
+  padding: .45rem .2rem;
+  border-block-start: 1px solid var(--tc-line, #cdcdcd);
+  text-align: start;
+}
+
+.tshirt-colors-trigger strong { font-size: .94rem; }
+.tshirt-colors-trigger:hover strong { text-decoration: underline; }
+.tshirt-colors-trigger-end { gap: .55rem; }
+.tshirt-colors-selected { gap: .4rem; margin-block-start: .3rem; }
+
+.tshirt-colors-min {
+  padding: .23rem .34rem;
+  background: var(--merch-lime, #d2ff38);
+  color: #171916;
+  font-size: .875rem;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.tshirt-colors-chevron {
+  flex: 0 0 auto;
+  inline-size: .48rem;
+  block-size: .48rem;
+  margin-inline-end: .15rem;
+  border-inline-end: 1.5px solid;
+  border-block-end: 1.5px solid;
+  transform: translateY(-22%) rotate(45deg);
+  transition: transform .16s ease;
+}
+
+.tshirt-colors-trigger:has(+ :popover-open) .tshirt-colors-chevron {
+  transform: translateY(22%) rotate(225deg);
+}
+
+.tshirt-colors-panel {
+  position: fixed;
+  inset: 0 auto auto 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: .7rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--tc-line, #cdcdcd);
+  border-radius: .55rem;
+  background: #fff;
+  color: var(--merch-ink);
+  box-shadow: 0 .55rem 1.45rem rgb(17 17 17 / 15%);
+  transition-property: none;
+}
+
+.tshirt-colors-panel:popover-open:not([data-placed]) { opacity: 0; }
+.tshirt-colors-panel:popover-open[data-placed] { animation: tshirt-colors-open .14s ease-out; }
+
+.tshirt-colors-panel p {
+  margin: 0 0 .35rem;
+  padding: .05rem .3rem .55rem;
+  border-block-end: 1px solid var(--tc-line, #cdcdcd);
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+.tshirt-colors-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0 .35rem;
+}
+
+.tc .tshirt-colors-options .tshirt-colors-option { padding-inline: .35rem; }
+
+.tshirt-colors-adjustment {
+  margin: 0;
+  line-height: 1.4;
+}
+.tshirt-colors-adjustment:not(:empty) { margin-block-start: .25rem; }
+
+@keyframes tshirt-colors-open {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tshirt-colors-panel:popover-open[data-placed] { animation: none; }
+  .tshirt-colors-dot,
+  .tshirt-colors-chevron { transition: none; }
+}
