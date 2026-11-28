@@ -1,11 +1,10 @@
 .tshirt-content {
-  --tee-paper: #f6eddd;
+  --tee-paper: #eef0f1;
   --tee-ink: var(--merch-ink, #101010);
   --tee-lime: var(--merch-lime, #c8ff00);
-  --tee-muted: #595752;
   --tee-edge: clamp(1rem, 4vw, 4rem);
   --tee-pad: clamp(3rem, 7vw, 7rem);
-  --tee-rule: #b7b1a7;
+  --tee-rule: #b4b9bc;
   color: var(--tee-ink);
 }
 
@@ -169,7 +168,7 @@ details[open] > summary .tee-toggle::after,
   width: 100%;
   height: auto;
   object-fit: cover;
-  background: #ddd2c0;
+  background: #d9dde0;
 }
 
 .tee-idea-thumb {
@@ -241,11 +240,11 @@ details[open] > summary .tee-toggle::after,
 .tee-size-table :is(th, td) {
   padding: .43rem .25rem;
   text-align: center;
-  border-bottom: 1px solid #e4e1db;
+  border-bottom: 1px solid #dde0e2;
 }
 
 .tee-size-table tr:last-child :is(th, td) { border-bottom: 0; }
-.tee-size-table thead { background: #ebe8e1; }
+.tee-size-table thead { background: var(--tee-paper); }
 .tee-size-table :is(th, td):first-child { text-align: left; padding-left: .5rem; }
 .tee-care { padding: .1rem .5rem 1rem 1.25rem; }
 
@@ -263,14 +262,14 @@ details[open] > summary .tee-toggle::after,
 .tee-diagram svg {
   width: 100%;
   padding: 7%;
-  background: #efede7;
+  background: var(--tee-paper);
 }
 
-.tee-outline { fill: #faf8f4; stroke: #4b4843; stroke-width: .7; }
+.tee-outline { fill: #fafbfb; stroke: #474c4f; stroke-width: .7; }
 
 .tee-measure-line {
   fill: none;
-  stroke: #46433c;
+  stroke: #43484b;
   stroke-width: .65;
   stroke-dasharray: 1.3 .85;
 }

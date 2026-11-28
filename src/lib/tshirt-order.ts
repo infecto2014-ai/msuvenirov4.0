@@ -3,19 +3,31 @@ import type { CalcApplyDetail } from './calc-preset';
 import type { EstimateItem } from './estimate';
 
 export const models = { adult: 'Взрослая', kids: 'Детская', own: 'Своя футболка' } as const;
-export const places = { front: 'На груди', back: 'На спине' } as const;
+export const places = { front: 'На груди', back: 'На спине', left: 'На левом плече', right: 'На правом плече', both: 'На двух плечах' } as const;
 export type Model = keyof typeof models;
 export type Format = keyof typeof dtfPrint;
-export type Print = { format: Format; place: keyof typeof places };
+export type Place = keyof typeof places;
+export type Print = { format: Format; place: Place };
+export const MAX_PRINTS = 5;
+export const isShoulder = (place: Place) => place === 'left' || place === 'right' || place === 'both';
+export const printCount = (prints: readonly Print[]) => prints.reduce((n, print) => n + (print.place === 'both' ? 2 : 1), 0);
 export type TshirtConfig = { model: Model; color: string; qty: number; prints: Print[] };
 export const initialConfig: TshirtConfig = { model: 'adult', color: 'white', qty: 1, prints: [{ format: 'a6', place: 'front' }] };
 
 export function fromPreset(preset: CalcApplyDetail): TshirtConfig {
   const prints: Print[] = [];
-  for (let index = 1; index <= 5; index++) {
+  for (let index = 1; index <= MAX_PRINTS; index++) {
     const format = preset.options[`print${index}`];
     if (typeof format === 'string' && Object.hasOwn(dtfPrint, format)) {
-      prints.push({ format: format as Format, place: preset.options[`place${index}`] === 'back' ? 'back' : 'front' });
+      const stored = preset.options[`place${index}`];
+      let place = typeof stored === 'string' && Object.hasOwn(places, stored) ? stored as Place : 'front';
+      if (place === 'left' && preset.options[`pair${index}`] === 'both' &&
+          preset.options[`place${index + 1}`] === 'right' && preset.options[`print${index + 1}`] === 'a6') {
+        place = 'both';
+        index++;
+      }
+      if (printCount(prints) + (place === 'both' ? 2 : 1) > MAX_PRINTS) break;
+      prints.push({ format: isShoulder(place) ? 'a6' : format as Format, place });
     }
   }
   return {
@@ -32,9 +44,20 @@ export function tshirtOrder(config: TshirtConfig) {
   const sel = defaultSelection(product);
   if (config.model !== 'kids') sel.options.blank = own ? 'own' : 'ours';
   if (!own) sel.options.color = config.color;
-  config.prints.forEach(({ format, place }, i) => {
-    sel.options[`print${i + 1}`] = format;
-    sel.options[`place${i + 1}`] = place;
+  if (!config.prints.length || printCount(config.prints) > MAX_PRINTS) {
+    throw new RangeError('Выберите от одного до пяти нанесений');
+  }
+  let slot = 1;
+  const printDetails = config.prints.map(({ format, place }) => {
+    const size = isShoulder(place) ? 'a6' : format;
+    const sides = place === 'both' ? ['left', 'right'] : [place];
+    if (place === 'both') sel.options[`pair${slot}`] = 'both';
+    for (const side of sides) {
+      sel.options[`print${slot}`] = size;
+      sel.options[`place${slot}`] = side;
+      slot++;
+    }
+    return `${dtfPrint[size].label} ${places[place].toLowerCase()}`;
   });
   const min = product.minQty!(sel);
   sel.qty = Math.max(min, Number.isSafeInteger(config.qty) ? config.qty : min);
@@ -43,7 +66,7 @@ export function tshirtOrder(config: TshirtConfig) {
   const color = GARMENT_COLORS.find(c => c.id === config.color)?.label;
   const details = [
     own ? 'Только нанесение' : color,
-    ...config.prints.map(({ format, place }) => `${dtfPrint[format].label} ${places[place].toLowerCase()}`),
+    ...printDetails,
   ].filter(Boolean).join(' · ');
   const item: Omit<EstimateItem, 'id'> = {
     title: own ? models.own : `${models[config.model]} футболка`,

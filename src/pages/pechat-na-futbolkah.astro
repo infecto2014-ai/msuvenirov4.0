@@ -92,25 +92,28 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
     <details class="tc-prices">
       <summary>Цены по тиражам <Icon name="chevron-down" size={20} /></summary>
       <p>Цена за штуку с одним принтом. Белые и чёрные футболки доступны от 1 шт., цветные — от {COLOR_MIN.tshirt} шт. Печать на вашей футболке указана отдельно. Тираж свыше {GARMENT_MAX} шт. рассчитаем индивидуально.</p>
-      {products.map((item) => (
-        <table>
-          <caption>{item.label}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Принт</th>
-              {columns.map((label) => <th scope="col">{label}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(dtfPrint).map(([id, format]) => (
+      <p>Для плеч доступен только А6. Печать на обоих плечах считается как два нанесения.</p>
+      <div class="tc-price-tables">
+        {products.map((item) => (
+          <table>
+            <caption>{item.label}</caption>
+            <thead>
               <tr>
-                <th scope="row">{format.label}</th>
-                {tiers.map((qty) => <td>{price(item, id, qty)}</td>)}
+                <th scope="col">Принт</th>
+                {columns.map((label) => <th scope="col">{label}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      ))}
+            </thead>
+            <tbody>
+              {Object.entries(dtfPrint).map(([id, format]) => (
+                <tr>
+                  <th scope="row">{format.label}</th>
+                  {tiers.map((qty) => <td>{price(item, id, qty)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+      </div>
     </details>
   </div>
 
@@ -167,7 +170,7 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
   }
 
   .shirt-stage {
-    background: #deddda;
+    background: #e0e2e3;
   }
 
   .shirt-art {
@@ -258,10 +261,10 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
   }
 
   .tc-prices {
-    margin-top: 1rem;
-    padding-inline: clamp(.75rem, 2vw, 1.5rem);
-    border: 1px solid var(--line);
-    border-radius: .65rem;
+    margin-top: 1.25rem;
+    padding: 0 clamp(.75rem, 2vw, 1.5rem);
+    background: #f2f4f5;
+    border-block: 1px solid #bdc3c6;
   }
 
   .tc-prices summary {
@@ -269,7 +272,7 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
     align-items: center;
     justify-content: space-between;
     gap: .5rem;
-    min-height: 48px;
+    min-height: 56px;
     font-weight: 730;
     cursor: pointer;
     list-style: none;
@@ -279,11 +282,17 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
   .tc-prices[open] summary :global(.icon) { transform: rotate(180deg); }
   .tc-prices p { max-width: 70ch; margin-block: .5rem 1.35rem; }
 
+  .tc-price-tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 0 clamp(1rem, 3vw, 3rem);
+  }
+
   .tc-prices table {
-    width: min(100%, 46rem);
+    width: 100%;
     margin-block: 1rem 1.65rem;
     border-collapse: collapse;
-    font-size: clamp(.75rem, 1.3vw, 1.03rem);
+    font-size: clamp(.85rem, 1.2vw, 1rem);
   }
 
   .tc-prices caption {

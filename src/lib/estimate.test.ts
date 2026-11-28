@@ -156,3 +156,14 @@ test('setEstimateQty: старые позиции худи (4 места) и б�
   expect(c.note).toBeUndefined();
   expect(c.unitPrice).toBe(650 + 600 + 2 * 420);
 });
+
+test('сохранённая пара плеч пересчитывается при изменении тиража и при возврате с индивидуальной цены', async () => {
+  const { initialConfig, tshirtOrder } = await import('./tshirt-order');
+  const { item } = tshirtOrder({ ...initialConfig, model: 'own', prints: [{ place: 'both', format: 'a6' }] });
+  expect(item.total).toBe(1020);
+  const { getEstimate, setEstimateQty } = await load(JSON.stringify([{ id: 'pair', ...item }]));
+  setEstimateQty('pair', 51);
+  expect(getEstimate()[0].note).toBeTruthy();
+  setEstimateQty('pair', 20);
+  expect(getEstimate()[0]).toMatchObject({ qty: 20, unitPrice: 476, total: 9520, details: 'Только нанесение · А6 на двух плечах' });
+});

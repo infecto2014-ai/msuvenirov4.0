@@ -21,3 +21,17 @@ describe('Расчёт и смета футболок', () => {
     expect(tshirtOrder({ ...initialConfig, qty: 51 }).item).toMatchObject({ qty: 51, total: 0, note: 'Индивидуальный расчёт тиража' });
   });
 });
+
+it('два плеча занимают две позиции прайса, отдельные плечи остаются независимыми', () => {
+  const config = fromPreset({ product: 'tshirt-unisex', qty: 1, options: {
+    print1: 'a3', place1: 'both', print2: 'a4', place2: 'back',
+    print3: 'a4', place3: 'left', print4: 'a5', place4: 'right',
+  } });
+  const { item, printsCost } = tshirtOrder(config);
+  expect(printsCost).toBe(800 + 4 * 420);
+  expect(item.details).toBe('Белый · А6 на двух плечах · А4 на спине · А6 на левом плече · А6 на правом плече');
+  const { product, sel } = item.calc!;
+  expect(sel.options).toMatchObject({ print1: 'a6', place1: 'left', print2: 'a6', place2: 'right', print5: 'a6' });
+  expect(fromPreset({ product, ...sel })).toEqual(config);
+  expect(() => tshirtOrder({ ...config, prints: [...config.prints, ...initialConfig.prints] })).toThrow(RangeError);
+});
