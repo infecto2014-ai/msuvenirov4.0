@@ -1,21 +1,17 @@
 ---
 import CatalogPage from '@/layouts/CatalogPage.astro';
 import ServiceGuide from '@/components/services/ServiceGuide.astro';
-import TransferPresets from '@/components/services/TransferPresets.astro';
 import { transfers } from '@/data/garments/transfers';
 
 const [layouts, ...details] = transfers.extra!;
-const page = { ...transfers, extra: details, presets: [] };
+const page = { ...transfers, extra: details };
 ---
 
 <CatalogPage
   {page}
-  heroAlt="Фирменный кот мастерской показывает лист DTF с цветным принтом"
-  heroText="Печатаем готовые DTF-трансферы 28 × 38 см и сублимационные листы А3 и А4 для самостоятельного переноса."
   firstOrderStep={{ title: 'Выберите лист', text: 'Калькулятор покажет цену за лист и за весь тираж DTF или сублимации.' }}
 >
   <Fragment slot="before-details">
     <ServiceGuide section={layouts} kind="transfers" />
-    <TransferPresets presets={transfers.presets} category={transfers.calc.category} />
   </Fragment>
 </CatalogPage>

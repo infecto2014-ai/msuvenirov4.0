@@ -167,3 +167,51 @@ test('сохранённая пара плеч пересчитывается п
   setEstimateQty('pair', 20);
   expect(getEstimate()[0]).toMatchObject({ qty: 20, unitPrice: 476, total: 9520, details: 'Только нанесение · А6 на двух плечах' });
 });
+
+test('setEstimateQty: сублимация на своей вещи ограничена максимальным тиражом', async () => {
+  const item = {
+    id: 'sub', title: 'Своя вещь', details: '', qty: 1, unitPrice: 400, total: 400,
+    calc: { cat: 'textile', product: 'sub-print', sel: { qty: 1, options: { print1: 'a4' }, dims: {} } },
+  };
+  const { setEstimateQty, getEstimate } = await load(JSON.stringify([item]));
+  setEstimateQty('sub', 2001);
+  expect(getEstimate()[0]).toMatchObject({
+    qty: 2000, unitPrice: 130, total: 260000, note: undefined, calc: { sel: { qty: 2000 } },
+  });
+});
+
+test('setEstimateQty: сублимационные листы А4 переходят на индивидуальный расчёт после 50 листов', async () => {
+  const item = {
+    id: 'sheets', title: 'Сублимационные листы', details: '', qty: 5, unitPrice: 90, total: 450,
+    calc: { cat: 'transfers', product: 'sub-sheet', sel: { qty: 5, options: { variant: 'a4' }, dims: {} } },
+  };
+  const { setEstimateQty, getEstimate } = await load(JSON.stringify([item]));
+  setEstimateQty('sheets', 51);
+  expect(getEstimate()[0]).toMatchObject({ qty: 51, note: expect.any(String) });
+  setEstimateQty('sheets', 50);
+  expect(getEstimate()[0]).toMatchObject({ qty: 50, unitPrice: 60, total: 3000, note: undefined });
+});
+
+test('setEstimateQty: квартальный календарь «3 в 1» использует ограничение выбранной модели', async () => {
+  const item = {
+    id: 'trio', title: 'Квартальный календарь', details: '', qty: 200, unitPrice: 360, total: 72000,
+    calc: { cat: 'calendars', product: 'cal-quarterly', sel: { qty: 200, options: { model: 'trio' }, dims: {} } },
+  };
+  const { setEstimateQty, getEstimate } = await load(JSON.stringify([item]));
+  setEstimateQty('trio', 201);
+  expect(getEstimate()[0]).toMatchObject({ qty: 201, note: expect.any(String) });
+});
+
+test('updateEstimateItem: заменяет одну позицию и сообщает об изменении один раз', async () => {
+  const base = { title: 'Листы', details: 'А3', qty: 1, unitPrice: 220, total: 220 };
+  const stored = [{ id: 'first', ...base }, { id: 'second', ...base }];
+  const { ESTIMATE_EVENT, getEstimate, updateEstimateItem } = await load(JSON.stringify(stored));
+  const dispatch = vi.spyOn(window, 'dispatchEvent');
+  const next = { ...base, details: 'А4', qty: 5, unitPrice: 90, total: 450 };
+
+  expect(updateEstimateItem('deleted', next)).toBe(false);
+  expect(dispatch).not.toHaveBeenCalled();
+  expect(updateEstimateItem('first', next)).toBe(true);
+  expect(getEstimate()).toEqual([{ id: 'first', ...next }, stored[1]]);
+  expect(dispatch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: ESTIMATE_EVENT }));
+});

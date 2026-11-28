@@ -24,13 +24,35 @@
 .garment-calc .gc-color-dot { flex: 0 0 auto; width: .85rem; height: .85rem; border: 1px solid #888; border-radius: 50%; }
 .garment-calc .gc-palette { margin-block-start: .3rem; }
 .garment-calc .gc-palette[hidden] { display: none; }
-.garment-calc .gc-stage { display: grid; place-items: center; aspect-ratio: 1; }
-.garment-calc .gc-stage svg { display: block; width: 87%; height: 87%; overflow: visible; }
-.garment-calc .gc-outline { stroke: #202020; stroke-width: 1.25; stroke-linejoin: round; paint-order: stroke; transition: fill 200ms ease; }
-.garment-calc .gc-seam { stroke: #747474; stroke-width: .7; stroke-linejoin: round; }
-.garment-calc .gc-print-frame rect { fill: #ddfa91; stroke: #202020; stroke-width: .75; stroke-dasharray: 1.2 .6; transition: x 180ms ease, y 180ms ease, width 180ms ease, height 180ms ease; }
-.garment-calc .gc-print-frame text { fill: #202020; font-weight: 750; }
-.garment-calc .gc-preview-shape { animation: gc-preview-in 200ms ease both; }
+.garment-calc .gc-stage { position: relative; aspect-ratio: 1; }
+.garment-calc .gc-tint-defs { position: absolute; }
+.garment-calc .gc-preview-photo { position: absolute; inset: 0; animation: gc-preview-in var(--t-fast) var(--ease-out) both; }
+.garment-calc .gc-preview-photo img { display: block; width: 100%; height: 100%; }
+.garment-calc .gc-preview-photo .gc-cap-clasp {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(evenodd, 59.3% 70.5%, 61.6% 69%, 66.1% 68%, 68.6% 70%, 68.2% 79.9%, 67% 82%, 61.2% 82%, 59.1% 80.3%, 59.3% 70.5%, 60.4% 71.3%, 60.4% 79.7%, 66.5% 80.2%, 67.3% 71.3%, 60.4% 71.3%, 59.3% 70.5%);
+}
+.garment-calc .gc-print-frame {
+  box-sizing: border-box;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) rotate(var(--gc-angle));
+  border: 1px dashed #171916;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--merch-lime);
+  background: color-mix(in srgb, var(--merch-lime) 24%, transparent);
+  animation: gc-preview-in var(--t-fast) var(--ease-out) both;
+}
+.garment-calc .gc-print-frame b {
+  padding: .16em .2em;
+  background: var(--merch-lime);
+  color: var(--merch-ink);
+  font: 700 clamp(.48rem, 1vw, .88rem)/1 var(--font);
+  transform: rotate(calc(-1 * var(--gc-angle)));
+}
+.garment-calc .gc-preview-note { display: block; font-size: .77rem; line-height: 1.35; }
 
 @keyframes gc-preview-in {
   from { opacity: .55; }
@@ -41,13 +63,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .garment-calc .gc-outline,
-  .garment-calc .gc-print-frame rect,
-  .garment-calc .gc-preview-shape { animation: none; transition: none; }
+  .garment-calc .gc-preview-photo,
+  .garment-calc .gc-print-frame { animation: none; }
 }
-
 
 .garment-calc .calc-files { margin-top: .85rem; min-width: 0; }
 .garment-calc .calc-attach, .garment-calc .calc-files-note { color: inherit; }
 .garment-calc .calc-attach:focus-within { outline-color: var(--merch-lime); }
 .garment-calc .calc-files-list { color: var(--merch-ink); }
+
+.garment-calc .gc-estimate-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .75rem;
+  align-items: center;
+  justify-content: space-between;
+}

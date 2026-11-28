@@ -72,6 +72,16 @@ export const addToEstimate = (item: Omit<EstimateItem, 'id'>) => {
   return id;
 };
 
+export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>): boolean => {
+  const items = getEstimate();
+  const index = items.findIndex(row => row.id === id);
+  if (index === -1) return false;
+  const next = items.slice();
+  next[index] = { ...item, id };
+  write(next);
+  return true;
+};
+
 /** next allowed quantity up (dir = 1) or down (dir = -1), following presets where the product has them;
  * `min` — smallest run for the current selection (Product.minQty), default q.min */
 export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.min): number => {
@@ -91,14 +101,16 @@ export const setEstimateQty = (id: string, qty: number) => {
   const p: Product | undefined = findProduct(it.calc.cat, it.calc.product);
   if (!p) return;
   if (!Number.isSafeInteger(Math.round(qty))) return;
-  // below the smallest run for this selection — raise to it
-  const q = Math.max(Math.round(qty), p.qty.min, p.minQty?.(it.calc.sel) ?? 0);
+  const rules = p.qtyFor?.(it.calc.sel) ?? p.qty;
+  const minimum = Math.max(rules.min, p.minQty?.(it.calc.sel) ?? 0);
+  const requested = Math.max(Math.round(qty), minimum);
+  const q = rules.individualAbove ? requested : Math.min(requested, rules.max);
   const sel = { ...it.calc.sel, qty: q };
-  const quote = q > p.qty.max ? undefined : p.quote(sel);
+  const quote = q > rules.max ? undefined : p.quote(sel);
   const next: EstimateItem = quote && !quote.error
     ? { ...it, qty: q, unitPrice: quote.unit, total: quote.total, from: quote.from, note: undefined, calc: { ...it.calc, sel } }
     : { ...it, qty: q, note: quote?.error ?? 'Цена за такой тираж — индивидуально, менеджер посчитает', calc: { ...it.calc, sel } };
-  write(items.map((i) => (i.id === id ? next : i)));
+  return updateEstimateItem(id, next) ? q : undefined;
 };
 
 export const removeFromEstimate = (id: string) => write(getEstimate().filter((i) => i.id !== id));

@@ -1,0 +1,33 @@
+// Browser regression checks for the seven rebuilt pages. See docs/catalog-qa.md.
+const qaOut=process.env.CATALOG_QA_OUT||'work/catalog-check';
+const {chromium}=require(process.env.CATALOG_PLAYWRIGHT || 'playwright');
+const fs=require('node:fs/promises');
+const routes=['pechat-na-hudi','pechat-na-shopperah','pechat-na-kepkah','pechat-na-specodezhde','pechat-na-sportivnoy-forme','sublimacionnaya-pechat','dtf-pechat'];
+const assert=(v,m)=>{if(!v)throw Error(m)};
+(async()=>{
+ await fs.mkdir(qaOut,{recursive:true});
+ const browser=await chromium.launch({headless:true,...(process.env.CATALOG_CHROME?{executablePath:process.env.CATALOG_CHROME}:{})});let results=[];
+ for(const slug of routes){
+  const ctx=await browser.newContext({viewport:{width:360,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:'reduce'});const page=await ctx.newPage();let heroRequests=[];
+  await page.route(/mc\.yandex\.ru/,r=>r.fulfill({body:''}));page.on('request',r=>{if(/catalog\/[^/]+-hero[^/]*webp/.test(r.url()))heroRequests.push(r.url().split('/').at(-1))});
+  await page.goto((process.env.QA_BASE||'http://127.0.0.1:4339')+'/'+slug,{waitUntil:'networkidle'});assert(await page.locator('.catalog-hero-picture img').evaluate(e=>e.currentSrc.endsWith('-mobile.webp')),slug+' mobile hero source');assert(heroRequests.filter(x=>x.endsWith('mobile.webp')).length===1,slug+' duplicate mobile preload '+heroRequests);
+  await page.locator('header .mobile-menu>summary').tap();assert(await page.locator('header .mobile-panel').isVisible(),slug+' touch menu');await page.locator('header .mobile-menu>summary').tap();
+  await page.locator('.catalog-copy .catalog-button').tap();
+  if(slug==='pechat-na-hudi')await page.locator('#calc input[type="file"]').setInputFiles({name:'qa-mockup.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7VQAAAAASUVORK5CYII=','base64')});
+  if(await page.locator('.tc-add').count()){
+   await page.locator('.tc-add').tap();assert(await page.locator('.tc-print-tab').count()===2,slug+' touch add print');assert(await page.locator('.tc-editor:visible').count()===1,slug+' single editor');
+   await page.locator('.tc-order').tap();
+  }else{
+   await page.locator('.sc-option').nth(1).tap();assert(await page.locator('.sc-option input').nth(1).isChecked(),slug+' touch service option');await page.locator('.sc-submit').tap();
+  }
+  await page.locator('dialog.order-dialog[open],dialog[open] .order-fields').first().waitFor({state:'visible'});
+  const dialog=page.locator('dialog[open]');assert(await dialog.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1}),slug+' touch modal overflow');
+  if(slug==='pechat-na-hudi')assert((await dialog.innerText()).includes('qa-mockup.png'),'attached file passed to order form');
+  await dialog.locator('.order-close').tap();
+  const faq=page.locator('.catalog-faq details').first();await faq.locator('summary').tap();assert(await faq.getAttribute('open')!==null,slug+' touch FAQ');
+  const photo=page.locator('[data-catalog-lightbox]').first();if(await photo.count()){await photo.tap();await page.locator('.catalog-lightbox[open] button').tap();}
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' touch overflow');
+  results.push({slug,touch:true,menu:true,calculator:true,form:true,faq:true,gallery:true,heroRequests});console.log(slug+' touch OK');await ctx.close();
+ }
+ await fs.writeFile(qaOut+'/touch-results.json',JSON.stringify(results,null,2));await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

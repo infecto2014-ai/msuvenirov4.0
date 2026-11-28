@@ -41,8 +41,14 @@
     clip-path: var(--page-enter-cut);
   }
 
-  [data-page-motion-state='playing']:not(:focus-within) {
+  [data-page-motion-state='playing']:not(:focus-within):not([data-page-motion='cinema']):not([data-page-motion='mask']):not([data-page-motion='quote']) {
     animation: page-motion-arrive var(--page-enter-duration) cubic-bezier(.19,.72,.22,1) both;
+  }
+
+  [data-page-motion='mask'], [data-page-motion='cinema'] {
+    --page-enter-cut: inset(0 0 8%);
+    --page-enter-opacity: .9;
+    transform-origin: 65% 50%;
   }
 
   @keyframes page-motion-arrive {

@@ -238,32 +238,42 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
                 <div class="order-items">
                   {items.map((i) => {
                     const p = i.calc ? findProduct(i.calc.cat, i.calc.product) : undefined;
-                    const minQty = p && i.calc?.sel?.options ? p.minQty?.(i.calc.sel) : undefined;
+                    const rules = p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
+                    const minQty = rules && i.calc ? Math.max(rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
+                    const less = rules ? stepQty(rules, i.qty, -1, minQty) : i.qty;
+                    const more = rules ? stepQty(rules, i.qty, 1, minQty) : i.qty;
+                    const sheets = i.calc?.cat === 'transfers';
+                    const unit = sheets ? 'л.' : 'шт';
+                    const qtyLabel = sheets ? 'Количество листов' : 'Количество';
                     return (
                       <div class="order-item">
                         <div class="order-item-text">
                           <b>{i.title}</b>
                           <span>
                             {i.details}
-                            {!p && `${i.details ? ' · ' : ''}${i.qty.toLocaleString('ru-RU')} шт`}
-                            {!i.note && ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / шт`}
+                            {!rules && `${i.details ? ' · ' : ''}${i.qty.toLocaleString('ru-RU')} ${unit}`}
+                            {!i.note && ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : 'шт'}`}
                           </span>
                           {i.note && <span class="order-item-note">{i.note}</span>}
-                          {p && (
-                            <span class="order-qty" role="group" aria-label={`Количество: ${i.title}`}>
-                              <button type="button" aria-label="Меньше" disabled={stepQty(p.qty, i.qty, -1, minQty) === i.qty} onClick={() => setEstimateQty(i.id, stepQty(p.qty, i.qty, -1, minQty))}>
+                          {rules && (
+                            <span class="order-qty" role="group" aria-label={`${qtyLabel}: ${i.title}`}>
+                              <button type="button" aria-label="Меньше" disabled={less >= i.qty} onClick={() => setEstimateQty(i.id, less)}>
                                 −
                               </button>
                               <input
                                 type="number"
                                 inputMode="numeric"
-                                min={minQty ?? p.qty.min}
+                                min={minQty}
+                                max={rules.individualAbove ? undefined : rules.max}
                                 value={i.qty}
-                                aria-label="Количество, шт"
-                                onChange={(e) => setEstimateQty(i.id, Number((e.target as HTMLInputElement).value))}
+                                aria-label={sheets ? qtyLabel : 'Количество, шт'}
+                                onChange={(e) => {
+                                  const input = e.currentTarget;
+                                  input.value = String(setEstimateQty(i.id, Number(input.value)) ?? i.qty);
+                                }}
                               />
-                              <span>шт</span>
-                              <button type="button" aria-label="Больше" onClick={() => setEstimateQty(i.id, stepQty(p.qty, i.qty, 1, minQty))}>
+                              <span>{unit}</span>
+                              <button type="button" aria-label="Больше" disabled={more <= i.qty || !Number.isSafeInteger(more)} onClick={() => setEstimateQty(i.id, more)}>
                                 +
                               </button>
                             </span>

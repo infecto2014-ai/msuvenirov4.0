@@ -38,7 +38,9 @@ test('до 5 принтов, фамилия и номер — один прин�
   expect(sport.prices.products.map((p) => p.id)).toEqual(['own-item', 'tshirt-sub', 'tshirt-unisex']);
   expect(`${sport.prices.title} ${sport.prices.accent}`).toBe('Цена печати на форме');
   const rules = sport.prices.rules.map((r) => r.text).join(' | ');
-  expect(rules).toContain('На вашей форме и на хлопковых футболках — до 5 принтов, каждый до А3');
+  expect(rules).toContain('На вашей форме и на хлопковых футболках — до 5 принтов');
+  expect(rules).toContain('Грудь и спина — до А3');
+  expect(rules).toContain('На плече нашей хлопковой футболки — только А6');
   expect(rules).toContain(`каждый следующий −${extraOff}%`);
   // sublimation T-shirt: two sides, each at full price — no −30% promise for it
   expect(rules).toContain('каждая сторона по полной цене');

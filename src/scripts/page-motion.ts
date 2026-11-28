@@ -1,8 +1,14 @@
-export {};
+import { gsap } from 'gsap';
 
 const selector = '[data-page-motion]';
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
 const narrowScreen = matchMedia('(max-width: 45rem)');
+for (const [query, effect] of [
+  ['.tc-model', 'text'], ['.tc-preview', 'section'], ['.tc-result', 'row'],
+  ['.sc-visual', 'section'], ['.sc-result', 'row'],
+]) document.querySelectorAll<HTMLElement>(`.catalog-calculator ${query}`).forEach(target => {
+  target.dataset.pageMotion = effect;
+});
 const targets = [...document.querySelectorAll<HTMLElement>(selector)];
 const photos = targets.filter(target => target.dataset.pageMotion === 'photo');
 const arrivals = targets.filter(target => target.dataset.pageMotion !== 'photo');
@@ -12,6 +18,10 @@ let observer: IntersectionObserver | undefined;
 let frame = 0;
 
 function finish(target: HTMLElement) {
+  if (['cinema', 'mask', 'quote'].includes(target.dataset.pageMotion ?? '')) {
+    gsap.killTweensOf([target, ...target.children]);
+    gsap.set([target, ...target.children], { clearProps: 'opacity,transform,clipPath' });
+  }
   target.dataset.pageMotionState = 'done';
   target.style.removeProperty('--page-photo-saturation');
   observer?.unobserve(target);
@@ -24,6 +34,15 @@ function play(target: HTMLElement, top: number) {
   }
   observer?.unobserve(target);
   target.dataset.pageMotionState = 'playing';
+  const effect = target.dataset.pageMotion;
+  if (effect === 'cinema' || effect === 'mask') {
+    gsap.fromTo(target,
+      { clipPath: effect === 'cinema' ? 'inset(0 0 15% 0)' : 'inset(8% 0 10% 0)', scale: 1.045, opacity: .86 },
+      { clipPath: 'inset(0 0 0 0)', scale: 1, opacity: 1, duration: 1.3, ease: 'power3.out', onComplete: () => finish(target) });
+  } else if (effect === 'quote') {
+    gsap.fromTo(target.children, { y: 18, opacity: .4 },
+      { y: 0, opacity: 1, duration: 1.1, stagger: .14, ease: 'power3.out', onComplete: () => finish(target) });
+  }
 }
 
 function updateScrollEffects() {

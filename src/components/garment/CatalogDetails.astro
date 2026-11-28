@@ -1,0 +1,59 @@
+---
+import type { GarmentPage } from '@/data/garments/types';
+import type { CatalogEditorial } from '@/data/catalog-editorial';
+import { garmentColors } from '@/data/garments/select';
+import { SHAPES } from '@/data/garments/shapes';
+interface Props { page: GarmentPage; editorial: CatalogEditorial }
+const { page, editorial: e } = Astro.props;
+const colors = garmentColors(page);
+const tables = [{label:'Взрослые размеры',table:page.sizes?.adult},{label:'Детские размеры',table:page.sizes?.kids}].filter(x=>x.table);
+const shape = page.prints && SHAPES[page.prints.shape];
+---
+<section class="catalog-wrap catalog-section catalog-material" aria-labelledby="material-title">
+  <h2 class="catalog-heading" id="material-title" data-page-motion="heading">{e.detailsTitle}</h2>
+  <div class="catalog-material-grid">
+    <figure class="catalog-material-photo">
+      <img src={`/img/catalog/${e.key}-detail.webp`} srcset={`/img/catalog/${e.key}-detail-480.webp 480w, /img/catalog/${e.key}-detail.webp 1024w`} sizes="(max-width: 768px) 92vw, 40vw" width="1024" height="1280" alt={e.detailAlt} loading="lazy" decoding="async" data-page-motion="mask" />
+      <figcaption>Иллюстрация материала и оформления</figcaption>
+    </figure>
+    <div class="catalog-specifications">
+      {page.specs && <details class="catalog-detail" open>
+        <summary data-page-motion="row">{page.specs.title ?? 'Изделие и материал'}<span aria-hidden="true">+</span></summary>
+        <dl>{page.specs.items.map(x=><div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
+      </details>}
+      {colors.length>0 && <details class="catalog-detail">
+        <summary data-page-motion="row">Цвета изделия<span aria-hidden="true">+</span></summary>
+        <p>{page.colors?.sub}</p>
+        <ul class="catalog-color-list" role="list">{colors.map(c=><li><i style={`--color:${c.swatch}`} aria-hidden="true"/><span>{c.label}<small>{c.note}</small></span></li>)}</ul>
+      </details>}
+      {(page.extra??[]).map(section=><details class="catalog-detail" id={`garment-${section.id}`}>
+        <summary data-page-motion="row">{section.title}<span aria-hidden="true">+</span></summary>
+        <div class="catalog-detail-content">{section.cards.map(c=><article>
+          <h3>{c.href?<a href={c.href}>{c.title}</a>:c.title}</h3>
+          {c.tag&&<p class="catalog-detail-tag">{c.tag}</p>}
+          {c.rows&&<dl>{c.rows.map(r=><div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
+          {c.points&&<ul>{c.points.map(p=><li>{p}</li>)}</ul>}
+          {c.text&&<p>{c.text}</p>}
+        </article>)}</div>
+      </details>)}
+      {page.prints && <details class="catalog-detail" id="garment-prints">
+        <summary data-page-motion="row">Форматы нанесения<span aria-hidden="true">+</span></summary>
+        <p>{page.prints.sub}</p>
+        <ul class="catalog-format-list" role="list">{page.prints.sizes.map(p=><li><b>{p.label}</b><span>{String(p.w).replace('.',',')} × {String(p.h).replace('.',',')} см</span></li>)}</ul>
+        {shape && <figure class="catalog-print-diagram"><svg viewBox={shape.viewBox} role="img" aria-label="Сравнение форматов печати на схеме изделия">
+          <path class="catalog-outline" d={shape.path}/>{shape.extra&&<path class="catalog-seams" d={shape.extra}/>}
+          {[...page.prints.sizes].reverse().map(f=><g><rect x={shape.center-f.w/2} y={shape.top} width={f.w} height={f.h}/><text x={shape.center+f.w/2-1} y={shape.top+f.h-1}>{f.label}</text></g>)}
+        </svg><figcaption>{page.prints.caption}</figcaption></figure>}
+      </details>}
+      {tables.length>0&&<details class="catalog-detail" id="garment-sizes">
+        <summary data-page-motion="row">Размеры и мерки<span aria-hidden="true">+</span></summary>
+        {tables.map(({label,table})=><div class="catalog-table-scroll" tabindex="0" role="region" aria-label={label}><table><caption>{label}</caption><thead><tr>{table!.columns.map(c=><th scope="col">{c}</th>)}</tr></thead><tbody>{table!.rows.map(row=><tr>{row.map((c,i)=>i===0?<th scope="row">{c}</th>:<td>{c}</td>)}</tr>)}</tbody></table></div>)}
+        {page.sizes?.todo&&<p>Мерки ориентировочные. Точные размеры согласуем перед заказом.</p>}
+      </details>}
+      {page.care?.length&&<details class="catalog-detail">
+        <summary data-page-motion="row">Уход за изделием<span aria-hidden="true">+</span></summary>
+        <ul>{page.care.map(text=><li>{text}</li>)}</ul>
+      </details>}
+    </div>
+  </div>
+</section>

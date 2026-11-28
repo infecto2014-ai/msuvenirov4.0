@@ -1,0 +1,29 @@
+// Browser regression checks for the seven rebuilt pages. See docs/catalog-qa.md.
+const qaOut=process.env.CATALOG_QA_OUT||'work/catalog-check';
+const {chromium}=require(process.env.CATALOG_PLAYWRIGHT || 'playwright');
+const fs=require('node:fs/promises');
+const assert=(v,m)=>{if(!v)throw Error(m)};
+(async()=>{
+ await fs.mkdir(qaOut,{recursive:true});
+ const browser=await chromium.launch({headless:true,...(process.env.CATALOG_CHROME?{executablePath:process.env.CATALOG_CHROME}:{})});
+ const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});await page.route(/mc\.yandex\.ru/,r=>r.fulfill({body:''}));
+ const key='msuvenirov:estimate:v1',base=(process.env.QA_BASE||'http://127.0.0.1:4339');
+ await page.goto(base+'/pechat-na-hudi',{waitUntil:'networkidle'});
+ await page.getByRole('button',{name:'Добавить в смету',exact:true}).click();
+ const before=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert(before.length===1&&before[0].total===3400,'hoodie default quote');
+ await page.reload({waitUntil:'networkidle'});await page.locator('.tc-estimate>summary').click();await page.getByRole('button',{name:'Редактировать позицию «Худи»'}).click();
+ await page.getByRole('button',{name:'Спина',exact:true}).click();await page.getByRole('button',{name:'А3 28×38 см',exact:true}).click();
+ await page.getByRole('button',{name:'Сохранить изменения',exact:true}).click();
+ const after=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);assert(after.length===1&&after[0].id===before[0].id&&after[0].total===3700&&after[0].calc.sel.options.place1==='back','hoodie edit quote/id/zone');
+ await page.getByRole('button',{name:'Оформить заявку',exact:true}).click();assert(await page.locator('dialog[open] .order-items').isVisible(),'estimate form');assert((await page.locator('dialog[open] .order-items').innerText()).includes('Спина'),'zone in form');await page.keyboard.press('Escape');
+ await page.goto(base+'/dtf-pechat',{waitUntil:'networkidle'});await page.locator('.sc-option').filter({hasText:'Сублимация'}).click();await page.locator('.sc-option').filter({hasText:'А4'}).first().click();
+ const qty=page.locator('.sc-quantity input');await qty.fill('5');await page.getByRole('button',{name:'В смету',exact:true}).click();
+ const sheet=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).at(-1),key);assert(sheet.total===450&&sheet.calc.sel.options.variant==='a4','sheet A4 quote');
+ await page.getByRole('button',{name:'Оставить заявку',exact:true}).click();await page.locator('dialog[open]').getByLabel('Количество листов',{exact:true}).waitFor({state:'visible'});await page.keyboard.press('Escape');
+ await page.goto(base+'/sublimacionnaya-pechat',{waitUntil:'networkidle'});await page.locator('.sc-option').filter({hasText:'Наша футболка'}).click();await page.locator('.sc-quantity input').fill('2000');await page.getByRole('button',{name:'Оставить заявку',exact:true}).click();
+ const inputs=page.locator('dialog[open] input[aria-label="Количество, шт"]');const last=inputs.last();await last.fill('2001');await last.press('Tab');assert(await last.inputValue()==='2000','sublimation max in form');await page.keyboard.press('Escape');
+ // Navigation and refresh use the real header rather than direct deep links.
+ await page.goto(base+'/',{waitUntil:'networkidle'});await page.locator('header .desktop-catalog>summary').click();await page.locator('header .desktop-catalog a[href="/pechat-na-kepkah"]').click();await page.waitForURL('**/pechat-na-kepkah');await page.reload({waitUntil:'networkidle'});await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await page.waitForTimeout(1600);assert(await page.locator('.footer-ink').evaluateAll(els=>els.length===2&&els.every(e=>getComputedStyle(e).clipPath==='none')),'navigation/reduced footer');
+ await fs.writeFile(qaOut+'/order-review.json',JSON.stringify({hoodie:{before:before[0].total,after:after[0].total,sameId:true,zone:'back'},sheets:{total:sheet.total,format:'a4',unit:'лист'},sublimationMax:2000,navigation:true,refresh:true,footer:true,ordersSent:0},null,2));
+ console.log('Root review: quotes/edit/form units/max/navigation/refresh/footer OK; no orders sent');await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

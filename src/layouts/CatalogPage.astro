@@ -1,136 +1,118 @@
 ---
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { resolvePic } from '@/lib/pic';
-import { portfolio } from '@/data/portfolio';
-import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import PageMotion from '@/components/ui/PageMotion.astro';
-import GarmentDetails from '@/components/garment/GarmentDetails.astro';
+import CatalogDetails from '@/components/garment/CatalogDetails.astro';
 import GarmentPrices from '@/components/garment/GarmentPrices.astro';
 import GarmentCalculator from '@/components/garment/GarmentCalculator';
-import Calculator from '@/components/islands/Calculator';
+import ServiceCalculator from '@/components/services/ServiceCalculator';
 import { garmentFaq, garmentFrom, garmentReviews, garmentWorks, presetPrice } from '@/data/garments/select';
 import type { GarmentPage } from '@/data/garments/types';
-import { printShowcase } from '@/data/print-showcase';
+import { catalogEditorial } from '@/data/catalog-editorial';
 import { orderSteps } from '@/data/merch-order';
 import { site } from '@/data/site';
 import { rub } from '@/data/pricing';
 import { breadcrumbs, faqPage, service } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/catalog-page.css';
-
-interface Props {
-  page: GarmentPage;
-  heroText?: string;
-  heroAlt?: string;
-  firstOrderStep?: { title: string; text: string };
-}
-const { page, heroText, heroAlt, firstOrderStep } = Astro.props;
-const showcase = printShowcase.find(item => item.href === page.slug);
-const title = page.h1.replace(/\s+в\s+Калининграде$/i, '').replaceAll('\u00a0', ' ');
-const hero = showcase?.image;
-const kinds = {
-  '/pechat-na-hudi': 'hoodie', '/pechat-na-shopperah': 'shopper', '/pechat-na-kepkah': 'cap',
-  '/pechat-na-specodezhde': 'workwear', '/pechat-na-sportivnoy-forme': 'sport',
-} as const;
-const steps = firstOrderStep ? [firstOrderStep, ...orderSteps.slice(1)] : orderSteps;
+interface Props { page: GarmentPage; firstOrderStep?: { title: string; text: string } }
+const { page, firstOrderStep } = Astro.props;
+const e = catalogEditorial[page.slug];
+const kinds = { '/pechat-na-hudi':'hoodie', '/pechat-na-shopperah':'shopper', '/pechat-na-kepkah':'cap', '/pechat-na-specodezhde':'workwear', '/pechat-na-sportivnoy-forme':'sport' } as const;
 const kind = kinds[page.slug as keyof typeof kinds];
+const serviceKind = page.slug === '/dtf-pechat' ? 'transfers' : 'sublimation';
+const isService = !kind;
+const steps = firstOrderStep ? [firstOrderStep, ...orderSteps.slice(1)] : orderSteps;
 const faq = garmentFaq(page);
-const works = garmentWorks(page);
-const reviews = garmentReviews(page).items;
+const works = garmentWorks(page).filter(w=>!e.workFiles||e.workFiles.includes(w.src)).slice(0,4);
+const reviews = garmentReviews(page).items.slice(0,2);
 const lowPrice = garmentFrom(page);
-const presets = page.presets.map(preset => {
-  const pic = preset.pic && resolvePic(preset.pic.name);
-  const src = preset.img && existsSync(join(process.cwd(), 'public', preset.img))
-    ? preset.img : pic && 'src' in pic ? pic.src : undefined;
-  const alt = portfolio.find(work => work.src === src)?.title ?? preset.pic?.alt ?? preset.title;
-  return { preset, src, alt, price: presetPrice(preset, page.calc.category) };
-});
-const schema = [
-  breadcrumbs(page.crumbs.map(({label: name, href}) => ({name, href}))),
-  service({name: page.serviceName, description: page.description, url: page.slug, lowPrice, priceUnit: page.hero.priceUnit}),
-  ...(faq.length ? [faqPage(faq)] : []),
-];
+const presets = page.presets.map(p=>({ ...p, price:presetPrice(p,page.calc.category), config:JSON.stringify({product:p.product,options:p.options,dims:p.dims,qty:p.qty,printZones:p.printZones}) }));
+const schema = [breadcrumbs(page.crumbs.map(({label:name,href})=>({name,href}))),service({name:page.serviceName,description:page.description,url:page.slug,lowPrice,priceUnit:page.hero.priceUnit}),...(faq.length?[faqPage(faq)]:[])];
+const rateNote = isService ? serviceKind==='transfers' ? 'За лист · зависит от формата и тиража' : 'Только нанесение · зависит от формата и тиража' : kind==='workwear'||kind==='sport' ? 'Только нанесение на вашу вещь · по тиражу' : 'Изделие с одним принтом · по тиражу';
 ---
 <BaseLayout title={page.title} description={page.description} path={page.slug} {schema} homeConcept>
+  <link slot="head" rel="preload" as="image" media="(min-width: 769px)" href={`/img/catalog/${e.key}-hero.webp`} imagesrcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} imagesizes="100vw" fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" media="(max-width: 768px)" href={`/img/catalog/${e.key}-hero-mobile.webp`} fetchpriority="high" />
   <ConceptHeader slot="header" />
-  <div class="catalog-page">
+  <div class:list={['catalog-page',`catalog-${e.key}`,{'catalog-service':isService}]}>
     <section class="catalog-hero" aria-labelledby="th-title">
-      <nav class="catalog-wrap catalog-crumbs" aria-label="Хлебные крошки"><ol role="list">
-        {page.crumbs.map(({label, href}, i) => <li>{i === page.crumbs.length-1 ? <span aria-current="page">{label}</span> : <a href={href}>{label}</a>}</li>)}
-      </ol></nav>
-      <h1 class="catalog-wrap" id="th-title"><span data-page-motion="heading">{title}</span><small data-page-motion="text">в Калининграде</small></h1>
-      <div class="catalog-stage"><div class="catalog-wrap catalog-stage-inner">
-        <div class="catalog-copy">
-          <p data-page-motion="text">{heroText ?? showcase?.text ?? page.calc.lead}</p>
-          <a class="catalog-button" data-page-motion="row" href="#g-calc-title">Рассчитать стоимость <span aria-hidden="true">↓</span></a>
-          {works.length > 0 && <a class="catalog-link" href="#raboty">Примеры работ</a>}
-        </div>
-        <div class="catalog-art" data-page-motion="hero">
-          {hero ? <Image src={hero} widths={[360, 580, 880, 1100]} sizes="(min-width: 720px) 52vw, 92vw" format="webp" quality={82} alt={heroAlt ?? title} loading="eager" fetchpriority="high" data-page-motion="photo" /> :
-            <picture><source media="(max-width: 48rem)" srcset={'/img/v3/' + page.images.heroMobile + '.webp'} /><img src={'/img/v3/' + page.images.hero + '.webp'} width={page.images.heroSize.w} height={page.images.heroSize.h} alt={heroAlt ?? page.images.alt} loading="eager" fetchpriority="high" data-page-motion="photo" /></picture>}
-        </div>
-      </div></div>
-      <dl class="catalog-wrap catalog-rate"><div data-page-motion="row"><dt>{page.hero.priceLabel}<small>Заказы {page.accent}. Цена зависит от тиража.</small></dt><dd>от {rub(lowPrice)}{page.hero.priceUnit && ' / ' + page.hero.priceUnit}</dd></div></dl>
+      <nav class="catalog-wrap catalog-crumbs" aria-label="Хлебные крошки"><ol role="list">{page.crumbs.map(({label,href},i)=><li>{i===page.crumbs.length-1?<span aria-current="page">{label}</span>:<a href={href}>{label}</a>}</li>)}</ol></nav>
+      <div class="catalog-wrap catalog-heading-wrap"><h1 id="th-title"><span data-page-motion="heading">{e.title}</span>{' '}<small data-page-motion="text">в Калининграде</small></h1></div>
+      <div class="catalog-stage">
+        <picture class="catalog-hero-picture" data-page-motion="cinema">
+          <source media="(max-width: 48rem)" srcset={`/img/catalog/${e.key}-hero-mobile.webp`} />
+          <img src={`/img/catalog/${e.key}-hero.webp`} srcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} sizes="100vw" width="1920" height="835" alt={e.alt} loading="eager" fetchpriority="high" />
+        </picture>
+        <div class="catalog-wrap catalog-stage-inner"><div class="catalog-copy">
+          <p data-page-motion="text">{e.copy}</p>
+          <a class="catalog-button" data-page-motion="row" href="#g-calc-title">{serviceKind==='transfers'&&isService?'Рассчитать листы':'Рассчитать печать'}<span aria-hidden="true">↓</span></a>
+          {works.length>0&&<a class="catalog-link" data-page-motion="text" href="#raboty">Настоящие работы</a>}
+        </div></div>
+      </div>
+      <div class="catalog-wrap catalog-hero-meta"><dl class="catalog-rate"><div data-page-motion="row"><dt>{page.hero.priceLabel}<small>{rateNote}</small></dt><dd>от {rub(lowPrice)}</dd></div></dl><p>Фото первого экрана — пример оформления</p></div>
     </section>
     <slot name="after-hero" />
     <section class="catalog-wrap catalog-section catalog-calculator" aria-labelledby="g-calc-title">
-      <h2 id="g-calc-title" data-page-motion="heading">Рассчитайте стоимость</h2>
+      <h2 class="catalog-heading" id="g-calc-title" data-page-motion="heading">{isService&&serviceKind==='transfers'?'Рассчитайте тираж листов':'Рассчитайте печать'}</h2>
       <p class="catalog-lead" data-page-motion="text">{page.calc.lead}</p>
-      {kind ? <GarmentCalculator client:load {kind} category={page.calc.category} tiles={page.calc.tiles} /> : <Calculator client:load category={page.calc.category} tiles={page.calc.tiles} hideCategories />}
-      <noscript><style is:inline>.catalog-calculator #calc { display:block; margin:0; padding:0; border:0; min-height:0 }.catalog-calculator #calc > *, [data-catalog-preset] { display:none!important }</style><p>Цены по тиражам указаны ниже. Для расчёта заказа позвоните в мастерскую <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
-      <details class="catalog-prices" id="ceny"><summary>Цены по тиражам</summary><GarmentPrices {page} /></details>
+      {kind?<GarmentCalculator client:load {kind} category={page.calc.category} tiles={page.calc.tiles}/>:<ServiceCalculator client:load kind={serviceKind} category={page.calc.category} tiles={page.calc.tiles}/>}
+      <noscript><style is:inline>.catalog-calculator #calc{display:none!important}.catalog-preset-body [data-catalog-preset]{display:none!important}.catalog-prices:not([open])>summary{font-weight:750}</style><p>Для онлайн-расчёта включите JavaScript. Все цены по тиражам доступны ниже. Телефон мастерской <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
+      <details class="catalog-prices" id="ceny"><summary>Все цены по тиражам<span aria-hidden="true">+</span></summary><GarmentPrices {page}/></details>
     </section>
-    {presets.length > 0 && <section class="catalog-band" aria-labelledby="tp-title"><div class="catalog-wrap catalog-section">
-      <h2 id="tp-title" data-page-motion="heading">Готовые варианты</h2>
-      <ul class="catalog-presets" role="list">{presets.map(({preset: p, src, alt, price}) => <li data-page-motion="row">
-        <div class="catalog-preset-description">
-          {src && <a class="catalog-preset-photo" href={src} aria-label={'Увеличить фото: ' + alt}><img src={src} alt={alt} width="144" height="144" loading="lazy" decoding="async" /></a>}
-          <div><h3>{p.title}</h3><p>{p.note}</p></div>
-        </div>
-        <div class="catalog-preset-price"><strong>{rub(price.total)}</strong><small>за {p.qty} шт.</small>{p.qty > 1 && <small>{rub(price.unit)} / шт.</small>}</div>
-        <div class="catalog-preset-actions">
-          <a class="catalog-link" href="#calc" data-catalog-preset={JSON.stringify({product:p.product,options:p.options,dims:p.dims,qty:p.qty,printZones:p.printZones})}>Настроить <span aria-hidden="true">↗</span></a>
-          <a class="catalog-button" href={site.phoneHref} data-order={p.title + ', ' + p.qty + ' шт.'} data-order-product={page.serviceName}>Заказать</a>
-        </div>
-      </li>)}</ul>
-    </div></section>}
+    <section class="catalog-band catalog-story"><div class="catalog-wrap catalog-section">
+      <div class="catalog-story-heading"><h2 class="catalog-heading" data-page-motion="heading">{e.statement}</h2><p class="catalog-lead" data-page-motion="text">{e.intro}</p></div>
+      <div class="catalog-feature-list">{e.facts.map(f=><article data-page-motion="row"><h3>{f.title}</h3><p>{f.text}</p></article>)}</div>
+      {isService&&<a class="catalog-link catalog-service-crosslink" href={serviceKind==='transfers'?'/sublimacionnaya-pechat':'/dtf-pechat'}>{serviceKind==='transfers'?'Нужно нанесение на изделие?':'Нужны только готовые листы?'}<span aria-hidden="true">↗</span></a>}
+    </div></section>
     <slot name="before-details" />
-    <div class:list={['catalog-details', {'catalog-details-product': Boolean(kind)}]}>
-      <GarmentDetails {page} />
-      {kind && <figure class="catalog-detail-art">
-        <picture><source media="(max-width: 48rem)" srcset={'/img/v3/' + page.images.heroMobile + '.webp'} />
-          <img src={'/img/v3/' + page.images.hero + '.webp'} alt={page.images.alt} width={page.images.heroSize.w} height={page.images.heroSize.h} loading="lazy" decoding="async" data-page-motion="photo" />
-        </picture>
-      </figure>}
-    </div>
-    {page.showConstructor !== false && <section class="catalog-wrap catalog-constructor" data-page-motion="section"><h2 id="cb-title">Соберите свой макет</h2><a class="catalog-link" href={site.constructorUrl} target="_blank" rel="noopener">Открыть конструктор <span aria-hidden="true">↗</span></a></section>}
-    {works.length > 0 && <section class="catalog-wrap catalog-section" id="raboty"><h2 id="works-title" data-page-motion="heading">Наши работы</h2><p class="catalog-lead" data-page-motion="text">{page.heads.worksLead}</p>
-      <div class="catalog-works">{works.map(w => <figure><a href={w.src}><img src={w.src} alt={w.title} loading="lazy" decoding="async" data-page-motion="photo" /></a><figcaption data-page-motion="text">{w.title}</figcaption></figure>)}</div></section>}
-    {reviews.length > 0 && <section class="catalog-band"><div class="catalog-wrap catalog-section"><h2 id="reviews-title" data-page-motion="heading">Отзывы клиентов</h2><div class="catalog-reviews">{reviews.map(r => <figure data-page-motion="row"><blockquote>«{r.text}»</blockquote><figcaption>{r.name}{r.source && ' · ' + r.source}</figcaption></figure>)}</div></div></section>}
-    <section class="catalog-wrap catalog-section"><h2 data-page-motion="heading">Как заказать</h2>
-      <ol class="catalog-steps">{steps.map(step => <li data-page-motion="row"><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
-    </section>
-    {faq.length > 0 && <section class="catalog-wrap catalog-section" id="faq"><h2 id="faq-title" data-page-motion="heading">Частые вопросы</h2><div class="catalog-faq">
-      {faq.map(({q,a}) => <details><summary data-page-motion="row">{q}</summary><p>{a}</p></details>)}
+    {presets.length>0&&<section class="catalog-wrap catalog-section catalog-ideas" aria-labelledby="tp-title">
+      <div class="catalog-section-heading"><h2 class="catalog-heading" id="tp-title" data-page-motion="heading">{e.ideasTitle}</h2><p data-page-motion="text">Выберите пример расчёта и измените параметры под свой заказ.</p></div>
+      <div class="catalog-presets">{presets.map((p,i)=><details class="catalog-preset" name={`catalog-ideas-${e.key}`} open={i===0}>
+        <summary data-page-motion="row"><span class="catalog-preset-title">{p.title}</span><span class="catalog-preset-compact"><b>{rub(p.price.total)}</b><small>за {p.qty} {isService&&serviceKind==='transfers'?'л.':'шт.'}</small></span><span class="catalog-toggle" aria-hidden="true">+</span></summary>
+        <div class="catalog-preset-body"><p>{p.note}</p><p class="catalog-preset-unit">{rub(p.price.unit)} {serviceKind==='transfers'&&isService?'за лист':'за штуку'}</p><a class="catalog-button" href="#calc" data-catalog-preset={p.config}>Настроить расчёт<span aria-hidden="true">↗</span></a><noscript><a class="catalog-button" href={site.phoneHref}>Обсудить этот заказ<span aria-hidden="true">↗</span></a></noscript></div>
+      </details>)}</div>
+    </section>}
+    <CatalogDetails {page} editorial={e}/>
+    {page.showConstructor!==false&&<section class="catalog-constructor"><div class="catalog-wrap"><h2 class="catalog-heading" data-page-motion="heading">Уже есть идея?</h2><p data-page-motion="text">Расположите рисунок в конструкторе или пришлите нам готовое изображение.</p><a class="catalog-button" href={site.constructorUrl} target="_blank" rel="noopener">Открыть конструктор<span aria-hidden="true">↗</span></a></div></section>}
+    {works.length>0&&<section class="catalog-works-section" id="raboty"><div class="catalog-wrap catalog-section">
+      <div class="catalog-section-heading"><h2 class="catalog-heading" id="works-title" data-page-motion="heading">{isService&&serviceKind==='transfers'?'Печать на готовых изделиях':'Работы мастерской'}</h2><p data-page-motion="text">{isService&&serviceKind==='transfers'?'На фото готовые изделия мастерской. Здесь вы заказываете только листы, без переноса на вещь.':`${e.worksLead??page.heads.worksLead}. Здесь только реальные заказы.`}</p></div>
+      <div class:list={['catalog-works',{'catalog-works-single':works.length===1}]}>{works.map(w=><figure><a href={w.src} data-catalog-lightbox data-caption={w.title} aria-label={`Увеличить: ${w.title}`}><img src={w.src} alt={w.title} width="900" height="750" loading="lazy" decoding="async" data-page-motion="photo"/></a><figcaption data-page-motion="text">{w.title}</figcaption></figure>)}
+        {works.length===1&&<div class="catalog-work-note" data-page-motion="text"><h3>{works[0].title}</h3><p>Обсудим похожее расположение с вашим изображением. Пришлите макет, чтобы подобрать размер печати.</p><a class="catalog-button" href={site.phoneHref} data-order={`Понравилось оформление: ${works[0].title}`} data-order-product={page.serviceName}>Обсудить оформление<span aria-hidden="true">↗</span></a></div>}
+      </div>
     </div></section>}
-    <section class="catalog-band" id="kontakty"><div class="catalog-wrap catalog-section catalog-contact"><div><h2 data-page-motion="heading">Обсудим ваш заказ</h2><p class="catalog-lead">Приложите макет или опишите, что хотите напечатать.</p><a class="catalog-button" href={site.phoneHref} data-order="" data-order-product={page.serviceName}>Оставить заявку <span aria-hidden="true">↗</span></a></div><address data-page-motion="row"><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span></address></div></section>
+    {reviews.length>0&&<section class="catalog-wrap catalog-section catalog-testimonials"><h2 class="catalog-heading" data-page-motion="heading">Слово клиентам</h2><div class="catalog-reviews">{reviews.map(r=><figure data-page-motion="quote"><blockquote>«{r.text}»</blockquote><figcaption>{r.name}{r.source&&` · ${r.source}`}</figcaption></figure>)}</div></section>}
+    <section class="catalog-band"><div class="catalog-wrap catalog-section"><h2 class="catalog-heading" data-page-motion="heading">Как заказать</h2><ol class="catalog-steps">{steps.map(s=><li data-page-motion="row"><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol></div></section>
+    {faq.length>0&&<section class="catalog-wrap catalog-section" id="faq"><h2 class="catalog-heading" id="faq-title" data-page-motion="heading">Частые вопросы</h2><div class="catalog-faq">{faq.map(({q,a})=><details><summary data-page-motion="row">{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>}
+    <section class="catalog-contact-section" id="kontakty"><div class="catalog-wrap catalog-section catalog-contact"><div><h2 class="catalog-heading" data-page-motion="heading">{e.cta}</h2><p class="catalog-lead" data-page-motion="text">{e.orderLead}</p><a class="catalog-button" href={site.phoneHref} data-order="" data-order-product={page.serviceName}>Оставить заявку<span aria-hidden="true">↗</span></a></div><address data-page-motion="row"><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span><a href={site.yandexMapsOrg} target="_blank" rel="noopener">Как добраться<span aria-hidden="true">↗</span></a></address></div></section>
   </div>
-  <MerchFooter slot="footer" />
-  <PageMotion />
+  <MerchFooter slot="footer"/>
+  <PageMotion/>
+  <dialog class="catalog-lightbox" aria-label="Фотография работы мастерской"><button type="button" aria-label="Закрыть фотографию">×</button><figure><img alt=""/><figcaption/></figure></dialog>
 </BaseLayout>
 <script>
   import { CALC_APPLY_EVENT, queueCalcPreset } from '@/lib/calc-preset';
-  document.querySelectorAll<HTMLElement>('[data-catalog-preset]').forEach(link => link.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const detail = JSON.parse(link.dataset.catalogPreset!);
-    if (document.querySelector('#calc')?.closest('astro-island')?.hasAttribute('ssr')) queueCalcPreset(window, detail);
-    else {
-      event.preventDefault();
-      window.dispatchEvent(new CustomEvent(CALC_APPLY_EVENT, {detail}));
-    }
+  document.querySelectorAll<HTMLAnchorElement>('[data-catalog-preset]').forEach(link=>link.addEventListener('click',event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const detail=JSON.parse(link.dataset.catalogPreset!);
+    const calc=document.querySelector('#calc');
+    if(calc?.closest('astro-island')?.hasAttribute('ssr'))queueCalcPreset(window,detail);
+    else{event.preventDefault();window.dispatchEvent(new CustomEvent(CALC_APPLY_EVENT,{detail}));}
   }));
+  const dialog=document.querySelector<HTMLDialogElement>('.catalog-lightbox');
+  let opener:HTMLAnchorElement|null=null;
+  if(dialog){
+    const close=()=>dialog.close();
+    dialog.querySelector('button')?.addEventListener('click',close);
+    dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
+    dialog.addEventListener('close',()=>{document.body.style.removeProperty('overflow');opener?.focus({preventScroll:true});});
+    document.querySelectorAll<HTMLAnchorElement>('[data-catalog-lightbox]').forEach(link=>link.addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!dialog.showModal)return;
+      event.preventDefault();opener=link;
+      const img=dialog.querySelector('img')!;img.src=link.href;img.alt=link.dataset.caption??'';
+      dialog.querySelector('figcaption')!.textContent=img.alt;
+      dialog.showModal();document.body.style.overflow='hidden';
+    }));
+  }
 </script>
