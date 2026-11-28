@@ -302,8 +302,7 @@ details[open] > summary .tee-toggle::after,
 .tee-diagram h3 { font-size: clamp(.95rem, 1.7vw, 1.3rem); }
 .tee-diagram p, .tee-format-list { margin-top: .32rem; font-size: .9rem; line-height: 1.45; }
 
-.tee-works,
-.tee-final {
+.tee-works {
   background: var(--tee-ink);
   color: #fafaf9;
 }
@@ -386,27 +385,51 @@ details[open] > summary .tee-toggle::after,
 .tee-steps p { margin-top: .45rem; max-width: 42ch; }
 .tee-order .tee-actions { margin-top: 1.25rem; }
 
-.tee-final-grid {
-  align-items: end;
+.tee-final { background: var(--tee-paper); }
+
+.tee-final-grid { align-items: start; }
+
+.tshirt-content .tee-final .tee-title {
+  max-width: 100%;
+  margin-inline-start: -.085em;
+  padding-inline-start: 0;
+  font-style: oblique;
+  transform: none;
 }
 
 .tee-final .tee-button { margin-top: 1.25rem; }
 
 .tee-final address {
-  border-top: 1px solid #64645e;
-  padding-top: .9rem;
+  border-top: 1px solid var(--tee-rule);
+  padding-top: 1rem;
   font-style: normal;
 }
 
-.tee-final address strong { display: block; margin-bottom: .2rem; }
+.tee-final address strong {
+  display: block;
+  margin-bottom: .3rem;
+  font-size: var(--fs-lg);
+  line-height: 1.25;
+}
+
+.tee-final address .tee-link {
+  margin-top: .25rem;
+  text-decoration: none;
+}
+
+.tee-final .tee-link span:first-child {
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+
+.tee-final .tee-link:hover span:first-child { text-decoration-thickness: .13em; }
 
 .tshirt-content :is(summary, a):focus-visible {
   outline: 2px solid var(--tee-ink);
   outline-offset: 3px;
 }
 
-.tee-works a:focus-visible,
-.tee-final a:focus-visible {
+.tee-works a:focus-visible {
   outline-color: var(--tee-lime);
 }
 
@@ -420,6 +443,10 @@ details[open] > summary .tee-toggle::after,
   .tee-size-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .tee-faq-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .tee-final-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+  .tee-final address {
+    border-top: 0;
+    padding-top: clamp(.2rem, .6cqi, .75rem);
+  }
 }
 
 @media (min-width: 64rem) {
