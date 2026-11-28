@@ -9,6 +9,16 @@ export function exposeGallery(grid: HTMLElement) {
     motion: '(prefers-reduced-motion: no-preference)',
   }, ({ conditions }) => {
     if (!conditions?.motion) return;
+    const header = grid.closest('section')!.querySelector('.works-header')!;
+    const heading = header.querySelector('h2')!;
+    if (header.getBoundingClientRect().top > innerHeight * .78) {
+      const intro = gsap.timeline({
+        scrollTrigger: { trigger: header, start: 'clamp(top 78%)', once: true },
+      });
+      intro.from(heading, { y: 18, opacity: .55, duration: 1.05, ease: 'power2.out' })
+        .fromTo(heading, { '--underline-scale': 0 }, { '--underline-scale': 1, duration: .8 }, .22)
+        .from(header.querySelector('.works-all'), { y: 10, opacity: .55, duration: .78 }, .38);
+    }
     const tiles = Array.from(grid.querySelectorAll<HTMLElement>('.works-item'));
     const rowTops = [...new Set(tiles.map(tile => tile.offsetTop))].sort((a, b) => a - b);
     const proofs: HTMLElement[] = [];
@@ -18,8 +28,8 @@ export function exposeGallery(grid: HTMLElement) {
         .sort((a, b) => (a.offsetLeft - b.offsetLeft) * (reverse ? -1 : 1));
       const timeline = gsap.timeline({
         scrollTrigger: {
-          trigger: row[0], start: 'clamp(top 88%)',
-          end: conditions.mobile ? 'clamp(top 45%)' : 'clamp(top 30%)',
+          trigger: row[0], start: 'clamp(top 78%)',
+          end: conditions.mobile ? 'clamp(top 14%)' : 'clamp(top 10%)',
           scrub: true, invalidateOnRefresh: true,
         },
       });

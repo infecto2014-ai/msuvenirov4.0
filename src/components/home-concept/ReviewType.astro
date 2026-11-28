@@ -4,30 +4,38 @@ const { text } = Astro.props;
 const words = text.split(' ');
 ---
 {words.map((word, index) => (
-  <><span class="review-type" style={`--sort:${index}`}>{word}</span>{index < words.length - 1 ? ' ' : ''}</>
+  <><span class="review-type" style={`--pair:${Math.floor(index / 2)}`}>{word}</span>{index < words.length - 1 ? ' ' : ''}</>
 ))}
 
 <style>
   .review-type { display: inline-block; }
 
   @media (prefers-reduced-motion: no-preference) {
-    :global(.reviews-desktop[data-entered] .review-panel[data-selected="true"]) .review-type,
+    :global(.review-quote[data-arrive="waiting"]) .review-type,
+    :global(.review-story[data-arrive="waiting"][open] > summary) .review-type {
+      transform-origin: 35% 85%;
+      transform: perspective(5em) translateY(.16em) rotateX(-42deg);
+      color: #494939;
+      text-shadow: .04em -.04em var(--merch-lime);
+    }
+    :global(.review-panel[data-selected="true"] .review-quote[data-entered]) .review-type,
+    :global([data-review-motion] .review-panel[data-selected="true"]) .review-type,
     :global(.review-story[data-entered][open] > summary) .review-type {
       transform-origin: 35% 85%;
-      animation: set-type 540ms var(--ease-out) backwards;
-      animation-delay: min(calc(var(--sort) * 36ms), 230ms);
+      animation: set-type .85s cubic-bezier(.19,.58,.22,1) backwards;
+      animation-delay: min(calc(var(--pair) * 100ms), 420ms);
     }
 
-    :global([data-review-instant] .reviews-desktop[data-entered] .review-panel[data-selected="true"]) .review-type,
+    :global([data-review-instant] .review-panel[data-selected="true"] .review-quote) .review-type,
     :global(.review-story[data-entered][open] > summary:focus-visible) .review-type {
       animation: none;
     }
 
     @keyframes set-type {
       0% {
-        transform: perspective(5em) translateY(.32em) rotateX(-84deg);
-        color: var(--merch-lime);
-        text-shadow: .05em -.06em var(--merch-ink);
+        transform: perspective(5em) translateY(.16em) rotateX(-42deg);
+        color: #494939;
+        text-shadow: .04em -.04em var(--merch-lime);
       }
       56% {
         transform: perspective(5em) translateY(-.035em) rotateX(9deg);
@@ -39,19 +47,8 @@ const words = text.split(' ');
   }
   @media (max-width: 49.99rem) and (prefers-reduced-motion: no-preference) {
     :global(.review-story[data-entered][open] > summary) .review-type {
-      animation-duration: 380ms;
-      animation-delay: calc(var(--sort) * 18ms);
-    }
-  }
-  @supports (animation-timeline: view()) {
-    @media (min-width: 50rem) and (prefers-reduced-motion: no-preference) {
-      :global(.merch-reviews:not([data-review-interacted]) .reviews-desktop[data-entered] .review-panel[data-selected="true"]) .review-type {
-        animation-timeline: --first-quote;
-        animation-duration: auto;
-        animation-fill-mode: both;
-        animation-delay: 0s;
-        animation-range: entry calc(5% + var(--sort) * 3%) entry calc(36% + var(--sort) * 3%);
-      }
+      animation-duration: .72s;
+      animation-delay: calc(var(--pair) * 90ms);
     }
   }
 </style>

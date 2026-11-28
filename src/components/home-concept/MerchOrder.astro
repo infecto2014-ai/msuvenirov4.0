@@ -6,23 +6,23 @@ import { site } from '@/data/site';
 <section class="order-guide" aria-labelledby="merch-order-title">
   <div class="order-inner">
     <div class="order-intro">
-      <h2 class="merch-section-title order-title" id="merch-order-title">
+      <h2 class="merch-section-title order-title" id="merch-order-title" data-arrive>
         <span>Как</span>
         <span>заказать</span>
       </h2>
 
       <div class="order-actions">
-        <a class="order-primary" href="#print-series">Выбрать изделие <span aria-hidden="true">↗</span></a>
-        <a class="order-secondary" href={site.phoneHref} data-order="">
+        <a data-arrive class="order-primary" href="#print-series">Выбрать изделие <span aria-hidden="true">↗</span></a>
+        <a data-arrive class="order-secondary" href={site.phoneHref} data-order="">
           <span>Отправить макет</span> <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
 
-    <div class="ticket-slot" data-print-reveal>
+    <div class="ticket-slot" data-arrive>
     <ol class="order-sheet" role="list">
       {orderSteps.map(({ title, text }, index) => (
-        <li class="order-step">
+        <li class="order-step" data-arrive>
           <span class="step-number" aria-hidden="true"><span>{index + 1}</span></span>
           <div class="step-copy">
             <h3>{title}</h3>
@@ -195,40 +195,46 @@ import { site } from '@/data/site';
 
   .ticket-slot { position: relative; }
   @media (prefers-reduced-motion: no-preference) {
-    .ticket-slot[data-entered] { overflow: clip; }
-    .ticket-slot[data-entered]::after {
-      position: absolute;
-      inset: 0;
-      content: '';
-      pointer-events: none;
-      background: linear-gradient(to top, var(--merch-ink), transparent .15rem, rgb(16 16 16 / .18) .35rem, transparent 1.2rem);
-      animation: slot-edge 1.2s var(--ease) both;
+    .order-title[data-arrive="waiting"] span, .order-step[data-arrive="waiting"] h3,
+    .order-step[data-arrive="waiting"] p { translate: 0 -.45em; opacity: .67; }
+    .order-primary[data-arrive="waiting"], .order-secondary[data-arrive="waiting"] { translate: -.5rem 0; opacity: .7; }
+    .ticket-slot[data-arrive="waiting"] .order-sheet::before { translate: 0 -.55rem; }
+    .order-step[data-arrive="waiting"]::before { scale: 0 1; }
+    .order-step[data-arrive="waiting"] .step-number span { scale: 1.25; rotate: -6deg; opacity: .38; }
+    .order-title[data-entered] span {
+      animation: feed-type .8s var(--ease-out) backwards;
     }
-    .ticket-slot[data-entered] .order-sheet { animation: paper-feed 1.2s var(--ease) both; }
-    @keyframes paper-feed {
-      from { clip-path: inset(0 0 var(--unprinted, 90%) 0); }
-      44%, 50% { clip-path: inset(0 0 46% 0); }
-      to { clip-path: inset(0); }
+    .order-title[data-entered] span + span { animation-delay: .15s; }
+    .order-primary[data-entered], .order-secondary[data-entered] {
+      animation: issue-action .8s var(--ease-out) backwards;
     }
-    @keyframes slot-edge {
-      from { transform: translateY(calc(-1 * var(--unprinted, 90%))); }
-      44%, 50% { transform: translateY(-46%); }
-      90% { opacity: 1; }
-      to { transform: none; opacity: 0; }
+    .order-secondary[data-entered] { animation-delay: .12s; }
+    .ticket-slot[data-entered] .order-sheet::before {
+      animation: feed-edge .95s var(--ease-out) backwards;
     }
-  }
-  @media (max-width: 48rem) { .ticket-slot { --unprinted: 73%; } }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .ticket-slot { view-timeline-name: --print-progress; }
-      .ticket-slot[data-entered]::after, .ticket-slot[data-entered] .order-sheet {
-        animation-timeline: --print-progress;
-        animation-duration: auto;
-        animation-range: entry 8% entry 92%;
-      }
-      @media (max-width: 48rem) {
-        .ticket-slot[data-entered]::after, .ticket-slot[data-entered] .order-sheet { animation-range: entry 12% entry 78%; }
-      }
+    .order-step { position: relative; }
+    .order-step + .order-step { border-color: transparent; }
+    .order-step + .order-step::before {
+      content: ''; position: absolute; inset: -1px 0 auto;
+      height: 1px; background: var(--line); transform-origin: left;
+    }
+    .order-step[data-entered]::before { animation: print-rule .85s var(--ease-out) backwards; }
+    .order-step[data-entered] .step-number span {
+      animation: number-strike .72s var(--ease-out) backwards;
+    }
+    .order-step[data-entered] h3 { animation: feed-type .75s var(--ease-out) .1s backwards; }
+    .order-step[data-entered] p { animation: feed-type .82s var(--ease-out) .2s backwards; }
+    @keyframes feed-type {
+      from { translate: 0 -.45em; opacity: .67; }
+      48% { translate: 0 -.13em; }
+      57% { translate: 0 -.13em; }
+    }
+    @keyframes issue-action { from { translate: -.5rem 0; opacity: .7; } }
+    @keyframes feed-edge { from { translate: 0 -.55rem; } }
+    @keyframes print-rule { from { scale: 0 1; } }
+    @keyframes number-strike {
+      from { scale: 1.25; rotate: -6deg; opacity: .38; }
+      55% { scale: .92; rotate: 2deg; }
     }
   }
 </style>

@@ -20,19 +20,20 @@ const stories = [
 }));
 ---
 
-<section class="merch-reviews" id="otzyvy" aria-labelledby="merch-reviews-title" data-merch-reviews>
+<section class="merch-reviews" id="otzyvy" aria-labelledby="merch-reviews-title" data-merch-reviews data-arrive>
   <div class="reviews-inner">
-    <header class="reviews-heading">
+    <header class="reviews-heading" data-arrive>
       <h2 class="merch-section-title" id="merch-reviews-title">Отзывы клиентов</h2>
       <a class="reviews-all" href="/otzyvy">Все отзывы <span aria-hidden="true">↗</span></a>
     </header>
 
-    <div class="reviews-desktop" data-print-reveal>
+    <div class="reviews-desktop">
       <div class="review-tabs" role="tablist" aria-label="Истории клиентов" aria-orientation="vertical">
         <span class="review-marker" data-review-marker aria-hidden="true"></span>
         {stories.map(({ review, label }, index) => (
           <button
             class="review-tab"
+            data-arrive
             type="button"
             role="tab"
             id={`review-tab-${index}`}
@@ -46,7 +47,7 @@ const stories = [
         ))}
       </div>
 
-      <span class="review-quotation" aria-hidden="true">“</span>
+      <span class="review-quotation" aria-hidden="true" data-arrive>“</span>
       {stories.map(({ review, excerpt, sourceLink, sourceLabel }, index) => (
         <div
           class="review-panel"
@@ -58,7 +59,7 @@ const stories = [
           data-selected={index === 0 ? 'true' : 'false'}
           inert={index !== 0}
         >
-          <blockquote class="review-quote"><p><ReviewType text={excerpt ?? review.text} /></p></blockquote>
+          <blockquote class="review-quote" data-arrive><p><ReviewType text={excerpt ?? review.text} /></p></blockquote>
           <div class="review-meta">
             <span>{review.name} · {review.source}</span>
             {sourceLink && (
@@ -75,7 +76,7 @@ const stories = [
 
     <div class="reviews-accordion">
       {stories.map(({ review, label, sourceLink, sourceLabel }, index) => (
-        <details class="review-story" name="review-story" open={index === 0} data-print-reveal>
+        <details class="review-story" name="review-story" open={index === 0} data-arrive>
           <summary>
             <span class="story-label"><ReviewType text={label} /></span>
             <span class="review-sign" aria-hidden="true"></span>
@@ -96,7 +97,7 @@ const stories = [
 
     <ul class="reviews-ratings" role="list" aria-label="Оценки на площадках">
       {site.ratings.map(({ href, platform, rating }) => (
-        <li>
+        <li data-arrive>
           <a href={href} target="_blank" rel="noopener noreferrer">
             {platform} <span class="rating-score">{rating.toFixed(1).replace('.', ',')} <span aria-hidden="true">↗</span></span>
             <span class="visually-hidden"> (новая вкладка)</span>
@@ -393,7 +394,6 @@ const stories = [
     }
 
     .review-quote {
-      view-timeline: --first-quote block;
       font-size: clamp(2.55rem, 5.85cqi, 6.15rem);
       font-weight: 750;
       line-height: 1.03;
@@ -409,17 +409,41 @@ const stories = [
       transition: transform 220ms var(--ease);
     }
 
-    .reviews-desktop[data-entered] .review-quotation {
-      animation: drop-quotation 600ms var(--ease-out);
+    .merch-reviews { position: relative; }
+    .merch-reviews::before {
+      position: absolute; inset: -1px 0 auto; height: clamp(16px, 3vw, 45px);
+      pointer-events: none; background: var(--merch-ink); content: '';
+      clip-path: polygon(0 0, 100% 0, 100% 32%, 0 100%);
+      transform-origin: top; scale: 1 0;
     }
+    .merch-reviews[data-arrive="waiting"]::before { scale: 1; }
+    .merch-reviews[data-entered]::before { animation: lift-black-edge 1.15s var(--ease-out); }
+    @keyframes lift-black-edge { from { scale: 1; } to { scale: 1 0; } }
+
+    .reviews-heading[data-arrive="waiting"] h2 { clip-path: inset(-8% 0 24% -8%); translate: 0 .14em; }
+    .reviews-heading[data-entered] h2 { animation: uncover-headline 1.05s var(--ease-out); }
+    @keyframes uncover-headline { from { clip-path: inset(-8% 0 24% -8%); translate: 0 .14em; } to { clip-path: inset(-12%); } }
+    .reviews-heading[data-arrive="waiting"] .reviews-all,
+    .review-tab[data-arrive="waiting"] > *, .reviews-ratings li[data-arrive="waiting"] { translate: -.45rem 0; opacity: .7; }
+    .reviews-heading[data-entered] .reviews-all,
+    .review-tab[data-entered] > *, .reviews-ratings li[data-entered] { animation: set-credit .78s var(--ease-out) backwards; }
+    .reviews-heading[data-entered] .reviews-all, .review-tab[data-entered] > span,
+    .reviews-ratings li:nth-child(2)[data-entered] { animation-delay: .12s; }
+    .reviews-ratings li:nth-child(3)[data-entered] { animation-delay: .24s; }
+    @keyframes set-credit { from { translate: -.45rem 0; opacity: .7; } }
+
+    .review-quotation[data-entered] {
+      animation: drop-quotation .94s var(--ease-out);
+    }
+    .review-quotation[data-arrive="waiting"] { transform: translateY(-.13em) rotate(-11deg) scale(1.12) skewX(-12deg); }
     @keyframes drop-quotation {
-      from { transform: translateY(-.25em) rotate(-20deg) scale(1.4) skewX(-12deg); }
+      from { transform: translateY(-.13em) rotate(-11deg) scale(1.12) skewX(-12deg); }
       64% { transform: scaleY(.82) skewX(-12deg); }
       to { transform: skewX(-12deg); }
     }
 
     .review-story[open]::details-content {
-      animation: review-story-reveal 180ms var(--ease-out);
+      animation: review-story-reveal .32s var(--ease-out);
     }
 
     @keyframes review-story-reveal { from { opacity: 0; } }

@@ -12,10 +12,17 @@ if (rail) {
     const compact = conditions.compact;
     const pieces = Array.from(rail.querySelectorAll<HTMLElement>('.piece'));
     const marks = rail.querySelectorAll('[data-print-mark] > span');
+    const intro = rail.closest('section')!.querySelector('.series-intro')!;
+    if (intro.getBoundingClientRect().top > innerHeight * .78) {
+      gsap.from(intro.children, {
+        y: 18, opacity: .55, duration: 1.05, stagger: .2, ease: 'power2.out',
+        scrollTrigger: { trigger: intro, start: 'clamp(top 78%)', once: true },
+      });
+    }
     const timeline = gsap.timeline({
       scrollTrigger: {
-        trigger: rail, start: 'clamp(top 96%)', end: 'clamp(top 27%)',
-        scrub: .22, invalidateOnRefresh: true,
+        trigger: rail, start: 'clamp(top 78%)', end: 'clamp(top 12%)',
+        scrub: true, invalidateOnRefresh: true,
       },
     });
 
@@ -38,11 +45,12 @@ if (rail) {
     gsap.to(rail.querySelectorAll('[data-print-mark]'), {
       x: (index) => (index % 3 + 1) * (compact ? 12 : 24),
       ease: 'none',
-      scrollTrigger: { scroller: rail, horizontal: true, start: 0, end: 'max', scrub: .2 },
+      scrollTrigger: { scroller: rail, horizontal: true, start: 0, end: 'max', scrub: true },
     });
-    timeline.from(marks, {
+    gsap.from(marks, {
+      scrollTrigger: { trigger: rail, start: 'clamp(top 72%)', once: true },
       scale: 2, rotation: -45, opacity: 0, stagger: .012,
       duration: .35, ease: 'power2.out',
-    }, .43);
+    });
   });
 }

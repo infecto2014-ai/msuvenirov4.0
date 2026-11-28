@@ -7,25 +7,25 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
 
 <section class="location" id="kontakty" aria-labelledby="merch-location-title">
   <div class="location-inner">
-    <h2 id="merch-location-title">Где нас найти</h2>
+    <h2 id="merch-location-title" data-arrive>Где нас найти</h2>
 
-    <div class="location-layout">
+    <div class="location-layout"><i class="location-rule top" data-arrive aria-hidden="true"></i>
       <div class="location-details">
-        <p class="location-venue" data-print-reveal>
+        <p class="location-venue" data-arrive>
           <span>{venue}</span>
           <span>{floor}</span>
         </p>
-        <address class="location-address">
+        <address data-arrive class="location-address">
           {site.address.city}, {site.address.street}<br />
           {site.hours}
         </address>
-        <a class="location-route" href={routeUrl} target="_blank" rel="noopener noreferrer">
+        <a data-arrive class="location-route" href={routeUrl} target="_blank" rel="noopener noreferrer">
           Построить маршрут <span aria-hidden="true">↗</span>
           <span class="visually-hidden"> (Яндекс Карты, новая вкладка)</span>
         </a>
       </div>
 
-      <figure class="location-map" data-print-reveal>
+      <figure class="location-map" data-arrive>
         <a href={site.yandexMapsOrg} target="_blank" rel="noopener noreferrer">
           <img src="/img/merch/equator-map.svg" width="880" height="560" alt="" loading="lazy" decoding="async" />
           <svg class="map-trace" viewBox="0 0 880 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -41,13 +41,14 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
         </figcaption>
       </figure>
+      <i class="location-rule bottom" data-arrive aria-hidden="true"></i>
     </div>
 
     <ul class="location-contacts" role="list" aria-label="Связь с мастерской">
-      <li><a href={site.phoneHref}>{site.phone}</a></li>
-      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-      <li><a href={site.social.telegram} target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a></li>
-      <li><a href={site.social.max} target="_blank" rel="noopener noreferrer">MAX <span aria-hidden="true">↗</span></a></li>
+      <li data-arrive><a href={site.phoneHref}>{site.phone}</a></li>
+      <li data-arrive><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li data-arrive><a href={site.social.telegram} target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a></li>
+      <li data-arrive><a href={site.social.max} target="_blank" rel="noopener noreferrer">MAX <span aria-hidden="true">↗</span></a></li>
     </ul>
   </div>
 </section>
@@ -236,30 +237,6 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .location-venue[data-entered] span:last-child::after {
-      transform-origin: left;
-      animation: venue-underline .34s var(--ease-out);
-    }
-
-    @keyframes venue-underline {
-      from { transform: scaleX(.2); }
-    }
-  }
-
-  @media (min-width: 49rem) and (prefers-reduced-motion: no-preference) {
-    .location-map[data-entered] .map-label {
-      animation: map-label-reveal .28s var(--ease-out);
-    }
-
-    @keyframes map-label-reveal {
-      from {
-        opacity: .65;
-        transform: translateX(5px);
-      }
-    }
-  }
-
   @media (min-width: 49rem) {
     .location-layout {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -275,24 +252,37 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
   }
 
   .map-trace { display: none; pointer-events: none; }
+  .location-layout { position: relative; border-color: transparent; }
+  .location-rule { position: absolute; inset-inline: 0; height: 1px; background: var(--line); transform-origin: left; }
+  .location-rule.top { top: -1px; }
+  .location-rule.bottom { bottom: -1px; }
   @media (prefers-reduced-motion: no-preference) {
-    .location-map[data-entered] .map-trace { display: block; position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--merch-lime); stroke-width: 7; }
-    .map-trace path { stroke-linecap: round; stroke-dasharray: 1; animation: draw-route 2s both; filter: drop-shadow(0 1px 2px #101010); }
-    .map-trace circle { transform-box: fill-box; transform-origin: center; animation: mark-stop 2s both; }
-    @keyframes draw-route { 0% { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } 65%,85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-    @keyframes mark-stop { 0%,65% { scale: .2; opacity: 0; } 80% { opacity: 1; } to { scale: 2; opacity: 0; } }
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .location-map { view-timeline-name: --print-progress; }
-      .location-map[data-entered] .map-trace path, .location-map[data-entered] .map-trace circle {
-        animation-timeline: --print-progress;
-        animation-duration: auto;
-        animation-range: entry 8% entry 92%;
-      }
-      @media (max-width: 48rem) {
-        .location-map[data-entered] .map-trace path, .location-map[data-entered] .map-trace circle { animation-range: entry 12% entry 78%; }
-      }
+    .location h2[data-entered], .location-venue[data-entered] span,
+    .location-address[data-entered], .location-route[data-entered],
+    .location-contacts li[data-entered], .location-map[data-entered] .map-label {
+      animation: map-legend .88s var(--ease-out) backwards;
     }
+    .location-venue[data-entered] span + span { animation-delay: .16s; }
+    .location-map[data-entered] .map-label { animation-delay: .55s; }
+    .location-contacts li:nth-child(even)[data-entered] { animation-delay: .12s; }
+    .location h2[data-arrive="waiting"], .location-venue[data-arrive="waiting"] span,
+    .location-address[data-arrive="waiting"], .location-route[data-arrive="waiting"],
+    .location-contacts li[data-arrive="waiting"], .location-map[data-arrive="waiting"] .map-label {
+      opacity: .67; translate: 0 .65rem;
+    }
+    .location-rule[data-entered], .location-venue[data-entered] span:last-child::after {
+      transform-origin: left; animation: map-rule .95s var(--ease-out) backwards;
+    }
+    .location-rule[data-arrive="waiting"], .location-venue[data-arrive="waiting"] span:last-child::after { scale: .08 1; transform-origin: left; }
+    .location-map[data-arrive="waiting"] img { opacity: .6; }
+    .location-map[data-entered] img { animation: develop-map 1s ease backwards; }
+    .location-map[data-entered] .map-trace { display: block; position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--merch-lime); stroke-width: 7; }
+    .map-trace path { stroke-linecap: round; stroke-dasharray: 1; animation: draw-route 2.3s both; filter: drop-shadow(0 1px 2px #101010); }
+    .map-trace circle { transform-box: fill-box; transform-origin: center; animation: mark-stop 2.3s both; }
+    @keyframes map-legend { from { opacity: .67; translate: 0 .65rem; } }
+    @keyframes map-rule { from { scale: .08 1; } }
+    @keyframes develop-map { from { opacity: .6; } }
+    @keyframes draw-route { 0% { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } 66%,85% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes mark-stop { 0%,62% { scale: .2; opacity: 0; } 78% { opacity: 1; } to { scale: 2; opacity: 0; } }
   }
 </style>

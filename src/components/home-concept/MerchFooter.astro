@@ -14,11 +14,11 @@ const socials = [
   <div class="footer-inner">
     <div class="footer-main">
       <div class="footer-brand">
-        <a class="footer-logo" href="/" aria-label={`${site.name} — на главную`}>
+        <a class="footer-logo" href="/" aria-label={`${site.name} — на главную`} data-arrive>
           <Logo inverse size={46} />
         </a>
-        <p>Печатаем на одежде и сувенирах в Калининграде с {site.founded} года.</p>
-        <ul class="footer-social" role="list" aria-label="Соцсети и мессенджеры мастерской">
+        <p data-arrive>Печатаем на одежде и сувенирах в Калининграде с {site.founded} года.</p>
+        <ul class="footer-social" role="list" aria-label="Соцсети и мессенджеры мастерской" data-arrive>
           {socials.map(({ label, href }) => (
             <li><a href={href} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a></li>
           ))}
@@ -27,7 +27,7 @@ const socials = [
 
       <div class="footer-contacts">
         <h2>Контакты</h2>
-        <a class="footer-phone" href={site.phoneHref}>{site.phone}</a>
+        <a class="footer-phone" href={site.phoneHref} data-arrive>{site.phone}</a>
         <ul role="list">
           <li>
             <a href={site.yandexMapsOrg} target="_blank" rel="noopener noreferrer">
@@ -50,23 +50,26 @@ const socials = [
       </nav>
     </div>
 
-    <p class="footer-name" data-print-reveal>
+    <p class="footer-name">
       <span class="visually-hidden">{site.name}</span>
       {site.name.split(' ').map(word => (
-        <span class="footer-name-line" aria-hidden="true">
+        <span class="footer-name-line" aria-hidden="true" data-arrive>
           <span class="footer-plate" data-word={word}><span class="footer-ink">{word}</span></span>
         </span>
       ))}
     </p>
   </div>
+  <span class="footer-end" aria-hidden="true" data-page-end></span>
 </footer>
 
 <style>
   .merch-footer {
+    position: relative;
     border-top: 1px solid rgb(255 255 255 / .2);
     background: var(--merch-ink);
     color: var(--merch-paper);
   }
+  .footer-end { position: absolute; bottom: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
 
   .footer-inner {
     max-width: 105rem;
@@ -242,7 +245,7 @@ const socials = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .footer-name[data-entered] .footer-plate {
+    .footer-name-line[data-arrive="done"] .footer-plate {
       transform: translateY(var(--slit, 0em));
       transition: transform 320ms var(--ease-out);
     }
@@ -257,11 +260,13 @@ const socials = [
       --wet: polygon(0% -20%, 116% -20%, 116% 120%, -16% 120%);
       --register: .16em;
     }
-    .footer-name[data-entered] .footer-plate::before {
-      animation: plate-register 1.05s var(--ease-drawer) both;
+    .footer-name-line[data-arrive="waiting"] .footer-plate::before { opacity: .95; transform: translateX(var(--register)); }
+    .footer-name-line[data-arrive="waiting"] .footer-ink { clip-path: var(--dry); }
+    .footer-name-line[data-entered] .footer-plate::before {
+      animation: plate-register 1.45s var(--ease-drawer) both;
     }
-    .footer-name[data-entered] .footer-ink {
-      animation: fill-plate 1.05s var(--ease-drawer) both;
+    .footer-name-line[data-entered] .footer-ink {
+      animation: fill-plate 1.45s var(--ease-drawer) both;
     }
     @keyframes fill-plate {
       0%, 12% { clip-path: var(--dry); }
@@ -272,15 +277,14 @@ const socials = [
       64% { opacity: 1; transform: none; }
       100% { opacity: 0; transform: none; }
     }
-    @supports (animation-timeline: view()) {
-      .footer-name { view-timeline: --footer-type block; }
-      .footer-name[data-entered] .footer-plate::before,
-      .footer-name[data-entered] .footer-ink {
-        animation-timeline: --footer-type;
-        animation-range: entry 35% entry 100%;
-        animation-timing-function: linear;
-      }
-    }
+    .footer-logo[data-arrive="waiting"], .footer-brand p[data-arrive="waiting"],
+    .footer-phone[data-arrive="waiting"], .footer-social[data-arrive="waiting"] li { translate: var(--from,-.8rem) 0; opacity: .68; }
+    .footer-phone { --from: .4rem; }
+    .footer-logo[data-entered], .footer-brand p[data-entered],
+    .footer-phone[data-entered], .footer-social[data-entered] li { animation: align-footer .85s var(--ease-out) backwards; }
+    .footer-social[data-entered] li:nth-child(2) { animation-delay: .1s; }
+    .footer-social[data-entered] li:nth-child(3) { animation-delay: .2s; }
+    @keyframes align-footer { from { translate: var(--from,-.8rem) 0; opacity: .68; } }
   }
 
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {

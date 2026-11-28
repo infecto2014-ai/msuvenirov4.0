@@ -7,11 +7,11 @@ import { whyItems } from '@/data/merch-order';
 <section class="why" aria-labelledby="merch-why-title">
   <div class="why-inner">
     <div class="why-intro">
-      <h2 class="merch-section-title why-title" id="merch-why-title">
+      <h2 class="merch-section-title why-title" id="merch-why-title" data-arrive>
         <span>Почему</span>
         <span>выбирают нас</span>
       </h2>
-      <figure class="why-figure" data-print-reveal>
+      <figure class="why-figure" data-arrive>
         <div class="press-bed">
         <Image
           src={heatPress}
@@ -24,13 +24,13 @@ import { whyItems } from '@/data/merch-order';
           decoding="async"
         />
         </div>
-        <figcaption>Иллюстрация процесса печати</figcaption>
+        <figcaption data-arrive>Иллюстрация процесса печати</figcaption>
       </figure>
     </div>
 
     <ul class="why-list" role="list">
       {whyItems.map(({ title, text }) => (
-        <li class="why-item">
+        <li class="why-item" data-arrive>
           <h3>{title}</h3>
           <p>{text}</p>
         </li>
@@ -149,26 +149,42 @@ import { whyItems } from '@/data/merch-order';
 
   .press-bed { position: relative; overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
-    .why-figure[data-entered] img { animation: ink-transfer 1.15s cubic-bezier(.28,.03,.2,1) both; }
+    .why-title[data-arrive="waiting"] span, .why-item[data-arrive="waiting"] h3 { translate: -.16em 0; opacity: .67; }
+    .why-title[data-arrive="waiting"]::after, .why-item[data-arrive="waiting"]::before { scale: 0 1; }
+    .why-item[data-arrive="waiting"] p, figcaption[data-arrive="waiting"] { opacity: .69; translate: 0 .5rem; }
+    .why-figure[data-arrive="waiting"] .press-bed::before,
+    .why-figure[data-entered] .press-bed::before {
+      content: ''; position: absolute; z-index: 1; inset: 0;
+      background: rgb(16 16 16 / .32); pointer-events: none;
+    }
+    .why-title[data-entered] span,
+    .why-item[data-entered] h3 {
+      animation: register-type .85s var(--ease-out) backwards;
+    }
+    .why-title[data-entered] span + span { animation-delay: .14s; }
+    .why-title[data-entered]::after {
+      transform-origin: left;
+      animation: pull-rule .9s var(--ease-out) .27s backwards;
+    }
+    .why-item + .why-item { border-color: transparent; position: relative; }
+    .why-item + .why-item::before {
+      content: ''; position: absolute; inset: -1px 0 auto;
+      height: 1px; background: var(--line); transform-origin: left;
+    }
+    .why-item[data-entered]::before { animation: pull-rule .9s var(--ease-out) backwards; }
+    .why-item[data-entered] p, figcaption[data-entered] {
+      animation: develop-copy .85s ease .12s backwards;
+    }
+    .why-figure[data-entered] .press-bed::before { animation: ink-transfer 1.55s cubic-bezier(.32,.1,.17,1) both; }
     .why-figure[data-entered] .press-bed::after {
-      content: ''; position: absolute; inset: 0 auto 0 0; width: 3.5%;
-      background: linear-gradient(90deg, #101010, var(--merch-lime) 65%, #101010 69%);
-      animation: platen-pass 1.15s cubic-bezier(.28,.03,.2,1) both;
+      content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: linear-gradient(90deg, transparent 96.8%, #101010 97%, var(--merch-lime) 99%, #101010);
+      animation: platen-pass 1.55s cubic-bezier(.32,.1,.17,1) both;
     }
-    @keyframes platen-pass { from { transform: translateX(-105%); } to { transform: translateX(2900%); } }
-    @keyframes ink-transfer { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .why-figure { view-timeline-name: --print-progress; }
-      .why-figure[data-entered] img, .why-figure[data-entered] .press-bed::after {
-        animation-timeline: --print-progress;
-        animation-duration: auto;
-        animation-range: entry 8% entry 92%;
-      }
-      @media (max-width: 48rem) {
-        .why-figure[data-entered] img, .why-figure[data-entered] .press-bed::after { animation-range: entry 12% entry 78%; }
-      }
-    }
+    @keyframes register-type { from { translate: -.16em 0; opacity: .67; } }
+    @keyframes pull-rule { from { scale: 0 1; } }
+    @keyframes develop-copy { from { opacity: .69; translate: 0 .5rem; } }
+    @keyframes platen-pass { from { transform: translateX(-100%); } 96% { opacity: 1; } to { transform: none; opacity: 0; } }
+    @keyframes ink-transfer { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
   }
 </style>

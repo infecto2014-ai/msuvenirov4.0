@@ -98,6 +98,8 @@ const works = layout.map((item) => {
   }
 
   .works-header h2::after {
+    transform: scaleX(var(--underline-scale, 1));
+    transform-origin: left;
     display: block;
     width: clamp(2.5rem, 9cqi, 7.5rem);
     height: 3px;
