@@ -32,9 +32,13 @@ const svg = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" 
     width: auto;
   }
   .logo[data-logo-motion] {
+    --logo-swing-angle: 8deg;
     --logo-turn-angle: 14deg;
-    --logo-drop-scale: 1.075;
+    --logo-drop-scale: 1.25;
     color: var(--merch-ink, #101010);
+  }
+  [data-logo-motion] :global(svg) {
+    overflow: visible;
   }
   [data-logo-motion] :global([data-logo-shirt]) {
     transform-box: view-box;
@@ -52,7 +56,7 @@ const svg = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" 
     vector-effect: non-scaling-stroke;
   }
   @media (max-width: 560px) {
-    .logo[data-logo-motion] { --logo-drop-scale: 1.12; }
+    .logo[data-logo-motion] { --logo-drop-scale: 1.32; }
   }
 </style>
 

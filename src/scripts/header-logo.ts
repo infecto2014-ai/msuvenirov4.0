@@ -2,9 +2,8 @@
 const turnDelay = 200;
 const turnOut = 475;
 const turnBack = 450;
-const firstDropPause = 3500;
 const dropDuration = 700;
-const dropPause = 8300;
+const dropPause = 3000;
 
 function animateHeaderLogo(logo: HTMLElement) {
   const shirt = logo.querySelector<SVGGElement>('[data-logo-shirt]');
@@ -45,18 +44,18 @@ function animateHeaderLogo(logo: HTMLElement) {
     if (introPending) {
       introPending = false;
       animations.push(shirt!.animate([
-        { transform: 'perspective(1200px) rotateY(0deg)', easing: ease },
-        { transform: 'perspective(1200px) rotateY(var(--logo-turn-angle))', offset: turnOut / turnDuration, easing: ease },
-        { transform: 'perspective(1200px) rotateY(0deg)' },
+        { transform: 'rotate(0deg) perspective(1200px) rotateY(0deg)', easing: ease },
+        { transform: 'rotate(var(--logo-swing-angle)) perspective(1200px) rotateY(var(--logo-turn-angle))', offset: turnOut / turnDuration, easing: ease },
+        { transform: 'rotate(0deg) perspective(1200px) rotateY(0deg)' },
       ], { delay: turnDelay, duration: turnDuration }));
     }
     animations.push(drop!.animate([
       { transform: 'scale(1)', easing: 'ease-in-out' },
-      { transform: 'scale(.975, var(--logo-drop-scale))', offset: 350 / cycle, easing: 'ease-in-out' },
-      { transform: 'scale(1.07, .96)', offset: 515 / cycle, easing: 'ease-in-out' },
+      { transform: 'scale(.91, var(--logo-drop-scale))', offset: 350 / cycle, easing: 'ease-in-out' },
+      { transform: 'scale(1.18, .90)', offset: 515 / cycle, easing: 'ease-in-out' },
       { transform: 'scale(1)', offset: dropDuration / cycle },
       { transform: 'scale(1)' },
-    ], { delay: introTime + firstDropPause, duration: cycle, iterations: Infinity }));
+    ], { delay: introTime, duration: cycle, iterations: Infinity }));
   }
 
   new IntersectionObserver(([entry]) => {
