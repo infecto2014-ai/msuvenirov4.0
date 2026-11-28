@@ -1,8 +1,12 @@
 .tc {
-  --tc-panel: #ebebeb;
+  --tc-panel: #ededed;
   --tc-line: #cdcdcd;
   --tc-muted: #555;
-  --tc-radius: .65rem;
+  --tc-radius: var(--radius-sm);
+  --tc-palette-trigger: 44px;
+  --tc-editor-zones: 8.3rem;
+  --tc-editor-format: 5.2rem;
+  --tc-editor-gap: .55rem;
 }
 
 .tc-title {
@@ -10,7 +14,6 @@
   margin-bottom: clamp(1.35rem, 3.5vw, 3rem);
   font: 700 clamp(2.05rem, 6.7vw, 6.7rem)/.99 'Merch Oswald', var(--font);
   letter-spacing: -.047em;
-  text-transform: uppercase;
   transform: skewX(-13deg);
   transform-origin: left bottom;
   text-wrap: wrap;
@@ -21,7 +24,7 @@
   grid-template-areas: 'model' 'preview' 'settings' 'result';
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 1.35rem;
+  gap: var(--s-5);
 }
 
 .tc-model { grid-area: model; }
@@ -39,15 +42,22 @@
 .tc legend {
   margin-block-end: .65rem;
   padding: 0;
-  font-size: clamp(1.15rem, 1.55vw, 1.38rem);
-  font-weight: 760;
-  letter-spacing: -.035em;
+  font-size: var(--fs-h3);
+  font-weight: 750;
+  line-height: 1.16;
+  letter-spacing: -.03em;
 }
 
 .tc-settings {
   display: grid;
-  gap: 1.05rem;
+  gap: var(--s-4);
 }
+
+.tc-garment {
+  min-block-size: calc(44px + var(--tc-palette-trigger) + .65rem + 1.16 * var(--fs-h3));
+}
+
+.tc-own { padding-block: var(--s-2); }
 
 .tc-prints {
   display: grid;
@@ -64,9 +74,10 @@
 }
 
 .tc-prints-head h3 {
-  font-size: clamp(1.15rem, 1.55vw, 1.38rem);
-  font-weight: 760;
-  letter-spacing: -.035em;
+  font-size: var(--fs-h3);
+  font-weight: 750;
+  line-height: 1.16;
+  letter-spacing: -.03em;
 }
 
 .tc-print-count {
@@ -84,7 +95,7 @@
 
 .tc-print-tabs {
   display: flex;
-  min-height: 3.6rem;
+  block-size: 3.85rem;
   gap: .3rem;
   padding: .2rem .2rem .3rem;
   overflow-x: auto;
@@ -126,9 +137,9 @@
 
 .tc-editor {
   display: grid;
-  grid-template-rows: minmax(44px, auto) minmax(8.25rem, auto) minmax(5.15rem, auto);
+  grid-template-rows: minmax(44px, auto) minmax(var(--tc-editor-zones), auto) minmax(var(--tc-editor-format), auto);
   min-width: 0;
-  gap: .55rem;
+  gap: var(--tc-editor-gap);
 }
 
 .tc-editor-head h4 { font-size: .95rem; }
@@ -145,7 +156,7 @@
   align-content: center;
   grid-template-rows: 1fr;
   align-items: center;
-  min-height: calc(44px + 14.5rem);
+  min-height: calc(44px + var(--tc-editor-zones) + var(--tc-editor-format) + 2 * var(--tc-editor-gap));
   color: var(--tc-muted);
   font-size: .9rem;
 }
@@ -201,7 +212,7 @@
   min-width: 0;
   min-height: 44px;
   border: 1px solid var(--tc-line);
-  border-radius: .42rem;
+  border-radius: var(--radius-sm);
   color: var(--merch-ink);
   background: #fff;
 }
@@ -209,12 +220,16 @@
 :where(.tc) button:where(:not(.tc-palette *)) {
   padding: .45rem .5rem;
   font-size: .875rem;
-  font-weight: 670;
+  font-weight: 650;
   line-height: 1.15;
-  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease,
+    color var(--t-fast) ease, scale 120ms var(--ease-out);
 }
 
-.tc button:where(:not(.tc-palette *)):hover:not(:disabled) { border-color: var(--merch-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .tc button:where(:not(.tc-palette *)):hover:not(:disabled) { border-color: var(--merch-ink); }
+}
+.tc button:where(:not(.tc-palette *)):active:not(:disabled) { scale: .975; }
 .tc button:where(:not(.tc-palette *)):disabled { opacity: .62; cursor: default; }
 
 .tc button:focus-visible,
@@ -284,8 +299,8 @@
 }
 
 .tc-zone-label {
-  font-size: .76rem;
-  line-height: 1.12;
+  font-size: .8rem;
+  line-height: 1.14;
 }
 
 .tc-zone-label small {
@@ -317,12 +332,21 @@
   font-size: .875rem;
 }
 
-@keyframes tc-reveal {
-  from { opacity: .72; }
+.tc-editor,
+.tc-total strong,
+.tc-preview-total strong,
+.tc-format-note,
+.tc-formats,
+.tc-own,
+.tc-palette {
+  transition: opacity var(--t-fast) var(--ease-out);
 }
 
-.tc-editor .tc-zones,
-.tc-total strong { animation: tc-reveal .17s ease-out; }
+@starting-style {
+  .tc-editor, .tc-total strong, .tc-preview-total strong, .tc-format-note, .tc-formats, .tc-own, .tc-palette { opacity: .55; }
+}
+
+#tc-qty-hint { min-block-size: 2lh; }
 .tc-qty-field,
 .tc-actions {
   display: grid;
@@ -363,7 +387,7 @@
 
 .tc-result h3 {
   font-size: clamp(1.4rem, 2vw, 2rem);
-  font-weight: 760;
+  font-weight: 750;
   line-height: 1.1;
   letter-spacing: -.035em;
 }
@@ -372,6 +396,16 @@
   color: #d9d9d9;
   font-size: .9rem;
 }
+
+.tc-quote,
+.tc-quote-values {
+  display: grid;
+  gap: .9rem;
+}
+
+.tc-quote > * { grid-area: 1 / 1; }
+.tc-quote-values[aria-hidden='true'] { visibility: hidden; }
+.tc-result-empty { align-self: center; }
 
 .tc-result dl {
   display: grid;
@@ -467,11 +501,12 @@
 .tc-estimate > button { margin-block-end: .85rem; }
 
 @media (max-width: 42.999rem) {
+  .tc { --tc-palette-trigger: 56px; }
   .tc-grid { display: block; }
-  .tc-grid > * + * { margin-block-start: 1.35rem; }
+  .tc-grid > * + * { margin-block-start: var(--s-5); }
 
   .tc-preview {
-    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
     align-items: center;
     gap: .7rem;
     padding: .55rem;
@@ -484,6 +519,8 @@
     text-align: start;
   }
 
+  .tc-preview-caption { display: block; min-block-size: 3lh; }
+
   .tc-preview-total {
     display: grid;
     gap: .1rem;
@@ -492,7 +529,7 @@
     margin-block-start: .4rem;
     padding: .38rem .5rem;
     border: 1px solid var(--tc-line);
-    border-radius: .42rem;
+    border-radius: var(--radius-sm);
     color: var(--merch-ink);
     background: #fff;
     font-size: .79rem;
@@ -527,6 +564,11 @@
   }
 
   .tc-preview .tc-stage { width: 100%; }
+  .tc-preview-caption { display: block; min-block-size: 2lh; }
+}
+
+@media (min-width: 43rem) and (max-width: 56rem) {
+  .tc { --tc-editor-zones: 9.2rem; }
 }
 
 @media (min-width: 75rem) {
@@ -545,6 +587,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   :where(.tc) button:where(:not(.tc-palette *)) { transition: none; }
-  .tc-editor .tc-zones,
-  .tc-total strong { animation: none; }
+  .tc-editor, .tc-total strong, .tc-preview-total strong, .tc-format-note, .tc-formats, .tc-own, .tc-palette { transition: none; }
+  .tc button:where(:not(.tc-palette *)):active:not(:disabled) { scale: none; }
 }

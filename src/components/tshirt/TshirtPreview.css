@@ -1,17 +1,31 @@
-.tc-stage { width: 100%; aspect-ratio: 1; perspective: 1100px; }
+.tc-stage { width: 100%; aspect-ratio: 1; }
 .tc-turn, .tc-face { width: 100%; height: 100%; }
-.tc-turn { position: relative; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.25,.8,.25,1); }
-.tc-turn[data-show="back"], .tc-face[data-side="back"] { transform: rotateY(180deg); }
-.tc-face { position: absolute; inset: 0; backface-visibility: hidden; }
-.tc-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.tc-frame { box-sizing: border-box; position: absolute; top: 27%; left: 50%; transform: translateX(-50%) translateZ(1px); border: 1px dashed #171916; box-shadow: 0 0 0 1px #d2ff38; border-radius: 2px; background: rgb(201 255 0 / 18%); display: grid; place-items: center; transition: width .28s ease, aspect-ratio .28s ease; }
+.tc-turn { position: relative; }
+.tc-face {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  translate: -.3rem 0;
+  transition: opacity var(--t-fast) var(--ease-out), translate var(--t) var(--ease-out);
+}
+.tc-face[data-side="back"] { translate: .3rem 0; }
+.tc-turn[data-show="front"] .tc-face[data-side="front"],
+.tc-turn[data-show="back"] .tc-face[data-side="back"] { opacity: 1; translate: 0; }
+.tc-face img { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity var(--t-fast) var(--ease-out); }
+.tc-frame { box-sizing: border-box; position: absolute; top: 27%; left: 50%; transform: translateX(-50%) translateZ(1px); border: 1px dashed #171916; box-shadow: 0 0 0 1px var(--merch-lime); border-radius: 2px; background: color-mix(in srgb, var(--merch-lime) 18%, transparent); display: grid; place-items: center; transition: scale var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out); }
 .tc-frame[data-place="back"] { top: 25%; }
 .tc-frame:is([data-place="left"], [data-place="right"]) { top: 35.5%; transform: translate(-50%, -50%) translateZ(1px) rotate(var(--tc-sleeve-angle)); }
 /* The front photo mirrors left and right from the wearer's perspective. */
 .tc-frame[data-place="left"] { left: 84.5%; --tc-sleeve-angle: -33deg; }
 .tc-frame[data-place="right"] { left: 15%; --tc-sleeve-angle: 33deg; }
-.tc-frame b { background: #d2ff38; color: #111; font: 700 clamp(.64rem, 1vw, .88rem)/1 sans-serif; padding: .18em .23em; }
+.tc-frame b { background: var(--merch-lime); color: var(--merch-ink); font: 700 clamp(.64rem, 1vw, .88rem)/1 var(--font); padding: .18em .23em; }
 .tc-frame:is([data-place="left"], [data-place="right"]) b { transform: rotate(calc(-1 * var(--tc-sleeve-angle))); }
+@starting-style {
+  .tc-face img { opacity: .62; }
+  .tc-frame { opacity: .35; scale: .94; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tc-turn, .tc-frame { transition: none; }
+  .tc-face, .tc-face[data-side="back"] { translate: none; }
+  .tc-face, .tc-face img, .tc-frame { transition: none; }
 }

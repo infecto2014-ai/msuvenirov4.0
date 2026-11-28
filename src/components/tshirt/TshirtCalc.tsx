@@ -58,6 +58,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
   const format = dtfPrint[print?.format ?? 'a6'];
   const [width, height] = format.size.split(' ')[0].split('×').map(Number);
   const previewSide = print?.place === 'back' ? 'back' : 'front';
+  const fabric = tinted ? color.id : 'white';
   const frames = !print ? [] : print.place === 'both' ? ['left', 'right'] : [print.place];
 
   function update(next: TshirtConfig, announceMinimum = false) {
@@ -155,24 +156,26 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
         <div class="tc-stage" aria-hidden="true">
           <div class="tc-turn" data-show={previewSide}>
             {(['front', 'back'] as const).map(side => <div key={side} class="tc-face" data-side={side}>
-              <img {...photoProps(side === 'front' ? front : back)} style={{ filter: tinted ? 'url(#tc-fabric)' : undefined }} sizes="(max-width: 767px) 70vw, 32vw" alt="" decoding="async" loading="lazy" />
-              {side === previewSide && frames.map(place => <span key={place} class="tc-frame" data-place={place}
+              <img key={fabric} {...photoProps(side === 'front' ? front : back)} style={{ filter: tinted ? 'url(#tc-fabric)' : undefined }} sizes="(max-width: 767px) 70vw, 32vw" alt="" decoding="async" loading="lazy" />
+              {side === previewSide && frames.map(place => <span key={`${place}-${format.label}`} class="tc-frame" data-place={place}
                 style={{ width: `${width / 52 * 57}%`, aspectRatio: `${width}/${height}` }}><b>{format.label}</b></span>)}
             </div>)}
           </div>
         </div>
         <figcaption>
-          {print ? `Принт ${active + 1} · ${places[print.place]} · ${format.label}, ${format.size}` : 'Футболка без нанесений'}
+          <span class="tc-preview-caption">{print ? `Принт ${active + 1} · ${places[print.place]} · ${format.label}, ${format.size}` : 'Футболка без нанесений'}</span>
           <a class="tc-preview-total" href="#tc-result">
             <span>К расчёту за {item.qty} шт. <span aria-hidden="true">↘</span></span>
-            <strong>{!print ? '—' : item.note ? 'По запросу' : rub(item.total)}</strong>
+            <strong key={print ? item.note ?? item.total : 'empty'}>{!print ? '—' : item.note ? 'По запросу' : rub(item.total)}</strong>
           </a>
         </figcaption>
       </figure>
       <div class="tc-settings">
-        {config.model === 'own' ? <p class="tc-hint">Считаем только нанесение. Принесите чистую футболку из хлопка, синтетики или смесовой ткани. Место под принт должно быть без толстых швов и карманов.</p> :
-        <TshirtColors color={config.color} qty={item.qty} qtyRaised={qtyRaised}
-          onSelect={color => update({ ...config, color }, true)} />}
+        <div class="tc-garment">
+          {config.model === 'own' ?
+            <p class="tc-hint tc-own">Считаем только нанесение. Принесите чистую футболку из хлопка, синтетики или смесовой ткани. Место под принт должно быть без толстых швов и карманов.</p> :
+            <TshirtColors color={config.color} qty={item.qty} onSelect={color => update({ ...config, color }, true)} />}
+        </div>
         <section class="tc-prints" aria-labelledby="tc-prints-title">
           <div class="tc-prints-head"><h3 id="tc-prints-title">Принты ({config.prints.length})</h3>
             <span class="tc-print-count">{applications} из {MAX_PRINTS} нанесений</span></div>
@@ -201,7 +204,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
               }}>+</button>
           </div>
           {config.prints.map((_, i) => active !== i && <div key={i} id={`tc-editor-${i}`} role="tabpanel" aria-labelledby={`tc-tab-${i}`} hidden />)}
-          {print ? <div key={active} class="tc-editor" role="tabpanel" id={`tc-editor-${active}`} aria-labelledby={`tc-tab-${active}`}>
+          {print ? <div key={`${active}-${config.prints.length}`} class="tc-editor" role="tabpanel" id={`tc-editor-${active}`} aria-labelledby={`tc-tab-${active}`}>
             <div class="tc-editor-head"><h4>Принт {active + 1}</h4>
               <button type="button" class="tc-remove" aria-label={`Удалить принт ${active + 1}`} onClick={() => {
                 const prints = config.prints.filter((_, index) => index !== active);
@@ -248,20 +251,26 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
               }} />
             <button type="button" aria-label="Увеличить тираж" disabled={item.qty === Number.MAX_SAFE_INTEGER} onClick={() => update({ ...config, qty: item.qty + 1 })}>+</button>
           </div>
-          <p class="tc-hint" id="tc-qty-hint">Можно ввести своё количество</p>
+          <p class="tc-hint" id="tc-qty-hint" aria-live="polite">
+            {qtyRaised ? `Тираж увеличен до ${min} шт. для цветной футболки.` : 'Можно ввести своё количество'}
+          </p>
         </fieldset>
       </div>
       <aside class="tc-result" id="tc-result" aria-label="Расчёт стоимости" tabIndex={-1}>
         <h3>Ваш расчёт</h3>
         <p>{item.title}{config.model !== 'own' && ` · ${color.label.toLowerCase()} цвет`}</p>
-        {print ? <><dl>
-          <div><dt>Изделие</dt><dd>{config.model === 'own' ? 'Своё' : item.note ? 'По запросу' : rub(blank)}</dd></div>
-          <div><dt>{applications === 1 ? 'Нанесение' : `Нанесения × ${applications}`}</dt><dd>{item.note ? 'По запросу' : rub(printsCost)}</dd></div>
-          <div><dt>Цена за штуку</dt><dd>{item.note ? 'По запросу' : rub(item.unitPrice)}</dd></div>
-        </dl>
-        <div class="tc-total" aria-live="polite"><span>Итого за {item.qty} шт.</span><strong key={`${item.total}-${item.qty}`} class={item.note ? 'tc-individual' : undefined}>{item.note ? 'Индивидуально' : rub(item.total)}</strong></div>
-        {item.note && <p>Для тиража больше 50 шт. мастерская подготовит индивидуальный расчёт.</p>}
-        </> : <p class="tc-result-empty">Добавьте принт для расчёта стоимости.</p>}
+        <div class="tc-quote">
+          <div class="tc-quote-values" aria-hidden={!print}>
+            <dl>
+              <div><dt>Изделие</dt><dd>{config.model === 'own' ? 'Своё' : item.note ? 'По запросу' : rub(blank)}</dd></div>
+              <div><dt>{applications <= 1 ? 'Нанесение' : `Нанесения × ${applications}`}</dt><dd>{item.note ? 'По запросу' : rub(printsCost)}</dd></div>
+              <div><dt>Цена за штуку</dt><dd>{item.note ? 'По запросу' : rub(item.unitPrice)}</dd></div>
+            </dl>
+            <div class="tc-total" aria-live={print ? 'polite' : 'off'}><span>Итого за {item.qty} шт.</span><strong key={item.note ?? item.total} class={item.note ? 'tc-individual' : undefined}>{item.note ? 'Индивидуально' : rub(item.total)}</strong></div>
+            {item.note && <p>Для тиража больше 50 шт. мастерская подготовит индивидуальный расчёт.</p>}
+          </div>
+          {!print && <p class="tc-result-empty">Добавьте принт для расчёта стоимости.</p>}
+        </div>
         <div class="tc-actions">
           <button type="button" class="tc-order" disabled={!print} onClick={() => save(true)}>Оформить заявку <span aria-hidden="true">↗</span></button>
           <button type="button" class="tc-save" disabled={!print || !!savedId} onClick={() => save(false)}>{savedId ? 'Добавлено в смету' : 'Добавить в смету'}</button>

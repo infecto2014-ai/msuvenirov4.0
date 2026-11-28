@@ -13,10 +13,9 @@ function ColorDot({ swatch }: { swatch?: string }) {
   return <span class="tshirt-colors-dot" style={{ backgroundColor: swatch }} aria-hidden="true" />;
 }
 
-export default function TshirtColors({ color, qty, qtyRaised, onSelect }: {
+export default function TshirtColors({ color, qty, onSelect }: {
   color: Color;
   qty: number;
-  qtyRaised: boolean;
   onSelect: (color: Color) => void;
 }) {
   const panelId = useId();
@@ -63,6 +62,7 @@ export default function TshirtColors({ color, qty, qtyRaised, onSelect }: {
     popup.style.maxHeight = `${room}px`;
     popup.style.left = `${left}px`;
     popup.style.top = `${opensUp ? anchor.top - gap - popup.offsetHeight : anchor.bottom + gap}px`;
+    popup.dataset.direction = opensUp ? 'up' : 'down';
     popup.dataset.placed = '';
   }
 
@@ -90,7 +90,7 @@ export default function TshirtColors({ color, qty, qtyRaised, onSelect }: {
       <span class="tshirt-colors-basic-min">От 1 шт.</span>
     </div>
     <button ref={trigger} type="button" class="tshirt-colors-trigger" popovertarget={panelId}>
-      <span>
+      <span class="tshirt-colors-trigger-label">
         <strong id={labelId}>Цветные футболки</strong>
         {selected && <span class="tshirt-colors-selected"><ColorDot swatch={selected.swatch} />{selected.label}</span>}
       </span>
@@ -100,7 +100,9 @@ export default function TshirtColors({ color, qty, qtyRaised, onSelect }: {
       </span>
     </button>
     <div ref={panel} id={panelId} class="tshirt-colors-panel" popover="auto" role="group"
-      aria-labelledby={labelId} onBeforeToggle={event => { delete event.currentTarget.dataset.placed; }} onToggle={placePalette}>
+      aria-labelledby={labelId} onBeforeToggle={event => {
+        if ((event as ToggleEvent).newState === 'open') delete event.currentTarget.dataset.placed;
+      }} onToggle={placePalette}>
       {qty < minimum && <p>При выборе цвета увеличим тираж до {minimum} шт.</p>}
       <div class="tshirt-colors-options">
         {palette.map((option, index) => <button key={option.id} type="button" class="tshirt-colors-option"
@@ -114,8 +116,5 @@ export default function TshirtColors({ color, qty, qtyRaised, onSelect }: {
         </button>)}
       </div>
     </div>
-    <p class="tshirt-colors-adjustment" role="status">
-      {qtyRaised && `Тираж увеличен до ${minimum} шт. для цветной футболки.`}
-    </p>
   </fieldset>;
 }

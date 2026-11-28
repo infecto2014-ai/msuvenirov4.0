@@ -61,21 +61,21 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
       </ol>
     </nav>
     <div class="shirt-wrap shirt-heading">
-      <h1 id="shirt-title"><span>Печать на футболках</span> <small>в Калининграде</small></h1>
+      <h1 id="shirt-title"><span data-shirt-arrival="headline">Печать на футболках</span> <small data-shirt-arrival="line">в Калининграде</small></h1>
     </div>
     <div class="shirt-stage">
       <div class="shirt-art">
-        <img src={hero.src} srcset={hero.srcSet.attribute} {...hero.attributes} />
+        <img data-shirt-arrival="hero-photo" src={hero.src} srcset={hero.srcSet.attribute} {...hero.attributes} />
       </div>
       <div class="shirt-wrap shirt-copy">
-        <p>Напечатаем фото, надпись или логотип на нашей футболке или на вашей</p>
-        <a class="shirt-cta" href="#tshirt-calc">Рассчитать печать <span aria-hidden="true">↓</span></a>
-        <a class="shirt-work-link" href="#raboty">Примеры работ</a>
+        <p data-shirt-arrival="line">Напечатаем фото, надпись или логотип на нашей футболке или на вашей</p>
+        <a class="shirt-cta" data-shirt-arrival="action" href="#tshirt-calc">Рассчитать печать <span aria-hidden="true">↓</span></a>
+        <a class="shirt-work-link" data-shirt-arrival="line" href="#raboty">Примеры работ</a>
       </div>
     </div>
     <dl class="shirt-wrap shirt-rates">
       {[products[0], products[2]].map((item) => (
-        <div>
+        <div data-shirt-arrival="line">
           <dt>{item.blank === 'own' ? item.label : 'Взрослая футболка мастерской'}<span>Принт А6 · 1 шт.</span></dt>
           <dd>{price(item, 'a6', 1)}</dd>
         </div>
@@ -90,7 +90,7 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
       <p>Для онлайн-расчёта включите JavaScript. Цены можно посмотреть в таблице ниже. Телефон мастерской <a href={site.phoneHref}>{site.phone}</a>.</p>
     </noscript>
     <details class="tc-prices">
-      <summary>Цены по тиражам <Icon name="chevron-down" size={20} /></summary>
+      <summary data-shirt-arrival="row">Цены по тиражам <Icon name="chevron-down" size={20} /></summary>
       <p>Цена за штуку с одним принтом. Белые и чёрные футболки доступны от 1 шт., цветные — от {COLOR_MIN.tshirt} шт. Печать на вашей футболке указана отдельно. Тираж свыше {GARMENT_MAX} шт. рассчитаем индивидуально.</p>
       <p>Для плеч доступен только А6. Печать на обоих плечах считается как два нанесения.</p>
       <div class="tc-price-tables">
@@ -121,6 +121,10 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
   <MerchFooter slot="footer" />
 </BaseLayout>
 
+<script>
+  import '@/scripts/tshirt-motion';
+</script>
+
 <style>
   .shirt-wrap {
     width: min(100%, 105rem);
@@ -144,7 +148,7 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
 
   .shirt-crumbs {
     padding-block: .5rem .75rem;
-    font-size: .83rem;
+    font-size: .875rem;
     color: var(--merch-muted);
   }
 
@@ -208,19 +212,20 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
     align-items: center;
     gap: .38em;
     min-height: 44px;
-    font-weight: 730;
-    font-size: clamp(.95rem, 1.48vw, 1.45rem);
+    font-weight: 750;
+    font-size: clamp(1rem, 1.6vw, 1.5rem);
   }
 
   .shirt-cta {
-    padding: .55em 1.15em;
+    min-height: clamp(2.75rem, 4.5vw, 4rem);
+    padding: .55em 1.2em;
     color: var(--merch-ink);
     background: var(--merch-lime);
     border-radius: 100vmax;
     text-decoration: none;
   }
 
-  .shirt-cta:hover, .shirt-cta:focus-visible { background: #b9ed00; }
+  .shirt-cta:hover { background: #d9ff50; }
 
   .shirt-rates {
     display: grid;
@@ -257,14 +262,14 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
   }
 
   .shirt-calc {
-    padding-block: clamp(2.25rem, 5.1vw, 5rem) clamp(1.5rem, 3vw, 3.2rem);
+    padding-block: clamp(2.25rem, 4.7vw, 5rem);
   }
 
   .tc-prices {
-    margin-top: 1.25rem;
-    padding: 0 clamp(.75rem, 2vw, 1.5rem);
-    background: #f2f4f5;
-    border-block: 1px solid #bdc3c6;
+    margin-top: clamp(1.25rem, 2.6vw, 2.5rem);
+    padding-inline: clamp(.75rem, 1.6vw, 1.375rem);
+    background: #eef0f1;
+    border-block: 1px solid #b4b9bc;
   }
 
   .tc-prices summary {
@@ -273,41 +278,46 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
     justify-content: space-between;
     gap: .5rem;
     min-height: 56px;
-    font-weight: 730;
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    font-weight: 700;
     cursor: pointer;
     list-style: none;
   }
 
   .tc-prices summary::-webkit-details-marker { display: none; }
   .tc-prices[open] summary :global(.icon) { transform: rotate(180deg); }
-  .tc-prices p { max-width: 70ch; margin-block: .5rem 1.35rem; }
+  .tc-prices p { max-width: 70ch; margin-block: .55rem; }
 
   .tc-price-tables {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: 0 clamp(1rem, 3vw, 3rem);
+    gap: clamp(.75rem, 1.5vw, 1.5rem) clamp(1rem, 2vw, 2rem);
+    margin-block: 1.125rem 1.5rem;
   }
 
   .tc-prices table {
     width: 100%;
-    margin-block: 1rem 1.65rem;
     border-collapse: collapse;
     font-size: clamp(.85rem, 1.2vw, 1rem);
   }
 
   .tc-prices caption {
     margin-block-end: .4rem;
-    font-size: 1rem;
-    font-weight: 720;
+    font: 700 clamp(1.2rem, 1.6vw, 1.5rem)/1.2 'Merch Oswald', var(--font);
     text-align: start;
   }
 
   .tc-prices th,
   .tc-prices td {
-    padding: .4rem .28rem;
+    padding: .5rem .25rem;
     border-bottom: 1px solid var(--line);
     text-align: start;
     font-variant-numeric: tabular-nums;
+  }
+
+  .tc-prices :is(th, td):not(:first-child) { text-align: end; }
+
+  @media (min-width: 64rem) {
+    .tc-price-tables { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
   @media (min-width: 42rem) {

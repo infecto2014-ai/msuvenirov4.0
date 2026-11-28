@@ -1,0 +1,118 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-shirt-arrival] {
+    --travel: clamp(12px, 2.7vw, 40px);
+    --enter-x: 0px;
+    --enter-y: calc(var(--travel) * .55);
+    --enter-scale: 1;
+    --enter-alpha: .56;
+    --enter-cut: inset(-12% -12% -20%);
+    --duration: 920ms;
+  }
+  [data-shirt-arrival="headline"] {
+    --enter-y: calc(var(--travel) * .72);
+    --enter-cut: inset(-12% -12% 60%);
+    --duration: 1120ms;
+  }
+  [data-shirt-arrival="hero-photo"] {
+    --enter-scale: 1.065;
+    --enter-y: 0px;
+    --enter-alpha: .9;
+    --duration: 1430ms;
+    transform-origin: 72% 50%;
+  }
+  [data-shirt-arrival="row"] {
+    --enter-x: calc(var(--travel) * -.66);
+    --enter-y: 0px;
+  }
+  [data-shirt-arrival="proof"] {
+    --enter-cut: inset(0 12% 0 0);
+    --enter-y: 0px;
+    --enter-alpha: .7;
+    --duration: 1250ms;
+  }
+  .tee-work:nth-child(even) [data-shirt-arrival="proof"] { --enter-cut: inset(0 0 0 12%); }
+  [data-shirt-arrival="table"], [data-shirt-arrival="diagram"] {
+    --enter-cut: inset(0 0 19%);
+    --enter-y: 0px;
+    --enter-alpha: .75;
+    --duration: 1080ms;
+  }
+  [data-shirt-arrival="preview"] {
+    --enter-y: 0px;
+    --enter-scale: .976;
+    --duration: 1160ms;
+  }
+  [data-shirt-arrival="quote"] {
+    --enter-x: calc(var(--travel) * -.42);
+    --enter-y: calc(var(--travel) * .34);
+    --duration: 1120ms;
+  }
+  .tee-reviews figure:nth-child(even) blockquote { --enter-x: calc(var(--travel) * .42); }
+  [data-shirt-arrival="step"] {
+    --enter-y: var(--travel);
+    --duration: 1050ms;
+  }
+  [data-shirt-arrival="action"] {
+    --enter-scale: .96;
+    transform-origin: left center;
+    --duration: 760ms;
+  }
+  [data-shirt-state="waiting"] {
+    translate: var(--enter-x) var(--enter-y);
+    scale: var(--enter-scale);
+    opacity: var(--enter-alpha);
+    clip-path: var(--enter-cut);
+  }
+  [data-shirt-state="playing"] {
+    animation: shirt-arrive var(--duration) cubic-bezier(.19,.72,.22,1) both;
+  }
+  @keyframes shirt-arrive {
+    from {
+      translate: var(--enter-x) var(--enter-y);
+      scale: var(--enter-scale);
+      opacity: var(--enter-alpha);
+      clip-path: var(--enter-cut);
+    }
+    to { translate: 0 0; scale: 1; opacity: 1; clip-path: inset(-12% -12% -20%); }
+  }
+
+  .tee-stroke[data-shirt-state="playing"]::after {
+    transform-origin: left center;
+    animation: shirt-stroke 580ms 130ms cubic-bezier(.25,.75,.22,1) both;
+  }
+  @keyframes shirt-stroke {
+    from { scale: .12 1; }
+    to { scale: 1 1; }
+  }
+  @media (min-width: 42rem) {
+    .tee-steps li:nth-child(2)[data-shirt-state="playing"],
+    .tee-work:nth-child(even) a[data-shirt-state="playing"] { animation-delay: 60ms; }
+    .tee-steps li:nth-child(3)[data-shirt-state="playing"] { animation-delay: 100ms; }
+  }
+  [data-shirt-state="playing"] > .tee-step-num {
+    animation: shirt-stamp 640ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes shirt-stamp {
+    from { rotate: -5deg; scale: 1.12; }
+    to { rotate: 0deg; scale: 1; }
+  }
+  .tee-work a { overflow: hidden; }
+  @supports (animation-timeline: view()) {
+    .tee-work { view-timeline-name: --shirt-proof; }
+    .tee-work a[data-shirt-state] img {
+      animation: shirt-proof-ink linear both;
+      animation-timeline: --shirt-proof;
+      animation-range: entry 25% cover 65%;
+    }
+    @keyframes shirt-proof-ink {
+      from { filter: saturate(.2); scale: 1.045; }
+      to { filter: saturate(1); scale: 1; }
+    }
+  }
+  @media (max-width: 42rem) {
+    [data-shirt-arrival] { --duration: 800ms; }
+    [data-shirt-arrival="hero-photo"] { --duration: 1050ms; --enter-scale: 1.035; }
+    [data-shirt-arrival="headline"] { --enter-cut: inset(-12% -12% 40%); --duration: 950ms; }
+    [data-shirt-arrival="proof"] { --duration: 950ms; }
+  }
+}
