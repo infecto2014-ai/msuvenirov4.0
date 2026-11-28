@@ -1,9 +1,21 @@
 ---
 import { Image } from 'astro:assets';
 import heroMan from '@/assets/merch/hero-man.png';
+import { site } from '@/data/site';
 ---
 
-<section class="hero" aria-labelledby="merch-title">
+<section class="hero" aria-labelledby="merch-title" data-merch-hero>
+  <script is:inline>
+    (() => {
+      if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+      const hero = document.currentScript.parentElement;
+      hero.dataset.heroFlight = 'preparing';
+      // The final frame is still usable if the image, font or animation module stalls.
+      setTimeout(() => {
+        if (hero.dataset.heroFlight === 'preparing') delete hero.dataset.heroFlight;
+      }, 1500);
+    })();
+  </script>
   <div class="hero-stage">
     <div class="hero-art">
       <Image
@@ -12,47 +24,29 @@ import heroMan from '@/assets/merch/hero-man.png';
         format="webp"
         quality={74}
         widths={[360, 480, 640, 768, 900, 1086]}
-        sizes="(max-width: 719px) 92vw, (max-width: 1680px) 62vw, 1042px"
+        sizes="(width < 45rem) 92vw, (max-width: 1680px) 62vw, 1042px"
         loading="eager"
         fetchpriority="high"
       />
     </div>
-    <h1 class="merch-title" id="merch-title">
-      <span class="merch-shadow" aria-hidden="true">МЕРЧ</span>
-      <span class="merch-word">МЕРЧ</span>
-    </h1>
+    <div class="merch-flight">
+      <h1 class="merch-title" id="merch-title">
+        <span class="merch-shadow" aria-hidden="true">МЕРЧ</span>
+        <span class="merch-word">МЕРЧ</span>
+      </h1>
+    </div>
     <div class="hero-copy">
+      <span class="hero-strike" aria-hidden="true"></span>
       <p>Печать на одежде и сувенирах в Калининграде</p>
-      <button class="hero-order" type="button" data-order="">
+      <a class="hero-order" href={site.phoneHref} data-order="">
         Обсудить заказ<span aria-hidden="true">↗</span>
-      </button>
+      </a>
     </div>
   </div>
 </section>
 
-<script is:inline>
-  (() => {
-    const hero = document.currentScript.previousElementSibling;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (!hero || motion.matches) return;
-    const word = hero.querySelector('.merch-word');
-    const image = hero.querySelector('.hero-art img');
-    const finish = () => {
-      hero.dataset.inkLift = 'done';
-      motion.removeEventListener('change', onMotionChange);
-    };
-    const onMotionChange = () => { if (motion.matches) finish(); };
-    hero.dataset.inkLift = 'waiting';
-    motion.addEventListener('change', onMotionChange);
-    word.addEventListener('animationend', finish, { once: true });
-    // Start from the print only after its shirt and the real Cyrillic typeface are ready.
-    Promise.all([
-      document.fonts.load('700 80px "Merch Oswald"', 'МЕРЧ').catch(() => {}),
-      image.decode().catch(() => {}),
-    ]).then(() => {
-      if (hero.dataset.inkLift === 'waiting' && !motion.matches) hero.dataset.inkLift = 'play';
-    });
-  })();
+<script>
+  import '@/scripts/merch-hero';
 </script>
 
 <style>
@@ -87,10 +81,7 @@ import heroMan from '@/assets/merch/hero-man.png';
     filter: drop-shadow(12px 12px 15px rgb(16 16 16 / .12));
   }
 
-  .merch-title {
-    --print-x: 12%;
-    --print-y: -44%;
-    --print-scale: .42;
+  .merch-flight {
     position: absolute;
     inset: auto 6% calc(9rem + 24cqi) auto;
     width: max-content;
@@ -100,6 +91,14 @@ import heroMan from '@/assets/merch/hero-man.png';
     line-height: .92;
     letter-spacing: -.038em;
     white-space: nowrap;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  .merch-title {
+    position: relative;
+    font: inherit;
+    letter-spacing: inherit;
     transform: skew(-13deg, -12deg) scaleY(1.18);
     transform-origin: right center;
   }
@@ -107,7 +106,6 @@ import heroMan from '@/assets/merch/hero-man.png';
   .merch-word {
     position: relative;
     display: block;
-    transform-origin: 0 60%;
   }
 
   .merch-shadow {
@@ -122,49 +120,13 @@ import heroMan from '@/assets/merch/hero-man.png';
     pointer-events: none;
   }
 
-  .hero[data-ink-lift='waiting'] .merch-word {
-    opacity: .9;
-    transform: translate(var(--print-x), var(--print-y)) scale(var(--print-scale));
-  }
-
-  .hero[data-ink-lift='waiting'] .merch-shadow {
-    opacity: 0;
-  }
-
-  .hero[data-ink-lift='play'] .merch-word {
-    animation: merch-unfold var(--merch-reveal-duration) var(--ease-out) both;
-  }
-
-  .hero[data-ink-lift='play'] .merch-shadow {
-    animation: merch-shadow-unfold var(--merch-reveal-duration) var(--ease-out) both;
-  }
-
-  @keyframes merch-unfold {
-    0%, 12% {
-      opacity: .9;
-      transform: translate(var(--print-x), var(--print-y)) scale(var(--print-scale));
-    }
-    100% { opacity: 1; transform: translate(0, 0) scale(1); }
-  }
-
-  @keyframes merch-shadow-unfold {
-    0%, 12% {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero[data-hero-flight='preparing'] :is(.hero-art, .merch-flight, .hero-strike) {
       opacity: 0;
-      transform: translate(var(--print-x), var(--print-y)) scale(var(--print-scale));
     }
-    100% { opacity: var(--merch-type-shadow-opacity); transform: translate(1.1%, 4%) skewY(2deg) scaleY(.97); }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .hero[data-ink-lift] .merch-word {
-      animation: none;
-      opacity: 1;
-      transform: none;
-    }
-    .hero[data-ink-lift] .merch-shadow {
-      animation: none;
-      opacity: var(--merch-type-shadow-opacity);
-      transform: translate(1.1%, 4%) skewY(2deg) scaleY(.97);
+    .hero[data-hero-flight='playing'] .merch-flight {
+      mix-blend-mode: multiply;
     }
   }
 
@@ -176,14 +138,14 @@ import heroMan from '@/assets/merch/hero-man.png';
     width: min(23rem, calc(100% - var(--edge) * 2));
   }
 
-  .hero-copy::before {
+  .hero-strike {
     position: absolute;
     inset: auto 1% calc(100% + .4rem) 0;
     height: clamp(2.6rem, 6.7cqi, 6.4rem);
     background: var(--merch-lime);
     clip-path: polygon(0 97%, 7% 78%, 19% 57%, 35% 39%, 54% 23%, 74% 10%, 99% 4%, 95% 11%, 100% 11%, 96% 18%, 98% 20%, 91% 27%, 82% 39%, 71% 48%, 80% 34%, 62% 41%, 44% 51%, 27% 65%, 12% 85%, 5% 97%, 6% 91%);
+    transform-origin: left bottom;
     pointer-events: none;
-    content: '';
   }
 
   .hero-copy p {
@@ -208,6 +170,7 @@ import heroMan from '@/assets/merch/hero-man.png';
     font-size: clamp(1.25rem, 2.8cqi, 2.55rem);
     font-weight: 650;
     line-height: 1.15;
+    text-decoration: none;
   }
 
   .hero-order span {
@@ -241,12 +204,12 @@ import heroMan from '@/assets/merch/hero-man.png';
       transform-origin: 50% 15%;
     }
 
-    .merch-title {
-      --print-x: -30%;
-      --print-y: 15%;
-      --print-scale: .38;
+    .merch-flight {
       inset: auto 5% calc(8.5rem + 13cqi) auto;
       font-size: clamp(12rem, 27cqi, 27rem);
+    }
+
+    .merch-title {
       transform: perspective(4em) rotateY(-23deg) skew(-15deg, -10deg) scaleY(1.26);
       transform-origin: 53% 72%;
     }
