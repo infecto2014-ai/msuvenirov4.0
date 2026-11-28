@@ -1,0 +1,96 @@
+---
+import type { NavLink } from '@/data/site';
+
+interface Props {
+  links: NavLink[];
+}
+
+const { links } = Astro.props;
+---
+
+<ul class="catalog-links" role="list">
+  {links.map(({ href, label, children }) => (
+    <li>
+      <a class="catalog-link" href={href}>{label}</a>
+      {children && (
+        <ul class="catalog-children" role="list">
+          {children.map(child => (
+            <li><a class="catalog-link" href={child.href}>{child.label}</a></li>
+          ))}
+        </ul>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .catalog-links {
+    padding: .5rem 0;
+  }
+
+  .catalog-children {
+    margin: 0 0 .55rem;
+    padding-inline-start: clamp(.8rem, 2vw, 2rem);
+  }
+
+  .catalog-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .32em .35rem .32em 1.35em;
+    margin-inline-start: -.25rem;
+    color: inherit;
+    font-size: clamp(.96rem, 1.68vw, 1.68rem);
+    font-weight: 500;
+    line-height: 1.22;
+    text-decoration: none;
+  }
+
+  .catalog-link::before {
+    position: absolute;
+    inset-inline-start: .15em;
+    width: .7em;
+    height: .45em;
+    background: currentColor;
+    clip-path: polygon(0 41%, 76% 41%, 53% 12%, 65% 0, 100% 50%, 65% 100%, 53% 88%, 76% 59%, 0 59%);
+    opacity: 0;
+    transform: translateX(-.18em);
+    content: '';
+  }
+
+  .catalog-link:is(:hover, :focus-visible) {
+    color: var(--merch-lime);
+  }
+
+  .catalog-link:focus-visible {
+    outline-color: var(--merch-lime);
+    outline-offset: 2px;
+  }
+
+  .catalog-link:is(:hover, :focus-visible)::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (min-width: 56rem) {
+    .catalog-links {
+      padding-block: clamp(.65rem, 1.05vw, 1.1rem) 0;
+    }
+
+    .catalog-link {
+      min-height: clamp(35px, 3.05vw, 52px);
+      margin-inline-start: -1.35em;
+      padding-inline-end: 0;
+    }
+
+    .catalog-children .catalog-link {
+      font-size: clamp(.93rem, 1.55vw, 1.55rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .catalog-link { transition: color 150ms ease; }
+    .catalog-link::before { transition: opacity 160ms ease, transform 180ms var(--ease-out); }
+  }
+</style>
