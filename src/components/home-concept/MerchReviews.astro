@@ -146,6 +146,12 @@ const stories = [
     text-transform: uppercase;
   }
 
+  @media (max-width: 22rem) {
+    .merch-reviews .reviews-heading .merch-section-title {
+      font-size: clamp(2rem, calc(17.5vw - 1.5rem), 2.35rem);
+    }
+  }
+
   .reviews-all {
     display: inline-flex;
     align-items: center;

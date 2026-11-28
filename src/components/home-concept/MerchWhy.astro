@@ -11,7 +11,7 @@ import { whyItems } from '@/data/merch-order';
         <span>Почему</span>
         <span>выбирают нас</span>
       </h2>
-      <figure class="why-figure">
+      <figure class="why-figure" data-print-reveal>
         <Image
           src={heatPress}
           alt="Открытый термопресс и футболка с принтом"
@@ -128,6 +128,23 @@ import { whyItems } from '@/data/merch-order';
     max-width: 42ch;
     font-size: clamp(.98rem, 1.55cqi, 1.23rem);
     line-height: 1.45;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .why-figure[data-entered] img {
+      animation: press-reveal .42s var(--ease-out);
+    }
+
+    @keyframes press-reveal {
+      from { clip-path: inset(0 12% 0 0); }
+      to { clip-path: inset(0); }
+    }
+  }
+
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    .why-figure[data-entered] img {
+      animation-duration: .25s;
+    }
   }
 
   @media (min-width: 761px) {

@@ -1,4 +1,6 @@
 ---
+import { getImage } from 'astro:assets';
+import heroMan from '@/assets/merch/hero-man.png';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchHero from '@/components/home-concept/MerchHero.astro';
@@ -13,6 +15,17 @@ import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { merchFaq } from '@/data/merch-faq';
 import { faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
+
+const heroImage = await getImage({
+  src: heroMan,
+  alt: '',
+  format: 'webp',
+  quality: 74,
+  widths: [360, 480, 640, 768, 900, 1086],
+  sizes: '(width < 45rem) 92vw, (max-width: 1680px) 62vw, 1042px',
+  loading: 'eager',
+  fetchpriority: 'high',
+});
 ---
 
 <BaseLayout
@@ -22,8 +35,16 @@ import '@/styles/merch-home.css';
   schema={[faqPage(merchFaq)]}
   homeConcept
 >
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    fetchpriority="high"
+    imagesrcset={heroImage.srcSet.attribute}
+    imagesizes={heroImage.attributes.sizes}
+  />
   <ConceptHeader slot="header" />
-  <MerchHero />
+  <MerchHero image={heroImage} />
   <PrintSeries />
   <MerchWorks />
   <MerchReviews />
@@ -33,3 +54,17 @@ import '@/styles/merch-home.css';
   <MerchLocation />
   <MerchFooter slot="footer" />
 </BaseLayout>
+
+<script>
+  // Add the effect only when it can play. The static page is already visible.
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-entered', '');
+        observer.unobserve(entry.target);
+      }
+    });
+    document.querySelectorAll('[data-print-reveal]').forEach(node => observer.observe(node));
+  }
+</script>

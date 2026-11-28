@@ -110,7 +110,6 @@ const links = [
 <style>
   .concept-header {
     --edge: clamp(1.125rem, 4.2vw, 4.75rem);
-    --header-size: 4.25rem;
     --menu-speed: 200ms;
     --menu-line: rgb(250 250 249 / .38);
 
@@ -131,7 +130,7 @@ const links = [
     display: flex;
     align-items: center;
     gap: clamp(.65rem, 1.95vw, 2.25rem);
-    min-height: var(--header-size);
+    min-height: var(--merch-header-size);
     padding-block: .55rem;
     line-height: 1.15;
   }
@@ -226,8 +225,8 @@ const links = [
     position: absolute;
     inset: 100% 0 auto;
     z-index: 1;
-    max-height: calc(100vh - var(--header-size));
-    max-height: calc(100dvh - var(--header-size));
+    max-height: calc(100vh - var(--merch-header-size));
+    max-height: calc(100dvh - var(--merch-header-size));
     overflow: auto;
     overscroll-behavior: contain;
     background: var(--merch-ink);
@@ -289,10 +288,6 @@ const links = [
   }
 
   details[open] > summary :global(.chevron) { transform: rotate(180deg); }
-
-  @media (min-width: 45rem) {
-    .concept-header { --header-size: 4.75rem; }
-  }
 
   @media (min-width: 56rem) {
     .desktop-nav {

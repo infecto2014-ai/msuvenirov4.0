@@ -51,7 +51,7 @@ let letterIndex = 0;
       </nav>
     </div>
 
-    <p class="footer-name" data-footer-name>
+    <p class="footer-name" data-print-reveal>
       <span class="visually-hidden">{site.name}</span>
       {site.name.split(' ').map(word => (
         <span class="footer-name-line" aria-hidden="true">
@@ -63,21 +63,6 @@ let letterIndex = 0;
     </p>
   </div>
 </footer>
-
-<script>
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    const footerName = document.querySelector<HTMLElement>('[data-footer-name]');
-    if (footerName) {
-      footerName.dataset.intro = 'pending';
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        footerName.dataset.intro = 'shown';
-        observer.disconnect();
-      }, { threshold: 0.12 });
-      observer.observe(footerName);
-    }
-  }
-</script>
 
 <style>
   .merch-footer {
@@ -246,22 +231,29 @@ let letterIndex = 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .footer-name[data-intro='pending'] .footer-letter {
-      transform: translateY(105%);
+    .footer-name[data-entered] .footer-letter {
+      transform: translateY(var(--slit, 0em));
+      animation: footer-letter-in 640ms var(--ease-out) backwards;
+      animation-delay: min(calc(var(--letter) * 16ms), 240ms);
+      transition: transform 320ms var(--ease-out);
     }
 
-    .footer-name[data-intro='shown'] .footer-letter {
-      transform: translateY(var(--slit, 0em));
-      transition: transform 820ms var(--ease-out);
-      transition-delay: min(calc(var(--letter) * 23ms), 370ms);
+    @keyframes footer-letter-in {
+      from { transform: translateY(100%); }
+    }
+  }
+
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    .footer-name[data-entered] .footer-letter {
+      animation-duration: 320ms;
+      animation-delay: 0ms;
     }
   }
 
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     .footer-name { --slit: .32em; }
     .footer-name:hover { --slit: 0em; }
-    .footer-name[data-intro='shown']:hover .footer-letter {
-      transition-duration: 430ms;
+    .footer-name[data-entered]:hover .footer-letter {
       transition-delay: min(calc(var(--letter) * 12ms), 210ms);
     }
   }

@@ -9,11 +9,10 @@ if (rail) {
   const marks = rail.querySelectorAll<HTMLElement>('[data-print-mark]');
   const strokes = rail.querySelectorAll<HTMLElement>('[data-print-mark] > span');
   const pieces = rail.querySelectorAll<HTMLElement>('.piece');
-  const links = rail.querySelectorAll<HTMLAnchorElement>('.piece-link');
   const layers = [...marks, ...pieces];
   const media = gsap.matchMedia();
 
-  media.add('(prefers-reduced-motion: no-preference)', (context) => {
+  media.add('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
     gsap.from(strokes, {
       opacity: 0,
       scale: 0.82,
@@ -40,24 +39,5 @@ if (rail) {
       scrollTrigger: { scroller: rail, horizontal: true, start: 0, end: 'max', scrub: 0.4 },
     });
 
-    gsap.set(links, { opacity: 0, y: 18 });
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        context.add(() => {
-          gsap.to(entry.target, {
-            opacity: 1,
-            y: 0,
-            duration: 0.56,
-            ease: 'power2.out',
-            clearProps: 'opacity,transform',
-          });
-        });
-      }
-    }, { threshold: 0.14 });
-
-    for (const link of links) observer.observe(link);
-    return () => observer.disconnect();
   });
 }

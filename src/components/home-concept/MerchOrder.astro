@@ -1,5 +1,6 @@
 ---
 import { orderSteps } from '@/data/merch-order';
+import { site } from '@/data/site';
 ---
 
 <section class="order-guide" aria-labelledby="merch-order-title">
@@ -12,16 +13,16 @@ import { orderSteps } from '@/data/merch-order';
 
       <div class="order-actions">
         <a class="order-primary" href="#print-series">Выбрать изделие <span aria-hidden="true">↗</span></a>
-        <button class="order-secondary" type="button" data-order="">
+        <a class="order-secondary" href={site.phoneHref} data-order="">
           <span>Отправить макет</span> <span aria-hidden="true">↗</span>
-        </button>
+        </a>
       </div>
     </div>
 
-    <ol class="order-sheet" role="list">
+    <ol class="order-sheet" role="list" data-print-reveal>
       {orderSteps.map(({ title, text }, index) => (
         <li class="order-step">
-          <span class="step-number" aria-hidden="true">{index + 1}</span>
+          <span class="step-number" aria-hidden="true"><span>{index + 1}</span></span>
           <div class="step-copy">
             <h3>{title}</h3>
             <p>{text}</p>
@@ -94,11 +95,8 @@ import { orderSteps } from '@/data/merch-order';
   }
 
   .order-secondary {
-    border: 0;
-    padding: 0;
-    background: transparent;
     color: inherit;
-    cursor: pointer;
+    text-decoration: none;
   }
 
   .order-secondary span:first-child {
@@ -111,7 +109,7 @@ import { orderSteps } from '@/data/merch-order';
     color: var(--merch-lime);
   }
 
-  .order-guide .order-actions :is(a, button):focus-visible {
+  .order-guide .order-actions a:focus-visible {
     outline-color: var(--merch-lime);
   }
 
@@ -180,6 +178,41 @@ import { orderSteps } from '@/data/merch-order';
     font-size: clamp(.9375rem, 1.58cqi, 1.2rem);
     line-height: 1.38;
     text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .order-sheet[data-entered] .step-number span {
+      animation: step-stamp .36s var(--ease-out);
+    }
+
+    .order-sheet[data-entered] .order-step:nth-child(2) .step-number span {
+      animation-delay: .08s;
+    }
+
+    .order-sheet[data-entered] .order-step:nth-child(3) .step-number span {
+      animation-delay: .16s;
+    }
+
+    .order-sheet[data-entered] .order-step:nth-child(4) .step-number span {
+      animation-delay: .24s;
+    }
+
+    @keyframes step-stamp {
+      40% {
+        background-color: var(--merch-lime);
+        transform: scale(1.14);
+      }
+    }
+  }
+
+  @media (min-width: 49rem) and (prefers-reduced-motion: no-preference) {
+    .order-sheet[data-entered] {
+      animation: ticket-feed .38s var(--ease-out);
+    }
+
+    @keyframes ticket-feed {
+      from { transform: translateY(10px); }
+    }
   }
 
   @media (min-width: 49rem) {

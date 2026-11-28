@@ -1,7 +1,12 @@
 ---
-import { Image } from 'astro:assets';
-import heroMan from '@/assets/merch/hero-man.png';
+import type { getImage } from 'astro:assets';
 import { site } from '@/data/site';
+
+interface Props {
+  image: Awaited<ReturnType<typeof getImage>>;
+}
+
+const { image } = Astro.props;
 ---
 
 <section class="hero" aria-labelledby="merch-title" data-merch-hero>
@@ -18,16 +23,7 @@ import { site } from '@/data/site';
   </script>
   <div class="hero-stage">
     <div class="hero-art">
-      <Image
-        src={heroMan}
-        alt=""
-        format="webp"
-        quality={74}
-        widths={[360, 480, 640, 768, 900, 1086]}
-        sizes="(width < 45rem) 92vw, (max-width: 1680px) 62vw, 1042px"
-        loading="eager"
-        fetchpriority="high"
-      />
+      <img src={image.src} srcset={image.srcSet.attribute} {...image.attributes} />
     </div>
     <div class="merch-flight">
       <h1 class="merch-title" id="merch-title">
@@ -68,7 +64,7 @@ import { site } from '@/data/site';
 
   .hero-art {
     position: absolute;
-    inset: 0 auto 8rem -7%;
+    inset: 0 auto 8.75rem -7%;
     width: 92%;
     overflow: clip;
   }
@@ -187,9 +183,23 @@ import { site } from '@/data/site';
     border-radius: 100vmax;
   }
 
+  @media (width < 45rem) and (orientation: portrait) {
+    .hero-stage {
+      min-height: min(clamp(34rem, 114cqi + 8rem, 43rem), max(30.5rem, calc(100svh - var(--merch-header-size))));
+    }
+
+    .merch-flight {
+      inset-block-end: calc(9rem + 24cqi + clamp(0px, 37.5rem - 100svh, .65rem));
+    }
+  }
+
   @media (min-width: 45rem) {
     .hero-stage {
-      min-height: clamp(34rem, 55.5cqi, 53rem);
+      --hero-available: max(32rem, calc(100svh - var(--merch-header-size)));
+      --hero-height: min(clamp(34rem, 55.5cqi, 53rem), var(--hero-available));
+      /* The tilted title needs room above its font box. */
+      --hero-unit: min(.965cqi, calc((var(--hero-height) - 8.5rem) / 48));
+      min-height: var(--hero-height);
     }
 
     .hero-art {
@@ -205,8 +215,8 @@ import { site } from '@/data/site';
     }
 
     .merch-flight {
-      inset: auto 5% calc(8.5rem + 13cqi) auto;
-      font-size: clamp(12rem, 27cqi, 27rem);
+      inset: auto 7% calc(8.5rem + 13 * var(--hero-unit)) auto;
+      font-size: clamp(12rem, 27 * var(--hero-unit), 27rem);
     }
 
     .merch-title {
@@ -215,7 +225,7 @@ import { site } from '@/data/site';
     }
 
     .hero-copy {
-      inset-block-end: clamp(1.8rem, 3.4cqi, 4.2rem);
+      inset-block-end: clamp(1.8rem, 3.4 * var(--hero-unit), 4.2rem);
       gap: clamp(.9rem, 1.5cqi, 1.35rem);
       width: min(39%, 34rem);
     }

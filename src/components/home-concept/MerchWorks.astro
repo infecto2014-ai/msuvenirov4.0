@@ -2,17 +2,24 @@
 import { portfolio } from '@/data/portfolio';
 
 const layout = [
-  { file: 'corporate-polo', dimensions: [745, 800], frame: 'wide', position: '50% 44%' },
-  { file: 'portfolio-2', dimensions: [378, 374], frame: 'portrait', position: '50% 50%' },
-  { file: 'portfolio-7', dimensions: [378, 468], frame: 'portrait', position: '50% 58%' },
-  { file: 'portfolio-5', dimensions: [378, 371], frame: 'square', position: '50% 46%' },
-  { file: 'sport-jersey', dimensions: [800, 791], frame: 'square', position: '50% 54%' },
-  { file: 'branded-caps', dimensions: [745, 800], frame: 'portrait', position: '50% 54%' },
+  { file: 'corporate-polo', dimensions: [745, 800], wide: true, position: '50% 37%', description: 'Тёмно-синее поло с логотипом пиццерии на спине.' },
+  { file: 'portfolio-2', dimensions: [378, 374], position: '50% 50%', description: 'Белая кружка с изображением рыбы и надписью «Kaliningrad Fishing City».' },
+  { file: 'portfolio-7', dimensions: [378, 468], position: '50% 63%', description: 'Светлая сумка с цветной иллюстрацией городских фасадов.' },
+  { file: 'branded-caps', dimensions: [745, 800], wide: true, position: '50% 46%', description: 'Чёрные кепки с жёлтым логотипом спереди.' },
+  { file: 'portfolio-5', dimensions: [378, 371], position: '50% 76%', description: 'Светлое худи с чёрно-белым рисунком на груди.' },
+  { file: 'sport-jersey', dimensions: [800, 791], position: '50% 76%', description: 'Жёлтая игровая футболка с номером 86 и эмблемой.' },
 ];
+
 const works = layout.map((item) => {
   const work = portfolio.find(({ src }) => src === `/portfolio/${item.file}.webp`);
   if (!work) throw new Error(`Missing portfolio item: ${item.file}`);
-  return { ...item, work };
+  const [width, height] = item.dimensions;
+  const previews = [256, 480].filter((size) => size < width);
+  const srcset = [
+    ...previews.map((size) => `/portfolio/gallery/${item.file}-${size}.webp ${size}w`),
+    `${work.src} ${width}w`,
+  ].join(', ');
+  return { ...item, work, width, height, srcset };
 });
 ---
 
@@ -23,35 +30,31 @@ const works = layout.map((item) => {
       <a class="works-all" href="/portfolio">Все работы <span aria-hidden="true">↗</span></a>
     </header>
 
-    <div class="works-stage" data-works-stage>
-      <ul class="works-rail" id="merch-works-rail" aria-label="Фотографии работ мастерской" role="list" data-merch-works-rail>
-      {works.map(({ dimensions: [width, height], frame, position, work }, index) => (
-        <li
-          class:list={['works-item', `works-item--${frame}`]}
-          style={`--work-angle:${index * 360 / works.length}deg`}
-        >
-          <figure>
-            <a class="work-photo" href={work.src} aria-label={`Увеличить фото: ${work.title}`} draggable="false">
-              <img
-                src={work.src}
-                {width}
-                {height}
-                alt={work.title}
-                loading="lazy"
-                decoding="async"
-                draggable="false"
-                style={`object-position:${position}`}
-              />
-            </a>
-          </figure>
+    <ul class="works-grid" aria-label="Фотографии работ мастерской" role="list" data-works-grid>
+      {works.map(({ width, height, wide, position, description, work, srcset }) => (
+        <li class:list={['works-item', { 'works-item--wide': wide }]}>
+          <a
+            class="work-photo"
+            href={work.src}
+            aria-label={`Увеличить фото: ${work.title}`}
+            data-title={work.title}
+            data-description={description}
+          >
+            <img
+              src={work.src}
+              {srcset}
+              sizes={wide ? '(min-width: 105rem) 49rem, (min-width: 45rem) 46vw, 93vw' : '(min-width: 105rem) 24rem, (min-width: 45rem) 23vw, 45vw'}
+              {width}
+              {height}
+              alt={work.title}
+              loading="lazy"
+              decoding="async"
+              style={`object-position:${position}`}
+            />
+          </a>
         </li>
       ))}
-      </ul>
-    </div>
-    <div class="works-controls" data-works-controls hidden>
-      <button type="button" data-work-step="-1" aria-controls="merch-works-rail" aria-label="Предыдущее фото">←</button>
-      <button type="button" data-work-step="1" aria-controls="merch-works-rail" aria-label="Следующее фото">→</button>
-    </div>
+    </ul>
   </div>
 
   <dialog class="works-dialog" aria-labelledby="merch-work-caption" data-merch-work-dialog>
@@ -60,7 +63,10 @@ const works = layout.map((item) => {
     </form>
     <figure>
       <img alt="" />
-      <figcaption id="merch-work-caption"></figcaption>
+      <figcaption>
+        <h3 id="merch-work-caption"></h3>
+        <p></p>
+      </figcaption>
     </figure>
   </dialog>
 </section>
@@ -77,10 +83,9 @@ const works = layout.map((item) => {
   }
 
   .works-inner {
-    --edge: clamp(1.125rem, 3.5cqi, 3.9rem);
     max-width: 105rem;
     margin-inline: auto;
-    padding-block: clamp(1.75rem, 4cqi, 4rem) clamp(1.5rem, 4cqi, 4rem);
+    padding: clamp(2rem, 4.5cqi, 4.5rem) clamp(1.125rem, 3.5vw, 3.9rem);
     container-type: inline-size;
   }
 
@@ -88,22 +93,15 @@ const works = layout.map((item) => {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: .5rem 1rem;
-    padding-inline: var(--edge);
-  }
-
-  .works-header h2 {
-    position: relative;
+    gap: .75rem;
   }
 
   .works-header h2::after {
-    position: absolute;
-    inset-inline-start: calc(100% + .16em);
-    inset-block-start: .65em;
-    width: clamp(2rem, 15cqi, 12rem);
-    height: .27em;
+    display: block;
+    width: clamp(2.5rem, 9cqi, 7.5rem);
+    height: 3px;
+    margin-top: .24em;
     background: var(--merch-lime);
-    clip-path: polygon(0 66%, 25% 41%, 48% 16%, 51% 12%, 40% 63%, 44% 66%, 75% 31%, 95% 26%, 100% 32%, 77% 41%, 41% 83%, 34% 79%, 41% 44%, 5% 83%, 0 78%);
     content: '';
   }
 
@@ -118,195 +116,69 @@ const works = layout.map((item) => {
     text-decoration: none;
   }
 
+  .works-all span,
   .works-all:hover {
     color: var(--merch-lime);
+  }
+
+  .works-all:hover {
     text-decoration: underline;
     text-underline-offset: .22em;
   }
 
-  .works-rail {
-    display: flex;
-    align-items: start;
-    gap: clamp(.8rem, 5.2cqi, 5.5rem);
-    margin: 0;
-    padding: 1.25rem var(--edge) .7rem;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scrollbar-width: none;
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(8rem, 43cqi, 17rem);
+    gap: clamp(.5rem, 1.05cqi, 1rem);
+    margin: clamp(1rem, 2.25cqi, 2.25rem) 0 0;
     list-style: none;
-    user-select: none;
-  }
-
-  .works-rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  .works-rail figure,
-  .works-dialog figure {
-    margin: 0;
-  }
-
-  .works-item {
-    flex: 0 0 61cqi;
-    min-width: 0;
-  }
-
-  .works-item:nth-child(odd) {
-    padding-block-start: clamp(.9rem, 3.35cqi, 3.5rem);
   }
 
   .works-item--wide {
-    flex-basis: 79cqi;
+    grid-column: span 2;
   }
 
   .work-photo {
-    position: relative;
     display: block;
+    height: 100%;
     overflow: hidden;
-    aspect-ratio: 7 / 10;
     background: #181818;
-  }
-
-  .works-item--wide .work-photo {
-    aspect-ratio: 1.25;
-  }
-
-  .works-item--square .work-photo {
-    aspect-ratio: 1.12;
+    cursor: zoom-in;
   }
 
   .work-photo img {
-    position: absolute;
-    inset: -.9rem 0;
     display: block;
     width: 100%;
-    height: calc(100% + 1.8rem);
+    height: 100%;
     object-fit: cover;
   }
 
-  .works-dialog figcaption {
-    margin-top: .65rem;
-    color: #cacac5;
-    font-size: clamp(.8125rem, 1.05cqi, .975rem);
-    line-height: 1.45;
-    text-wrap: pretty;
+  @media (min-width: 45rem) {
+    .works-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: clamp(9rem, 20cqi, 21rem);
+      reading-flow: grid-rows;
+    }
+
+    .works-item--wide:not(:first-child) {
+      grid-area: 2 / 3 / 3 / 5;
+    }
+  }
+
+  @media (max-width: 27rem) {
+    .works-header h2 {
+      font-size: clamp(1.85rem, 8.8cqi, 2.65rem);
+    }
   }
 
   .works :is(a, button):focus-visible {
     outline: 2px solid var(--merch-lime);
-    outline-offset: 5px;
+    outline-offset: 3px;
   }
 
-  @media (min-width: 45rem) {
-    .works-item { flex-basis: 24cqi; }
-    .works-item--wide { flex-basis: 56cqi; }
-    .works-item--square { flex-basis: 38cqi; }
-    .works-item--wide .work-photo { aspect-ratio: 1.83; }
-  }
-
-  @media (max-width: 35rem) {
-    .works-header { align-items: center; }
-    .works-header h2::after {
-      inset-inline-start: 54%;
-      inset-block-start: 101%;
-      width: 43%;
-    }
-  }
-
-  @media (pointer: coarse) {
-    .works-rail {
-      scroll-snap-type: x proximity;
-      scroll-padding-inline: var(--edge);
-    }
-
-    .works-item { scroll-snap-align: start; }
-  }
-
-  .works-stage[data-circular] {
-    --card: clamp(13rem, 36cqi, 32rem);
-    --orbit: calc(var(--card) * 1.12);
-    margin-top: clamp(.65rem, 2cqi, 2rem);
-    height: calc(var(--card) * .95 + 1.5rem);
-    overflow: clip;
-    perspective: 110cqi;
-    touch-action: pan-y pinch-zoom;
-  }
-
-  .works-stage[data-circular] .works-rail {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    overflow: visible;
-    transform-style: preserve-3d;
-    transform: translateZ(calc(-1 * var(--orbit))) rotateY(calc(var(--turn, 0deg) + var(--scroll-turn, 0deg)));
-  }
-
-  .works-stage[data-circular] .works-item {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: var(--card);
-    padding: 0;
-    translate: -50% -50%;
-    transform: rotateY(var(--work-angle)) translateZ(var(--orbit));
-    backface-visibility: hidden;
-  }
-
-  .works-stage[data-circular] .work-photo {
-    aspect-ratio: 1.12;
-  }
-
-  .works-stage[data-circular] .work-photo::after {
-    position: absolute;
-    inset: 0;
-    background: rgb(0 0 0 / .28);
-    pointer-events: none;
-    transition: opacity 240ms var(--ease-out);
-    content: '';
-  }
-
-  .works-stage[data-circular] .work-photo[aria-current='true']::after,
-  .works-stage[data-circular] .work-photo:is(:hover, :focus-visible)::after {
-    opacity: 0;
-  }
-
-  .works-controls:not([hidden]) {
-    display: flex;
-    justify-content: center;
-    gap: .6rem;
-    margin-top: .5rem;
-  }
-
-  .works-controls button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid #5d5d59;
-    border-radius: 50%;
-    background: transparent;
-    color: inherit;
-    font-size: 1.25rem;
-  }
-
-  .works-controls button:hover {
-    border-color: var(--merch-lime);
-    color: var(--merch-lime);
-  }
-
-  @media (max-width: 35rem) {
-    .works-stage[data-circular] {
-      --card: min(72cqi, 19rem);
-      perspective: 165cqi;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .works-stage[data-circular],
-    .works-stage[data-circular] .work-photo { cursor: grab; }
-    .works-stage[data-dragging],
-    .works-stage[data-dragging] .work-photo { cursor: grabbing; }
+  :global(html:has(.works-dialog[open][data-restore-gutter])) {
+    scrollbar-gutter: stable;
   }
 
   :global(html:has(.works-dialog[open])) {
@@ -314,13 +186,13 @@ const works = layout.map((item) => {
   }
 
   .works-dialog {
-    width: max-content;
-    max-width: calc(100vw - 1.5rem);
-    max-height: 96dvh;
+    width: min(43rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
     margin: auto;
     padding: clamp(.75rem, 2vw, 1.4rem);
     border: 0;
     border-radius: .55rem;
+    overflow: auto;
     background: var(--works-black);
     color: var(--merch-paper);
   }
@@ -329,21 +201,42 @@ const works = layout.map((item) => {
     background: rgb(0 0 0 / .84);
   }
 
+  .works-dialog figure {
+    margin: 0;
+  }
+
   .works-dialog img {
     display: block;
-    max-width: min(82vw, 72rem);
-    max-height: 76dvh;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 70dvh;
+    margin-inline: auto;
     object-fit: contain;
+    background: var(--work-preview) center / 100% 100%;
   }
 
   .works-dialog figcaption {
-    max-width: min(82vw, 72rem);
-    padding-inline-end: .5rem;
+    margin-top: .8rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .works-dialog h3 {
+    margin: 0;
+    font-size: clamp(1.125rem, 3vw, 1.55rem);
+  }
+
+  .works-dialog p {
+    margin: .25rem 0 0;
+    color: #cacac5;
+    font-size: .9375rem;
   }
 
   .works-dialog form {
     position: absolute;
-    inset: .45rem .45rem auto auto;
+    z-index: 1;
+    inset: .65rem .65rem auto auto;
   }
 
   .works-dialog button {
@@ -357,5 +250,16 @@ const works = layout.map((item) => {
     background: var(--merch-paper);
     color: var(--merch-ink);
     font-size: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .works-dialog[open] figcaption {
+      animation: caption-in 170ms var(--ease-out) 280ms both;
+    }
+
+    @keyframes caption-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
   }
 </style>

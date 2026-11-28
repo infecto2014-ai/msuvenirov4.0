@@ -23,6 +23,7 @@
 }
 
 body.merch-home {
+  --merch-header-size: 4.25rem;
   --merch-paper: #fafaf9;
   --merch-ink: #101010;
   --merch-lime: #c8ff00;
@@ -41,6 +42,10 @@ body.merch-home {
   color: var(--merch-ink);
   background: var(--merch-paper);
   padding-bottom: 0;
+}
+
+@media (min-width: 45rem) {
+  body.merch-home { --merch-header-size: 4.75rem; }
 }
 
 .merch-home :focus-visible {

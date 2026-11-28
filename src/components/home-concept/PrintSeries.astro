@@ -44,7 +44,7 @@ const marks = [
         const largeWidth = Math.ceil(imageWidth * 16.8);
 
         return (
-          <li class="piece" style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y}`}>
+          <li class="piece" data-print-reveal style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y}`}>
             <a class="piece-link" href={href} aria-label={name} data-description={text} draggable="false">
               <Image
                 src={image}
@@ -89,7 +89,22 @@ const marks = [
 
 <script>
   import '@/scripts/print-showcase';
-  import '@/scripts/showcase-motion';
+  const showcase = document.querySelector('[data-showcase]');
+  if (showcase && 'IntersectionObserver' in window) {
+    const desktop = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearby.disconnect();
+      function loadParallax() {
+        if (!desktop.matches) return;
+        desktop.removeEventListener('change', loadParallax);
+        void import('@/scripts/showcase-motion').catch(() => {});
+      }
+      desktop.addEventListener('change', loadParallax);
+      loadParallax();
+    }, { rootMargin: '180px 0px' });
+    nearby.observe(showcase);
+  }
 </script>
 
 <style>
@@ -203,6 +218,23 @@ const marks = [
     filter: drop-shadow(0 .65rem .58rem rgb(16 16 16 / .17));
     transform: rotate(var(--tilt));
     transition: transform 220ms var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .piece[data-entered] .piece-link {
+      animation: lift-print 420ms var(--ease-out);
+    }
+    @keyframes lift-print {
+      from { opacity: .35; transform: translateY(.65rem); }
+    }
+  }
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    .piece[data-entered] .piece-link {
+      animation-duration: 190ms;
+    }
+    @keyframes lift-print {
+      from { opacity: .65; transform: translateY(.2rem); }
+    }
   }
 
   .piece-label {
