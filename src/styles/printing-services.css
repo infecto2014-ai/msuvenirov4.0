@@ -1,0 +1,272 @@
+.printing-wrap {
+  width: min(100%, 105rem);
+  padding-inline: var(--catalog-gutter);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.printing-guide,
+.printing-presets {
+  padding-block: clamp(2.75rem, 6.8vw, 7rem);
+}
+
+.printing-guide {
+  background: #eceeec;
+}
+
+.printing-guide--sheets {
+  color: #fff;
+  background: var(--merch-ink);
+}
+
+.printing-heading {
+  display: grid;
+  gap: .9rem;
+  margin-block-end: clamp(1.4rem, 3vw, 3rem);
+}
+
+.catalog-page .printing-heading h2.merch-section-title {
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(2.1rem, 5.9cqi, 6rem);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.printing-heading p {
+  max-width: 60ch;
+  font-size: clamp(1rem, 1.55vw, 1.35rem);
+}
+
+.printing-process {
+  display: grid;
+  gap: clamp(1.25rem, 3.5vw, 3.75rem);
+}
+
+.printing-process ol,
+.printing-layouts,
+.printing-preset-list {
+  padding: 0;
+  list-style: none;
+}
+
+.printing-process > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+}
+
+.printing-process li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: .45rem clamp(.75rem, 2vw, 1.75rem);
+  padding-block: clamp(.8rem, 1.5vw, 1.5rem);
+  border-top: 1px solid #bcbeba;
+}
+
+.printing-process li:last-child {
+  border-bottom: 1px solid #bcbeba;
+}
+
+.printing-process li > span {
+  padding: .1em .25em;
+  color: var(--merch-ink);
+  background: var(--merch-lime);
+  font: 700 clamp(1.1rem, 2vw, 1.65rem)/1.1 'Merch Oswald', var(--font);
+}
+
+.printing-guide h3,
+.printing-presets h3 {
+  margin: 0 0 .24em;
+  font-size: clamp(1rem, 1.7vw, 1.45rem);
+  line-height: 1.2;
+}
+
+.printing-layouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem clamp(.65rem, 2vw, 2rem);
+}
+
+.printing-layouts p {
+  color: #d1d1cb;
+}
+
+.printing-diagram {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  margin-bottom: .85rem;
+  border: 1px solid #51514c;
+  background: #20201f;
+}
+
+.printing-sheet {
+  display: grid;
+  width: 54%;
+  aspect-ratio: 28 / 38;
+  place-content: center;
+  outline: 1px solid #fff;
+  background: #363630;
+}
+
+.printing-sheet span {
+  display: block;
+  background: var(--merch-lime);
+}
+
+.printing-sheet--full {
+  place-content: stretch;
+}
+
+.printing-sheet--a6 {
+  grid-template-columns: repeat(2, calc(100% * 10 / 28));
+  grid-template-rows: repeat(2, calc(100% * 15 / 38));
+  gap: 5% 7%;
+}
+
+.printing-sheet--logos {
+  grid-template-columns: repeat(5, calc(100% * 5 / 28));
+  grid-template-rows: repeat(6, calc(100% * 5 / 38));
+  gap: 2% 1.6%;
+}
+
+.printing-sheet--mixed {
+  grid-template-columns: repeat(5, 16%);
+  grid-template-rows: repeat(6, 12%);
+  gap: 3% 2%;
+}
+
+.printing-sheet--mixed span:first-child {
+  grid-area: 1 / 1 / 4 / 4;
+}
+
+.printing-sheet--mixed span:nth-child(2) {
+  grid-area: 1 / 4 / 3 / 6;
+}
+
+.printing-sheet--mixed span:nth-child(3) {
+  grid-area: 3 / 4 / 7 / 6;
+}
+
+.printing-sheet--mixed span:nth-child(4) {
+  grid-area: 4 / 1 / 7 / 2;
+}
+
+.printing-sheet--mixed span:nth-child(5) {
+  grid-area: 4 / 2 / 7 / 4;
+}
+
+.printing-preset-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .4rem .75rem;
+  padding-block: .85rem;
+  border-top: 1px solid var(--line);
+}
+
+.printing-preset-list > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.printing-preset-list p {
+  color: var(--merch-muted);
+}
+
+.printing-preset-price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.printing-preset-price strong {
+  display: block;
+  color: var(--merch-ink);
+  font: 700 clamp(1.35rem, 2.6vw, 2.15rem)/1.1 'Merch Oswald', var(--font);
+}
+
+.printing-preset-price span {
+  font-size: .85rem;
+}
+
+.printing-preset-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem clamp(.8rem, 1.7vw, 1.5rem);
+  font-weight: 650;
+}
+
+.printing-preset-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  min-height: 44px;
+}
+
+.printing-preset-link {
+  padding: .35em .8em;
+  border-radius: 100vmax;
+  color: var(--merch-ink);
+  background: var(--merch-lime);
+  text-decoration: none;
+}
+
+.printing-preset-link:hover {
+  background: #d9ff50;
+}
+
+.catalog-page:has(.printing-guide) .calc {
+  --mobilebar-h: 0px;
+  --header-h: var(--merch-header-size);
+  box-shadow: none;
+  border-radius: .5rem;
+}
+
+.catalog-page:has(.printing-guide) .calc-result-inner {
+  box-shadow: none;
+  background: var(--sky-2);
+  border-radius: .5rem;
+}
+
+.catalog-page:has(.printing-guide) .calc-btn-primary {
+  background: var(--merch-lime);
+  color: var(--merch-ink);
+}
+
+.catalog-page:has(.printing-guide) .calc-btn-primary:hover:not(:disabled) {
+  background: #d9ff50;
+}
+
+.catalog-page:has(.printing-guide) .calc-total dd {
+  font-family: 'Merch Oswald', var(--font);
+}
+
+@media (min-width: 48rem) {
+  .printing-process {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .printing-layouts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .printing-preset-list > li {
+    grid-template-columns: minmax(0, 1fr) minmax(7rem, .35fr) minmax(15rem, .6fr);
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+
+  .printing-preset-price {
+    text-align: left;
+  }
+
+  .printing-preset-actions {
+    grid-column: auto;
+    justify-content: end;
+  }
+}

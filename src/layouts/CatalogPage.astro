@@ -1,0 +1,136 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { resolvePic } from '@/lib/pic';
+import { portfolio } from '@/data/portfolio';
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import PageMotion from '@/components/ui/PageMotion.astro';
+import GarmentDetails from '@/components/garment/GarmentDetails.astro';
+import GarmentPrices from '@/components/garment/GarmentPrices.astro';
+import GarmentCalculator from '@/components/garment/GarmentCalculator';
+import Calculator from '@/components/islands/Calculator';
+import { garmentFaq, garmentFrom, garmentReviews, garmentWorks, presetPrice } from '@/data/garments/select';
+import type { GarmentPage } from '@/data/garments/types';
+import { printShowcase } from '@/data/print-showcase';
+import { orderSteps } from '@/data/merch-order';
+import { site } from '@/data/site';
+import { rub } from '@/data/pricing';
+import { breadcrumbs, faqPage, service } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/catalog-page.css';
+
+interface Props {
+  page: GarmentPage;
+  heroText?: string;
+  heroAlt?: string;
+  firstOrderStep?: { title: string; text: string };
+}
+const { page, heroText, heroAlt, firstOrderStep } = Astro.props;
+const showcase = printShowcase.find(item => item.href === page.slug);
+const title = page.h1.replace(/\s+в\s+Калининграде$/i, '').replaceAll('\u00a0', ' ');
+const hero = showcase?.image;
+const kinds = {
+  '/pechat-na-hudi': 'hoodie', '/pechat-na-shopperah': 'shopper', '/pechat-na-kepkah': 'cap',
+  '/pechat-na-specodezhde': 'workwear', '/pechat-na-sportivnoy-forme': 'sport',
+} as const;
+const steps = firstOrderStep ? [firstOrderStep, ...orderSteps.slice(1)] : orderSteps;
+const kind = kinds[page.slug as keyof typeof kinds];
+const faq = garmentFaq(page);
+const works = garmentWorks(page);
+const reviews = garmentReviews(page).items;
+const lowPrice = garmentFrom(page);
+const presets = page.presets.map(preset => {
+  const pic = preset.pic && resolvePic(preset.pic.name);
+  const src = preset.img && existsSync(join(process.cwd(), 'public', preset.img))
+    ? preset.img : pic && 'src' in pic ? pic.src : undefined;
+  const alt = portfolio.find(work => work.src === src)?.title ?? preset.pic?.alt ?? preset.title;
+  return { preset, src, alt, price: presetPrice(preset, page.calc.category) };
+});
+const schema = [
+  breadcrumbs(page.crumbs.map(({label: name, href}) => ({name, href}))),
+  service({name: page.serviceName, description: page.description, url: page.slug, lowPrice, priceUnit: page.hero.priceUnit}),
+  ...(faq.length ? [faqPage(faq)] : []),
+];
+---
+<BaseLayout title={page.title} description={page.description} path={page.slug} {schema} homeConcept>
+  <ConceptHeader slot="header" />
+  <div class="catalog-page">
+    <section class="catalog-hero" aria-labelledby="th-title">
+      <nav class="catalog-wrap catalog-crumbs" aria-label="Хлебные крошки"><ol role="list">
+        {page.crumbs.map(({label, href}, i) => <li>{i === page.crumbs.length-1 ? <span aria-current="page">{label}</span> : <a href={href}>{label}</a>}</li>)}
+      </ol></nav>
+      <h1 class="catalog-wrap" id="th-title"><span data-page-motion="heading">{title}</span><small data-page-motion="text">в Калининграде</small></h1>
+      <div class="catalog-stage"><div class="catalog-wrap catalog-stage-inner">
+        <div class="catalog-copy">
+          <p data-page-motion="text">{heroText ?? showcase?.text ?? page.calc.lead}</p>
+          <a class="catalog-button" data-page-motion="row" href="#g-calc-title">Рассчитать стоимость <span aria-hidden="true">↓</span></a>
+          {works.length > 0 && <a class="catalog-link" href="#raboty">Примеры работ</a>}
+        </div>
+        <div class="catalog-art" data-page-motion="hero">
+          {hero ? <Image src={hero} widths={[360, 580, 880, 1100]} sizes="(min-width: 720px) 52vw, 92vw" format="webp" quality={82} alt={heroAlt ?? title} loading="eager" fetchpriority="high" data-page-motion="photo" /> :
+            <picture><source media="(max-width: 48rem)" srcset={'/img/v3/' + page.images.heroMobile + '.webp'} /><img src={'/img/v3/' + page.images.hero + '.webp'} width={page.images.heroSize.w} height={page.images.heroSize.h} alt={heroAlt ?? page.images.alt} loading="eager" fetchpriority="high" data-page-motion="photo" /></picture>}
+        </div>
+      </div></div>
+      <dl class="catalog-wrap catalog-rate"><div data-page-motion="row"><dt>{page.hero.priceLabel}<small>Заказы {page.accent}. Цена зависит от тиража.</small></dt><dd>от {rub(lowPrice)}{page.hero.priceUnit && ' / ' + page.hero.priceUnit}</dd></div></dl>
+    </section>
+    <slot name="after-hero" />
+    <section class="catalog-wrap catalog-section catalog-calculator" aria-labelledby="g-calc-title">
+      <h2 id="g-calc-title" data-page-motion="heading">Рассчитайте стоимость</h2>
+      <p class="catalog-lead" data-page-motion="text">{page.calc.lead}</p>
+      {kind ? <GarmentCalculator client:load {kind} category={page.calc.category} tiles={page.calc.tiles} /> : <Calculator client:load category={page.calc.category} tiles={page.calc.tiles} hideCategories />}
+      <noscript><style is:inline>.catalog-calculator #calc { display:block; margin:0; padding:0; border:0; min-height:0 }.catalog-calculator #calc > *, [data-catalog-preset] { display:none!important }</style><p>Цены по тиражам указаны ниже. Для расчёта заказа позвоните в мастерскую <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
+      <details class="catalog-prices" id="ceny"><summary>Цены по тиражам</summary><GarmentPrices {page} /></details>
+    </section>
+    {presets.length > 0 && <section class="catalog-band" aria-labelledby="tp-title"><div class="catalog-wrap catalog-section">
+      <h2 id="tp-title" data-page-motion="heading">Готовые варианты</h2>
+      <ul class="catalog-presets" role="list">{presets.map(({preset: p, src, alt, price}) => <li data-page-motion="row">
+        <div class="catalog-preset-description">
+          {src && <a class="catalog-preset-photo" href={src} aria-label={'Увеличить фото: ' + alt}><img src={src} alt={alt} width="144" height="144" loading="lazy" decoding="async" /></a>}
+          <div><h3>{p.title}</h3><p>{p.note}</p></div>
+        </div>
+        <div class="catalog-preset-price"><strong>{rub(price.total)}</strong><small>за {p.qty} шт.</small>{p.qty > 1 && <small>{rub(price.unit)} / шт.</small>}</div>
+        <div class="catalog-preset-actions">
+          <a class="catalog-link" href="#calc" data-catalog-preset={JSON.stringify({product:p.product,options:p.options,dims:p.dims,qty:p.qty,printZones:p.printZones})}>Настроить <span aria-hidden="true">↗</span></a>
+          <a class="catalog-button" href={site.phoneHref} data-order={p.title + ', ' + p.qty + ' шт.'} data-order-product={page.serviceName}>Заказать</a>
+        </div>
+      </li>)}</ul>
+    </div></section>}
+    <slot name="before-details" />
+    <div class:list={['catalog-details', {'catalog-details-product': Boolean(kind)}]}>
+      <GarmentDetails {page} />
+      {kind && <figure class="catalog-detail-art">
+        <picture><source media="(max-width: 48rem)" srcset={'/img/v3/' + page.images.heroMobile + '.webp'} />
+          <img src={'/img/v3/' + page.images.hero + '.webp'} alt={page.images.alt} width={page.images.heroSize.w} height={page.images.heroSize.h} loading="lazy" decoding="async" data-page-motion="photo" />
+        </picture>
+      </figure>}
+    </div>
+    {page.showConstructor !== false && <section class="catalog-wrap catalog-constructor" data-page-motion="section"><h2 id="cb-title">Соберите свой макет</h2><a class="catalog-link" href={site.constructorUrl} target="_blank" rel="noopener">Открыть конструктор <span aria-hidden="true">↗</span></a></section>}
+    {works.length > 0 && <section class="catalog-wrap catalog-section" id="raboty"><h2 id="works-title" data-page-motion="heading">Наши работы</h2><p class="catalog-lead" data-page-motion="text">{page.heads.worksLead}</p>
+      <div class="catalog-works">{works.map(w => <figure><a href={w.src}><img src={w.src} alt={w.title} loading="lazy" decoding="async" data-page-motion="photo" /></a><figcaption data-page-motion="text">{w.title}</figcaption></figure>)}</div></section>}
+    {reviews.length > 0 && <section class="catalog-band"><div class="catalog-wrap catalog-section"><h2 id="reviews-title" data-page-motion="heading">Отзывы клиентов</h2><div class="catalog-reviews">{reviews.map(r => <figure data-page-motion="row"><blockquote>«{r.text}»</blockquote><figcaption>{r.name}{r.source && ' · ' + r.source}</figcaption></figure>)}</div></div></section>}
+    <section class="catalog-wrap catalog-section"><h2 data-page-motion="heading">Как заказать</h2>
+      <ol class="catalog-steps">{steps.map(step => <li data-page-motion="row"><h3>{step.title}</h3><p>{step.text}</p></li>)}</ol>
+    </section>
+    {faq.length > 0 && <section class="catalog-wrap catalog-section" id="faq"><h2 id="faq-title" data-page-motion="heading">Частые вопросы</h2><div class="catalog-faq">
+      {faq.map(({q,a}) => <details><summary data-page-motion="row">{q}</summary><p>{a}</p></details>)}
+    </div></section>}
+    <section class="catalog-band" id="kontakty"><div class="catalog-wrap catalog-section catalog-contact"><div><h2 data-page-motion="heading">Обсудим ваш заказ</h2><p class="catalog-lead">Приложите макет или опишите, что хотите напечатать.</p><a class="catalog-button" href={site.phoneHref} data-order="" data-order-product={page.serviceName}>Оставить заявку <span aria-hidden="true">↗</span></a></div><address data-page-motion="row"><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span></address></div></section>
+  </div>
+  <MerchFooter slot="footer" />
+  <PageMotion />
+</BaseLayout>
+<script>
+  import { CALC_APPLY_EVENT, queueCalcPreset } from '@/lib/calc-preset';
+  document.querySelectorAll<HTMLElement>('[data-catalog-preset]').forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const detail = JSON.parse(link.dataset.catalogPreset!);
+    if (document.querySelector('#calc')?.closest('astro-island')?.hasAttribute('ssr')) queueCalcPreset(window, detail);
+    else {
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent(CALC_APPLY_EVENT, {detail}));
+    }
+  }));
+</script>

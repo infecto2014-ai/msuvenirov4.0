@@ -31,6 +31,7 @@ const presets: GarmentPreset[] = [
   },
   {
     title: 'Логотип и название на спине',
+    printZones: ['back', 'front'],
     note: 'грудь А6 + спина А3 — видно издалека',
     product: 'own-item',
     qty: 20,
@@ -39,6 +40,7 @@ const presets: GarmentPreset[] = [
   },
   {
     title: 'Сигнальные жилеты с логотипом',
+    printZones: ['back'],
     note: 'надпись А4 на спине — стройка, дорожные работы, охрана',
     product: 'own-item',
     qty: 30,

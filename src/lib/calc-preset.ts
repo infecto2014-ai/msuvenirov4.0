@@ -13,6 +13,7 @@ export interface CalcPreset {
 /** what a «Настроить в калькуляторе» button sends with CALC_APPLY_EVENT */
 export interface CalcApplyDetail {
   product: string;
+  printZones?: string[];
   options: Record<string, string | string[]>;
   dims?: Record<string, number>;
   qty: number;

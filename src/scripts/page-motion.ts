@@ -1,0 +1,116 @@
+export {};
+
+const selector = '[data-page-motion]';
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+const narrowScreen = matchMedia('(max-width: 45rem)');
+const targets = [...document.querySelectorAll<HTMLElement>(selector)];
+const photos = targets.filter(target => target.dataset.pageMotion === 'photo');
+const arrivals = targets.filter(target => target.dataset.pageMotion !== 'photo');
+const settledByInteraction = new WeakSet<HTMLElement>();
+const start = .78;
+let observer: IntersectionObserver | undefined;
+let frame = 0;
+
+function finish(target: HTMLElement) {
+  target.dataset.pageMotionState = 'done';
+  target.style.removeProperty('--page-photo-saturation');
+  observer?.unobserve(target);
+}
+
+function play(target: HTMLElement, top: number) {
+  if (top < innerHeight * .08 || target.matches(':focus-within')) {
+    finish(target);
+    return;
+  }
+  observer?.unobserve(target);
+  target.dataset.pageMotionState = 'playing';
+}
+
+function updateScrollEffects() {
+  frame = 0;
+  if (preference.matches || !observer) return;
+
+  const height = innerHeight;
+  const scrollBottom = document.documentElement.scrollHeight - scrollY - height;
+  const atEnd = scrollBottom <= 2;
+  const photoEnd = narrowScreen.matches ? .14 : .10;
+  const photoBounds = photos
+    .filter(photo => !settledByInteraction.has(photo))
+    .map(photo => ({ photo, bounds: photo.getBoundingClientRect() }));
+
+  // Reveal the last visible elements when there is no more room to scroll.
+  if (atEnd) {
+    const visible = arrivals
+      .filter(target => target.dataset.pageMotionState === 'waiting' && target.getClientRects().length)
+      .map(target => ({ target, bounds: target.getBoundingClientRect() }))
+      .filter(({ bounds }) => bounds.bottom > 0 && bounds.top < height);
+    for (const { target, bounds } of visible) play(target, bounds.top);
+  }
+
+  for (const { photo, bounds } of photoBounds) {
+    if (!bounds.height || bounds.top > height) continue;
+    const progress = atEnd ? 1 : Math.min(1, Math.max(0, (start - bounds.top / height) / (start - photoEnd)));
+    photo.dataset.pageMotionState = 'scrubbing';
+    photo.style.setProperty('--page-photo-saturation', `${.12 + .88 * progress}`);
+  }
+}
+
+function scheduleScrollEffects() {
+  if (observer && !frame) frame = requestAnimationFrame(updateScrollEffects);
+}
+
+function observeArrivals() {
+  observer?.disconnect();
+  observer = undefined;
+  if (preference.matches || !('IntersectionObserver' in window)) {
+    targets.forEach(finish);
+    return;
+  }
+
+  const inset = Math.round(innerHeight * (1 - start));
+  observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting, boundingClientRect } of entries) {
+      if (isIntersecting && target instanceof HTMLElement && target.dataset.pageMotionState === 'waiting') {
+        play(target, boundingClientRect.top);
+      }
+    }
+  }, { rootMargin: `0px 0px -${inset}px 0px` });
+
+  for (const target of arrivals) {
+    if (target.dataset.pageMotionState === 'done' || target.dataset.pageMotionState === 'playing') continue;
+    const bounds = target.getBoundingClientRect();
+    if (scrollY > 0 && target.getClientRects().length && bounds.top < innerHeight - inset) {
+      finish(target);
+    } else {
+      target.dataset.pageMotionState = 'waiting';
+      observer.observe(target);
+    }
+  }
+
+  scheduleScrollEffects();
+}
+
+function revealInteractiveTargets(event: Event) {
+  if (!(event.target instanceof Element)) return;
+  let target = event.target.closest<HTMLElement>(selector);
+  while (target) {
+    settledByInteraction.add(target);
+    finish(target);
+    target = target.parentElement?.closest<HTMLElement>(selector) ?? null;
+  }
+}
+
+if (targets.length) {
+  observeArrivals();
+  window.addEventListener('scroll', scheduleScrollEffects, { passive: true });
+  window.addEventListener('resize', observeArrivals);
+  window.addEventListener('pageshow', observeArrivals);
+  window.addEventListener('load', scheduleScrollEffects);
+  preference.addEventListener('change', observeArrivals);
+  document.addEventListener('toggle', scheduleScrollEffects, true);
+  document.addEventListener('focusin', revealInteractiveTargets);
+  document.addEventListener('pointerdown', revealInteractiveTargets);
+  document.addEventListener('animationend', event => {
+    if (event.animationName === 'page-motion-arrive' && event.target instanceof HTMLElement) finish(event.target);
+  });
+}

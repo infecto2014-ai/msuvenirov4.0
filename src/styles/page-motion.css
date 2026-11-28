@@ -1,0 +1,80 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-page-motion] {
+    --page-enter-x: 0px;
+    --page-enter-y: clamp(10px, 1.6vw, 24px);
+    --page-enter-opacity: .62;
+    --page-enter-cut: inset(-12% -12% -20%);
+    --page-enter-duration: 900ms;
+  }
+
+  [data-page-motion='heading'] {
+    --page-enter-y: clamp(14px, 2.2vw, 32px);
+    --page-enter-cut: inset(-12% -12% 52%);
+    --page-enter-duration: 1080ms;
+  }
+
+  [data-page-motion='row'] {
+    --page-enter-x: clamp(-24px, -2vw, -12px);
+    --page-enter-y: 0px;
+  }
+
+  [data-page-motion='section'] {
+    --page-enter-opacity: .78;
+    --page-enter-cut: inset(-12% -12% 16%);
+    --page-enter-duration: 1020ms;
+  }
+
+  [data-page-motion='hero'] {
+    --page-enter-y: 0px;
+    --page-enter-opacity: .92;
+    --page-enter-scale: 1.045;
+    --page-enter-duration: 1250ms;
+    transform-origin: 65% 55%;
+  }
+
+  [data-page-motion-state='scrubbing'] {
+    filter: saturate(var(--page-photo-saturation, 1));
+  }
+
+  [data-page-motion-state='waiting']:not(:focus-within) {
+    opacity: var(--page-enter-opacity);
+    clip-path: var(--page-enter-cut);
+  }
+
+  [data-page-motion-state='playing']:not(:focus-within) {
+    animation: page-motion-arrive var(--page-enter-duration) cubic-bezier(.19,.72,.22,1) both;
+  }
+
+  @keyframes page-motion-arrive {
+    from {
+      scale: var(--page-enter-scale, 1);
+      translate: var(--page-enter-x) var(--page-enter-y);
+      opacity: var(--page-enter-opacity);
+      clip-path: var(--page-enter-cut);
+    }
+    to {
+      scale: 1;
+      translate: 0 0;
+      opacity: 1;
+      clip-path: inset(-12% -12% -20%);
+    }
+  }
+
+  @media (max-width: 45rem) {
+    [data-page-motion] {
+      --page-enter-y: 12px;
+      --page-enter-duration: 760ms;
+    }
+
+    [data-page-motion='heading'] {
+      --page-enter-y: 15px;
+      --page-enter-cut: inset(-12% -12% 38%);
+      --page-enter-duration: 920ms;
+    }
+
+    [data-page-motion='row'] {
+      --page-enter-x: -10px;
+      --page-enter-y: 0px;
+    }
+  }
+}

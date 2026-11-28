@@ -7,6 +7,8 @@ import type { Faq } from '../types';
 
 /** a ready-made variant: a real work photo, its calculator settings; the price is quoted by pricing.ts */
 export interface GarmentPreset {
+  /** Placement of each print when the preset differs from the product's default order. */
+  printZones?: string[];
   title: string;
   note: string;
   /** product id in the page's calculator category */

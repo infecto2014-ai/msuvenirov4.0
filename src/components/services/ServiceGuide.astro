@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import press from '@/assets/merch/heat-press.webp';
+import type { DetailExtra } from '@/data/garments/types';
+import '@/styles/printing-services.css';
+
+interface Props {
+  section: DetailExtra;
+  kind: 'sublimation' | 'transfers';
+}
+
+const { section, kind } = Astro.props;
+const transfer = kind === 'transfers';
+const layouts = [
+  { name: 'full', cells: 1 },
+  { name: 'a6', cells: 4 },
+  { name: 'logos', cells: 30 },
+  { name: 'mixed', cells: 5 },
+];
+---
+
+<section class:list={['printing-guide', transfer && 'printing-guide--sheets']} id={'garment-' + section.id} aria-labelledby={section.id + '-title'}>
+  <div class="printing-wrap">
+    <div class="printing-heading">
+      <h2 id={section.id + '-title'} class="merch-section-title" data-page-motion="heading">{section.title}</h2>
+      <p data-page-motion="text">{section.sub}</p>
+    </div>
+    {transfer ? (
+      <ul class="printing-layouts" role="list">
+        {section.cards.map(({ title, text }, index) => {
+          const layout = layouts[index];
+          return (
+            <li data-page-motion="row">
+              <div class="printing-diagram" aria-hidden="true">
+                <div class:list={['printing-sheet', 'printing-sheet--' + layout.name]}>
+                  {Array.from({ length: layout.cells }, () => <span />)}
+                </div>
+              </div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <div class="printing-process">
+        <Image src={press} alt="Термопресс для переноса рисунка с бумаги на изделие" loading="lazy" decoding="async" data-page-motion="photo" />
+        <ol role="list">
+          {section.cards.map(({ title, text }, index) => (
+            <li data-page-motion="row">
+              <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+  </div>
+</section>

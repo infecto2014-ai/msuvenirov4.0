@@ -1,0 +1,45 @@
+---
+import { presetPrice } from '@/data/garments/select';
+import type { GarmentPreset } from '@/data/garments/types';
+import { rub } from '@/data/pricing';
+import { site } from '@/data/site';
+import type { CalcApplyDetail } from '@/lib/calc-preset';
+
+interface Props {
+  presets: GarmentPreset[];
+  category: string;
+}
+const { presets, category } = Astro.props;
+const cards = presets.map((preset) => {
+  const { product, qty, options, dims } = preset;
+  const detail: CalcApplyDetail = { product, qty, options, dims };
+  return { ...preset, price: presetPrice(preset, category), detail: JSON.stringify(detail) };
+});
+---
+
+<section class="printing-presets" aria-labelledby="tp-title">
+  <div class="printing-wrap">
+    <div class="printing-heading">
+      <h2 class="merch-section-title" id="tp-title" data-page-motion="heading">Готовые варианты</h2>
+      <p data-page-motion="text">Выберите тираж и формат, чтобы подставить их в калькулятор.</p>
+    </div>
+    <ul class="printing-preset-list" role="list">
+      {cards.map((card) => (
+        <li data-page-motion="row">
+          <div>
+            <h3>{card.title}</h3>
+            <p>{card.note}</p>
+          </div>
+          <p class="printing-preset-price">
+            <strong>{rub(card.price.total)}</strong>
+            {card.qty > 1 && <span>{rub(card.price.unit)} за лист</span>}
+          </p>
+          <div class="printing-preset-actions">
+            <a href="#calc" class="printing-preset-link" data-catalog-preset={card.detail}>В калькулятор <span aria-hidden="true">↑</span></a>
+            <a href={site.phoneHref} data-order="" data-order-product={card.title}>Заказать</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

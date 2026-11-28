@@ -1,7 +1,16 @@
 ---
-// «Сублимационная печать» — the clothing template (src/layouts/GarmentPage.astro) with the sublimation data.
-import GarmentPage from '@/layouts/GarmentPage.astro';
+import CatalogPage from '@/layouts/CatalogPage.astro';
+import ServiceGuide from '@/components/services/ServiceGuide.astro';
 import { sublimation } from '@/data/garments/sublimation';
+
+const [process, ...details] = sublimation.extra!;
+const page = { ...sublimation, extra: details };
 ---
 
-<GarmentPage page={sublimation} />
+<CatalogPage
+  {page}
+  heroAlt="Фирменный кот мастерской у термопресса с футболкой для нанесения"
+  heroText="Переносим рисунок на светлую синтетику и заготовки с полимерным покрытием. Печатаем на вашей вещи или на наших изделиях."
+>
+  <ServiceGuide slot="before-details" section={process} kind="sublimation" />
+</CatalogPage>

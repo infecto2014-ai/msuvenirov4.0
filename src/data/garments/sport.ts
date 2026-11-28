@@ -41,6 +41,7 @@ const presets: GarmentPreset[] = [
   },
   {
     title: 'Футболки для команды — сублимация',
+    printZones: ['back', 'front'],
     note: 'светлая синтетика, номер на спине и эмблема спереди',
     product: 'tshirt-sub',
     qty: 12,
@@ -57,6 +58,7 @@ const presets: GarmentPreset[] = [
   },
   {
     title: 'Номер на шорты',
+    printZones: ['shorts'],
     note: 'небольшой номер на штанину — к комплекту',
     product: 'own-item',
     qty: 15,
