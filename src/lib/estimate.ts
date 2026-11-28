@@ -69,6 +69,7 @@ export const getEstimate = (): EstimateItem[] => {
 export const addToEstimate = (item: Omit<EstimateItem, 'id'>) => {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   write([...getEstimate(), { ...item, id }].slice(-30));
+  return id;
 };
 
 /** next allowed quantity up (dir = 1) or down (dir = -1), following presets where the product has them;
@@ -79,7 +80,7 @@ export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.
     if (dir > 0) return list.find((x) => x > cur) ?? (q.freeFrom ? cur + 1 : cur);
     return [...list].reverse().find((x) => x < cur) ?? cur;
   }
-  return Math.min(q.max, Math.max(min, cur + dir));
+  return Math.max(min, q.individualAbove && cur >= q.max ? cur + dir : Math.min(q.max, cur + dir));
 };
 
 /** Change the quantity of one line and recalculate its price with the same rules as the calculator. */
@@ -89,7 +90,7 @@ export const setEstimateQty = (id: string, qty: number) => {
   if (!it?.calc) return;
   const p: Product | undefined = findProduct(it.calc.cat, it.calc.product);
   if (!p) return;
-  if (!Number.isFinite(qty)) return;
+  if (!Number.isSafeInteger(Math.round(qty))) return;
   // below the smallest run for this selection — raise to it
   const q = Math.max(Math.round(qty), p.qty.min, p.minQty?.(it.calc.sel) ?? 0);
   const sel = { ...it.calc.sel, qty: q };
@@ -117,5 +118,5 @@ export const setOrderFiles = (files: File[]) => {
 };
 
 /** Open the order dialog from anywhere: buttons with [data-order] or code. */
-export const openOrder = (detail: { source?: string } = {}) =>
+export const openOrder = (detail: { source?: string; estimate?: boolean } = {}) =>
   window.dispatchEvent(new CustomEvent(ORDER_OPEN_EVENT, { detail }));

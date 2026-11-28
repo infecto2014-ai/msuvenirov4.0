@@ -6,7 +6,7 @@ import { serviceNav, site } from '@/data/site';
 
 const links = [
   { href: '/korporativnym-klientam', label: 'Компаниям' },
-  { href: '#portfolio', label: 'Портфолио' },
+  { href: Astro.url.pathname === '/' ? '#portfolio' : '/#portfolio', label: 'Портфолио' },
   { href: '/o-nas', label: 'О нас' },
   { href: '/otzyvy', label: 'Отзывы' },
 ];

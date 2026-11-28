@@ -32,4 +32,6 @@ test('sendOrder: estimate_total не включает позиции с поме
   };
   expect((await sendOrder(p)).ok).toBe(true);
   expect(body?.get('estimate_total')).toBe('500');
+  const rows = JSON.parse(String(body?.get('estimate')));
+  expect(rows[1]).toMatchObject({ details: 'индивидуально · А4', total: 0, unitPrice: 0 });
 });

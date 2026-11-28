@@ -1,0 +1,247 @@
+---
+import { join } from 'node:path';
+import { tshirt } from '@/data/garments/tshirt';
+import { SHAPES } from '@/data/garments/shapes';
+import { presetPrice } from '@/data/garments/select';
+import { merchFaq } from '@/data/merch-faq';
+import { orderSteps } from '@/data/merch-order';
+import { portfolio } from '@/data/portfolio';
+import { rub } from '@/data/pricing';
+import { reviews } from '@/data/reviews';
+import { site } from '@/data/site';
+import { imageSize } from '@/lib/pic';
+import { faqPage } from '@/lib/schema';
+import './tshirt-content.css';
+
+const ideaCopy = [
+  { title: 'Футболка с фото в подарок', note: 'Чёрная футболка с фото или коллажем А4 на груди' },
+  { title: 'Парные футболки', note: 'Две белые футболки с одинаковым принтом А4 на груди' },
+  { title: 'Принт спереди и сзади', note: 'Чёрная футболка с принтом А6 на груди и А3 на спине' },
+  { title: 'Для команды', note: '20 синих футболок с логотипом А6 на груди и принтом А4 на спине' },
+];
+
+const ideas = tshirt.presets.map((preset, index) => {
+  const img = preset.img!;
+  return {
+    ...preset,
+    ...ideaCopy[index],
+    img,
+    alt: portfolio.find((work) => work.src === img)?.title ?? preset.title,
+    size: imageSize(join(process.cwd(), 'public', img)),
+    price: presetPrice(preset, tshirt.calc.category),
+    config: JSON.stringify({ product: preset.product, options: preset.options, qty: preset.qty }),
+  };
+});
+
+const sizes = tshirt.sizes!;
+const tables = [
+  { title: 'Взрослые размеры', columns: sizes.adult!.columns, rows: sizes.adult!.rows },
+  { title: 'Детские размеры', columns: ['Рост, см', 'Длина A, см', 'Ширина B, см', 'Рукав C, см'], rows: sizes.kids!.rows },
+];
+const shape = SHAPES.tshirt;
+const formats = tshirt.prints!.sizes;
+const workPhotos = [
+  { file: 'portfolio-22', caption: 'Детали фотопечати на чёрной ткани' },
+  { file: 'sport-jersey', caption: 'Небольшая эмблема на спортивной футболке' },
+  { file: 'dtf-bestdad', caption: 'Семейный фотоколлаж на спине' },
+  { file: 'portfolio-20', caption: 'Готовый тираж для команды' },
+].map(({ file, caption }) => {
+  const src = `/portfolio/${file}.webp`;
+  return { src, caption, size: imageSize(join(process.cwd(), 'public', src)) };
+});
+const selectedReviews = reviews.filter(({ name }) => name === 'Николай' || name === 'Анна');
+const leadTime = merchFaq.find(({ q }) => q === 'Сколько времени занимает изготовление?')!;
+const questions = [
+  {
+    q: 'Какое фото подойдёт для печати?',
+    a: 'По возможности пришлите исходное фото в полном размере. Для чёткой печати лучше всего подходит изображение с разрешением от 300 dpi в размере принта. Если снимок маленький или размытый, посмотрим, можно ли его улучшить, и покажем макет до печати.',
+  },
+  {
+    q: 'Можно сделать пробную футболку перед тиражом?',
+    a: 'Да. На белой или чёрной футболке можно напечатать один пробный экземпляр, чтобы оценить размер принта и цвет перед тиражом.',
+  },
+  { q: 'Успеете напечатать к моей дате?', a: leadTime.a },
+];
+---
+
+<div class="tshirt-content">
+  <section class="tee-ideas" id="idei" aria-labelledby="tee-ideas-title">
+    <div class="tee-wrap">
+      <h2 class="merch-section-title tee-title tee-stroke" id="tee-ideas-title">Идеи для футболки</h2>
+      <div class="tee-ideas-list">
+        {ideas.map(({ img, size, title, price, qty, alt, note, config }, index) => (
+          <details class="tee-idea" name="tshirt-ideas" open={index === 0}>
+            <summary class="tee-idea-summary">
+              <img class="tee-idea-thumb" src={img} alt="" width="140" height="90" loading="lazy" decoding="async" />
+              <span class="tee-idea-label">
+                <span class="tee-idea-title">{title}</span>
+                <span class="tee-idea-compact-price"><b>{rub(price.total)}</b> <i>за {qty} шт.</i></span>
+              </span>
+              <span class="tee-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="tee-idea-body">
+              <img class="tee-idea-photo" src={img} alt={alt} width={size?.w} height={size?.h} loading="lazy" decoding="async" />
+              <div class="tee-idea-data">
+                <p class="tee-idea-note">{note}</p>
+                <p class="tee-idea-price"><b>{rub(price.total)}</b> <i>за {qty} шт.</i></p>
+                {qty > 1 && <p class="tee-unit-price">{rub(price.unit)} за штуку</p>}
+                <div class="tee-actions">
+                  <a class="tee-button" href="#tshirt-calc" data-tshirt-config={config}>Настроить <span aria-hidden="true">↗</span></a>
+                  <a class="tee-link" href={site.phoneHref} data-tshirt-order={config}>Заказать</a>
+                </div>
+              </div>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="tee-material" id="razmery" aria-labelledby="tee-material-title">
+    <div class="tee-wrap">
+      <h2 class="merch-section-title tee-title" id="tee-material-title">Размеры футболок и принтов</h2>
+      <p class="tee-lead">{tshirt.specs!.sub}. Взрослая модель унисекс.</p>
+      <div class="tee-size-grid">
+        <div class="tee-tables">
+          {tables.map(({ title, columns, rows }, index) => (
+            <details class="tee-detail" open={index === 0}>
+              <summary>
+                {title}
+                <span class="tee-toggle" aria-hidden="true"></span>
+              </summary>
+              <table class="tee-size-table" aria-label={title}>
+                <thead><tr>{columns.map((column) => <th scope="col">{column}</th>)}</tr></thead>
+                <tbody>
+                  {rows.map(([label, ...values]) => (
+                    <tr><th scope="row">{label}</th>{values.map((value) => <td>{value}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          ))}
+          <details class="tee-detail">
+            <summary>Уход за футболкой <span class="tee-toggle" aria-hidden="true"></span></summary>
+            <ul class="tee-care">{tshirt.care!.map((item) => <li>{item}</li>)}</ul>
+          </details>
+        </div>
+        <div class="tee-diagrams">
+          <figure class="tee-diagram">
+            <svg viewBox={shape.viewBox} aria-hidden="true" focusable="false">
+              <path class="tee-outline" d={shape.path} />
+              {shape.dims.map((d) => <path class="tee-measure-line" {d} />)}
+              {shape.labels.map(({ x, y, l }) => (
+                <g class="tee-measure-tag">
+                  <circle cx={x} cy={y} r="3.6" />
+                  <text x={x} y={y}>{l}</text>
+                </g>
+              ))}
+            </svg>
+            <figcaption>
+              <h3>Как снять мерки</h3>
+              <p>A — от плеча до низа, B — поперёк изделия под рукавами, C — от плечевого шва до края рукава.</p>
+            </figcaption>
+          </figure>
+          <figure class="tee-diagram">
+            <svg viewBox={shape.viewBox} aria-hidden="true" focusable="false">
+              <path class="tee-outline" d={shape.path} />
+              {[...formats].reverse().map(({ label, w, h }) => (
+                <g class="tee-format-line">
+                  <rect x={shape.center - w / 2} y={shape.top} width={w} height={h} />
+                  <text x={shape.center + w / 2 - 1} y={shape.top + h - 1}>{label}</text>
+                </g>
+              ))}
+            </svg>
+            <figcaption>
+              <h3>Принты на футболке M</h3>
+              <ul class="tee-format-list" role="list">
+                {formats.map(({ label, w, h }) => <li><b>{label}</b> {w}×{h} см</li>)}
+              </ul>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tee-works" id="raboty" aria-labelledby="tee-works-title">
+    <div class="tee-wrap">
+      <h2 class="merch-section-title tee-title tee-stroke" id="tee-works-title">Наши работы</h2>
+      <div class="tee-work-grid">
+        {workPhotos.map(({ src, caption, size }) => (
+          <figure class="tee-work">
+            <a href={src} aria-label={`Увеличить фото: ${caption}`}>
+              <img src={src} alt={caption} width={size?.w} height={size?.h} loading="lazy" decoding="async" />
+            </a>
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="tee-reviews" aria-label="Отзывы о футболках">
+        {selectedReviews.map(({ name, source, text }) => (
+          <figure>
+            <blockquote>«{text}»</blockquote>
+            <figcaption>{name} <span>· {source}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="tee-order" id="kak-zakazat" aria-labelledby="tee-order-title">
+    <div class="tee-wrap">
+      <h2 class="merch-section-title tee-title" id="tee-order-title">Как заказать</h2>
+      <ol class="tee-steps" role="list">
+        <li>
+          <span class="tee-step-num" aria-hidden="true">1</span>
+          <h3>Пришлите изображение</h3>
+          <p>Приложите исходное фото, готовый макет или опишите идею в заявке.</p>
+        </li>
+        <li>
+          <span class="tee-step-num" aria-hidden="true">2</span>
+          <h3>{orderSteps[2].title}</h3>
+          <p>{orderSteps[2].text}</p>
+        </li>
+        <li>
+          <span class="tee-step-num" aria-hidden="true">3</span>
+          <h3>{orderSteps[3].title}</h3>
+          <p>Обычно печатаем за 1–3 рабочих дня после согласования и предоплаты. Самовывоз: {orderSteps[3].text}</p>
+        </li>
+      </ol>
+      <div class="tee-actions">
+        <a class="tee-button" href={site.phoneHref} data-order="" data-order-product="Футболка" data-tshirt-inquiry="">Отправить макет <span aria-hidden="true">↗</span></a>
+        <a class="tee-link" href={site.constructorUrl}>Создать дизайн самому</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tee-faq" id="faq" aria-labelledby="tee-faq-title">
+    <div class="tee-wrap tee-faq-grid">
+      <h2 class="merch-section-title tee-title" id="tee-faq-title">Частые вопросы</h2>
+      <div>
+        {questions.map(({ q, a }) => (
+          <details class="tee-detail" name="tshirt-faq">
+            <summary>{q}<span class="tee-toggle" aria-hidden="true"></span></summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="tee-final" id="zayavka" aria-labelledby="tee-final-title">
+    <div class="tee-wrap tee-final-grid">
+      <div>
+        <h2 class="merch-section-title tee-title" id="tee-final-title">Обсудим вашу футболку</h2>
+        <p class="tee-lead">К заявке можно приложить фото или макет.</p>
+        <a class="tee-button" href={site.phoneHref} data-order="" data-order-product="Футболка" data-tshirt-inquiry="">Обсудить заказ <span aria-hidden="true">↗</span></a>
+      </div>
+      <address>
+        <strong>{site.address.place}</strong>
+        <p>{site.address.city}, {site.address.street}<br />{site.hours}</p>
+        <a class="tee-link" href={site.yandexMapsOrg}>Построить маршрут <span aria-hidden="true">↗</span></a>
+      </address>
+    </div>
+  </section>
+</div>
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(faqPage(questions))} />

@@ -45,6 +45,8 @@ test('stepQty и setEstimateQty: цветная футболка не опуск
   expect(stepQty(p.qty, 5, -1, p.minQty!(sel))).toBe(5);
   expect(stepQty(p.qty, 6, -1, p.minQty!(sel))).toBe(5);
   expect(stepQty(p.qty, 1, 1)).toBe(2);
+  expect(stepQty(p.qty, 50, 1)).toBe(51);
+  expect(stepQty(p.qty, 55, -1)).toBe(54);
   setEstimateQty('c1', 3);
   expect(getEstimate()[0].qty).toBe(5);
   setEstimateQty('c1', 7);

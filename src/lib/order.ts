@@ -52,10 +52,10 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
       JSON.stringify(
         p.items.map((i) => ({
           title: i.title.slice(0, 120),
-          details: `${i.from ? 'от, ' : ''}${i.details}`.slice(0, 300),
+          details: [i.note, `${i.from ? 'от, ' : ''}${i.details}`].filter(Boolean).join(' · ').slice(0, 300),
           qty: i.qty,
-          unitPrice: i.unitPrice,
-          total: i.total,
+          unitPrice: i.note ? 0 : i.unitPrice,
+          total: i.note ? 0 : i.total,
         })),
       ),
     );

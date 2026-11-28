@@ -10,7 +10,7 @@ const presets: GarmentPreset[] = [
     note: 'белая или чёрная, фото или коллаж А4 на груди',
     product: 'tshirt-unisex',
     qty: 1,
-    options: { color: 'black', print1: 'a4', print2: 'none', print3: 'none' },
+    options: { color: 'black', print1: 'a4', place1: 'front', print2: 'none', print3: 'none' },
     img: '/portfolio/portfolio-21.webp',
   },
   {
@@ -18,7 +18,7 @@ const presets: GarmentPreset[] = [
     note: 'две футболки с одним дизайном А4 — для пары, свадьбы, друзей',
     product: 'tshirt-unisex',
     qty: 2,
-    options: { color: 'white', print1: 'a4', print2: 'none', print3: 'none' },
+    options: { color: 'white', print1: 'a4', place1: 'front', print2: 'none', print3: 'none' },
     img: '/portfolio/wedding-tshirts.webp',
   },
   {
@@ -26,7 +26,7 @@ const presets: GarmentPreset[] = [
     note: 'небольшой принт А6 на груди и крупный А3 на спине',
     product: 'tshirt-unisex',
     qty: 1,
-    options: { color: 'black', print1: 'a6', print2: 'a3', print3: 'none' },
+    options: { color: 'black', print1: 'a6', place1: 'front', print2: 'a3', place2: 'back', print3: 'none' },
     img: '/portfolio/dtf-bestdad.webp',
   },
   {
@@ -35,7 +35,7 @@ const presets: GarmentPreset[] = [
     product: 'tshirt-unisex',
     qty: 20,
     // 2.0 had «другой цвет»; in 3.0 every colour is in the list — blue (spec, 16.11.2026)
-    options: { color: 'blue', print1: 'a6', print2: 'a4', print3: 'none' },
+    options: { color: 'blue', print1: 'a6', place1: 'front', print2: 'a4', place2: 'back', print3: 'none' },
     // 2.0 showed portfolio-9 (red face masks) — replaced with a real batch of team T-shirts
     img: '/portfolio/portfolio-20.webp',
   },

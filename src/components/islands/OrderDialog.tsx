@@ -53,7 +53,9 @@ const Tick = () => (
 
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done' } | { kind: 'error'; message: string };
 
-export default function OrderDialog({ compact = false }: { compact?: boolean }) {
+export default function OrderDialog({ compact: compactDefault = false }: { compact?: boolean }) {
+  const [showEstimate, setShowEstimate] = useState(false);
+  const compact = compactDefault && !showEstimate;
   const dialog = useRef<HTMLDialogElement>(null);
   const [items, setItems] = useState<EstimateItem[]>([]);
   const [name, setName] = useState('');
@@ -100,7 +102,8 @@ export default function OrderDialog({ compact = false }: { compact?: boolean }) 
   useEffect(() => {
     setItems(getEstimate());
     const onChange = (e: Event) => setItems([...(e as CustomEvent<EstimateItem[]>).detail]);
-    const onOpen = (opener?: Element | null, selectedProduct = '') => {
+    const onOpen = (opener?: Element | null, selectedProduct = '', estimate = false) => {
+      setShowEstimate(estimate);
       const from = (opener ?? document.activeElement) as HTMLElement | null;
       const sheet = from?.closest('details.mnav');
       returnTo.current = sheet ? sheet.querySelector<HTMLElement>('summary') : from;
@@ -114,7 +117,7 @@ export default function OrderDialog({ compact = false }: { compact?: boolean }) 
       if (dlg && !dlg.open) {
         dlg.showModal();
         // Keep the keyboard closed when the compact sheet opens on a phone.
-        if (!compact || matchMedia('(pointer: fine)').matches) dlg.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+        if (!compactDefault || matchMedia('(pointer: fine)').matches) dlg.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
       }
       reachGoal('order_open');
     };
@@ -132,7 +135,7 @@ export default function OrderDialog({ compact = false }: { compact?: boolean }) 
       }
     };
     window.addEventListener(ESTIMATE_EVENT, onChange);
-    const onOpenEvent = () => onOpen();
+    const onOpenEvent = (event: Event) => onOpen(null, '', Boolean((event as CustomEvent).detail?.estimate));
     window.addEventListener(ORDER_OPEN_EVENT, onOpenEvent);
     document.addEventListener('click', onClick);
     if (location.hash === '#zakaz') onOpen(null);
@@ -141,7 +144,7 @@ export default function OrderDialog({ compact = false }: { compact?: boolean }) 
       window.removeEventListener(ORDER_OPEN_EVENT, onOpenEvent);
       document.removeEventListener('click', onClick);
     };
-  }, [status.kind, compact]);
+  }, [status.kind, compactDefault]);
 
   const close = () => dialog.current?.close();
 
@@ -260,7 +263,7 @@ export default function OrderDialog({ compact = false }: { compact?: boolean }) 
                                 onChange={(e) => setEstimateQty(i.id, Number((e.target as HTMLInputElement).value))}
                               />
                               <span>шт</span>
-                              <button type="button" aria-label="Больше" onClick={() => setEstimateQty(i.id, stepQty(p.qty, i.qty, 1))}>
+                              <button type="button" aria-label="Больше" onClick={() => setEstimateQty(i.id, stepQty(p.qty, i.qty, 1, minQty))}>
                                 +
                               </button>
                             </span>
@@ -279,7 +282,7 @@ export default function OrderDialog({ compact = false }: { compact?: boolean }) 
                     <span>Итого по смете</span>
                     <b>
                       {hasFrom ? 'от ' : ''}
-                      {rub(total)}
+                      {items.every(i => i.note) ? 'Индивидуально' : rub(total)}
                     </b>
                   </div>
                   <a class="order-more" href="/price" onClick={close}>

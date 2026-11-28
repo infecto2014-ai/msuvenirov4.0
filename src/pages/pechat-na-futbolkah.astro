@@ -1,7 +1,340 @@
 ---
-// «Печать на футболках» — the clothing template (src/layouts/GarmentPage.astro) with the T-shirt data.
-import GarmentPage from '@/layouts/GarmentPage.astro';
+import { getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import TshirtCalc from '@/components/tshirt/TshirtCalc';
+import TshirtContent from '@/components/tshirt/TshirtContent.astro';
+import Icon from '@/components/ui/Icon.astro';
+import DefaultHero from '@/assets/tshirt/hero.png';
+import Front from '@/assets/tshirt/front.png';
+import Back from '@/assets/tshirt/back.png';
 import { tshirt } from '@/data/garments/tshirt';
+import { COLOR_MIN, dtfPrint, findProduct, GARMENT_MAX, qtyLabels, rub } from '@/data/pricing';
+import { site } from '@/data/site';
+import { applyPreset } from '@/lib/calc-preset';
+import { breadcrumbs } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/tshirt-calc.css';
+
+const description = 'Печать на футболках в Калининграде от одной штуки. Печатаем фото, надписи и логотипы на наших футболках и на вашей вещи. Онлайн-расчёт, самовывоз из ТЦ «Экватор».';
+const hero = await getImage({
+  src: DefaultHero,
+  alt: 'Светлая футболка с маленькой ласточкой на груди и чёрная футболка с крупной ласточкой на спине',
+  format: 'webp',
+  quality: 82,
+  widths: [480, 768, 1080, 1440, DefaultHero.width],
+  sizes: '(max-width: 42rem) 162vw, (min-width: 105rem) 105rem, 100vw',
+  loading: 'eager',
+  fetchpriority: 'high',
+});
+
+const preview = async (src: ImageMetadata) => {
+  const image = await getImage({ src, format: 'webp', quality: 80, widths: [280, 420, 600], width: 420 });
+  return { src: image.src, srcSet: image.srcSet.attribute.split(', '), width: src.width, height: src.height };
+};
+const [front, back] = await Promise.all([preview(Front), preview(Back)]);
+
+const products = [
+  { label: 'Взрослая футболка', product: findProduct('textile', 'tshirt-unisex')!, blank: 'ours' },
+  { label: 'Детская футболка', product: findProduct('textile', 'tshirt-kids')!, blank: 'ours' },
+  { label: 'Своя футболка', product: findProduct('textile', 'tshirt-unisex')!, blank: 'own' },
+];
+const selection = (item: (typeof products)[number], print1: string, qty: number) =>
+  applyPreset(item.product, { qty, options: { blank: item.blank, color: 'white', print1 } });
+const price = (item: (typeof products)[number], format: string, qty: number) =>
+  rub(item.product.quote(selection(item, format, qty)).unit);
+const tiers = products[0].product.ladder!(selection(products[0], 'a6', 1)).map(({ from }) => from);
+const columns = qtyLabels(tiers, products[0].product.qty);
+const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name, href })))];
 ---
 
-<GarmentPage page={tshirt} />
+<BaseLayout title={tshirt.title} description={description} path={tshirt.slug} schema={schema} homeConcept>
+  <link slot="head" rel="preload" as="image" fetchpriority="high" imagesrcset={hero.srcSet.attribute} imagesizes={hero.attributes.sizes} />
+  <ConceptHeader slot="header" />
+
+  <section class="shirt-hero" aria-labelledby="shirt-title">
+    <nav class="shirt-wrap shirt-crumbs" aria-label="Хлебные крошки">
+      <ol role="list">
+        {tshirt.crumbs.slice(0, -1).map(({ href, label }) => <li><a href={href}>{label}</a><Icon name="chevron-right" size={14} /></li>)}
+        <li aria-current="page">{tshirt.crumbs.at(-1)!.label}</li>
+      </ol>
+    </nav>
+    <div class="shirt-wrap shirt-heading">
+      <h1 id="shirt-title"><span>Печать на футболках</span> <small>в Калининграде</small></h1>
+    </div>
+    <div class="shirt-stage">
+      <div class="shirt-art">
+        <img src={hero.src} srcset={hero.srcSet.attribute} {...hero.attributes} />
+      </div>
+      <div class="shirt-wrap shirt-copy">
+        <p>Напечатаем фото, надпись или логотип на нашей футболке или на вашей</p>
+        <a class="shirt-cta" href="#tshirt-calc">Рассчитать печать <span aria-hidden="true">↓</span></a>
+        <a class="shirt-work-link" href="#raboty">Примеры работ</a>
+      </div>
+    </div>
+    <dl class="shirt-wrap shirt-rates">
+      {[products[0], products[2]].map((item) => (
+        <div>
+          <dt>{item.blank === 'own' ? item.label : 'Взрослая футболка мастерской'}<span>Принт А6 · 1 шт.</span></dt>
+          <dd>{price(item, 'a6', 1)}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <div class="shirt-wrap shirt-calc">
+    <TshirtCalc client:load {front} {back} />
+    <noscript>
+      <style is:inline>.shirt-calc .tc-grid, .shirt-calc .tc-estimate { display: none }</style>
+      <p>Для онлайн-расчёта включите JavaScript. Цены можно посмотреть в таблице ниже. Телефон мастерской <a href={site.phoneHref}>{site.phone}</a>.</p>
+    </noscript>
+    <details class="tc-prices">
+      <summary>Цены по тиражам <Icon name="chevron-down" size={20} /></summary>
+      <p>Цена за штуку с одним принтом. Белые и чёрные футболки доступны от 1 шт., цветные — от {COLOR_MIN.tshirt} шт. Печать на вашей футболке указана отдельно. Тираж свыше {GARMENT_MAX} шт. рассчитаем индивидуально.</p>
+      {products.map((item) => (
+        <table>
+          <caption>{item.label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Принт</th>
+              {columns.map((label) => <th scope="col">{label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(dtfPrint).map(([id, format]) => (
+              <tr>
+                <th scope="row">{format.label}</th>
+                {tiers.map((qty) => <td>{price(item, id, qty)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </details>
+  </div>
+
+  <TshirtContent />
+  <MerchFooter slot="footer" />
+</BaseLayout>
+
+<style>
+  .shirt-wrap {
+    width: min(100%, 105rem);
+    margin-inline: auto;
+    padding-inline: clamp(1.125rem, 4.2vw, 4.75rem);
+  }
+
+  .shirt-hero {
+    max-width: 105rem;
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+
+  .shirt-crumbs ol,
+  .shirt-crumbs li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .3rem;
+  }
+
+  .shirt-crumbs {
+    padding-block: .5rem .75rem;
+    font-size: .83rem;
+    color: var(--merch-muted);
+  }
+
+  .shirt-heading {
+    padding-block: 0 clamp(.8rem, 1.6vw, 1.6rem);
+  }
+
+  h1 span {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    font: 700 clamp(1.75rem, 8.45cqi, 9rem)/1.06 'Merch Oswald', var(--font);
+    letter-spacing: -.035em;
+    text-transform: uppercase;
+    transform: skewX(-13deg);
+    transform-origin: 0 100%;
+  }
+
+  h1 small {
+    display: block;
+    margin-block-start: .32em;
+    font: 670 clamp(1.05rem, 2.1cqi, 2.05rem)/1.1 var(--font);
+  }
+
+  .shirt-stage {
+    background: #deddda;
+  }
+
+  .shirt-art {
+    overflow: hidden;
+    aspect-ratio: 5 / 3;
+  }
+
+  .shirt-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+  }
+
+  .shirt-copy {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: .75rem;
+    padding-block: 1.125rem 1.3rem;
+  }
+
+  .shirt-copy p {
+    max-width: 25ch;
+    font-size: clamp(1.1rem, 2.28vw, 2.1rem);
+    font-weight: 620;
+    line-height: 1.17;
+    text-wrap: pretty;
+  }
+
+  .shirt-cta,
+  .shirt-work-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .38em;
+    min-height: 44px;
+    font-weight: 730;
+    font-size: clamp(.95rem, 1.48vw, 1.45rem);
+  }
+
+  .shirt-cta {
+    padding: .55em 1.15em;
+    color: var(--merch-ink);
+    background: var(--merch-lime);
+    border-radius: 100vmax;
+    text-decoration: none;
+  }
+
+  .shirt-cta:hover, .shirt-cta:focus-visible { background: #b9ed00; }
+
+  .shirt-rates {
+    display: grid;
+  }
+
+  .shirt-rates > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    padding-block: .72rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .shirt-rates dt {
+    font-size: clamp(.92rem, 1.3vw, 1.23rem);
+    font-weight: 660;
+    line-height: 1.3;
+  }
+
+  .shirt-rates dt span {
+    display: block;
+    color: var(--merch-muted);
+    font-size: .85em;
+    font-weight: 450;
+  }
+
+  .shirt-rates dd {
+    flex: none;
+    font-family: 'Merch Oswald', var(--font);
+    font-size: clamp(1.35rem, 2.55vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .shirt-calc {
+    padding-block: clamp(2.25rem, 5.1vw, 5rem) clamp(1.5rem, 3vw, 3.2rem);
+  }
+
+  .tc-prices {
+    margin-top: 1rem;
+    padding-inline: clamp(.75rem, 2vw, 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+  }
+
+  .tc-prices summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 48px;
+    font-weight: 730;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .tc-prices summary::-webkit-details-marker { display: none; }
+  .tc-prices[open] summary :global(.icon) { transform: rotate(180deg); }
+  .tc-prices p { max-width: 70ch; margin-block: .5rem 1.35rem; }
+
+  .tc-prices table {
+    width: min(100%, 46rem);
+    margin-block: 1rem 1.65rem;
+    border-collapse: collapse;
+    font-size: clamp(.75rem, 1.3vw, 1.03rem);
+  }
+
+  .tc-prices caption {
+    margin-block-end: .4rem;
+    font-size: 1rem;
+    font-weight: 720;
+    text-align: start;
+  }
+
+  .tc-prices th,
+  .tc-prices td {
+    padding: .4rem .28rem;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 42rem) {
+    h1 span { font-size: clamp(1.75rem, 8.9cqi, 9.5rem); }
+
+    .shirt-stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-items: stretch;
+      min-height: clamp(16rem, 37cqi, 37rem);
+    }
+
+    .shirt-art {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      aspect-ratio: auto;
+    }
+
+    .shirt-copy {
+      padding-block: 1.35rem;
+      gap: clamp(.65rem, 1.55vw, 1.6rem);
+    }
+
+    .shirt-copy p {
+      max-width: min(29vw, 23rem);
+    }
+    .shirt-rates {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .shirt-rates > div:first-child { padding-inline-end: clamp(1rem, 4vw, 4rem); }
+    .shirt-rates > div + div {
+      padding-inline-start: clamp(1rem, 4vw, 4rem);
+      border-inline-start: 1px solid var(--line);
+    }
+  }
+</style>
