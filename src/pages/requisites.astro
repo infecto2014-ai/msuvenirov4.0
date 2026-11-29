@@ -1,0 +1,27 @@
+---
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import { operator } from '@/data/legal';
+import { site } from '@/data/site';
+---
+
+<LegalLayout
+  title="Реквизиты"
+  description="Данные индивидуального предпринимателя и контакты Мастерской сувениров."
+>
+  <h2>Индивидуальный предприниматель</h2>
+  <dl>
+    <dt>Наименование</dt><dd>{operator.name}</dd>
+    <dt>ИНН</dt><dd>{operator.inn}</dd>
+    <dt>ОГРНИП</dt><dd>{operator.ogrnip}</dd>
+    {operator.address && <><dt>Почтовый адрес ИП</dt><dd>{operator.address}</dd></>}
+    <dt>Обращения по персональным данным</dt><dd><a href={`mailto:${operator.privacyEmail}`}>{operator.privacyEmail}</a></dd>
+  </dl>
+
+  <h2>Контакты мастерской</h2>
+  <p>г. {site.address.city}, {site.address.street}, {site.address.place}. {site.hours}.</p>
+  <ul>
+    <li>Телефон <a href={site.phoneHref}>{site.phone}</a></li>
+    <li>Электронная почта <a href={`mailto:${operator.email}`}>{operator.email}</a></li>
+  </ul>
+  <p>Для оплаты от организации запросите счёт у мастерской по электронной почте или телефону.</p>
+</LegalLayout>

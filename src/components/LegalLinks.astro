@@ -1,12 +1,35 @@
+---
+import { legalPages } from '@/data/legal-pages';
+---
 <nav class="legal-links" aria-label="Правовая информация">
-  <a href="/privacy">Политика обработки персональных данных</a>
-  <a href="/consent">Согласие на обработку персональных данных</a>
-  <a href="/cookies">Политика использования cookie</a>
-  <button type="button" data-cookie-settings hidden>Настройки cookie</button>
-  <a href="/privacy#operator">Реквизиты</a>
-  <a href="/public-offer">Публичная оферта</a>
+  <h2>Правовая информация</h2>
+  <div class="legal-links-list">
+    {legalPages.map(({ href, label }) => <a href={href}>{label}</a>)}
+    <button type="button" data-cookie-settings hidden>Настройки cookie</button>
+  </div>
 </nav>
+
 <style>
-  .legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.15rem; }
-  .legal-links :is(a,button) { font: inherit; color: inherit; background: none; border: 0; padding: .35rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+  .legal-links {
+    --accent: var(--merch-lime, #c8ff00);
+    color: #fafaf9;
+    background: #101010;
+    padding: clamp(1.2rem, 3vw, 2rem);
+    margin-block: 1.5rem;
+    width: 100%;
+    text-align: left;
+  }
+  :global(.merch-footer) .legal-links { padding: 0; margin: .75rem 0 0; }
+  .legal-links h2 { margin: 0 0 .75rem; font: 750 1.05rem/1.25 var(--font); color: inherit; }
+  .legal-links-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); column-gap: clamp(1rem,3vw,3rem); }
+  .legal-links :is(a,button) {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: .72rem 0; min-height: 44px; text-align: left;
+    border: 0; border-top: 1px solid #44443e; color: #e3e3dc; background: transparent;
+    text-decoration: none; font: 520 .9rem/1.4 var(--font); cursor: pointer;
+  }
+  .legal-links :is(a,button)::after { content: ''; flex: none; width: .42rem; height: .42rem; border: solid var(--accent); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: .2rem; }
+  .legal-links :is(a,button):hover { color: var(--accent); }
+  .legal-links :is(a,button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .legal-links [hidden] { display: none; }
 </style>

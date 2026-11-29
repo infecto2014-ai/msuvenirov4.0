@@ -26,7 +26,7 @@ export async function archiveDocuments(output, create) {
     throw new Error('Архив должен находиться вне каталога сайта');
   const archive = join(root, revision);
   if (create) await mkdir(archive, { recursive: true, mode: 0o700 });
-  for (const slug of ['privacy', 'consent', 'cookies']) {
+  for (const slug of ['privacy', 'consent', 'cookies', 'public-offer', 'requisites']) {
     const html = await readFile(join(output, slug + '.html'), 'utf8');
     const article = html.match(/<article\b[^>]*\bdata-legal-document\b[^>]*>[\s\S]*?<\/article>/)?.[0];
     if (!article?.includes(revision) || article.includes('Проект ·')) throw new Error('Не найдена редакция: ' + slug);

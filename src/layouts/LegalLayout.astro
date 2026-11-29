@@ -1,70 +1,73 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import { legalPages } from '@/data/legal-pages';
 import { legalVersion } from '@/data/legal-version.mjs';
 import { operator } from '@/data/legal';
+import '@/styles/merch-home.css';
 
-interface Props {
-  title: string;
-  description: string;
-}
-
+interface Props { title: string; description: string }
 const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '').replace(/\.html$/, '');
+const current = path === '/privacy-policy' ? '/privacy' : path;
+const draft = process.env.PRIVACY_RELEASE_REVIEWED !== 'true' || !operator.address || !operator.retention;
 ---
-
-<BaseLayout title={title} description={description} noindex>
-  <article data-legal-document class="wrap legal-document">
-    <h1>{title}</h1>
-    <p class="legal-version">{(process.env.PRIVACY_RELEASE_REVIEWED !== 'true' || !operator.address || !operator.hosting || !operator.processors || !operator.retention) && "Проект · "}Редакция {legalVersion}</p>
-    <slot />
-  </article>
+<BaseLayout title={title} description={description} noindex homeConcept>
+  <ConceptHeader slot="header" />
+  <div class="legal-shell">
+    <article data-legal-document class="document">
+      <header class="document-head">
+        <a href="/" class="home-link"><span aria-hidden="true">←</span> На главную</a>
+        <h1>{title}</h1>
+        <p class="version">{draft && 'Проект · '}Редакция {legalVersion}</p>
+      </header>
+      <div class="document-text"><slot /></div>
+    </article>
+    <aside>
+      <nav class="document-menu" aria-label="Документы мастерской">
+        <h2>Документы</h2>
+        {legalPages.map(({ href, short }) => <a href={href} aria-current={current === href ? 'page' : undefined}>{short}<span aria-hidden="true">↗</span></a>)}
+      </nav>
+    </aside>
+  </div>
+  <MerchFooter slot="footer" />
 </BaseLayout>
-
 <style>
-  .legal-document {
-    max-inline-size: 56rem;
-    padding-block: clamp(2rem, 5vw, 4rem);
-    overflow-wrap: anywhere;
+  .legal-shell {
+    max-width: 84rem; margin: 0 auto; padding: clamp(1.5rem,4vw,4rem) clamp(1.125rem,4vw,4rem) clamp(3rem,8vw,8rem);
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(13rem,17rem); gap: clamp(2rem,7vw,8rem);
   }
-
-  h1 {
-    font-size: var(--fs-h1);
-    line-height: 1.1;
-    text-wrap: balance;
-  }
-
-  .legal-version {
-    margin-block: 0.75rem 2rem;
-    color: var(--muted);
-  }
-
-  .legal-document :global(h2) {
-    margin-block: 2rem 0.75rem;
-    font-size: var(--fs-h3);
-    line-height: 1.25;
-    scroll-margin-top: calc(var(--header-h) + 1rem);
-  }
-
-  .legal-document :global(p + p),
-  .legal-document :global(p + ul),
-  .legal-document :global(ul + p),
-  .legal-document :global(li + li) {
-    margin-block-start: 0.75rem;
-  }
-
-  .legal-document :global(ul) {
-    padding-inline-start: 1.5rem;
-    list-style: disc;
-  }
-
-  .legal-document :global(a) {
-    text-decoration: underline;
-    text-underline-offset: 0.16em;
-  }
-
-  .legal-document :global([data-cookie-settings]) {
-    margin-block-start: 1rem;
-    padding: 0.65rem 1rem;
-    border: 1px solid currentColor;
-    border-radius: var(--radius-sm);
+  .document { min-width: 0; }
+  .document-head { padding-bottom: clamp(1.2rem,3vw,2.3rem); border-bottom: 2px solid var(--merch-ink); }
+  .home-link { display: inline-flex; gap: .5rem; align-items: baseline; font-weight: 650; color: var(--merch-muted); text-decoration: none; }
+  .home-link:hover { text-decoration: underline; }
+  h1 { margin: clamp(1.5rem,4vw,3rem) 0 1.4rem; font: 700 clamp(2.65rem,5.7vw,5.65rem)/1.07 'Merch Oswald',var(--font); letter-spacing: -.04em; text-transform: uppercase; font-style: oblique 10deg; font-synthesis: style; overflow-wrap: anywhere; }
+  .version { display: flex; align-items: center; gap: .6rem; color: var(--merch-muted); font-size: .875rem; font-weight: 610; }
+  .version::before { content: ''; width: 2rem; height: .5rem; background: var(--merch-lime); transform: skewX(-20deg); }
+  .document-text { padding-top: clamp(1.5rem,3vw,2.5rem); max-width: 70ch; font-size: clamp(1rem,1.12vw,1.13rem); line-height: 1.68; overflow-wrap: anywhere; }
+  .document-text :global(h2) { font-size: clamp(1.45rem,2.4vw,2.2rem); line-height: 1.16; letter-spacing: -.036em; margin: 2.4rem 0 .8rem; }
+  .document-text :global(h3) { margin: 1.6rem 0 .5rem; line-height: 1.25; }
+  .document-text :global(:first-child:is(h2,p)) { margin-top: 0; }
+  .document-text :global(p + p), .document-text :global(li + li) { margin-top: .65rem; }
+  .document-text :global(ul), .document-text :global(ol) { margin: .75rem 0; padding-left: 1.3rem; }
+  .document-text :global(ul) { list-style: disc; }
+  .document-text :global(a) { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+  .document-text :global(a:hover) { background: var(--merch-lime); }
+  .document-text :global(dl) { margin: .8rem 0 1.8rem; }
+  .document-text :global(dt) { font-size: .87em; color: var(--merch-muted); margin-top: .65rem; }
+  .document-text :global(dd) { margin-left: 0; }
+  .document-text :global(button) { padding: .65rem 1rem; min-height: 44px; margin: .8rem 0; border: 1px solid var(--merch-ink); background: var(--merch-lime); color: var(--merch-ink); border-radius: 99px; font: inherit; font-weight: 700; cursor: pointer; }
+  aside { padding-top: clamp(4.3rem,6.5vw,6rem); }
+  .document-menu { position: sticky; top: calc(var(--merch-header-size) + 2rem); }
+  .document-menu h2 { font: 700 1.15rem/1.25 var(--font); padding-bottom: .8rem; margin: 0; }
+  .document-menu a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-top: 1px solid #cecec8; padding: .8rem .45rem; color: inherit; font-size: .96rem; font-weight: 600; line-height: 1.35; text-decoration: none; }
+  .document-menu a span { font-size: 1.15em; }
+  .document-menu a[aria-current] { background: var(--merch-lime); border-color: transparent; }
+  .document-menu a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  @media(max-width: 50rem) {
+    .legal-shell { display: block; }
+    aside { padding-top: 2.8rem; }
+    .document-menu { position: static; }
   }
 </style>

@@ -46,7 +46,7 @@ test('архив сохраняет исходную редакцию и отк�
   vi.stubEnv('OPERATOR_PROCESSORS', 'тестовый получатель');
   vi.stubEnv('ORDER_RETENTION_DAYS', '30');
   const doc = '<article data-legal-document>Редакция ' + legalVersion + '</article>';
-  for (const name of ['privacy', 'consent', 'cookies']) await writeFile(join(output, name + '.html'), doc);
+  for (const name of ['privacy', 'consent', 'cookies', 'public-offer', 'requisites']) await writeFile(join(output, name + '.html'), doc);
   await archiveDocuments(output, true);
   vi.stubEnv('PRIVACY_PREVIEW', '');
   const done = privacyRelease().hooks['astro:build:done'];

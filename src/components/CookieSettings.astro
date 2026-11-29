@@ -51,14 +51,15 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
     max-height: 70dvh;
     overflow: auto;
     padding: 1rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--white);
-    color: var(--ink);
+    border: 1px solid #101010;
+    border-top: .35rem solid #c8ff00;
+    border-radius: 0;
+    background: #fafaf9;
+    color: #101010;
     box-shadow: var(--shadow-pop);
   }
 
-  .cookie-settings h2 { margin: 0; font-size: 1.125rem; }
+  .cookie-settings h2 { margin: 0; font: 750 1.3rem/1.15 var(--font); letter-spacing: -.03em; }
   .cookie-settings p { margin: 0.5rem 0; font-size: 0.875rem; }
   .cookie-settings label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
   .cookie-settings a { color: var(--ink); font-size: 0.875rem; text-decoration: underline; }
@@ -73,13 +74,14 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
     min-height: 44px;
     padding: 0.5rem;
     border: 1px solid currentColor;
-    border-radius: var(--radius-sm);
-    background: var(--white);
-    color: var(--ink);
+    border-radius: 99px;
+    background: #fafaf9;
+    color: #101010;
     font: 600 0.875rem var(--font);
     cursor: pointer;
   }
-  .cookie-settings button:hover { background: var(--sky-2); }
+  .cookie-settings button:hover { background: #c8ff00; }
+  .cookie-settings input { accent-color: #101010; }
   @media (max-width: 900px) {
     :global(body:not(.merch-home)) .cookie-settings {
       inset-block-end: calc(var(--mobilebar-h) + 0.5rem + env(safe-area-inset-bottom));
