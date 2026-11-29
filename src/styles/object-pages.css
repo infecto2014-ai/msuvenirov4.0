@@ -93,6 +93,7 @@
 .ob-end .ob-button { margin-top: 1.4rem; }
 .ob-end .ob-button:hover { background: var(--ob-paper); }
 .ob-end address { display: grid; font-style: normal; gap: .25rem; }
+.object-calendars .ob-end address a[href^="tel:"] { white-space: nowrap; }
 .ob-end address a { color: inherit; font-size: clamp(1.25rem,2.5vw,2.6rem); line-height: 1.2; font-weight: 680; margin-bottom: .55rem; }
 @media (max-width: 62rem) {
   .ob-headline { font-size: clamp(4.2rem,9vw,6.7rem); }

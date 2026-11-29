@@ -9,7 +9,7 @@ const models = calendarModels.map(model => ({...model, layout:buildLayout(model.
     <svg viewBox="0 0 375 925" aria-hidden="true">
       <g transform={`translate(${(375-layout.width)/2},6)`}>
         <rect width={layout.width} height={layout.height} fill="#fff" stroke="#909090" stroke-width="3" />
-        <rect width={layout.header.w} height={layout.header.h} fill="#252525" />
+        <image href={`/img/objects/quarterly/${id}.webp`} width={layout.header.w} height={layout.header.h} preserveAspectRatio="xMidYMid slice" />
         {layout.ads.map(r=><rect x={r.x} y={r.y} width={r.w} height={r.h} fill="#c8ff00" />)}
         {layout.months.map(m=><g><rect x={m.title.x} y={m.title.y} width={m.title.w} height={m.title.h} fill="#bbb"/>{m.cells.filter(c=>c.cur).map(c=><rect x={c.x+c.w*.35} y={c.y+c.h*.2} width={c.w*.36} height={c.h*.45} fill="#676767" />)}</g>)}
       </g>
