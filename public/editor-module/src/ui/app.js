@@ -612,7 +612,8 @@ export async function createApp(root, options = {}) {
 
   // ---------- старт ----------
   const startId = options.product && products.some((p) => p.id === options.product) ? options.product : null;
-  const requested = new URL(location.href).searchParams.get('project');
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('project');
   const last = requested || (!startId && !itemId && !options.initialDoc && lastProjectId());
   let restored = false;
   if (last) {
@@ -640,6 +641,7 @@ export async function createApp(root, options = {}) {
     store.load(p, doc);
     if (options.side && p.sides.some(side => side.id === options.side)) setSide(options.side);
   }
-  openPanel(new URLSearchParams(location.search).get('panel') === 'templates' ? 'templates' : null);
+  openPanel(params.get('panel') === 'templates' ? 'templates' : null);
+  if (restored && S.product.preview?.type === 'mug' && params.get('view') === 'mug') setView('mug');
   return app;
 }

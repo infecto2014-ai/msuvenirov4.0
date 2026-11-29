@@ -1,0 +1,153 @@
+---
+import { Image } from 'astro:assets';
+import family from '@/assets/merch/family-mug.png';
+import Icon from '@/components/ui/Icon.astro';
+import { site } from '@/data/site';
+---
+
+<section class="family" aria-labelledby="family-title">
+  <div class="scene">
+    <Image src={family} alt="Взрослая дочь смотрит, как отец рассматривает их старую фотографию на подаренной кружке."
+      widths={[400, 600, 800, 1000, 1280, 1536]} sizes="(max-width: 47.99rem) 100vw, (min-width: 90rem) 58.5rem, 65vw"
+      format="webp" quality={70} loading="eager" fetchpriority="high" />
+  </div>
+  <div class="paper">
+    <div class="copy">
+      <h1 id="family-title">Для <span>своих</span></h1>
+      <p>Печать на одежде и сувенирах<br />в Калининграде</p>
+      <div class="actions">
+        <button type="button" class="try" id="try-photo" hidden><Icon name="image" size={22} />Примерить своё фото</button>
+        <input type="file" id="family-file" hidden accept="image/jpeg,image/png,image/webp" />
+        <a class="discuss" data-order="" href={site.phoneHref}>Обсудить заказ <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="status" id="family-status" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const pick = document.getElementById('try-photo');
+    const input = document.getElementById('family-file');
+    pick.addEventListener('click', () => input.click());
+    pick.hidden = false;
+  })();
+</script>
+
+<script>
+  const pick = document.querySelector<HTMLButtonElement>('#try-photo')!;
+  const input = document.querySelector<HTMLInputElement>('#family-file')!;
+  const status = document.querySelector<HTMLElement>('#family-status')!;
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    input.value = '';
+    pick.disabled = false;
+    status.textContent = '';
+  });
+  async function openSelectedFile() {
+    const file = input.files?.[0];
+    if (!file || pick.disabled) return;
+    pick.disabled = true;
+    const waiting = window.setTimeout(() => { status.textContent = 'Открываем ваш макет…'; }, 300);
+    try {
+      const { openMugPhoto } = await import('@/lib/mug-photo');
+      await openMugPhoto(file);
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : 'Не удалось открыть фото. Попробуйте ещё раз.';
+      input.value = '';
+      pick.disabled = false;
+      pick.focus();
+    } finally {
+      window.clearTimeout(waiting);
+    }
+  }
+  input.addEventListener('change', openSelectedFile);
+  // A quick selection can finish before this deferred module starts.
+  if (input.files?.length) void openSelectedFile();
+</script>
+
+<style>
+  .family {
+    --paper: #f7f4eb;
+    display: grid;
+    grid-template-columns: 36% 64%;
+    position: relative;
+    isolation: isolate;
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    background: var(--paper);
+    overflow: clip;
+  }
+  .scene, .paper { grid-row: 1; }
+  .scene { grid-column: 2; position: relative; }
+  .scene img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  .paper {
+    grid-column: 1;
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding: clamp(2.8rem, 5vw, 5rem) 0 clamp(2.8rem, 5vw, 5rem) clamp(1.5rem, 4.5vw, 4.2rem);
+    min-height: clamp(32rem, min(46vw, 80svh), 42rem);
+  }
+  .paper::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    background: var(--paper);
+    inset: 0 -1.2rem 0 calc(100% - 1px);
+    clip-path: polygon(0 0,75% 0,60% 5%,78% 9%,62% 14%,70% 16%,48% 22%,60% 26%,41% 31%,48% 35%,39% 42%,63% 49%,54% 53%,74% 59%,58% 63%,66% 68%,47% 74%,57% 79%,44% 85%,54% 88%,43% 93%,61% 100%,0 100%);
+  }
+  .copy { position: relative; }
+  h1 {
+    position: relative;
+    width: max-content;
+    margin-bottom: clamp(1.35rem, 2.4vw, 2.25rem);
+    font: 700 clamp(5rem, 8.7vw, 8.2rem)/.95 'Merch Oswald', var(--font);
+    letter-spacing: -.055em;
+    text-transform: uppercase;
+    transform: skewX(-10deg);
+    transform-origin: left bottom;
+  }
+  h1 span { display: block; position: relative; }
+  h1 span::after {
+    content: '';
+    position: absolute;
+    background: var(--merch-lime);
+    height: .095em;
+    inset: auto -.035em -.05em 0;
+    transform: rotate(-2deg);
+    z-index: -1;
+  }
+  .copy > p { font-size: clamp(1rem, 1.45vw, 1.35rem); line-height: 1.4; }
+  .actions { display: flex; align-items: flex-start; flex-direction: column; gap: .4rem; margin-top: clamp(1.5rem, 2.5vw, 2.25rem); }
+  .try, .discuss { display: inline-flex; align-items: center; justify-content: center; gap: .55em; min-height: 2.85rem; font-weight: 700; }
+  .try { padding: .85em 1.35em; font-size: clamp(1rem, 1.35vw, 1.25rem); border: 0; border-radius: 5rem; background: var(--merch-lime); }
+  .try[hidden] { visibility: hidden; display: inline-flex; }
+  .try:hover { background: #b9ed00; }
+  .try:disabled { cursor: progress; }
+  .discuss { text-decoration-thickness: .08em; text-underline-offset: .23em; }
+  .discuss span { text-decoration: none; }
+  .copy > .status { font-size: .9rem; }
+  .status:not(:empty) { margin-block-start: .5rem; }
+  @media (width < 48rem) {
+    .family { grid-template-columns: 1fr; }
+    .scene { grid-area: 1 / 1; aspect-ratio: 3 / 2; }
+    .paper { grid-area: 2 / 1; min-height: auto; padding: 1.7rem clamp(1.15rem, 5.3vw, 2.5rem) 1.5rem; }
+    .paper::after {
+      inset: -.55rem 0 calc(100% - 1px);
+      clip-path: polygon(0 45%,6% 30%,10% 41%,17% 22%,24% 39%,29% 33%,36% 58%,41% 44%,49% 64%,54% 49%,61% 63%,69% 37%,74% 46%,83% 20%,88% 36%,94% 19%,100% 31%,100% 100%,0 100%);
+    }
+    h1 { font-size: clamp(3.6rem, 14.7vw, 6rem); margin: 0 0 .95rem; }
+    h1 span { display: inline-block; }
+    .copy > p { font-size: 1.05rem; }
+    .actions { margin-top: 1.15rem; align-items: stretch; gap: .1rem; }
+    .try { min-height: 3.25rem; }
+  }
+  @media (orientation: landscape) and (max-height: 30rem) and (min-width: 36rem) {
+    .family { grid-template-columns: 43% 57%; }
+    .scene { grid-area: 1 / 2; aspect-ratio: auto; }
+    .paper { grid-area: 1 / 1; padding: 1.4rem; min-height: 20rem; }
+    h1 { font-size: 3.5rem; }
+    .actions { margin-top: .85rem; }
+  }
+</style>
