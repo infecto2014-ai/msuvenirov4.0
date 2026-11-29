@@ -9,6 +9,7 @@ import { site } from '@/data/site';
   <link slot="head" rel="modulepreload" href="/editor-module/src/main.js" />
   <header class="editor-nav" slot="header">
     <a href="/" aria-label="Мастерская сувениров — на главную"><Logo size={32}/></a>
+    <span class="print-context" hidden></span>
     <a href={site.phoneHref} data-order="">Смета</a>
   </header>
   <div id="konstruktor"><p role="status">Открываем конструктор…</p>
@@ -18,6 +19,7 @@ import { site } from '@/data/site';
 <style>
   .editor-nav, #konstruktor { width: min(100%, var(--layout-max)); margin-inline: auto; }
   .editor-nav { height: 2.75rem; display: flex; align-items: center; justify-content: space-between; padding-inline: clamp(.75rem,3vw,2rem); border-bottom: 1px solid #dededb; }
+  .print-context { margin-inline: auto 1rem; color: #53554e; font-size: .85rem; }
   .editor-nav a { display: inline-flex; align-items: center; color: #171916; min-height: 44px; font-weight: 700; }
   #konstruktor { height: calc(100dvh - 2.75rem); min-height: 0; }
   @media (min-width: 90rem) {
@@ -29,6 +31,8 @@ import { site } from '@/data/site';
   window.loadKonstruktor = () => import('/editor-module/src/main.js');
 </script>
 <script>
+  import { site } from '@/data/site';
+  import { dtfPrint } from '@/data/pricing';
   import { getEstimate } from '@/lib/estimate';
   import { editDesignUrl } from '@/lib/editor-links';
   import { readDesign } from '@/lib/editor-storage';
@@ -57,12 +61,19 @@ import { site } from '@/data/site';
       const { mountKonstruktor } = await window.loadKonstruktor();
       root.replaceChildren();
       const model = initialDoc?.productId || params.get('product') || 'tshirt';
+      const side = params.get('side');
+      const format = params.get('format');
+      const sourcePage = pages[model];
+      const previous = document.referrer && new URL(document.referrer);
+      const siteRoot = new URL('.', new URL(site.constructorUrl, location.href)).pathname;
+      const fromSite = previous && previous.origin === location.origin && previous.pathname.startsWith(siteRoot) && previous.pathname !== location.pathname;
       await mountKonstruktor(root, {
         initialDoc,
         product: model,
+        side,
         color: initialDoc?.color || params.get('color') || undefined,
         quantity: initialDoc?.order.quantity || Number(params.get('quantity')) || undefined,
-        returnUrl: pages[model] ?? '/',
+        returnUrl: fromSite ? previous.href : sourcePage ?? siteRoot,
         quote: editorQuote,
         async onEstimate(payload: EditorPayload) {
           const savedId = await saveEstimateDesign(payload, itemId, item ? item.design?.key : undefined);
@@ -71,6 +82,21 @@ import { site } from '@/data/site';
           location.assign((pages[payload.doc.productId] ?? '/') + '#zakaz');
         },
       });
+      if (fromSite && history.length > 1) {
+        root.querySelector('a.kz-back')?.addEventListener('click', (event) => {
+          if (!(event instanceof MouseEvent) || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          history.back();
+        });
+      }
+      if (!itemId && format && Object.prototype.hasOwnProperty.call(dtfPrint, format)) {
+        const reference = document.querySelector<HTMLElement>('.print-context')!;
+        const preset = dtfPrint[format as keyof typeof dtfPrint];
+        reference.textContent = 'В расчёте · ' + preset.label + ' · ' + preset.size;
+        const showReference = () => { reference.hidden = root.dataset.product !== model; };
+        new MutationObserver(showReference).observe(root, { attributes: true, attributeFilter: ['data-product'] });
+        showReference();
+      }
     } catch (error) {
       const message = document.createElement('p');
       message.setAttribute('role', 'alert');

@@ -41,8 +41,8 @@ test('описания моделей и покрытия, ценовая таб
   expect(modelCards.map((c) => c.rows?.find((r) => r.label === 'Диаметр')?.value)).toEqual(['82 мм', '82 мм', '78 мм', '82 мм']);
   const covers = mugs.extra!.find((x) => x.id === 'finishes')!.cards;
   expect(covers).toHaveLength(6);
-  expect(covers.find((c) => c.title === 'Цветная ручка и внутри')?.points).toEqual(['Тёмно-синий', 'Тёмно-зелёный', 'Чёрный', 'Розовый', 'Синий', 'Салатовый', 'Красный', 'Оранжевый', 'Жёлтый']);
-  expect(covers.find((c) => c.title === 'Глиттер')?.points).toEqual(['Золотой', 'Серебряный', 'Бирюзовый', 'Розовый']);
+  expect(covers.find((c) => c.title === 'Цветная ручка и внутри')?.points).toEqual(['Тёмно-синий', 'Тёмно-зелёный', 'Чёрный', 'Розовый', 'Синий', 'Салатовый', 'Красный', 'Оранжевый', 'Жёлтый', 'Бордовый']);
+  expect(covers.find((c) => c.title === 'Глиттер')?.points).toEqual(['Серебро — золото', 'Серебро — бирюза', 'Розовый — бирюза', 'Серебро — сиреневый', 'Розовый — золото']);
   expect(covers.find((c) => c.title === 'Мрамор, зеркальное золото и серебро')?.points).toEqual(['Мрамор серый', 'Мрамор розовый', 'Мрамор голубой', 'Зеркальное золото', 'Зеркальное серебро']);
   const mugProduct = findProduct(category, 'mug')!;
   expect(mugProduct.table?.rows).toHaveLength(6);

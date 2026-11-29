@@ -14,17 +14,17 @@ export const printShowcase = [
   {
     name: 'Печать на футболках',
     text: 'Нанесём рисунок, надпись или логотип. Можно выбрать футболку у нас или принести свою.',
-    href: '/pechat-na-futbolkah', image: tshirt, layout: [1, 6, 49, 44, -7], caption: [12, 4],
+    editorProduct: 'tshirt', href: '/pechat-na-futbolkah', image: tshirt, layout: [1, 6, 49, 44, -7], caption: [12, 4],
   },
   {
     name: 'Печать на кружках',
     text: 'Печатаем фотографии, рисунки и надписи на кружках. Подберём модель под ваш макет.',
-    href: '/pechat-na-kruzhkah', image: mug, layout: [44, 0, 25, 23, 2], caption: [54, -2.4],
+    editorProduct: 'mug', href: '/pechat-na-kruzhkah', image: mug, layout: [44, 0, 25, 23, 2], caption: [54, -2.4],
   },
   {
     name: 'Печать на шопперах',
     text: 'Нанесём ваш дизайн на хлопковый шоппер, модель для сублимации или вашу сумку.',
-    href: '/pechat-na-shopperah', image: shopper, layout: [61, 10, 36, 41, 8], caption: [79, 54.3],
+    editorProduct: 'shopper', href: '/pechat-na-shopperah', image: shopper, layout: [61, 10, 36, 41, 8], caption: [79, 54.3],
   },
   {
     name: 'Печать на закатных значках',
@@ -34,7 +34,7 @@ export const printShowcase = [
   {
     name: 'Печать на худи',
     text: 'Наносим принты на худи. Можно добавить рисунок спереди, на спине или рукаве.',
-    href: '/pechat-na-hudi', image: hoodie, layout: [102, 9, 42, 43, 5], caption: [122, 54.4],
+    editorProduct: 'hoodie', href: '/pechat-na-hudi', image: hoodie, layout: [102, 9, 42, 43, 5], caption: [122, 54.4],
   },
   {
     name: 'Печать на кепках',

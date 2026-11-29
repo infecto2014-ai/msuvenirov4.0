@@ -1,0 +1,44 @@
+---
+const finishes = [
+  { id: 'white', name: 'Классическая белая', text: 'Белая поверхность под фотографии и полноцветные рисунки.' },
+  { id: 'color', name: 'С цветной ручкой', text: 'Ручка и внутренняя сторона одного цвета. Снаружи остаётся белое поле для принта.' },
+  { id: 'chameleon', name: 'Хамелеон', text: 'От горячего напитка тёмное покрытие светлеет и открывает рисунок.' },
+  { id: 'glitter', name: 'Глиттер с градиентом', text: 'Мелкие блёстки и плавный переход между оттенками.' },
+  { id: 'gold', name: 'Золото и серебро', text: 'Металлизированное покрытие снаружи, белая керамика внутри.' },
+  { id: 'marble', name: 'Мрамор', text: 'Розовые, голубые или серые разводы на глазури. Чёрная графика хорошо читается поверх узора.' },
+  { id: 'mirror', variant: 'marble', finish: 'mgold', name: 'Зеркальное золото и серебро', text: 'Гладкое покрытие отражает свет. Для печати подойдут чёрный силуэт, логотип или надпись.' },
+  { id: 'coffee', product: 'coffee-set', name: 'Кофейный набор', text: 'Чашка 150 мл с блюдцем и ложкой. Печатаем только на чашке.' },
+  { id: 'large', product: 'mug-big', name: 'Увеличенная · 425 мл', text: 'Высокая белая кружка с гладкой стенкой для фото или панорамы.' },
+  { id: 'beer', product: 'beer-mug', name: 'Пивная', text: 'Высокая белая кружка с широкой ручкой и ступенькой у основания.' },
+];
+---
+<section class="ob-shell ob-section mug-finishes" id="models" aria-labelledby="mug-finishes-title">
+  <h2 class="ob-title" id="mug-finishes-title">Кружки для сублимации</h2>
+  <p class="finish-tip">Для цветного фото выбирайте белую поверхность. На мраморе, глиттере и металлизированных покрытиях хорошо видна чёрная иллюстрация. Для чёрно-белого фото проверим контраст по вашему снимку.</p>
+  <div class="finishes-grid">
+    {finishes.map(({ id, name, text, product, variant, finish }) => (
+      <article>
+        <a href="#calc" data-object-preset={JSON.stringify({
+          product: product ?? 'mug',
+          options: { variant: product ? 'white' : variant ?? id, ...(finish ? { marble: finish } : {}) }, qty: 1,
+        })} aria-label={'Рассчитать стоимость · ' + name}>
+          <img src={'/img/mug-finishes/' + id + '.webp'} width="480" height="480" loading="lazy" decoding="async" alt={name} />
+          <h3>{name} <span aria-hidden="true">↗</span></h3>
+        </a>
+        <p>{text}</p>
+      </article>
+    ))}
+  </div>
+</section>
+<style>
+  .finish-tip { max-width: 65ch; margin-block: 1rem; }
+  .finishes-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2rem clamp(1rem, 2.4vw, 2.25rem); margin-top: 1.5rem; }
+  article { border-top: 1px solid #cecec8; }
+  a { display: block; color: inherit; text-decoration: none; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply; }
+  h3 { display: flex; justify-content: space-between; align-items: baseline; gap: .3em; margin: .4rem 0; font: 700 clamp(1.15rem, 2vw, 1.8rem)/1.15 var(--font); }
+  h3 span { font-size: .8em; }
+  a:is(:hover, :focus-visible) h3 { text-decoration: underline; text-underline-offset: .16em; }
+  p { margin: 0; color: var(--merch-muted); line-height: 1.45; }
+  @media (max-width: 63rem) { .finishes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .85rem; } p { font-size: .9rem; } }
+</style>

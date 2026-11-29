@@ -6,6 +6,7 @@ import { site } from '@/data/site';
 import { catalogNav } from '@/lib/navigation';
 
 const links = [
+  { href: site.constructorUrl, label: 'Конструктор' },
   { href: '/korporativnym-klientam', label: 'Компаниям' },
   { href: Astro.url.pathname === '/' ? '#portfolio' : '/#portfolio', label: 'Портфолио' },
   { href: '/o-nas', label: 'О нас' },
@@ -285,7 +286,7 @@ const links = [
       flex: 1;
       align-items: center;
       justify-content: space-around;
-      gap: clamp(.7rem, 1.7vw, 1.8rem);
+      gap: clamp(.55rem, 1.2vw, 1.3rem);
       font-size: clamp(1rem, 1.5vw, 1.55rem);
       font-weight: 600;
     }

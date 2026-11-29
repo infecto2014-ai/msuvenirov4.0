@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState } from 'preact/hooks';
+import PrintStudioLink from '../islands/PrintStudioLink';
 import DesignLink from '../islands/DesignLink';
-import { editorForSelection, syncEditorLinks } from '@/lib/editor-links';
+import { calculatorReturnState, editorForSelection, syncEditorLinks } from '@/lib/editor-links';
 import { COLOR_FREE, extraPrintFactor, findProduct, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { activeTile, CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
@@ -44,8 +45,6 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
 
   const colorChoices = tile?.own ? [] : product.options?.find(group => group.id === 'color')?.choices ?? [];
   const color = colorChoices.find(choice => choice.id === selection.options.color);
-  const editor = !tile?.own && editorForSelection(product.id, selection.options, selection.qty);
-  useLayoutEffect(() => syncEditorLinks(editor), [editor]);
   const extraColor = color && !COLOR_FREE.includes(color.id) ? color : undefined;
   const colorMinimum = colorChoices.find(choice => choice.hint)?.hint;
   const prints = groups.flatMap((group, index) => {
@@ -54,6 +53,8 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     return format ? [{ format, zone, index }] : [];
   });
   const print = prints[active];
+  const editor = !tile?.own && editorForSelection(product.id, selection.options, selection.qty, { side: print?.zone.id, format: print?.format.id });
+  useLayoutEffect(() => syncEditorLinks(editor), [editor]);
   const activeFormats = printFormats(product, print?.zone);
   const minimum = smallestRun(product, selection);
   const isIndividual = product.qty.individualAbove && selection.qty > product.qty.max;
@@ -187,6 +188,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     };
     const [cat, product] = new URLSearchParams(window.location.search).get('calc')?.split(':') ?? [];
     if (cat === category && product) apply({ product, options: {}, qty: findProduct(cat, product)?.qty.default ?? 1 });
+    apply(calculatorReturnState()?.studioPreset);
     apply(takeCalcPreset(window));
     refresh();
     window.addEventListener(ESTIMATE_EVENT, refresh);
@@ -310,6 +312,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
           {print && needsSizing && <p class="tc-hint">Размеры на фото ориентировочные. Перед печатью проверим, сколько места остаётся между швами, карманами и застёжками.</p>}
           <p class="tc-hint">{sublimation ? 'Каждая сторона — по цене выбранного формата.' : `Самое дорогое нанесение — по полной цене, остальные со скидкой ${Math.round((1 - extraPrintFactor[1]) * 100)}%.`}</p>
         </section>
+        <PrintStudioLink product={product.id} href={editor} remember={() => ({ studioPreset: { product: product.id, ...selection, itemId: editingId } })} />
         <fieldset class="tc-field tc-qty-field">
           <legend>Тираж</legend>
           <div class="tc-qty-presets tc-options" role="group" aria-label="Готовые тиражи">
@@ -355,7 +358,6 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
         {isIndividual && <p>Для тиража больше {product.qty.max} шт. подготовим индивидуальный расчёт.</p>}
         {quote?.error && <p role="alert">{quote.error}</p>}
         <div class="tc-actions">
-          {editor && <a href={editor}>Открыть в конструкторе</a>}
           <button type="button" class="tc-order" disabled={!orderable} onClick={() => save(true)}>Оформить заявку <span aria-hidden="true">↗</span></button>
           <button type="button" class="tc-save" disabled={!orderable || saved} onClick={() => save(false)}>
             {saved ? 'Добавлено в смету' : editingId ? 'Сохранить изменения' : 'Добавить в смету'}

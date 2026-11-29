@@ -18,60 +18,13 @@ function CoastPrint({ x, y, width, height, dark = false }: { x: number; y: numbe
   </svg>;
 }
 
-function Mug({ product, selection, hot }: { product: Product; selection: Selection; hot: boolean }) {
-  const shade = useId() + '-mug';
+function mugPhoto(product: Product, selection: Selection, hot: boolean) {
   const variant = value(selection, 'variant');
-  const secondary = objectGroups(product, selection).find(group => group.id !== 'variant');
-  const chosen = secondary?.choices.find(choice => choice.id === selection.options[secondary.id]);
-  const color = chosen?.swatch;
-  const coffee = product.id === 'coffee-set';
-  const beer = product.id === 'beer-mug';
-  const top = coffee ? 99 : beer ? 48 : product.id === 'mug-big' ? 65 : 82;
-  const left = coffee ? 110 : 103;
-  const right = coffee ? 229 : 235;
-  const bottom = coffee ? 202 : 222;
-  const chameleon = variant === 'chameleon';
-  const cold = chameleon && !hot;
-  const metallic = variant === 'gold' || ['mgold', 'msilver'].includes(chosen?.id ?? '');
-  const glass = chosen?.id === 'glass';
-  const body = cold ? '#1e1e1e' : metallic || variant === 'glitter' ? color ?? '#eee' : '#fcfcfc';
-  const rim = variant === 'color' ? color : cold ? '#282828' : '#e6e6e6';
-  const handle = variant === 'color' || variant === 'marble' ? color : body;
-  return <>
-    <defs>
-      <linearGradient id={shade} x1="0" x2="1" y2="0">
-        <stop stop-color={cold ? '#292929' : '#a6a6a6'} stop-opacity={metallic ? '.65' : '.35'} />
-        <stop offset=".38" stop-color="white" stop-opacity={cold ? '.06' : '.64'} />
-        <stop offset=".72" stop-color="white" stop-opacity="0" />
-        <stop offset="1" stop-color="#222" stop-opacity={cold ? '.55' : '.24'} />
-      </linearGradient>
-    </defs>
-    <ellipse cx="184" cy="243" rx="118" ry="11" fill="#000" opacity=".1" />
-    {coffee && <>
-      <ellipse cx="175" cy="224" rx="103" ry="15" fill="#fefefe" stroke="#a0a0a0" />
-      <path d="M232 225l64-23m0 0q20-7 25 0t-21 8Z" fill="#c5c5c5" stroke="#949494" stroke-width="3" />
-    </>}
-    <path d={"M" + (right - 4) + " " + (top + 42) + " q65 -19 58 28 q-4 35 -59 50"}
-      fill="none" stroke={cold ? '#161616' : '#a7a7a7'} stroke-width={beer ? 21 : 17} />
-    <path d={"M" + (right - 4) + " " + (top + 41) + " q65 -19 58 28 q-4 35 -59 50"}
-      fill="none" stroke={handle} stroke-width={beer ? 16 : 13} />
-    <path d={"M" + left + " " + top + "H" + right + "L" + (right - (coffee ? 20 : 4)) + " " + (bottom - 19) +
-      "Q" + (right - 8) + " " + bottom + " 170 " + bottom + "T" + (left + (coffee ? 20 : 4)) + " " + (bottom - 19) + "Z"}
-      fill={body} stroke={cold ? '#202020' : '#b4b4b4'} fill-opacity={glass ? '.44' : '1'} />
-    <path d={"M" + left + " " + top + "H" + right + "L" + (right - (coffee ? 20 : 4)) + " " + (bottom - 19) +
-      "Q" + (right - 8) + " " + bottom + " 170 " + bottom + "T" + (left + (coffee ? 20 : 4)) + " " + (bottom - 19) + "Z"}
-      fill={'url(#' + shade + ')'} />
-    {variant === 'marble' && !metallic && <path d={"M111 " + (top + 21) + "q19 25 47 18t72 33m-115 19q22-21 49-14t63-5"}
-      fill="none" stroke={color} stroke-width="2" opacity=".6" />}
-    {variant === 'glitter' && Array.from({ length: 32 }, (_, i) => <circle key={i}
-      cx={left + 12 + (i * 29) % 105} cy={top + 15 + (i * 19) % (bottom - top - 28)} r={i % 3 ? '.9' : '1.6'} fill="#fff" opacity=".58" />)}
-    <ellipse cx={(left + right) / 2} cy={top} rx={(right - left) / 2} ry={coffee ? 11 : 12} fill={body} stroke="#a0a0a0" />
-    <ellipse cx={(left + right) / 2} cy={top + 1} rx={(right - left) / 2 - 6} ry={coffee ? 7 : 8} fill={rim} />
-    <g class="oc-preview-print" opacity={cold ? '.14' : '1'}>
-      <CoastPrint x={coffee ? 134 : 120} y={top + (bottom - top - 54) / 2} width={coffee ? 67 : 96} height={54} dark={cold} />
-    </g>
-    {beer && <path d="M110 208q55 15 118-1" fill="none" stroke="#b0b0b0" stroke-width="4" opacity=".5" />}
-  </>;
+  const model = { 'coffee-set': 'coffee', 'beer-mug': 'beer', 'mug-big': 'large' }[product.id];
+  if (model) return model;
+  if (variant === 'chameleon') return hot ? 'heated' : 'cold';
+  const group = { color: 'inner', glitter: 'glitter', marble: 'marble', gold: 'surface' }[variant];
+  return group ? group + '-' + value(selection, group) : 'white';
 }
 
 function Badge({ product, selection, back }: { product: Product; selection: Selection; back: boolean }) {
@@ -233,22 +186,21 @@ export default function ObjectPreview({ kind, product, selection }: PreviewProps
   const pocket = product.id === 'cal-pocket';
   const flip = kind === 'badges' || pocket || mugChameleon;
   const button = mugChameleon ? 'Показать горячую кружку' : kind === 'badges' ? 'Показать крепление' : 'Показать оборот';
-  const caption = kind === 'mugs' ? mugChameleon ? alternate ? 'Горячая · рисунок виден' : 'Холодная · рисунок скрыт' : labels.at(-1) ?? 'Белая' :
+  const caption = kind === 'mugs' ? mugChameleon ? alternate ? 'Горячая · рисунок виден' : 'Холодная · рисунок скрыт' : product.id === 'mug' ? labels.at(-1) ?? 'Белая' : product.name :
     kind === 'badges' ? 'Ø ' + (labels[0] ?? '') + ' · ' + (product.id === 'badge-roll' ? 'Булавка' : 'Цанга') :
     kind === 'stickers' ? selection.options.layout?.includes('custom') ? 'Разные размеры' :
       (product.dims?.length ? number(selection.dims.w) + ' × ' + number(selection.dims.h) + ' см' : labels[0] ?? '3 × 3 см') :
       labels[0] ?? 'Сетка на 2027 год';
   return <figure class={'oc-figure oc-figure--' + kind}>
     <div class="oc-stage">
-      <svg viewBox="0 0 360 280" aria-hidden="true" class="oc-art">
-        {kind === 'mugs' && <Mug product={product} selection={selection} hot={alternate} />}
+      {kind === 'mugs' ? <img class="oc-art oc-mug-photo" alt={caption} src={'/img/mug-finishes/' + mugPhoto(product, selection, alternate) + '.webp'} width="480" height="480" /> : <svg viewBox="0 0 360 280" aria-hidden="true" class="oc-art">
         {kind === 'badges' && <Badge product={product} selection={selection} back={alternate} />}
         {kind === 'stickers' && <Stickers product={product} selection={selection} />}
         {kind === 'calendars' && <Calendar product={product} selection={selection} back={alternate} />}
-      </svg>
+      </svg>}
     </div>
     <figcaption>
-      <div><strong>{caption}</strong><span>{kind === 'badges' ? alternate ? 'Вид с обратной стороны' : 'Пример оформления' : 'Схема изделия'}</span></div>
+      <div><strong>{caption}</strong><span>{kind === 'badges' ? alternate ? 'Вид с обратной стороны' : 'Пример оформления' : kind === 'mugs' ? product.id === 'coffee-set' ? 'Печать только на чашке' : 'Пример модели' : 'Схема изделия'}</span></div>
       {flip && <button type="button" aria-pressed={alternate} onClick={() => setAlternate(state => !state)}>{button}</button>}
     </figcaption>
   </figure>;

@@ -4,6 +4,7 @@ import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import CalendarDeskPhoto from '@/components/objects/CalendarDeskPhoto.astro';
 import ObjectPhoto from '@/components/objects/ObjectPhoto.astro';
+import MugFinishes from '@/components/objects/MugFinishes.astro';
 import ObjectGuide from '@/components/objects/ObjectGuide.astro';
 import ObjectCalculator from '@/components/objects/ObjectCalculator';
 import PageMotion from '@/components/ui/PageMotion.astro';
@@ -20,13 +21,13 @@ interface Props { kind: keyof typeof objectStories; page: GarmentPage }
 const { kind, page } = Astro.props;
 const story = objectStories[kind];
 const editorial = {
-  mugs: { action:'Рассчитать кружки', models:'Модели и покрытия', alt:'Холодная тёмная кружка и светлая кружка-хамелеон с проявившимся рисунком', feature:'Хамелеон', note:'На холодной кружке рисунок едва виден. Налейте горячий чай, и покрытие посветлеет.', detail:'Кофейный набор', detailText:'Чашка 150 мл с блюдцем и ложкой. На небольшой чашке хорошо читаются монограмма и лаконичный рисунок.' },
+  mugs: { action:'Рассчитать кружки', models:'Модели и покрытия', alt:'Холодная тёмная кружка и светлая кружка-хамелеон с проявившимся рисунком', feature:'Хамелеон', note:'На холодной кружке рисунок едва виден. Налейте горячий чай, и покрытие посветлеет.', detail:'Пивная кружка', detailText:'У высокой белой кружки широкая ручка. Рисунок располагается на гладкой стенке над ступенькой основания.' },
   badges: { action:'Рассчитать значки', models:'Размеры и крепления', alt:'Оборот круглого значка с булавкой и металлического значка со штифтом и застёжкой-бабочкой', feature:'Два крепления', note:'Булавка у закатного значка проходит вдоль оборота. У значка на цанге штифт проходит через ткань и фиксируется застёжкой.', detail:'Значок на лацкане', detailText:'Для небольшого знака на форме выбирайте чёткий силуэт. Для иллюстрации с деталями подойдёт закатной значок большего диаметра.' },
   stickers: { action:'Рассчитать стикеры', models:'Виды и форматы', alt:'Виниловый стикерпак с авторскими рисунками на белой подложке', feature:'Стикерпак на листе', note:'Несколько рисунков остаются на общей подложке. Для виниловых паков есть два формата листа — А6 и А5.', detail:'Прозрачная линза', detailText:'В объёмном стикере слой смолы приподнимает рисунок над поверхностью. Свет скользит по закруглённому краю.' },
   calendars: { action:'Рассчитать календари', models:'Сравнить форматы', alt:'Карманные календари с оформлением на лицевой стороне и сеткой года на обороте', feature:'Карманный', note:'На одной стороне остаётся место для изображения и контактов, на другой помещается весь год.', detail:'Настольный домик', detailText:'Сложенное основание удерживает календарь на столе. Есть обычный вариант и модель со сменой месяцев.' },
 }[kind];
 const lookPresets = {
-  mugs: [{product:'coffee-set'}, {product:'mug',options:{variant:'chameleon'}}],
+  mugs: [{product:'beer-mug'}, {product:'mug',options:{variant:'chameleon'}}],
   badges: [{product:'badge-pin',options:{variant:'d25'}},{product:'badge-roll',options:{variant:'d56'}}],
   stickers: [{product:'sticker-3d'},{product:'vinyl-pack'}],
   calendars: [{product:'cal-desk'},{product:'cal-pocket'}],
@@ -62,6 +63,7 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
       </div>
     </header>
 
+    {kind === 'mugs' && <MugFinishes />}
     <section class="ob-shell ob-section" aria-labelledby="calc-title">
       <h2 class="ob-title" id="calc-title" tabindex="-1" data-page-motion="heading">Рассчитайте тираж</h2>
       <ObjectCalculator kind={kind} client:load />
@@ -79,7 +81,7 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
       </div>
       <p class="ob-caption">Иллюстрации показывают варианты оформления.</p>
     </div></section>
-    <div class="ob-shell ob-models" id="models"><ObjectGuide kind={kind} /></div>
+    <div class="ob-shell ob-models" id={kind === 'mugs' ? 'mug-sizes' : 'models'}><ObjectGuide kind={kind} /></div>
     <section class="ob-uses"><div class="ob-shell ob-section">
       <h2 class="ob-title" data-page-motion="heading">Идеи для заказа</h2>
       <div class="ob-example-list">{story.examples.map(item=><article data-page-motion="row"><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>

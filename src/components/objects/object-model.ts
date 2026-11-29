@@ -30,7 +30,10 @@ export const objectRules = (product: Product, selection: Selection) => {
 export function objectSelection(product: Product, preset: CalcPreset = {}): Selection {
   const requested = preset.qty;
   const usable = requested !== undefined && Number.isSafeInteger(requested) && requested >= 0 ? requested : undefined;
-  const selection = applyPreset(product, { ...preset, qty: usable });
+  // В прежнем прайсе зеркальное золото также сохранялось под названием «Стекло».
+  const options = product.id === 'mug' && preset.options?.variant === 'gold' && preset.options.surface === 'glass'
+    ? { ...preset.options, variant: 'marble', marble: 'mgold' } : preset.options;
+  const selection = applyPreset(product, { ...preset, options, qty: usable });
   const rules = objectRules(product, selection);
   if (rules.individualAbove && usable !== undefined && usable > rules.max) selection.qty = usable;
   selection.qty = roundUpFixedRun(rules, selection.qty);

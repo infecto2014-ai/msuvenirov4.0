@@ -8,6 +8,7 @@ if (rail && dialog) {
   const description = dialog.querySelector('p')!;
   const image = dialog.querySelector('img')!;
   const details = dialog.querySelector('a')!;
+  const editor = dialog.querySelector<HTMLAnchorElement>('[data-product-editor]')!;
   const order = dialog.querySelector<HTMLButtonElement>('[data-order-product]')!;
   let opener: HTMLAnchorElement | undefined;
 
@@ -31,6 +32,9 @@ if (rail && dialog) {
     image.src = productImage.currentSrc || productImage.src;
     details.hidden = link.protocol === 'tel:';
     details.href = link.href;
+    editor.hidden = !link.dataset.editor;
+    if (link.dataset.editor) editor.href = link.dataset.editor;
+    else editor.removeAttribute('href');
     order.dataset.orderProduct = label;
     opener = link;
     link.focus({ preventScroll: true });

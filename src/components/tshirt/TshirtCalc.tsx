@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import PrintStudioLink from '../islands/PrintStudioLink';
 import DesignLink from '../islands/DesignLink';
-import { editorForSelection, syncEditorLinks } from '@/lib/editor-links';
+import { calculatorReturnState, editorForSelection, syncEditorLinks } from '@/lib/editor-links';
 import { dtfPrint, GARMENT_COLORS, GARMENT_MAX, rub } from '@/data/pricing';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, type EstimateItem } from '@/lib/estimate';
 import { fromPreset, initialConfig, isShoulder, MAX_PRINTS, models, places, printCount, tshirtOrder, type Format, type Model, type Print, type TshirtConfig } from '@/lib/tshirt-order';
@@ -49,7 +50,8 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
   const { item, min, blank, printsCost } = garmentQuote(config);
   const applications = printCount(config.prints);
   const color = GARMENT_COLORS.find(c => c.id === config.color)!;
-  const editor = config.model === 'adult' && editorForSelection('tshirt-unisex', { color: color.id }, item.qty);
+  const print = config.prints[active];
+  const editor = config.model === 'adult' && editorForSelection('tshirt-unisex', { color: color.id }, item.qty, { side: print?.place, format: print?.format });
   useLayoutEffect(() => syncEditorLinks(editor), [editor]);
   const tinted = config.model !== 'own' && color.id !== 'white';
   const channels = color.swatch!.slice(1).match(/../g)!.map(hex => {
@@ -58,7 +60,6 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     const slope = .48 + .75 * tone;
     return { slope, intercept: tone - .9 * slope };
   });
-  const print = config.prints[active];
   const format = dtfPrint[print?.format ?? 'a6'];
   const [width, height] = format.size.split(' ')[0].split('×').map(Number);
   const previewSide = print?.place === 'back' ? 'back' : 'front';
@@ -102,6 +103,8 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       setItems(items);
       setSavedId(id => items.some(i => i.id === id) ? id : '');
     };
+    const previous = calculatorReturnState()?.studioTshirt;
+    if (previous) { setConfig(previous.config); setActive(previous.active); modified.current = true; }
     refresh();
     const presetClick = (e: MouseEvent) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -239,6 +242,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
           </div> : <div class="tc-editor tc-empty"><p>Добавьте принт, чтобы выбрать место и формат печати.</p></div>}
           <p class="tc-hint">Самое дорогое нанесение — по полной цене, остальные со скидкой 30%.</p>
         </section>
+        <PrintStudioLink product="tshirt-unisex" href={editor} remember={() => ({ studioTshirt: { config, active } })} />
         <fieldset class="tc-field tc-qty-field"><legend>Тираж</legend>
           <div class="tc-qty-presets tc-options" role="group" aria-label="Готовые варианты тиража">
             {quantities.filter(q => q >= min).map(q => <button key={q} type="button" aria-pressed={q === item.qty}
@@ -276,7 +280,6 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
           {!print && <p class="tc-result-empty">Добавьте принт для расчёта стоимости.</p>}
         </div>
         <div class="tc-actions">
-          {editor && <a href={editor}>Открыть в конструкторе</a>}
           <button type="button" class="tc-order" disabled={!print} onClick={() => save(true)}>Оформить заявку <span aria-hidden="true">↗</span></button>
           <button type="button" class="tc-save" disabled={!print || !!savedId} onClick={() => save(false)}>{savedId ? 'Добавлено в смету' : 'Добавить в смету'}</button>
         </div>

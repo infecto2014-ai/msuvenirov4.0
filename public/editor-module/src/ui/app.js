@@ -45,7 +45,7 @@ export async function createApp(root, options = {}) {
 
   const top = h('header', { class: 'kz-top' },
     h('div', { class: 'kz-isle kz-isle-l' },
-      options.returnUrl ? h('a', { href: options.returnUrl, class: 'kz-back', 'aria-label': 'Вернуться к товару', title: 'Вернуться к товару', html: icon('back', 20) }) : null,
+      options.returnUrl ? h('a', { href: options.returnUrl, class: 'kz-back', 'aria-label': 'Вернуться на сайт', title: 'Вернуться на сайт', html: icon('back', 20) }) : null,
       !options.returnUrl ? h('img', { class: 'kz-logo', src: new URL('../../styles/logo.svg', import.meta.url).href, alt: 'Мастерская сувениров' }) : null,
       productChip),
     h('div', { class: 'kz-isle kz-isle-c' }, sideTabs),
@@ -638,6 +638,7 @@ export async function createApp(root, options = {}) {
     const qty = Number(options.quantity);
     if (Number.isSafeInteger(qty) && qty > 0) doc.order.quantity = qty;
     store.load(p, doc);
+    if (options.side && p.sides.some(side => side.id === options.side)) setSide(options.side);
   }
   openPanel(new URLSearchParams(location.search).get('panel') === 'templates' ? 'templates' : null);
   return app;

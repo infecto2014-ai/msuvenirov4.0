@@ -8,7 +8,7 @@ export function editorUrl(product: string, color?: string, quantity?: number) {
   return site.constructorUrl + '?' + params;
 }
 
-export function editorForSelection(product: string, options: Record<string, string | string[]>, quantity: number) {
+export function editorForSelection(product: string, options: Record<string, string | string[]>, quantity: number, placement?: { side?: string; format?: string }) {
   if (product === 'mug') {
     if (options.variant === 'white') return editorUrl('mug', undefined, quantity);
     if (options.variant === 'chameleon') return editorUrl('mug-chameleon', undefined, quantity);
@@ -18,17 +18,27 @@ export function editorForSelection(product: string, options: Record<string, stri
   const color = options.color;
   if (!model || options.blank === 'own' || typeof color !== 'string') return null;
   const supported = GARMENT_COLORS.some(c => c.id === color);
-  return supported ? editorUrl(model, color, quantity) : null;
+  if (!supported || placement?.side === 'hood') return null;
+  const url = editorUrl(model, color, quantity);
+  if (!placement?.side) return url;
+  const side = ({ both: 'left', sleeve: 'left', 'right-sleeve': 'right' } as Record<string, string>)[placement.side] ?? placement.side;
+  const params = new URLSearchParams({ side });
+  if (placement.format) params.set('format', placement.format);
+  return url + '&' + params;
 }
 
 export function editDesignUrl(id: string) {
   return site.constructorUrl + '?item=' + encodeURIComponent(id);
 }
 
+export function calculatorReturnState() {
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  return navigation?.type === 'back_forward' ? history.state : null;
+}
+
 export function syncEditorLinks(href: string | null | false) {
   document.querySelectorAll<HTMLAnchorElement>('[data-selection-editor]').forEach(link => {
     link.hidden = !href;
-    link.closest('.catalog-constructor')?.toggleAttribute('hidden', !href);
     if (href) link.href = href;
     else link.removeAttribute('href');
   });

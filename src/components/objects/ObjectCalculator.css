@@ -105,6 +105,9 @@
   max-width: 32rem;
 }
 
+.oc-mug-photo { object-fit: contain; background: #fff; }
+.oc-figure--mugs .oc-stage { background: #fff; }
+
 .oc-preview-print {
   transition: opacity .38s ease-out;
 }

@@ -67,12 +67,4 @@ body.merch-home {
   background: var(--merch-lime);
   color: var(--merch-ink);
 }
-[data-selection-editor][hidden], .catalog-constructor[hidden] { display: none; }
-.tc-actions > a, .oc-actions > a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
+[data-selection-editor][hidden] { display: none; }

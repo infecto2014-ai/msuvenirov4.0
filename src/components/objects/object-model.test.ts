@@ -41,8 +41,8 @@ describe('object calculator pricing', () => {
 
   it('keeps the selected mug finish in the estimate at its shared tier price', () => {
     const product = findProduct('mugs', 'mug')!;
-    const selection = objectSelection(product, { qty: 1, options: { variant: 'gold', surface: 'glass' } });
-    expect(objectDetails(product, selection)).toMatch(/ · Стекло$/);
+    const selection = objectSelection(product, { qty: 1, options: { variant: 'gold', surface: 'silver' } });
+    expect(objectDetails(product, selection)).toMatch(/ · Серебро$/);
     expect(objectQuote(product, selection, '1')).toMatchObject({ status: 'priced', quote: { total: 1320 } });
   });
 

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import PrintStudioLink from '../islands/PrintStudioLink';
 import DesignLink from '../islands/DesignLink';
-import { editorForSelection } from '@/lib/editor-links';
+import { calculatorReturnState, editorForSelection } from '@/lib/editor-links';
 import { findCategory, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
 import { ESTIMATE_EVENT, addToEstimate, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
@@ -127,6 +128,7 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
     const [cat, wanted] = new URLSearchParams(window.location.search).get('calc')?.split(':') ?? [];
     const target = cat === kind ? products.find(item => item.id === wanted) : undefined;
     if (target) restore({ product: target.id, qty: target.qty.default, options: {} });
+    restore(calculatorReturnState()?.studioPreset);
     restore(takeCalcPreset(window));
     refresh();
     window.addEventListener(ESTIMATE_EVENT, refresh);
@@ -231,6 +233,9 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
           {groups.length === 0 && dims.length === 0 && product.short && <p class="oc-model-note">{product.short}</p>}
         </div>
 
+        {kind === 'mugs' && ['glitter', 'marble', 'gold'].includes(String(selection.options.variant)) &&
+          <p class="oc-muted">Для этого покрытия рекомендуем чёрную иллюстрацию. Если хотите чёрно-белое фото, проверим контраст по снимку.</p>}
+        <PrintStudioLink product={productId} href={editor} remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />
         <div class="oc-run">
           <label class="oc-run-label" for={id + '-quantity'}>Тираж</label>
           {discrete ? <select id={id + '-quantity'} data-object-qty aria-label={unit.label}
@@ -280,7 +285,6 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
             {request && orderable ? 'Запросить стоимость' : 'Оставить заявку'} <span aria-hidden="true">↗</span>
           </button>
         </div>
-        {editor && <a href={editor}>Открыть в конструкторе</a>}
         {editingId && <button type="button" class="oc-new" onClick={() => {
           setEditingId('');
           setSavedId('');

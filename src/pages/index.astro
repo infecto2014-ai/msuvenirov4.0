@@ -4,6 +4,7 @@ import heroMan from '@/assets/merch/hero-man.png';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchHero from '@/components/home-concept/MerchHero.astro';
+import PrintStudio from '@/components/home-concept/PrintStudio.astro';
 import PrintSeries from '@/components/home-concept/PrintSeries.astro';
 import MerchWorks from '@/components/home-concept/MerchWorks.astro';
 import MerchReviews from '@/components/home-concept/MerchReviews.astro';
@@ -46,6 +47,7 @@ const heroImage = await getImage({
   <ConceptHeader slot="header" />
   <MerchHero image={heroImage} />
   <PrintSeries />
+  <PrintStudio />
   <MerchWorks />
   <MerchReviews />
   <MerchWhy />
