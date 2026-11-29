@@ -43,7 +43,7 @@ const works = layout.map((item) => {
             <img
               src={work.src}
               {srcset}
-              sizes={wide ? '(min-width: 105rem) 49rem, (min-width: 45rem) 46vw, 93vw' : '(min-width: 105rem) 24rem, (min-width: 45rem) 23vw, 45vw'}
+              sizes={wide ? '(min-width: 90rem) 41.4rem, (min-width: 45rem) 46vw, 93vw' : '(min-width: 90rem) 20.7rem, (min-width: 45rem) 23vw, 45vw'}
               {width}
               {height}
               alt={work.title}
@@ -83,7 +83,7 @@ const works = layout.map((item) => {
   }
 
   .works-inner {
-    max-width: 105rem;
+    max-width: var(--layout-max);
     margin-inline: auto;
     padding: clamp(2rem, 4.5cqi, 4.5rem) clamp(1.125rem, 3.5vw, 3.9rem);
     container-type: inline-size;

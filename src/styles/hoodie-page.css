@@ -7,7 +7,7 @@
   overflow: clip;
 }
 
-.hd-shell { width: min(100%, 96rem); margin-inline: auto; padding-inline: var(--hd-gutter); }
+.hd-shell { width: min(100%, var(--layout-max)); margin-inline: auto; padding-inline: var(--hd-gutter); }
 .hd-section { padding-block: var(--hd-pad); }
 .hoodie-page :is(h1, h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; }
 .hoodie-page :is(a, button, summary) { scroll-margin-block-start: 6rem; }

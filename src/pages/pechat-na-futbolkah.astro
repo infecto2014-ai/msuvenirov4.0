@@ -24,7 +24,7 @@ const hero = await getImage({
   format: 'webp',
   quality: 82,
   widths: [480, 768, 1080, 1440, DefaultHero.width],
-  sizes: '(max-width: 42rem) 162vw, (min-width: 105rem) 105rem, 100vw',
+  sizes: '(max-width: 42rem) 162vw, (min-width: 90rem) 90rem, 100vw',
   loading: 'eager',
   fetchpriority: 'high',
 });
@@ -127,13 +127,13 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
 
 <style>
   .shirt-wrap {
-    width: min(100%, 105rem);
+    width: min(100%, var(--layout-max));
     margin-inline: auto;
     padding-inline: clamp(1.125rem, 4.2vw, 4.75rem);
   }
 
   .shirt-hero {
-    max-width: 105rem;
+    max-width: var(--layout-max);
     margin-inline: auto;
     container-type: inline-size;
   }

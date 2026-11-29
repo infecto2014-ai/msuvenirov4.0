@@ -23,6 +23,8 @@
   --s-9: 96px;
 
   /* layout */
+  --layout-max: 90rem;
+  --layout-vw: min(1vw, calc(var(--layout-max) / 100));
   --wrap: 1240px;
   --wrap-wide: 1360px;
   --gutter: 24px;

@@ -45,7 +45,7 @@ import { site } from '@/data/site';
   .order-inner {
     display: grid;
     gap: clamp(1.65rem, 4.3vw, 4rem);
-    width: min(97.2rem, calc(100% - 2 * var(--order-edge)));
+    width: calc(min(100%, var(--layout-max)) - 2 * var(--order-edge));
     margin-inline: auto;
     padding-block: clamp(2.25rem, 4.7vw, 5rem);
     container-type: inline-size;

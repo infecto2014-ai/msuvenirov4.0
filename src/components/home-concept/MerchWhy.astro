@@ -19,7 +19,7 @@ import { whyItems } from '@/data/merch-order';
           format="webp"
           quality={76}
           widths={[360, 560, 800, 1120].filter((width) => width <= heatPress.width)}
-          sizes="(max-width: 760px) 92vw, (max-width: 1680px) 46vw, 760px"
+          sizes="(max-width: 760px) 92vw, (min-width: 90rem) 41.4rem, 46vw"
           loading="lazy"
           decoding="async"
         />
@@ -47,8 +47,9 @@ import { whyItems } from '@/data/merch-order';
 
   .why-inner {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.65rem, 5cqi, 4.5rem);
-    max-width: 105rem;
+    max-width: var(--layout-max);
     margin-inline: auto;
     padding: clamp(2.25rem, 5vw, 5rem) clamp(1.125rem, 3.5vw, 3.9rem);
     container-type: inline-size;

@@ -49,7 +49,7 @@ const { image } = Astro.props;
   .hero {
     --edge: clamp(1.125rem, 4.2vw, 4.75rem);
 
-    max-width: 105rem;
+    max-width: var(--layout-max);
     margin-inline: auto;
     color: var(--merch-ink);
     container-type: inline-size;
@@ -237,12 +237,13 @@ const { image } = Astro.props;
 
   @media (min-width: 56rem) {
     .hero {
-      /* Let the artwork fill taller desktop windows without widening short ones. */
-      max-width: clamp(105rem, 168svh, 146rem);
+      display: grid;
+      align-content: center;
+      min-height: max(29rem, calc(100dvh - var(--merch-header-size)));
     }
 
     .hero-stage {
-      --hero-height: max(29rem, calc(100dvh - var(--merch-header-size)));
+      --hero-height: max(29rem, calc(min(100dvh, 56.25rem) - var(--merch-header-size)));
     }
 
     .merch-flight {

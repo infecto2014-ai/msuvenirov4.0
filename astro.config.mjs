@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { privacyRelease } from './scripts/privacy-release.mjs';
 import { sitemap } from './scripts/sitemap.mjs';
+import { layoutUnits } from './scripts/layout-units.mjs';
 import preact from '@astrojs/preact';
 
 const site = 'https://msuvenirov.ru';
@@ -10,6 +11,7 @@ const site = 'https://msuvenirov.ru';
 export default defineConfig({
   site,
   output: 'static',
+  vite: { css: { postcss: { plugins: [layoutUnits()] } } },
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'auto' },
   outDir: process.env.PRIVACY_PREVIEW === '1' ? './preview-dist' : './dist',

@@ -17,7 +17,7 @@
   background: #faf9f6;
   overflow-x: clip;
 }
-.team-wrap { width: min(100%, 105rem); margin-inline: auto; padding-inline: var(--edge); }
+.team-wrap { width: min(100%, var(--layout-max)); margin-inline: auto; padding-inline: var(--edge); }
 .merch-home:has(.team-page) .footer-inner { padding-inline: var(--team-edge); padding-top: var(--team-section); }
 .merch-home:has(.team-page) .concept-header { --edge: var(--team-edge); }
 .merch-home:has(.team-page) .header-actions .order { font-size: var(--team-label); font-weight: 700; }
@@ -70,10 +70,10 @@
   text-decoration: none;
 }
 .team-button span, .team-text-action span, .team-works-header a span { display: inline-block; }
-.team-cover { position: relative; max-width: 120rem; margin-inline: auto; }
+.team-cover { position: relative; max-width: var(--layout-max); margin-inline: auto; }
 .team-cover img { width: 100%; aspect-ratio: 2.35; object-fit: cover; }
 .team-cover figcaption {
-  position: absolute; bottom: var(--s-3); right: max(var(--edge), calc((100% - 105rem) / 2 + var(--edge)));
+  position: absolute; bottom: var(--s-3); right: max(var(--edge), calc((100% - var(--layout-max)) / 2 + var(--edge)));
   padding: .25em .65em; background: rgb(20 17 13 / .83);
   color: white; font-size: .75rem; line-height: 1.4;
 }

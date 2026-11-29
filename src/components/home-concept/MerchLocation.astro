@@ -61,7 +61,7 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
 
   .location-inner {
     --edge: clamp(1.125rem, 3.5vw, 3.9rem);
-    width: min(97.2rem, calc(100% - 2 * var(--edge)));
+    width: calc(min(100%, var(--layout-max)) - 2 * var(--edge));
     margin-inline: auto;
     padding-block: clamp(2.15rem, 4.7vw, 4.8rem) clamp(1.25rem, 2.8vw, 2.65rem);
     container-type: inline-size;
@@ -85,6 +85,7 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
 
   .location-layout {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.4rem, 3.2cqi, 3.15rem);
     align-items: stretch;
     padding-block: clamp(1.15rem, 2.05cqi, 2rem);

@@ -33,7 +33,7 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href})=>({name,href})))
 const rateNote = isService ? serviceKind==='transfers' ? 'За лист · зависит от формата и тиража' : 'Только нанесение · зависит от формата и тиража' : kind==='workwear'||kind==='sport' ? 'Только нанесение на вашу вещь · по тиражу' : 'Изделие с одним принтом · по тиражу';
 ---
 <BaseLayout title={page.title} description={page.description} path={page.slug} {schema} homeConcept>
-  <link slot="head" rel="preload" as="image" media="(min-width: 769px)" href={`/img/catalog/${e.key}-hero.webp`} imagesrcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} imagesizes="100vw" fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" media="(min-width: 769px)" href={`/img/catalog/${e.key}-hero.webp`} imagesrcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} imagesizes="(min-width: 90rem) 90rem, 100vw" fetchpriority="high" />
   <link slot="head" rel="preload" as="image" media="(max-width: 768px)" href={`/img/catalog/${e.key}-hero-mobile.webp`} fetchpriority="high" />
   <ConceptHeader slot="header" />
   <div class:list={['catalog-page',`catalog-${e.key}`,{'catalog-service':isService}]}>
@@ -43,7 +43,7 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
       <div class="catalog-stage">
         <picture class="catalog-hero-picture" data-page-motion="cinema">
           <source media="(max-width: 48rem)" srcset={`/img/catalog/${e.key}-hero-mobile.webp`} />
-          <img src={`/img/catalog/${e.key}-hero.webp`} srcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} sizes="100vw" width="1920" height="835" alt={e.alt} loading="eager" fetchpriority="high" />
+          <img src={`/img/catalog/${e.key}-hero.webp`} srcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} sizes="(min-width: 90rem) 90rem, 100vw" width="1920" height="835" alt={e.alt} loading="eager" fetchpriority="high" />
         </picture>
         <div class="catalog-wrap catalog-stage-inner"><div class="catalog-copy">
           <p data-page-motion="text">{e.copy}</p>

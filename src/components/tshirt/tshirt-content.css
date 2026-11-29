@@ -10,7 +10,7 @@
 }
 
 .tee-wrap {
-  width: min(calc(100% - 2 * var(--tee-edge)), 95.5rem);
+  width: calc(min(100%, var(--layout-max)) - 2 * var(--tee-edge));
   margin-inline: auto;
   padding-block: var(--tee-pad);
   container-type: inline-size;

@@ -8,7 +8,7 @@
   color: var(--merch-ink);
   background: var(--ob-paper);
 }
-.ob-shell { width: min(100% - clamp(2rem, 7vw, 9rem), 91rem); margin-inline: auto; }
+.ob-shell { width: calc(min(100%, var(--layout-max)) - clamp(2rem, 7vw, 9rem)); margin-inline: auto; }
 .ob-section { padding-block: clamp(3.7rem, 7vw, 7.5rem); }
 .ob-hero { background: var(--ob-fog); overflow-x: clip; }
 .ob-crumbs { display: flex; gap: .65rem; align-items: center; font-size: .83rem; padding-block: 1.15rem; }

@@ -1,5 +1,5 @@
 .printing-wrap {
-  width: min(100%, 105rem);
+  width: min(100%, var(--layout-max));
   padding-inline: var(--catalog-gutter);
   margin-inline: auto;
   container-type: inline-size;

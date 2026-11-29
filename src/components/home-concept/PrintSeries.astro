@@ -42,7 +42,7 @@ const marks = [
       {printShowcase.map(({ name, text, href, image, layout: [x, y, width, height, tilt], caption: [labelX, labelY] }) => {
         const imageWidth = Math.min(width, (height - 3) * image.width / image.height);
         const mobileWidth = Math.ceil(imageWidth * 7.2);
-        const largeWidth = Math.ceil(imageWidth * 16.8);
+        const desktopRem = (imageWidth * .9).toFixed(2);
 
         return (
           <li class="piece" style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y}`}>
@@ -53,7 +53,7 @@ const marks = [
                 format="webp"
                 quality={74}
                 widths={[256, 384, 512, 640, 800, 1024, 1200].filter((width) => width <= image.width)}
-                sizes={`(max-width: 720px) ${mobileWidth}px, (max-width: 1680px) ${imageWidth.toFixed(2)}vw, ${largeWidth}px`}
+                sizes={`(max-width: 45rem) ${mobileWidth}px, (min-width: 90rem) ${desktopRem}rem, ${imageWidth.toFixed(2)}vw`}
                 width={Math.min(image.width, 1200)}
                 loading="lazy"
                 draggable="false"
@@ -106,7 +106,7 @@ const marks = [
 <style>
   .series {
     --edge: clamp(1.125rem, 4.2cqi, 4.75rem);
-    max-width: 105rem;
+    max-width: var(--layout-max);
     margin-inline: auto;
     color: var(--merch-ink);
     container-type: inline-size;
