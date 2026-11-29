@@ -66,6 +66,20 @@ test('быстрая форма отправляет выбранный конт
 });
 
 test.each([
+  [{ direction: '', quantity: '', date: '' }, '', 'Запрос КП для компании'],
+  [{ direction: 'Мерч', quantity: 'около 50', date: '2026-12-20' }, 'Печать логотипа',
+    'Запрос КП для компании\nНаправление: Мерч\nТираж: около 50\nДата готовности: 2026-12-20\nПечать логотипа'],
+] as const)('добавляет данные запроса КП в комментарий заявки', async (corporate, comment, expected) => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async () => ({ success: true }) }));
+  vi.stubGlobal('fetch', fetch);
+  expect((await sendOrder({ ...p, items: [], compact: true, corporate, comment })).ok).toBe(true);
+  const body = fetch.mock.calls[0][1].body as FormData;
+  expect(body.get('comment')).toBe(expected);
+  expect(body.get('consent')).toBe('yes');
+});
+
+test.each([
   ['phone', '8 (900) 000-00-00', true],
   ['phone', '+49 30 123456', true],
   ['phone', 'abc+79000000000', false],

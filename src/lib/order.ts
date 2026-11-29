@@ -10,6 +10,7 @@ export interface OrderPayload {
   contactMethod: ContactMethod;
   contact: string;
   comment?: string;
+  corporate?: { direction: string; quantity: string; date: string };
   items: EstimateItem[];
   files: File[];
   /** honeypot value — must stay empty */
@@ -28,7 +29,14 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
   if (!validateContact(p.contactMethod, p.contact)) {
     return { ok: false, message: 'Проверьте контакт для связи.' };
   }
-  if (!p.comment?.trim() && !p.files.length && !p.items.length) {
+  const comment = p.corporate ? [
+    'Запрос КП для компании',
+    p.corporate.direction.trim() && `Направление: ${p.corporate.direction.trim().slice(0, 80)}`,
+    p.corporate.quantity.trim() && `Тираж: ${p.corporate.quantity.trim().slice(0, 40)}`,
+    p.corporate.date && `Дата готовности: ${p.corporate.date}`,
+    p.comment?.trim().slice(0, 2000),
+  ].filter(Boolean).join('\n').slice(0, 2200) : p.comment?.trim();
+  if (!comment && !p.files.length && !p.items.length) {
     return { ok: false, message: 'Опишите задачу, прикрепите файл или добавьте смету.' };
   }
 
@@ -36,7 +44,7 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
   fd.append('contact_method', p.contactMethod);
   fd.append('contact', p.contact.trim());
   fd.append('kind', p.compact ? 'compact' : 'estimate');
-  if (p.comment?.trim()) fd.append('comment', p.comment.trim());
+  if (comment) fd.append('comment', comment);
   if (p.items.length) {
     fd.append(
       'estimate',

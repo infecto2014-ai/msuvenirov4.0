@@ -290,6 +290,12 @@ dialog.order:not([open])::backdrop {
   gap: .625rem;
 }
 
+.order-corporate-fields {
+  display: grid;
+  gap: .875rem;
+  margin-bottom: .875rem;
+}
+
 .order-label {
   font-size: clamp(1.0625rem, 2vw, 1.25rem);
   font-weight: 750;

@@ -1,15 +1,18 @@
 import { defineConfig } from 'astro/config';
 import { privacyRelease } from './scripts/privacy-release.mjs';
+import { sitemap } from './scripts/sitemap.mjs';
 import preact from '@astrojs/preact';
+
+const site = 'https://msuvenirov.ru';
 
 // Static site: every page is a ready HTML file (/price -> price.html),
 // served by nginx with `try_files $uri $uri.html`.
 export default defineConfig({
-  site: 'https://msuvenirov.ru',
+  site,
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'auto' },
   outDir: process.env.PRIVACY_PREVIEW === '1' ? './preview-dist' : './dist',
-  integrations: [preact(), privacyRelease()],
+  integrations: [preact(), privacyRelease(), sitemap(site)],
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
 });

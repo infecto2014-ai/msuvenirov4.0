@@ -19,14 +19,15 @@ interface Props {
   noindex?: boolean;
   /** extra JSON-LD objects */
   schema?: object[];
+  shareImage?: string;
   /** Home concept with its own header and footer. */
   homeConcept?: boolean;
 }
 
-const { title, description, path, noindex = false, schema = [], homeConcept = false } = Astro.props;
+const { title, description, path, noindex = false, schema = [], homeConcept = false, shareImage = '/og-image.jpg' } = Astro.props;
 const pathname = (path ?? Astro.url.pathname).replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const canonical = `${site.url}${pathname === '/' ? '/' : pathname}`;
-const ogImage = `${site.url}/og-image.jpg`;
+const ogImage = new URL(shareImage, site.url).href;
 const ld = [localBusiness(), website(), ...schema];
 ---
 

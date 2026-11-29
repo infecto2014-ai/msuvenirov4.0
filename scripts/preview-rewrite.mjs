@@ -6,6 +6,8 @@ import { join, extname } from 'node:path';
 
 const base = (process.argv[2] || '').replace(/\/$/, '');
 if (!base.startsWith('/')) throw new Error('Pass the base path, e.g. /msuvenirov2.0');
+const owner = process.env.GITHUB_REPOSITORY_OWNER;
+const pagesRoot = owner && `https://${owner.toLowerCase()}.github.io${base}`;
 const dist = 'preview-dist';
 
 // Top-level names in dist: page slugs (price.html -> price) and folders/files (_astro, img, ...)
@@ -36,6 +38,9 @@ for (const f of files) {
   s = s.replace(srcsetRe, (_, a, list) => `${a}${list.replace(srcsetEntryRe, (_m, sep) => `${sep}${base}/`)}"`);
   s = s.replace(pathRe, `$1${base}/$2`).replace(homeRe, `$1${base}/`);
   if (f.endsWith('.html')) {
+    if (pagesRoot) {
+      s = s.replace(/(<meta property="og:image" content=")https:\/\/msuvenirov\.ru\//g, `$1${pagesRoot}/`);
+    }
     s = s.replace(/<meta name="robots"[^>]*>/g, '');
     s = s.replace('<head>', '<head><meta name="robots" content="noindex, nofollow">');
   }

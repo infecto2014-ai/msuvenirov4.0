@@ -63,6 +63,10 @@ export default function OrderDialog() {
   const [contacts, setContacts] = useState<Partial<Record<ContactMethod, string>>>({});
   const [comment, setComment] = useState('');
   const [product, setProduct] = useState('');
+  const [direction, setDirection] = useState<string | undefined>();
+  const [corporateComment, setCorporateComment] = useState('');
+  const [quantity, setQuantity] = useState('');
+  const [date, setDate] = useState('');
   const [files, setFilesState] = useState<File[]>([]);
   // Files live in a shared store so a calculator can attach them before the form opens.
   useEffect(() => {
@@ -118,11 +122,12 @@ export default function OrderDialog() {
   useEffect(() => {
     setItems(getEstimate());
     const onChange = (e: Event) => setItems([...(e as CustomEvent<EstimateItem[]>).detail]);
-    const onOpen = (opener?: Element | null, selectedProduct = '') => {
+    const onOpen = (opener?: Element | null, selectedProduct = '', corporateDirection?: string) => {
       const from = (opener ?? document.activeElement) as HTMLElement | null;
       const sheet = from?.closest('details.mnav');
       returnTo.current = sheet ? sheet.querySelector<HTMLElement>('summary') : from;
       setProduct(selectedProduct);
+      setDirection(corporateDirection);
       setItems(getEstimate());
       // the mobile menu sheet lies under the dialog: close it so it does not hang behind
       document.querySelectorAll<HTMLDetailsElement>('details.mnav[open]').forEach((d) => (d.open = false));
@@ -143,9 +148,10 @@ export default function OrderDialog() {
         // buttons like «Заказать» on a popular item pass what is ordered: data-order="Футболка с принтом А4, 1 шт"
         const what = el.dataset.order?.trim();
         // plain «Заявка» buttons use data-order=""; a bare `data-order` would be rendered by Astro as "true" — not an item
-        if (what && what !== 'true') setComment((c) => (c.includes(what) ? c : c ? `${c}\n${what}` : what));
+        const corporateDirection = el.dataset.corporateInquiry;
+        if (corporateDirection === undefined && what && what !== 'true') setComment((c) => (c.includes(what) ? c : c ? `${c}\n${what}` : what));
         const selectedProduct = el.dataset.orderProduct ?? '';
-        onOpen(el.closest('[data-product-dialog]') ? document.activeElement : el, selectedProduct);
+        onOpen(el.closest('[data-product-dialog]') ? document.activeElement : el, selectedProduct, corporateDirection);
       }
     };
     window.addEventListener(ESTIMATE_EVENT, onChange);
@@ -177,8 +183,9 @@ export default function OrderDialog() {
   const channel = methods[method];
   const contactOk = validateContact(method, contact.trim());
   const hasEstimate = items.length > 0;
-  const description = [product, comment.trim()].filter(Boolean).join('\n').slice(0, 2000);
-  const contentOk = Boolean(comment.trim() || files.length || hasEstimate);
+  const corporate = direction === undefined ? undefined : { direction, quantity, date };
+  const description = corporate ? corporateComment : [product, comment.trim()].filter(Boolean).join('\n').slice(0, 2000);
+  const contentOk = Boolean(corporate || comment.trim() || files.length || hasEstimate);
   const estimateAmount = items.every((item) => item.note)
     ? 'Индивидуально'
     : `${items.some((item) => item.from) ? 'от ' : ''}${rub(estimateTotal(items))}`;
@@ -191,6 +198,7 @@ export default function OrderDialog() {
       setInvalidTry((n) => n + 1);
       return;
     }
+    if (corporate && !dialog.current?.querySelector<HTMLInputElement>('[name="corporate_date"]')?.reportValidity()) return;
     const invalidFiles = validateFiles(files);
     if (invalidFiles) {
       setFileError(invalidFiles);
@@ -198,13 +206,19 @@ export default function OrderDialog() {
       return;
     }
     setStatus({ kind: 'sending' });
-    const res = await sendOrder({ contactMethod: method, contact, comment: description, items, files, website, consent, compact: !hasEstimate });
+    const res = await sendOrder({ contactMethod: method, contact, comment: description, corporate, items, files, website, consent, compact: !hasEstimate });
     if (res.ok) {
       setStatus({ kind: 'done', method });
       if (hasEstimate) clearEstimate();
       setOrderFiles([]);
       setContacts({});
-      setComment('');
+      if (corporate) {
+        setCorporateComment('');
+        setQuantity('');
+        setDate('');
+      } else {
+        setComment('');
+      }
       setProduct('');
       setMethod('phone');
       setConsent(false);
@@ -224,7 +238,7 @@ export default function OrderDialog() {
       }}
     >
       <header class="order-head">
-        {status.kind !== 'done' && <h2 id="order-title">Обсудить заказ</h2>}
+        {status.kind !== 'done' && <h2 id="order-title">{corporate ? 'Запросить КП' : 'Обсудить заказ'}</h2>}
         <button type="button" class="order-close" aria-label="Закрыть" onClick={close}>
           <Cross />
         </button>
@@ -321,18 +335,29 @@ export default function OrderDialog() {
               </details>
             )}
 
+            {corporate && <div class="order-corporate-fields">
+              {direction && <p class="order-product">Направление: {direction}</p>}
+              <label class="order-field">
+                <span class="order-label">Примерный тираж (необязательно)</span>
+                <input class="order-input" type="text" maxLength={40} value={quantity} onInput={(e) => setQuantity(e.currentTarget.value)} />
+              </label>
+              <label class="order-field">
+                <span class="order-label">Дата готовности (необязательно)</span>
+                <input class="order-input" type="date" name="corporate_date" value={date} onInput={(e) => setDate(e.currentTarget.value)} />
+              </label>
+            </div>}
             <label class="order-field">
-              <span class="order-label">{hasEstimate ? 'Что добавить к заказу?' : 'Что хотите напечатать?'}</span>
+              <span class="order-label">{corporate ? 'Описание задачи (необязательно)' : hasEstimate ? 'Что добавить к заказу?' : 'Что хотите напечатать?'}</span>
               {product && <span class="order-product">{product}</span>}
               <textarea
                 class="order-input"
                 name="comment"
                 maxLength={2000}
-                placeholder={hasEstimate ? 'Например, тираж нужен к пятнице' : 'Например, логотип на 10 футболках'}
-                value={comment}
+                placeholder={corporate ? 'Например, футболки с логотипом для команды' : hasEstimate ? 'Например, тираж нужен к пятнице' : 'Например, логотип на 10 футболках'}
+                value={corporate ? corporateComment : comment}
                 aria-invalid={touched && !contentOk}
                 aria-describedby={touched && !contentOk ? 'order-content-err' : undefined}
-                onInput={(e) => setComment(e.currentTarget.value)}
+                onInput={(e) => (corporate ? setCorporateComment : setComment)(e.currentTarget.value)}
               />
               {touched && !contentOk && <span class="order-err" id="order-content-err" role="alert"><Warn />Опишите задачу или прикрепите файл.</span>}
             </label>
