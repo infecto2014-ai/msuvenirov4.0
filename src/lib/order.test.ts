@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { sendOrder, type OrderPayload } from './order';
+import { validateContact } from './order-contact';
 import type { EstimateItem } from './estimate';
 import { legalVersion } from '../data/legal-version.mjs';
 
@@ -19,9 +20,8 @@ afterEach(() => {
 });
 
 const p: OrderPayload = {
-  name: 'Иван',
-  phone: '+7 900 000-00-00',
   contactMethod: 'phone',
+  contact: '+7 900 000-00-00',
   items: [item(500), item(300, 'индивидуально')],
   files: [],
   website: '',
@@ -40,9 +40,51 @@ test('отправляет согласие и позиции сметы на т
   const body = init.body as FormData;
   expect(body.get('consent')).toBe('yes');
   expect(body.get('consent_version')).toBe(legalVersion);
+  expect(body.get('contact_method')).toBe('phone');
+  expect(body.get('contact')).toBe(p.contact);
+  expect(body.has('name')).toBe(false);
+  expect(body.has('phone')).toBe(false);
   const rows = JSON.parse(String(body.get('estimate')));
   expect(rows[0]).toMatchObject({ total: 500 });
   expect(rows[1]).toMatchObject({ details: 'индивидуально · А4', total: 0, unitPrice: 0 });
+});
+
+test('быстрая форма отправляет выбранный контакт и файл без комментария', async () => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async () => ({ success: true }) }));
+  vi.stubGlobal('fetch', fetch);
+  const file = new File(['Макет'], 'макет.txt');
+  const compact: OrderPayload = { ...p, compact: true, contactMethod: 'email', contact: ' user@example.test ', items: [] };
+  expect((await sendOrder(compact)).ok).toBe(false);
+  expect((await sendOrder({ ...compact, files: [file] })).ok).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const body = fetch.mock.calls[0][1].body as FormData;
+  expect(body.get('kind')).toBe('compact');
+  expect(body.get('contact_method')).toBe('email');
+  expect(body.get('contact')).toBe('user@example.test');
+  expect((body.get('files') as File).name).toBe(file.name);
+});
+
+test.each([
+  ['phone', '8 (900) 000-00-00', true],
+  ['phone', '+49 30 123456', true],
+  ['phone', 'abc+79000000000', false],
+  ['telegram', '@example_user', true],
+  ['telegram', 't.me/example_user', true],
+  ['telegram', 'https://t.me/example_user', true],
+  ['telegram', 'https://t.me.example.test/example_user', false],
+  ['telegram', '+79000000000', true],
+  ['telegram', 'user@example.test', false],
+  ['email', 'user+order@example.test', true],
+  ['email', 'user@example', false],
+  ['max', 'max.ru/u/Abc_123', true],
+  ['max', 'https://max.ru/u/Abc_123', true],
+  ['max', '+79000000000', true],
+  ['max', 'https://max.ru.attacker.test/u/Abc_123', false],
+  ['max', 'https://max.ru@attacker.test/u/Abc_123', false],
+  ['whatsapp', '+79000000000', false],
+] as const)('проверяет контакт %s %s', (method, contact, valid) => {
+  expect(validateContact(method, contact)).toBe(valid);
 });
 
 test('отключённая форма и форма без согласия не отправляют данные', async () => {

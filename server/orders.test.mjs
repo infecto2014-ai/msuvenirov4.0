@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -10,29 +10,37 @@ const origin = 'https://example.test';
 let dir;
 let server;
 
-async function start(seed) {
-  dir = await mkdtemp(join(await realpath(tmpdir()), 'msuvenirov-test-'));
+async function start(seed, mailer = { send: async () => {}, isReady: async () => true }) {
+  dir ??= await mkdtemp(join(await realpath(tmpdir()), 'msuvenirov-test-'));
   await seed?.(dir);
-  server = await createOrderServer({ origin, dataDir: dir, retentionDays: 7 });
+  server = await createOrderServer({ origin, dataDir: dir, retentionDays: 7, mailer });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   return `http://127.0.0.1:${server.address().port}/api/orders`;
 }
 
-afterEach(async () => {
+async function stop() {
   if (server) {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
     server = undefined;
   }
-  if (dir) await rm(dir, { recursive: true, force: true });
+}
+
+afterEach(async () => {
+  await stop();
+  if (dir) {
+    await rm(dir, { recursive: true, force: true });
+    dir = undefined;
+  }
+  vi.restoreAllMocks();
 });
 
 function order(extra = {}) {
   const fd = new FormData();
   const values = {
-    name: 'Тест', phone: '+7 (900) 000-00-00', kind: 'compact',
-    consent: 'yes', consent_version: legalVersion, ...extra,
+    contact_method: 'phone', contact: '+7 (900) 000-00-00', kind: 'compact',
+    comment: 'Пробная заявка', consent: 'yes', consent_version: legalVersion, ...extra,
   };
   for (const [key, value] of Object.entries(values)) {
     if (value !== null) fd.set(key, value);
@@ -42,26 +50,28 @@ function order(extra = {}) {
 
 const send = (url, body, source = origin) => fetch(url, { method: 'POST', headers: { Origin: source }, body });
 
-test('сохраняет заявку, её подтверждение и закрытый файл одной записью', async () => {
-  const url = await start();
-  const image = Buffer.from('89504e470d0a1a0a0000000049454e44ae426082', 'hex');
-  const form = order({ comment: 'Пробная заявка' });
-  form.append('files', new File([image], 'макет.png', { type: 'image/png' }));
+test('сохраняет согласие и закрытый файл и передаёт их почтовому транспорту', async () => {
+  const sendMail = vi.fn(async (_, [file]) => readFile(file.path));
+  const url = await start(undefined, { send: sendMail, isReady: async () => true });
+  const content = Buffer.from('%PDF-test', 'utf8');
+  const form = order({ comment: null });
+  form.append('files', new File([content], 'макет.pdf', { type: 'application/pdf' }));
   const response = await send(url, form);
   expect(response.status).toBe(201);
   const { id } = await response.json();
   const [saved] = await readdir(dir);
   const record = JSON.parse(await readFile(join(dir, saved, 'order.json'), 'utf8'));
   expect(record).toMatchObject({
-    id, kind: 'compact', name: 'Тест', phone: '+79000000000',
+    id, kind: 'compact', contactMethod: 'phone', contact: '+7 (900) 000-00-00',
     consent: {
       confirmed: true, method: 'checkbox', version: legalVersion, document: '/consent',
       purpose: 'Рассмотрение заявки и связь с заявителем', form: 'compact',
     },
-    attachments: [{ name: 'макет.png', storedAs: 'attachment-1.png', size: image.length }],
+    attachments: [{ name: 'макет.pdf', storedAs: 'attachment-1.pdf', size: content.length }],
   });
   expect(Date.parse(record.expiresAt) - Date.parse(record.consent.at)).toBe(7 * 86400_000);
-  expect(await readFile(join(dir, saved, 'attachment-1.png'))).toEqual(image);
+  expect(sendMail).toHaveBeenCalledWith(record, [{ ...record.attachments[0], path: join(dir, saved, 'attachment-1.pdf') }]);
+  expect(await sendMail.mock.results[0].value).toEqual(content);
   expect((await fetch(`${url}/${id}`)).status).toBe(404);
   expect(await (await fetch(`${url}/health`)).json()).toEqual({ ready: true, legalVersion, retentionDays: 7 });
 });
@@ -72,7 +82,7 @@ test('отклоняет чужой сайт, пропуск согласия, �
   expect((await send(url, order({ consent: null }))).status).toBe(400);
   expect((await send(url, order({ consent_version: 'old' }))).status).toBe(409);
   expect((await send(url, order({ website: 'spam' }))).status).toBe(400);
-  expect((await send(url, order({ phone: 'abc+79000000000' }))).status).toBe(400);
+  expect((await send(url, order({ contact: 'abc+79000000000' }))).status).toBe(400);
   expect(await readdir(dir)).toEqual([]);
 });
 
@@ -90,15 +100,69 @@ test('отвергает активные форматы и подмену ра�
 test('сохраняет смету и контакты, после шести запросов ограничивает частоту', async () => {
   const url = await start();
   const estimate = JSON.stringify([{ title: 'Футболка', details: 'А4', qty: 2, unitPrice: 250, total: 500 }]);
-  const form = order({ kind: 'estimate', contact_method: 'telegram', email: 'test@example.test', estimate });
+  const form = order({ kind: 'estimate', contact_method: 'telegram', contact: '@example_user', comment: null, estimate });
   expect((await send(url, form)).status).toBe(201);
   const [saved] = await readdir(dir);
   const record = JSON.parse(await readFile(join(dir, saved, 'order.json'), 'utf8'));
-  expect(record).toMatchObject({ contactMethod: 'telegram', email: 'test@example.test', estimateTotal: 500, estimate: JSON.parse(estimate) });
+  expect(record).toMatchObject({ contactMethod: 'telegram', contact: '@example_user', estimateTotal: 500, estimate: JSON.parse(estimate) });
   for (let attempt = 0; attempt < 5; attempt++) {
     expect((await send(url, order({ consent: null }))).status).toBe(400);
   }
   expect((await send(url, form)).status).toBe(429);
+});
+
+test('требует содержимое заявки и ровно один контакт', async () => {
+  const url = await start();
+  expect((await send(url, order({ comment: '   ', estimate: '[]' }))).status).toBe(400);
+  expect((await send(url, order({ contact_method: null }))).status).toBe(400);
+  expect((await send(url, order({ email: 'old@example.test' }))).status).toBe(400);
+  expect((await send(url, order({ contact_method: 'max', contact: 'https://max.ru.example.test/u/user' }))).status).toBe(400);
+  const duplicate = order();
+  duplicate.append('contact', '+79990000000');
+  expect((await send(url, duplicate)).status).toBe(400);
+  expect(await readdir(dir)).toEqual([]);
+});
+
+test('сбой почты не создаёт успешную заявку, повтор после успеха не отправляет письмо снова', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const sendMail = vi.fn(async () => {}).mockRejectedValueOnce(new Error('Нет почтовой связи'));
+  const isReady = vi.fn(async () => false);
+  const mailer = { send: sendMail, isReady };
+  const url = await start(undefined, mailer);
+  expect((await fetch(`${url}/health`)).status).toBe(503);
+  const failed = await send(url, order());
+  expect(failed.status).toBe(503);
+  expect(await failed.json()).toEqual({ error: 'Приём заявок временно недоступен. Позвоните нам.' });
+  expect(await readdir(dir)).toEqual([]);
+  isReady.mockResolvedValue(true);
+  expect((await fetch(`${url}/health`)).status).toBe(200);
+  const accepted = await send(url, order());
+  expect(accepted.status).toBe(201);
+  const result = await accepted.json();
+  expect(await (await send(url, order())).json()).toEqual(result);
+  await stop();
+  const restarted = await start(undefined, mailer);
+  expect(await (await send(restarted, order())).json()).toEqual(result);
+  expect(sendMail).toHaveBeenCalledTimes(2);
+  expect(await readdir(dir)).toHaveLength(1);
+});
+
+test('одновременная повторная отправка ждёт подтверждения первого письма', async () => {
+  const { promise: entered, resolve: enter } = Promise.withResolvers();
+  const { promise: confirmation, resolve: accept } = Promise.withResolvers();
+  const sendMail = vi.fn(async () => {
+    enter();
+    await confirmation;
+  });
+  const url = await start(undefined, { send: sendMail, isReady: async () => true });
+  const first = send(url, order());
+  await entered;
+  const second = send(url, order());
+  accept();
+  const responses = await Promise.all([first, second]);
+  expect(responses.map(({ status }) => status)).toEqual([201, 201]);
+  expect(await responses[0].json()).toEqual(await responses[1].json());
+  expect(sendMail).toHaveBeenCalledTimes(1);
 });
 
 test('при запуске убирает истёкшую и незавершённую запись', async () => {

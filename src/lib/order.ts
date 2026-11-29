@@ -1,16 +1,14 @@
 import type { EstimateItem } from './estimate';
 import { legalVersion } from '../data/legal-version.mjs';
+import { validateContact, type ContactMethod } from './order-contact';
 export { ACCEPT, IMAGE_ACCEPT, MAX_FILES, validateFiles } from './order-files';
+export type { ContactMethod } from './order-contact';
 
 export const orderIntakeEnabled = import.meta.env.PUBLIC_ORDER_INTAKE_ENABLED === 'true';
 
-export type ContactMethod = 'phone' | 'telegram' | 'max' | 'whatsapp' | 'vk';
-
 export interface OrderPayload {
-  name: string;
-  phone: string;
   contactMethod: ContactMethod;
-  email?: string;
+  contact: string;
   comment?: string;
   items: EstimateItem[];
   files: File[];
@@ -27,15 +25,19 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
     return { ok: false, message: 'Онлайн-заявки пока недоступны. Позвоните нам.' };
   }
   if (!p.consent) return { ok: false, message: 'Подтвердите согласие на обработку персональных данных.' };
+  if (!validateContact(p.contactMethod, p.contact)) {
+    return { ok: false, message: 'Проверьте контакт для связи.' };
+  }
+  if (!p.comment?.trim() && !p.files.length && !p.items.length) {
+    return { ok: false, message: 'Опишите задачу, прикрепите файл или добавьте смету.' };
+  }
 
   const fd = new FormData();
-  fd.append('name', p.name.trim());
-  fd.append('phone', p.phone.trim());
+  fd.append('contact_method', p.contactMethod);
+  fd.append('contact', p.contact.trim());
   fd.append('kind', p.compact ? 'compact' : 'estimate');
-  if (!p.compact) fd.append('contact_method', p.contactMethod);
-  if (!p.compact && p.email?.trim()) fd.append('email', p.email.trim());
   if (p.comment?.trim()) fd.append('comment', p.comment.trim());
-  if (!p.compact && p.items.length) {
+  if (p.items.length) {
     fd.append(
       'estimate',
       JSON.stringify(

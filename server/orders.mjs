@@ -1,16 +1,16 @@
 import { createServer } from 'node:http';
-import { randomUUID } from 'node:crypto';
-import { access, lstat, mkdir, mkdtemp, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { access, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { isIP } from 'node:net';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { legalVersion } from '../src/data/legal-version.mjs';
 import { fileExtension, MAX_TOTAL_MB, validateFiles } from '../src/lib/order-files.ts';
+import { validateContact } from '../src/lib/order-contact.ts';
 
 const day = 24 * 60 * 60 * 1000;
 const maxBody = (MAX_TOTAL_MB * 1024 + 128) * 1024;
 const rateWindow = 15 * 60 * 1000;
-const contactMethods = ['phone', 'telegram', 'max', 'whatsapp', 'vk'];
 const consentPurpose = 'Рассмотрение заявки и связь с заявителем';
 const pendingPrefix = '.pending-';
 const recordDir = /^(\d{13})-(\d{13})-([a-f\d-]{36})$/;
@@ -54,7 +54,7 @@ function estimateRows(value) {
 }
 
 function validateOrder(form) {
-  const allowed = new Set(['name', 'phone', 'kind', 'contact_method', 'email', 'comment', 'estimate',
+  const allowed = new Set(['kind', 'contact_method', 'contact', 'comment', 'estimate',
     'website', 'consent', 'consent_version', 'files']);
   if ([...form.keys()].some((field) => !allowed.has(field)) || textField(form, 'website', 120)) throw invalid();
   if (textField(form, 'consent', 5) !== 'yes') {
@@ -65,26 +65,21 @@ function validateOrder(form) {
   }
   const kind = textField(form, 'kind', 10, true);
   if (kind !== 'compact' && kind !== 'estimate') throw invalid();
-  const compact = kind === 'compact';
-  const name = textField(form, 'name', 80, true);
-  const rawPhone = textField(form, 'phone', 32, true);
-  const phone = rawPhone.replace(/\D/g, '');
-  const email = textField(form, 'email', 120);
-  const contactMethod = textField(form, 'contact_method', 10) || 'phone';
+  const contactMethod = textField(form, 'contact_method', 10, true);
+  const contact = textField(form, 'contact', 254, true);
   const comment = textField(form, 'comment', 2200);
   const estimate = estimateRows(textField(form, 'estimate', 64 * 1024));
-  if (name.length < 2 || /[\r\n\t]/.test(name) ||
-    !/^[0-9+() -]+$/.test(rawPhone) || !/^7\d{10}$/.test(phone) ||
-    (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
-    !contactMethods.includes(contactMethod) ||
-    (compact && ['email', 'contact_method', 'estimate'].some((field) => form.has(field)))) throw invalid();
+  if (!validateContact(contactMethod, contact)) throw new RequestError(400, 'Проверьте контакт для связи.');
   const files = form.getAll('files');
   if (files.some((file) => typeof file === 'string' || file.name.length > 180 ||
     /[\u0000-\u001f\u007f/\\]/.test(file.name))) throw invalid();
-  const fileError = validateFiles(files, compact);
+  const fileError = validateFiles(files);
   if (fileError) throw new RequestError(400, fileError);
+  if (!comment && !files.length && !estimate.length) {
+    throw new RequestError(400, 'Опишите задачу, прикрепите файл или добавьте смету.');
+  }
   const estimateTotal = estimate.reduce((sum, row) => sum + row.total, 0);
-  return { order: { kind, name, phone: `+${phone}`, contactMethod, email, comment, estimate, estimateTotal }, files };
+  return { order: { kind, contactMethod, contact, comment, estimate, estimateTotal }, files };
 }
 
 function matchesFormat(extension, data) {
@@ -157,7 +152,7 @@ const under = (base, target) => {
   return difference === '' || (!difference.startsWith('..') && !isAbsolute(difference));
 };
 
-export async function createOrderServer({ origin, dataDir, retentionDays }) {
+export async function createOrderServer({ origin, dataDir, retentionDays, mailer }) {
   const parsed = new URL(origin);
   const local = parsed.protocol === 'http:' && parsed.hostname === '127.0.0.1';
   if (parsed.origin !== origin || (parsed.protocol !== 'https:' && !local)) {
@@ -194,8 +189,17 @@ export async function createOrderServer({ origin, dataDir, retentionDays }) {
   let ready = true;
   let purging = false;
   const attempts = new Map();
+  const submissions = new Map();
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const date = entry.isDirectory() && recordDir.exec(entry.name);
+    const until = date && Number(date[1]) + rateWindow;
+    if (!until || until <= Date.now()) continue;
+    const key = await readFile(join(dir, entry.name, '.sent'), 'utf8').catch(() => '');
+    if (/^[a-f\d]{64}$/.test(key)) submissions.set(key, { until, result: Promise.resolve(date[3]) });
+  }
   const pruneAttempts = (now) => {
     for (const [key, entry] of attempts) if (entry.until <= now) attempts.delete(key);
+    for (const [key, entry] of submissions) if (entry.until <= now) submissions.delete(key);
   };
   const timer = setInterval(async () => {
     pruneAttempts(Date.now());
@@ -212,9 +216,48 @@ export async function createOrderServer({ origin, dataDir, retentionDays }) {
     }
   }, 60_000);
   timer.unref();
+
+  async function deliver(order, attachments, fingerprint) {
+    const at = Date.now();
+    const id = randomUUID();
+    const expiresAt = at + expiresIn;
+    let storage = await mkdtemp(join(dir, pendingPrefix));
+    const metadata = attachments.map(({ name, storedAs, size }) => ({ name, storedAs, size }));
+    const record = {
+      id, ...order, attachments: metadata,
+      consent: {
+        confirmed: true, version: legalVersion, method: 'checkbox', document: '/consent',
+        purpose: consentPurpose, at: new Date(at).toISOString(), form: order.kind,
+      },
+      expiresAt: new Date(expiresAt).toISOString(),
+    };
+    try {
+      for (const { storedAs, data } of attachments) {
+        await writeFile(join(storage, storedAs), data, { flag: 'wx', mode: 0o600 });
+      }
+      await writeFile(join(storage, 'order.json'), JSON.stringify(record, null, 2), { flag: 'wx', mode: 0o600 });
+      const saved = join(dir, `${at}-${expiresAt}-${id}`);
+      await rename(storage, saved);
+      storage = saved;
+      await mailer.send(record, metadata.map((file) => ({ ...file, path: join(saved, file.storedAs) })));
+    } catch (error) {
+      await rm(storage, { recursive: true, force: true }).catch(() => {
+        ready = false;
+        console.error('Не удалось удалить неполную заявку.');
+      });
+      throw error;
+    }
+    await writeFile(join(storage, '.sent'), fingerprint, { flag: 'wx', mode: 0o600 }).catch(() => {
+      console.error('Не удалось записать подтверждение почтовой доставки.');
+    });
+    return id;
+  }
+
   const server = createServer({ requestTimeout: 45_000, headersTimeout: 10_000 }, async (request, response) => {
     if (request.method === 'GET' && request.url === '/api/orders/health') {
-      const available = ready && await access(dir, 2).then(() => true, () => false);
+      const available = ready && !!mailer &&
+        await access(dir, 2).then(() => true, () => false) &&
+        await Promise.resolve().then(() => mailer.isReady()).catch(() => false);
       return respond(response, available ? 200 : 503, { ready: available, legalVersion, retentionDays });
     }
     if (request.url !== '/api/orders') return respond(response, 404, { error: 'Страница не найдена.' });
@@ -232,48 +275,37 @@ export async function createOrderServer({ origin, dataDir, retentionDays }) {
     }
     attempt.count++;
     attempts.set(key, attempt);
-    if (!ready || active >= 2) return respond(response, 503, { error: 'Приём заявок временно недоступен.' });
+    if (!ready || !mailer || active >= 2) return respond(response, 503, { error: 'Приём заявок временно недоступен.' });
     active++;
-    let pending;
     try {
       const { order, files } = validateOrder(await readForm(request));
-      const at = Date.now();
-      const id = randomUUID();
-      pending = await mkdtemp(join(dir, pendingPrefix));
+      const hash = createHash('sha256').update(JSON.stringify([legalVersion, order, key]));
       const attachments = [];
       for (const [index, file] of files.entries()) {
         const extension = fileExtension(file.name);
         const data = Buffer.from(await file.arrayBuffer());
         if (!matchesFormat(extension, data)) throw new RequestError(400, 'Содержимое файла не соответствует его расширению.');
         const storedAs = `attachment-${index + 1}${extension}`;
-        await writeFile(join(pending, storedAs), data, { flag: 'wx', mode: 0o600 });
-        attachments.push({ name: file.name, storedAs, size: file.size });
+        attachments.push({ name: file.name, storedAs, size: file.size, data });
+        hash.update(JSON.stringify([file.name, file.size])).update(data);
       }
-      const expiresAt = at + expiresIn;
-      const consent = {
-        confirmed: true,
-        version: legalVersion,
-        method: 'checkbox',
-        document: '/consent',
-        purpose: consentPurpose,
-        at: new Date(at).toISOString(),
-        form: order.kind,
-      };
-      await writeFile(join(pending, 'order.json'), JSON.stringify({
-        id, ...order, attachments, consent, expiresAt: new Date(expiresAt).toISOString(),
-      }, null, 2), { flag: 'wx', mode: 0o600 });
-      await rename(pending, join(dir, `${at}-${expiresAt}-${id}`));
-      pending = undefined;
+      const fingerprint = hash.digest('hex');
+      let submission = submissions.get(fingerprint);
+      if (!submission) {
+        const result = deliver(order, attachments, fingerprint).catch((error) => {
+          submissions.delete(fingerprint);
+          throw error;
+        });
+        submission = { until: Date.now() + rateWindow, result };
+        submissions.set(fingerprint, submission);
+      }
+      const id = await submission.result;
       respond(response, 201, { success: true, id });
     } catch (error) {
-      if (pending) await rm(pending, { recursive: true, force: true }).catch(() => {
-        ready = false;
-        console.error('Не удалось удалить неполную заявку.');
-      });
       if (error instanceof RequestError) {
         respond(response, error.status, { error: error.message });
       } else {
-        console.error('Ошибка при сохранении заявки.');
+        console.error('Ошибка при сохранении или почтовой доставке заявки.');
         respond(response, 503, { error: 'Приём заявок временно недоступен. Позвоните нам.' });
       }
     } finally {
@@ -286,10 +318,12 @@ export async function createOrderServer({ origin, dataDir, retentionDays }) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { createOrderMailer } = await import('./order-mail.mjs');
   const server = await createOrderServer({
     origin: process.env.ORDER_ORIGIN,
     dataDir: process.env.ORDER_DATA_DIR,
     retentionDays: Number(process.env.ORDER_RETENTION_DAYS),
+    mailer: createOrderMailer(process.env),
   });
   server.listen(Number(process.env.ORDER_PORT ?? 4310), '127.0.0.1');
 }

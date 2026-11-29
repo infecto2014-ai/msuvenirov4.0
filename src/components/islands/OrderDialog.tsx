@@ -13,20 +13,24 @@ import {
   stepQty,
   type EstimateItem,
 } from '@/lib/estimate';
-import { ACCEPT, IMAGE_ACCEPT, MAX_FILES, orderIntakeEnabled, phoneDigits, sendOrder, validateFiles, type ContactMethod } from '@/lib/order';
-import { formatPhone } from '@/lib/phone';
+import { ACCEPT, MAX_FILES, orderIntakeEnabled, sendOrder, validateFiles, type ContactMethod } from '@/lib/order';
+import { validateContact } from '@/lib/order-contact';
 import { findProduct, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import ConsentField from './ConsentField';
 import './OrderDialog.css';
 
-const methods: { id: ContactMethod; label: string }[] = [
-  { id: 'phone', label: 'Звонок' },
-  { id: 'telegram', label: 'Telegram' },
-  { id: 'max', label: 'MAX' },
-  { id: 'whatsapp', label: 'WhatsApp' },
-  { id: 'vk', label: 'ВКонтакте' },
-];
+const methods = {
+  phone: { label: 'Телефон', placeholder: '+7 (___) ___-__-__', type: 'tel', error: 'Проверьте номер телефона.', reply: 'Позвоним вам' },
+  telegram: { label: 'Telegram', placeholder: '@username, t.me/username или телефон', type: 'text', error: 'Укажите имя пользователя, ссылку t.me или телефон.', reply: 'Ответим в Telegram' },
+  email: { label: 'Почта', placeholder: 'name@example.ru', type: 'email', error: 'Проверьте адрес электронной почты.', reply: 'Ответим по почте' },
+  max: { label: 'MAX', placeholder: 'Телефон или ссылка max.ru/u/…', type: 'text', error: 'Укажите номер телефона или ссылку на профиль MAX.', reply: 'Ответим в MAX' },
+} as const;
+
+const methodIds = Object.keys(methods) as ContactMethod[];
+
+const estimateUnit = (item: EstimateItem) => item.calc?.cat === 'transfers' || item.calc?.product === 'vinyl-pack'
+  ? 'л.' : item.calc?.product === 'sticker-pack' ? 'наб.' : 'шт.';
 
 const Cross = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -41,7 +45,7 @@ const Warn = () => (
 );
 const Clip = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+    <path d="m20.5 11.5-9 9a5 5 0 0 1-7-7l10-10a3.5 3.5 0 0 1 5 5l-10 10a2 2 0 0 1-3-3l9-9" />
   </svg>
 );
 const Tick = () => (
@@ -50,22 +54,17 @@ const Tick = () => (
   </svg>
 );
 
-type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done' } | { kind: 'error'; message: string };
+type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; method: ContactMethod } | { kind: 'error'; message: string };
 
-export default function OrderDialog({ compact: compactDefault = false }: { compact?: boolean }) {
-  const [showEstimate, setShowEstimate] = useState(false);
-  const compact = compactDefault && !showEstimate;
+export default function OrderDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [items, setItems] = useState<EstimateItem[]>([]);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
   const [method, setMethod] = useState<ContactMethod>('phone');
-  const [email, setEmail] = useState('');
+  const [contacts, setContacts] = useState<Partial<Record<ContactMethod, string>>>({});
   const [comment, setComment] = useState('');
   const [product, setProduct] = useState('');
   const [files, setFilesState] = useState<File[]>([]);
-  // files live in a shared store so a calculator can attach them before the form opens
-  const setFiles = (f: File[]) => setOrderFiles(f);
+  // Files live in a shared store so a calculator can attach them before the form opens.
   useEffect(() => {
     setFilesState(getOrderFiles());
     const on = (e: Event) => setFilesState([...(e as CustomEvent<File[]>).detail]);
@@ -94,15 +93,32 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
       // the browser returns focus to the opener itself; only a hidden opener needs help
       if (el && el.isConnected && el.getClientRects().length) el.focus();
     };
+    const viewport = window.visualViewport;
+    const updateViewport = () => {
+      if (!viewport) return;
+      dlg.style.setProperty('--order-height', `${viewport.height}px`);
+      dlg.style.setProperty('--order-top', `${viewport.offsetTop}px`);
+      dlg.style.setProperty('--order-bottom', `${Math.max(0, document.documentElement.clientHeight - viewport.offsetTop - viewport.height)}px`);
+    };
+    updateViewport();
+    viewport?.addEventListener('resize', updateViewport);
+    viewport?.addEventListener('scroll', updateViewport);
     dlg.addEventListener('close', onClose);
-    return () => dlg.removeEventListener('close', onClose);
+    return () => {
+      viewport?.removeEventListener('resize', updateViewport);
+      viewport?.removeEventListener('scroll', updateViewport);
+      dlg.removeEventListener('close', onClose);
+    };
   }, []);
+
+  useEffect(() => {
+    if (status.kind === 'done') dialog.current?.querySelector<HTMLElement>('.order-done h2')?.focus();
+  }, [status]);
 
   useEffect(() => {
     setItems(getEstimate());
     const onChange = (e: Event) => setItems([...(e as CustomEvent<EstimateItem[]>).detail]);
-    const onOpen = (opener?: Element | null, selectedProduct = '', estimate = false) => {
-      setShowEstimate(estimate);
+    const onOpen = (opener?: Element | null, selectedProduct = '') => {
       const from = (opener ?? document.activeElement) as HTMLElement | null;
       const sheet = from?.closest('details.mnav');
       returnTo.current = sheet ? sheet.querySelector<HTMLElement>('summary') : from;
@@ -116,8 +132,7 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
         setConsent(false);
         setTouched(false);
         dlg.showModal();
-        // Keep the keyboard closed when the compact sheet opens on a phone.
-        if (!compactDefault || matchMedia('(pointer: fine)').matches) dlg.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+        dlg.querySelector<HTMLElement>('.order-close')?.focus();
       }
     };
     const onClick = (e: MouseEvent) => {
@@ -130,11 +145,11 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
         // plain «Заявка» buttons use data-order=""; a bare `data-order` would be rendered by Astro as "true" — not an item
         if (what && what !== 'true') setComment((c) => (c.includes(what) ? c : c ? `${c}\n${what}` : what));
         const selectedProduct = el.dataset.orderProduct ?? '';
-        onOpen(selectedProduct ? document.activeElement : el, selectedProduct);
+        onOpen(el.closest('[data-product-dialog]') ? document.activeElement : el, selectedProduct);
       }
     };
     window.addEventListener(ESTIMATE_EVENT, onChange);
-    const onOpenEvent = (event: Event) => onOpen(null, '', Boolean((event as CustomEvent).detail?.estimate));
+    const onOpenEvent = () => onOpen(null);
     window.addEventListener(ORDER_OPEN_EVENT, onOpenEvent);
     document.addEventListener('click', onClick);
     if (location.hash === '#zakaz') onOpen(null);
@@ -143,7 +158,7 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
       window.removeEventListener(ORDER_OPEN_EVENT, onOpenEvent);
       document.removeEventListener('click', onClick);
     };
-  }, [compactDefault]);
+  }, []);
 
   const close = () => dialog.current?.close();
 
@@ -151,317 +166,286 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
     if (!list?.length) return;
     const incoming = Array.from(list);
     const next = [...files, ...incoming];
-    const err = validateFiles(next, compact);
+    const err = validateFiles(next);
     setFileError(err ?? '');
     if (!err) {
-      setFiles(next);
+      setOrderFiles(next);
     }
   };
 
-  const nameOk = name.trim().length >= 2;
-  const phoneOk = /^7\d{10}$/.test(phoneDigits(phone));
-  const emailOk = compact || !email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const total = estimateTotal(items);
-  const hasFrom = items.some((i) => i.from);
+  const contact = contacts[method] ?? '';
+  const channel = methods[method];
+  const contactOk = validateContact(method, contact.trim());
+  const hasEstimate = items.length > 0;
+  const description = [product, comment.trim()].filter(Boolean).join('\n').slice(0, 2000);
+  const contentOk = Boolean(comment.trim() || files.length || hasEstimate);
+  const estimateAmount = items.every((item) => item.note)
+    ? 'Индивидуально'
+    : `${items.some((item) => item.from) ? 'от ' : ''}${rub(estimateTotal(items))}`;
 
   const submit = async (e: Event) => {
     e.preventDefault();
     if (status.kind === 'sending' || !orderIntakeEnabled) return;
     setTouched(true);
-    if (!nameOk || !phoneOk || !emailOk || !consent) {
-      // move focus to the first field with an error (after the render that marks it), so it is seen and announced
+    if (!contentOk || !contactOk || !consent) {
       setInvalidTry((n) => n + 1);
       return;
     }
-    const invalidFiles = validateFiles(files, compact);
+    const invalidFiles = validateFiles(files);
     if (invalidFiles) {
       setFileError(invalidFiles);
       dialog.current?.querySelector<HTMLInputElement>('input[type="file"]')?.focus();
       return;
     }
     setStatus({ kind: 'sending' });
-    const description = [product, comment.trim()].filter(Boolean).join('\n');
-    const orderItems = compact ? [] : items;
-    const res = await sendOrder({ name, phone, contactMethod: method, email, comment: description, items: orderItems, files, website, consent, compact });
+    const res = await sendOrder({ contactMethod: method, contact, comment: description, items, files, website, consent, compact: !hasEstimate });
     if (res.ok) {
-      setStatus({ kind: 'done' });
-      if (!compact) clearEstimate();
-      setFiles([]);
-      setName('');
-      setPhone('');
-      setEmail('');
+      setStatus({ kind: 'done', method });
+      if (hasEstimate) clearEstimate();
+      setOrderFiles([]);
+      setContacts({});
       setComment('');
+      setProduct('');
       setMethod('phone');
       setConsent(false);
+      setFileError('');
     } else {
       setStatus({ kind: 'error', message: res.message });
     }
   };
 
   return (
-    <>
-      <dialog
-        ref={dialog}
-        class={compact ? 'order order--compact' : 'order'}
-        aria-labelledby="order-title"
-        onClick={(e) => {
-          if (e.target === dialog.current) close();
-        }}
-      >
-        <div class="order-box">
-          <button type="button" class="order-close" aria-label="Закрыть" onClick={close}>
-            <Cross />
-          </button>
-
-          {status.kind === 'done' ? (
-            <div class="order-done">
-              <div class="order-done-mark">
-                <Tick />
-              </div>
-              <h2 id="order-title">Заявка отправлена</h2>
-              <p>Менеджер свяжется с вами в рабочее время ({site.hours.toLowerCase()}). Если срочно — позвоните: <a href={site.phoneHref}>{site.phone}</a>.</p>
-              <button type="button" class="order-btn" onClick={close}>
-                Хорошо
-              </button>
-            </div>
-          ) : (
-            <form method="post" action="/api/orders" onSubmit={submit} noValidate>
-              <h2 id="order-title">{compact ? 'Обсудим заказ' : items.length ? 'Ваша смета' : 'Заявка на расчёт'}</h2>
-              {!compact && items.length === 0 && <p class="order-empty">В смете пока пусто</p>}
-              {compact && product && <p class="order-product">{product}</p>}
-              <p class="order-sub">
-                {compact ? 'Оставьте номер — позвоним и уточним детали заказа.' : items.length
-                  ? 'Проверьте позиции и оставьте контакты — уточним детали и подтвердим цену.'
-                  : 'Опишите задачу и приложите макет — рассчитаем стоимость и подскажем лучший вариант.'}
-              </p>
-
-              {!compact && items.length > 0 && (
-                <div class="order-items">
-                  {items.map((i) => {
-                    const p = i.calc ? findProduct(i.calc.cat, i.calc.product) : undefined;
-                    const rules = p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
-                    const minQty = rules && i.calc ? Math.max(rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
-                    const less = rules ? stepQty(rules, i.qty, -1, minQty) : i.qty;
-                    const more = rules ? stepQty(rules, i.qty, 1, minQty) : i.qty;
-                    const sheets = i.calc?.cat === 'transfers' || i.calc?.product === 'vinyl-pack';
-                    const packs = i.calc?.product === 'sticker-pack';
-                    const fixedRun = i.calc?.product === 'cal-pocket';
-                    const unit = sheets ? 'л.' : packs ? 'наб.' : 'шт';
-                    const qtyLabel = sheets ? 'Количество листов' : packs ? 'Количество наборов' : 'Количество';
-                    return (
-                      <div class="order-item">
-                        <div class="order-item-text">
-                          <b>{i.title}</b>
-                          <span>
-                            {i.details}
-                            {!rules && `${i.details ? ' · ' : ''}${i.qty.toLocaleString('ru-RU')} ${unit}`}
-                            {!i.note && (fixedRun ? ' · Цена за тираж' : ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : packs ? 'набор' : 'шт'}`)}
-                          </span>
-                          {i.note && <span class="order-item-note">{i.note}</span>}
-                          {rules && (
-                            <span class="order-qty" role="group" aria-label={`${qtyLabel}: ${i.title}`}>
-                              <button type="button" aria-label="Меньше" disabled={less >= i.qty} onClick={() => setEstimateQty(i.id, less)}>
-                                −
-                              </button>
-                              <input
-                                type="number"
-                                inputMode="numeric"
-                                min={minQty}
-                                max={rules.individualAbove ? undefined : rules.max}
-                                value={i.qty}
-                                aria-label={sheets || packs ? qtyLabel : 'Количество, шт'}
-                                onChange={(e) => {
-                                  const input = e.currentTarget;
-                                  input.value = String(setEstimateQty(i.id, Number(input.value)) ?? i.qty);
-                                }}
-                              />
-                              <span>{unit}</span>
-                              <button type="button" aria-label="Больше" disabled={more <= i.qty || !Number.isSafeInteger(more)} onClick={() => setEstimateQty(i.id, more)}>
-                                +
-                              </button>
-                            </span>
-                          )}
-                        </div>
-                        <span class="order-item-sum">
-                          {i.note ? '—' : `${i.from ? 'от ' : ''}${rub(i.total)}`}
-                        </span>
-                        <button type="button" class="order-item-del" aria-label={`Удалить: ${i.title}`} onClick={() => removeFromEstimate(i.id)}>
-                          <Cross />
-                        </button>
-                      </div>
-                    );
-                  })}
-                  <div class="order-items-total">
-                    <span>Итого по смете</span>
-                    <b>
-                      {hasFrom ? 'от ' : ''}
-                      {items.every(i => i.note) ? 'Индивидуально' : rub(total)}
-                    </b>
-                  </div>
-                  <a class="order-more" href="/price" onClick={close}>
-                    + Добавить ещё изделие
-                  </a>
-                </div>
-              )}
-
-              <div class="order-fields">
-                <label class="order-field">
-                  <span class="order-label">Имя *</span>
-                  <input
-                    class="order-input"
-                    name="name"
-                    required
-                    autoComplete="name"
-                    maxLength={80}
-                    value={name}
-                    aria-invalid={touched && !nameOk}
-                    aria-describedby={touched && !nameOk ? 'order-name-err' : undefined}
-                    onInput={(e) => setName((e.target as HTMLInputElement).value)}
-                  />
-                  {touched && !nameOk && (
-                    <span class="order-err" id="order-name-err" role="alert">
-                      <Warn />
-                      Как к вам обращаться?
-                    </span>
-                  )}
-                </label>
-                <label class="order-field">
-                  <span class="order-label">Телефон *</span>
-                  <input
-                    class="order-input"
-                    name="phone"
-                    type="tel"
-                    required
-                    autoComplete="tel"
-                    inputMode="tel"
-                    placeholder="+7 (___) ___-__-__"
-                    value={phone}
-                    aria-invalid={touched && !phoneOk}
-                    aria-describedby={touched && !phoneOk ? 'order-phone-err' : undefined}
-                    onInput={(e) => setPhone(formatPhone((e.target as HTMLInputElement).value))}
-                  />
-                  {touched && !phoneOk && (
-                    <span class="order-err" id="order-phone-err" role="alert">
-                      <Warn />
-                      Проверьте номер: нужно 11 цифр
-                    </span>
-                  )}
-                </label>
-              </div>
-
-              {!compact && <div class="order-field">
-                <span class="order-label" id="order-method">Как удобнее связаться?</span>
-                <div class="order-chips" role="radiogroup" aria-labelledby="order-method">
-                  {methods.map((m) => (
-                    <button type="button" class="order-chip" role="radio" aria-checked={method === m.id} onClick={() => setMethod(m.id)}>
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-              </div>}
-
-              <label class="order-field">
-                <span class="order-label">
-                  {compact ? <>Описание заказа <span class="order-opt">(по желанию)</span></> : 'Комментарий'}
-                </span>
-                <textarea
-                  class="order-input"
-                  name="comment"
-                  maxLength={2000}
-                  placeholder="Что печатаем, к какой дате, размеры, цвета…"
-                  value={comment}
-                  onInput={(e) => setComment((e.target as HTMLTextAreaElement).value)}
-                />
-              </label>
-
-              {!compact && <label class="order-field">
-                <span class="order-label">E-mail <span class="order-opt">(необязательно)</span></span>
-                <input class="order-input" name="email" type="email" autoComplete="email" maxLength={120} value={email} aria-invalid={touched && !emailOk} aria-describedby={touched && !emailOk ? 'order-email-err' : undefined} onInput={(e) => setEmail((e.target as HTMLInputElement).value)} />
-                {touched && !emailOk && <span class="order-err" id="order-email-err" role="alert">Проверьте адрес электронной почты.</span>}
-              </label>}
-
-              <div
-                class={`order-drop${drag ? ' is-drag' : ''}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDrag(true);
-                }}
-                onDragLeave={() => setDrag(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDrag(false);
-                  addFiles(e.dataTransfer?.files ?? null);
-                }}
-              >
-                <label class="order-drop-label">
-                  <span class="order-drop-ic">
-                    <Clip />
+    <dialog
+      ref={dialog}
+      class="order"
+      aria-labelledby="order-title"
+      onClick={(e) => {
+        if (e.target === dialog.current) close();
+      }}
+    >
+      <header class="order-head">
+        {status.kind !== 'done' && <h2 id="order-title">Обсудить заказ</h2>}
+        <button type="button" class="order-close" aria-label="Закрыть" onClick={close}>
+          <Cross />
+        </button>
+      </header>
+      <div class="order-box">
+        {status.kind === 'done' ? (
+          <div class="order-done">
+            <div class="order-done-mark"><Tick /></div>
+            <h2 id="order-title" tabIndex={-1}>Заявка отправлена</h2>
+            <p>{methods[status.method].reply} в рабочее время ({site.hours.toLowerCase()}).</p>
+            <button type="button" class="order-btn" onClick={close}>Хорошо</button>
+          </div>
+        ) : (
+          <form method="post" action="/api/orders" onSubmit={submit} noValidate>
+            {hasEstimate && (
+              <details class="order-items">
+                <summary>
+                  <span class="order-estimate-heading">
+                    <span>Смета</span>
+                    <b>{estimateAmount}</b>
                   </span>
-                  <input
-                    type="file"
-                    multiple
-                    accept={compact ? IMAGE_ACCEPT : ACCEPT}
-                    class="order-file"
-                    onChange={(e) => {
-                      addFiles(e.currentTarget.files);
-                      e.currentTarget.value = '';
-                    }}
-                  />
-                  <span class="order-drop-text">
-                    <span>
-                      {compact ? <b>Прикрепить изображения</b> : <><b>Прикрепить макет</b> или перетащите файлы сюда</>}
-                    </span>
-                    <small>{compact
-                      ? files.length ? `Прикреплено: ${files.length} из ${MAX_FILES}` : `До ${MAX_FILES} изображений · по желанию`
-                      : 'До 10 файлов, до 20 МБ каждый и до 50 МБ вместе'}</small>
-                  </span>
-                </label>
-                {files.length > 0 && (
-                  <ul class="order-files">
-                    {files.map((f, idx) => (
-                      <li>
-                        <span>{f.name}</span>
-                        <button type="button" aria-label={`Убрать файл ${f.name}`} onClick={() => {
-                          setFiles(files.filter((_, j) => j !== idx));
-                          setFileError('');
-                        }}>
-                          <Cross />
-                        </button>
-                      </li>
+                  <span class="order-estimate-summary">
+                    {items.map((item) => (
+                      <span key={item.id}>
+                        <b>{item.title}</b> · {item.qty.toLocaleString('ru-RU')} {estimateUnit(item)}
+                        {item.details && ` · ${item.details}`}
+                      </span>
                     ))}
-                  </ul>
-                )}
-                {fileError && (
-                  <p class="order-err" role="alert">
-                    <Warn />
-                    {fileError}
-                  </p>
-                )}
-              </div>
+                  </span>
+                </summary>
+                {items.map((i) => {
+                  const p = i.calc ? findProduct(i.calc.cat, i.calc.product) : undefined;
+                  const rules = p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
+                  const minQty = rules && i.calc ? Math.max(rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
+                  const less = rules ? stepQty(rules, i.qty, -1, minQty) : i.qty;
+                  const more = rules ? stepQty(rules, i.qty, 1, minQty) : i.qty;
+                  const sheets = i.calc?.cat === 'transfers' || i.calc?.product === 'vinyl-pack';
+                  const packs = i.calc?.product === 'sticker-pack';
+                  const fixedRun = i.calc?.product === 'cal-pocket';
+                  const unit = estimateUnit(i);
+                  const qtyLabel = sheets ? 'Количество листов' : packs ? 'Количество наборов' : 'Количество';
+                  return (
+                    <div class="order-item" key={i.id}>
+                      <div class="order-item-text">
+                        <b>{i.title}</b>
+                        <span>
+                          {i.details}
+                          {!rules && `${i.details ? ' · ' : ''}${i.qty.toLocaleString('ru-RU')} ${unit}`}
+                          {!i.note && (fixedRun ? ' · Цена за тираж' : ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : packs ? 'набор' : 'шт'}`)}
+                        </span>
+                        {i.note && <span class="order-item-note">{i.note}</span>}
+                        {rules && (
+                          <span class="order-qty" role="group" aria-label={`${qtyLabel}: ${i.title}`}>
+                            <button type="button" aria-label="Меньше" disabled={less >= i.qty} onClick={() => setEstimateQty(i.id, less)}>
+                              −
+                            </button>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min={minQty}
+                              max={rules.individualAbove ? undefined : rules.max}
+                              value={i.qty}
+                              aria-label={sheets || packs ? qtyLabel : 'Количество, шт'}
+                              onChange={(e) => {
+                                const input = e.currentTarget;
+                                input.value = String(setEstimateQty(i.id, Number(input.value)) ?? i.qty);
+                              }}
+                            />
+                            <span>{unit}</span>
+                            <button type="button" aria-label="Больше" disabled={more <= i.qty || !Number.isSafeInteger(more)} onClick={() => setEstimateQty(i.id, more)}>
+                              +
+                            </button>
+                          </span>
+                        )}
+                      </div>
+                      <span class="order-item-sum">
+                        {i.note ? '—' : `${i.from ? 'от ' : ''}${rub(i.total)}`}
+                      </span>
+                      <button type="button" class="order-item-del" aria-label={`Удалить: ${i.title}`} onClick={() => removeFromEstimate(i.id)}>
+                        <Cross />
+                      </button>
+                    </div>
+                  );
+                })}
+                <div class="order-items-total">
+                  <span>Итого по смете</span>
+                  <b>
+                    {estimateAmount}
+                  </b>
+                </div>
+                <a class="order-more" href="/price" onClick={close}>
+                  + Добавить ещё изделие
+                </a>
+              </details>
+            )}
 
-              {/* honeypot: hidden from people, bots fill it */}
-              <label class="order-hp" aria-hidden="true">
-                Сайт
-                <input tabIndex={-1} autoComplete="off" value={website} onInput={(e) => setWebsite((e.target as HTMLInputElement).value)} />
+            <label class="order-field">
+              <span class="order-label">{hasEstimate ? 'Что добавить к заказу?' : 'Что хотите напечатать?'}</span>
+              {product && <span class="order-product">{product}</span>}
+              <textarea
+                class="order-input"
+                name="comment"
+                maxLength={2000}
+                placeholder={hasEstimate ? 'Например, тираж нужен к пятнице' : 'Например, логотип на 10 футболках'}
+                value={comment}
+                aria-invalid={touched && !contentOk}
+                aria-describedby={touched && !contentOk ? 'order-content-err' : undefined}
+                onInput={(e) => setComment(e.currentTarget.value)}
+              />
+              {touched && !contentOk && <span class="order-err" id="order-content-err" role="alert"><Warn />Опишите задачу или прикрепите файл.</span>}
+            </label>
+
+            <div
+              class={`order-drop${drag ? ' is-drag' : ''}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDrag(true);
+              }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDrag(false);
+                addFiles(e.dataTransfer?.files ?? null);
+              }}
+            >
+              <label class="order-drop-label">
+                <span class="order-drop-ic">
+                  <Clip />
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  accept={`${ACCEPT},image/jpeg,image/png,image/webp,image/heic,image/tiff`}
+                  class="order-file"
+                  onChange={(e) => {
+                    addFiles(e.currentTarget.files);
+                    e.currentTarget.value = '';
+                  }}
+                />
+                <span class="order-drop-text">
+                  <b>Прикрепить файл или фото</b>
+                  {files.length > 0 && <small>Прикреплено {files.length} из {MAX_FILES}</small>}
+                </span>
               </label>
-
-              {status.kind === 'error' && (
-                <p class="order-fail" role="alert">
+              {files.length > 0 && (
+                <ul class="order-files">
+                  {files.map((f, idx) => (
+                    <li key={`${idx}-${f.name}`}>
+                      <span>{f.name}</span>
+                      <button type="button" aria-label={`Убрать файл ${f.name}`} onClick={() => {
+                        setOrderFiles(files.filter((_, j) => j !== idx));
+                        setFileError('');
+                      }}>
+                        <Cross />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {fileError && (
+                <p class="order-err" role="alert">
                   <Warn />
-                  {status.message}
+                  {fileError}
                 </p>
               )}
+            </div>
 
-              <ConsentField id="order-consent" checked={consent} invalid={touched && !consent} onChange={setConsent} />
-              {!orderIntakeEnabled && <p class="order-legal">Онлайн-заявки пока недоступны. <a href={site.phoneHref}>Позвоните нам</a>.</p>}
-              <button type="submit" class="order-btn" disabled={!orderIntakeEnabled || status.kind === 'sending'}>
-                {status.kind === 'sending' ? 'Отправляем…' : !compact && items.length ? 'Отправить смету' : 'Отправить заявку'}
-              </button>
-              {!compact && <p class="order-legal">Частным лицам — предоплата 50%, организациям — оплата по счёту.</p>}
-            </form>
-          )}
-        </div>
-      </dialog>
-    </>
+            <fieldset class="order-contact">
+              <legend class="order-label">Как с вами связаться?</legend>
+              <div class="order-chips">
+                {methodIds.map((id) => (
+                  <label class="order-chip" key={id}>
+                    <input type="radio" name="contact_method" value={id} checked={method === id} onChange={() => setMethod(id)} />
+                    <span>{methods[id].label}</span>
+                  </label>
+                ))}
+              </div>
+              <input
+                key={method}
+                class="order-input order-contact-input"
+                name="contact"
+                type={channel.type}
+                required
+                autoComplete={method === 'phone' ? 'tel' : method === 'email' ? 'email' : 'off'}
+                autoCapitalize="none"
+                spellcheck={false}
+                aria-label={method === 'email' ? 'Электронная почта' : channel.label}
+                placeholder={channel.placeholder}
+                maxLength={254}
+                value={contact}
+                aria-invalid={touched && !contactOk}
+                aria-describedby={touched && !contactOk ? 'order-contact-err' : undefined}
+                onInput={(e) => {
+                  const value = e.currentTarget.value;
+                  setContacts((previous) => ({ ...previous, [method]: value }));
+                }}
+              />
+              {touched && !contactOk && <span class="order-err" id="order-contact-err" role="alert"><Warn />{channel.error}</span>}
+            </fieldset>
+
+            {/* honeypot: hidden from people, bots fill it */}
+            <label class="order-hp" aria-hidden="true">
+              Сайт
+              <input tabIndex={-1} autoComplete="off" value={website} onInput={(e) => setWebsite((e.target as HTMLInputElement).value)} />
+            </label>
+
+            {status.kind === 'error' && (
+              <p class="order-fail" role="alert">
+                <Warn />
+                {status.message}
+              </p>
+            )}
+
+            <ConsentField id="order-consent" checked={consent} invalid={touched && !consent} onChange={setConsent} />
+            {!orderIntakeEnabled && <p class="order-legal">Онлайн-заявки пока недоступны. <a href={site.phoneHref}>Позвоните нам</a>.</p>}
+            <button type="submit" class="order-btn" disabled={!orderIntakeEnabled || status.kind === 'sending'}>
+              {status.kind === 'sending' ? 'Отправляем…' : <>Отправить заявку <span aria-hidden="true">↗</span></>}
+            </button>
+          </form>
+        )}
+      </div>
+    </dialog>
   );
 }

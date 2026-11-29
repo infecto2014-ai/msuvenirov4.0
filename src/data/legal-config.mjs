@@ -5,7 +5,7 @@ export function releaseFacts(env) {
   return {
     address: value('OPERATOR_POSTAL_ADDRESS'),
     hosting: value('OPERATOR_HOSTING') || 'Timeweb, основной сервер в Москве, Россия',
-    processors: value('OPERATOR_PROCESSORS') || 'Timeweb (размещение сервиса заявок), Яндекс Почта (письма, которые вы отправляете мастерской)',
+    processors: value('OPERATOR_PROCESSORS') || 'Timeweb (размещение сервиса заявок), Яндекс Почта (приём заявок и переписки)',
     retention: Number.isSafeInteger(days) && days > 0 ? `${days} календарных дней` : '',
   };
 }

@@ -66,7 +66,7 @@ const ld = [localBusiness(), website(), ...schema];
     </main>
     {homeConcept ? <slot name="footer" /> : <Footer />}
     {!homeConcept && <MobileBar />}
-    <OrderDialog client:load compact={homeConcept} />
+    <OrderDialog client:load />
     <CookieSettings analyticsPage={noindex ? undefined : canonical} productionOrigin={site.url} counter={site.metrikaId} />
 
     <script>
