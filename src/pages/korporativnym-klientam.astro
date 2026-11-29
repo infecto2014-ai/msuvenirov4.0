@@ -105,12 +105,16 @@ const schema = [
 
     <section class="team-info team-wrap" aria-labelledby="team-terms-title">
       <div class="team-terms">
-        <h2 class="team-display" id="team-terms-title">Заказ для <br />компании</h2>
-        {page.terms.map(term => <div><h3>{term.title}</h3><p>{term.text}</p></div>)}
+        <h2 class="team-display" id="team-terms-title">Заказ для компании</h2>
+        <div class="team-term-list">
+          {page.terms.map(term => <div><h3>{term.title}</h3><p>{term.text}</p></div>)}
+        </div>
       </div>
       <div class="team-faq">
         <h2 class="team-display">Частые вопросы</h2>
-        {page.faq.map(item => <details><summary>{item.q}<span aria-hidden="true"></span></summary><p>{item.a}</p></details>)}
+        <div>
+          {page.faq.map(item => <details><summary>{item.q}<span aria-hidden="true"></span></summary><p>{item.a}</p></details>)}
+        </div>
       </div>
     </section>
 
