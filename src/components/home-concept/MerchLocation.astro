@@ -47,6 +47,7 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
     <ul class="location-contacts" role="list" aria-label="Связь с мастерской">
       <li data-arrive><a href={site.phoneHref}>{site.phone}</a></li>
       <li data-arrive><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li data-arrive><a href={site.social.vk} target="_blank" rel="noopener noreferrer">ВКонтакте <span aria-hidden="true">↗</span></a></li>
       <li data-arrive><a href={site.social.telegram} target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a></li>
       <li data-arrive><a href={site.social.max} target="_blank" rel="noopener noreferrer">MAX <span aria-hidden="true">↗</span></a></li>
     </ul>
