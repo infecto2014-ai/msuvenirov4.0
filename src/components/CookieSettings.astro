@@ -61,8 +61,8 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
 
   .cookie-settings h2 { margin: 0; font: 750 1.3rem/1.15 var(--font); letter-spacing: -.03em; }
   .cookie-settings p { margin: 0.5rem 0; font-size: 0.875rem; }
-  .cookie-settings label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
-  .cookie-settings a { color: var(--ink); font-size: 0.875rem; text-decoration: underline; }
+  .cookie-settings label { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: 0.875rem; cursor: pointer; }
+  .cookie-settings a { display: inline-flex; align-items: center; min-height: 24px; color: var(--ink); font-size: 0.875rem; text-decoration: underline; }
   .cookie-settings__actions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));

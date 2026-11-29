@@ -329,7 +329,7 @@ export default function OrderDialog() {
                     {estimateAmount}
                   </b>
                 </div>
-                <a class="order-more" href="/price" onClick={close}>
+                <a class="order-more" href="/#print-series" onClick={close}>
                   + Добавить ещё изделие
                 </a>
               </details>

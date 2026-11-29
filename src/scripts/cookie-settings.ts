@@ -152,6 +152,15 @@ window.addEventListener('storage', (event) => {
     reconcile();
   }
 });
+document.addEventListener('focusin', (event) => {
+  const target = event.target;
+  if (banner.hidden || !(target instanceof HTMLElement) || banner.contains(target) || target.closest('dialog')) return;
+  const covered = banner.getBoundingClientRect();
+  const focus = target.getBoundingClientRect();
+  if (focus.top < covered.bottom && focus.bottom > covered.top && focus.left < covered.right && focus.right > covered.left) {
+    window.scrollBy({ top: focus.bottom - covered.top + 12, behavior: 'instant' });
+  }
+});
 window.addEventListener('pageshow', reconcile);
 document.addEventListener('visibilitychange', reconcile);
 reconcile();

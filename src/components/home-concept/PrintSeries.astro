@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { printShowcase } from '@/data/print-showcase';
+import { site } from '@/data/site';
 
 const marks = [
   { x: 39, y: 5, size: 2.4, ring: true },
@@ -45,7 +46,7 @@ const marks = [
 
         return (
           <li class="piece" style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y}`}>
-            <a class="piece-link" href={href} aria-label={name} data-description={text} draggable="false">
+            <a class="piece-link" href={href === '/vympely' ? site.phoneHref : href} aria-label={name} data-description={text} draggable="false">
               <Image
                 src={image}
                 alt=""
@@ -94,7 +95,9 @@ const marks = [
     const nearby = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       nearby.disconnect();
-      void import('@/scripts/showcase-motion');
+      void import('@/scripts/showcase-motion').catch(() => {
+        // The static rail remains usable if the animation fails to load.
+      });
     }, { rootMargin: '400px 0px' });
     nearby.observe(showcase);
   }
@@ -407,6 +410,8 @@ const marks = [
     font-weight: 650;
     text-decoration: none;
   }
+
+  .product-actions [hidden] { display: none; }
 
   .product-actions button {
     border-color: var(--merch-lime);

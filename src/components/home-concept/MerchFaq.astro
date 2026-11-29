@@ -1,6 +1,7 @@
 ---
 import { merchFaq } from '@/data/merch-faq';
 import { site } from '@/data/site';
+import { isAvailableHref } from '@/lib/navigation';
 
 const mainQuestions = merchFaq.slice(0, 6);
 const orderQuestions = merchFaq.slice(6);
@@ -20,22 +21,25 @@ const orderQuestions = merchFaq.slice(6);
     </div>
 
     <div class="faq-list">
-      {mainQuestions.map(({ q, a, links }, index) => (
-        <details class="faq-item" name="merch-faq" open={index === 0}>
-          <summary class="faq-question" data-arrive>
-            {q}
-            <span class="faq-sign" aria-hidden="true"></span>
-          </summary>
-          <div class="faq-answer">
-            <p>{a}</p>
-            {links && (
-              <ul class="faq-related" role="list">
-                {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
-              </ul>
-            )}
-          </div>
-        </details>
-      ))}
+      {mainQuestions.map(({ q, a, links }, index) => {
+        const related = links?.filter(({ href }) => isAvailableHref(href));
+        return (
+          <details class="faq-item" name="merch-faq" open={index === 0}>
+            <summary class="faq-question" data-arrive>
+              {q}
+              <span class="faq-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>{a}</p>
+              {related?.length ? (
+                <ul class="faq-related" role="list">
+                  {related.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+                </ul>
+              ) : null}
+            </div>
+          </details>
+        );
+      })}
       <details class="faq-item faq-extra">
         <summary class="faq-question" data-arrive>
           Ещё {orderQuestions.length} вопроса о заказе

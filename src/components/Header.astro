@@ -2,7 +2,8 @@
 // Site header: logo · «Каталог» (service groups) + main links · phone, «Заявка» (with the estimate count).
 // ≤ 900px: logo, «Меню» (full-screen sheet). Panels are <details>: they work without JS;
 // the small script below only adds Esc / click-outside closing and the scroll shadow.
-import { mainNav, serviceNav, site, type NavLink } from '@/data/site';
+import { site, type NavLink } from '@/data/site';
+import { catalogNav, pageNav } from '@/lib/navigation';
 import Logo from './Logo.astro';
 import Icon, { type IconName } from './ui/Icon.astro';
 import Button from './ui/Button.astro';
@@ -34,7 +35,7 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
             <div class="cat-panel">
               <div class="cat-groups">
                 {
-                  serviceNav.map((g) => (
+                  catalogNav.map((g) => (
                     <section class="cat-group" aria-label={g.group}>
                       <p class="cat-title">
                         <span class="cat-ic">
@@ -68,15 +69,15 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
               </div>
               <div class="cat-foot">
                 <p class="cat-note">Печатаем от 1 штуки. Не нашли изделие — спросите, подскажем.</p>
-                <a class="cat-all" href="/uslugi">
-                  Все услуги <Icon name="arrow-right" size={20} />
+                <a class="cat-all" href="/#print-series">
+                  На чём печатаем <Icon name="arrow-right" size={20} />
                 </a>
               </div>
             </div>
           </details>
         </li>
         {
-          mainNav.map((l) => (
+          pageNav.map((l) => (
             <li>
               <a class="hdr-link" href={l.href} aria-current={isCurrent(l) ? 'page' : undefined} {...ext(l)}>
                 {l.label}
@@ -93,7 +94,7 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
         <Icon name="phone" size={20} class="hdr-phone-ic" />
         <span class="hdr-phone-num" aria-hidden="true">{site.phone}</span>
       </a>
-      <Button class="btn-sm hdr-order" data-order="" data-estimate-order="Заявка">
+      <Button href={site.phoneHref} class="btn-sm hdr-order" data-order="" data-estimate-order="Заявка">
         Заявка<span class="est-count" data-estimate-count aria-hidden="true" hidden>0</span>
       </Button>
 
@@ -107,7 +108,7 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
             <p class="mnav-title">Каталог</p>
             <ul role="list" class="mnav-groups">
               {
-                serviceNav.map((g) => (
+                catalogNav.map((g) => (
                   <li>
                     <details class="mnav-group">
                       <summary>
@@ -138,14 +139,14 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
                 ))
               }
               <li>
-                <a class="mnav-all" href="/uslugi">
-                  Все услуги <Icon name="arrow-right" size={20} />
+                <a class="mnav-all" href="/#print-series">
+                  На чём печатаем <Icon name="arrow-right" size={20} />
                 </a>
               </li>
             </ul>
             <ul role="list" class="mnav-main">
               {
-                mainNav.map((l) => (
+                pageNav.map((l) => (
                   <li>
                     <a href={l.href} aria-current={isCurrent(l) ? 'page' : undefined} {...ext(l)}>
                       {l.label}
@@ -163,7 +164,7 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
               {site.phone}
             </a>
             <p class="mnav-hours">{site.hours} · {site.address.place}</p>
-            <Button class="btn-block" data-order="" data-estimate-order="Оставить заявку" arrow>
+            <Button href={site.phoneHref} class="btn-block" data-order="" data-estimate-order="Оставить заявку" arrow>
               Оставить заявку<span class="est-count" data-estimate-count aria-hidden="true" hidden>0</span>
             </Button>
           </div>
@@ -195,14 +196,16 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
       open.forEach(function (d) {
         d.open = false;
         var s = d.querySelector('summary');
-        if (s && d.contains(document.activeElement)) s.focus();
+        if (s && d.contains(e.target)) s.focus();
       });
     });
-    document.addEventListener('click', function (e) {
+    function closeOutside(e) {
       panels.forEach(function (d) {
         if (d.open && !d.contains(e.target)) d.open = false;
       });
-    });
+    }
+    document.addEventListener('click', closeOutside);
+    document.addEventListener('focusin', closeOutside);
     // close the mobile sheet when a link inside it leads to an anchor on this page
     header.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('.mnav-sheet a[href^="#"], .cat-panel a[href^="#"]');

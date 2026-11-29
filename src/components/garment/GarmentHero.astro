@@ -324,6 +324,9 @@ const current = page.crumbs.at(-1)!.label;
   }
 
   @media (max-width: 560px) {
+    .th-title { font-size: clamp(1.8rem, 9.1vw, 2.125rem); }
+    .th-accent { max-width: 100%; white-space: normal; }
+    .th-squiggle { width: 94%; }
     .th-crumbs {
       margin-bottom: var(--s-3);
     }

@@ -55,7 +55,7 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
     </section>
     <slot name="after-hero" />
     <section class="catalog-wrap catalog-section catalog-calculator" aria-labelledby="g-calc-title">
-      <h2 class="catalog-heading" id="g-calc-title" data-page-motion="heading">{isService&&serviceKind==='transfers'?'Рассчитайте тираж листов':'Рассчитайте печать'}</h2>
+      <h2 class="catalog-heading" id="g-calc-title" tabindex="-1" data-page-motion="heading">{isService&&serviceKind==='transfers'?'Рассчитайте тираж листов':'Рассчитайте печать'}</h2>
       <p class="catalog-lead" data-page-motion="text">{page.calc.lead}</p>
       {kind?<GarmentCalculator client:load {kind} category={page.calc.category} tiles={page.calc.tiles}/>:<ServiceCalculator client:load kind={serviceKind} category={page.calc.category} tiles={page.calc.tiles}/>}
       <noscript><style is:inline>.catalog-calculator #calc{display:none!important}.catalog-preset-body [data-catalog-preset]{display:none!important}.catalog-prices:not([open])>summary{font-weight:750}</style><p>Для онлайн-расчёта включите JavaScript. Все цены по тиражам доступны ниже. Телефон мастерской <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>

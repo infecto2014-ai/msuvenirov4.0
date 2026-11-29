@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import AboutHero from '@/components/about/AboutHero.astro';
+import { isAvailableHref } from '@/lib/navigation';
 import SectionHead from '@/components/ui/SectionHead.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
@@ -41,7 +42,7 @@ const schema = [
     <div class="wrap">
       <SectionHead id="journey-title" eyebrow="Знакомый путь для новой идеи" title="От «есть идея»" accent="до «забираю!»" lead="Четыре шага, в которых вы участвуете вместе с нами."/>
       <ol class="journey-list" role="list">{aboutJourney.map((step,i)=><li><span class="journey-number" aria-hidden="true">0{i+1}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
-      <div class="journey-action"><span>Начать можно с одного сообщения</span><Button data-order="Хочу обсудить идею для печати" variant="ghost" arrow>Рассказать об идее</Button></div>
+      <div class="journey-action"><span>Начать можно с одного сообщения</span><Button href={site.phoneHref} data-order="Хочу обсудить идею для печати" variant="ghost" arrow>Рассказать об идее</Button></div>
     </div>
   </section>
   <section class="section values" aria-labelledby="values-title">
@@ -51,7 +52,7 @@ const schema = [
     </div>
   </section>
   <section id="about-technologies" class="section tech-section" aria-labelledby="tech-title">
-    <div class="wrap"><details class="tech-panel"><summary><span><Icon name="layers" size={26}/><span id="tech-title">Что умеет мастерская<small>Шесть технологий — выбираем под изделие и тираж</small></span></span><Icon name="chevron-down" size={22}/></summary><ul class="tech-list" role="list">{aboutTechnologies.map(t=><li><h3>{t.title}</h3><p>{t.text}</p><a href={t.href}>Подробнее <span class="visually-hidden">о технологии «{t.title}»</span><Icon name="arrow-right" size={17}/></a></li>)}</ul></details></div>
+    <div class="wrap"><details class="tech-panel"><summary><span><Icon name="layers" size={26}/><span id="tech-title">Что умеет мастерская<small>Шесть технологий — выбираем под изделие и тираж</small></span></span><Icon name="chevron-down" size={22}/></summary><ul class="tech-list" role="list">{aboutTechnologies.map(t=><li><h3>{t.title}</h3><p>{t.text}</p>{isAvailableHref(t.href) && <a href={t.href}>Подробнее <span class="visually-hidden">о технологии «{t.title}»</span><Icon name="arrow-right" size={17}/></a>}</li>)}</ul></details></div>
   </section>
   <Reviews items={reviews.slice(0,3)} showRatings={false}/>
   <div class="about-faq"><Faq items={aboutFaq} title="Ещё немного" accent="о нас"/></div>

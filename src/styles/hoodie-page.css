@@ -10,7 +10,7 @@
 .hd-shell { width: min(100%, 96rem); margin-inline: auto; padding-inline: var(--hd-gutter); }
 .hd-section { padding-block: var(--hd-pad); }
 .hoodie-page :is(h1, h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; }
-.hoodie-page :is(a, button, summary, [tabindex]) { scroll-margin-block-start: 6rem; }
+.hoodie-page :is(a, button, summary) { scroll-margin-block-start: 6rem; }
 .hd-heading {
   font: 650 clamp(2.45rem, 5.7vw, 5.85rem)/1.02 'Merch Oswald', var(--font);
   letter-spacing: -.04em;
@@ -90,7 +90,6 @@
 .hd-calculator .tc { --tc-panel: #e9eae8; }
 .hd-calculator .tc-garment { min-block-size: 7rem; }
 .hd-calculator .tc-editor { --tc-editor-zones: 3.75rem; }
-.hd-calc #g-calc-title { scroll-margin-block-start: 6.2rem; }
 .hd-rates { margin-top: 2.3rem; }
 .hd-rates > summary, .hd-model-more summary, .hd-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 58px; cursor: pointer; }
 .hd-rates, .hd-model-more details, .hd-example-list details, .hd-faq details { border-top: 1px solid var(--hd-rule); }

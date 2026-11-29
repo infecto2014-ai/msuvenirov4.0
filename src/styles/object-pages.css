@@ -17,7 +17,7 @@
 .ob-cover-copy { position: relative; z-index: 1; padding-block: 1.5rem; }
 .ob-headline, .ob-title { font-family: var(--ob-display); font-weight: 680; letter-spacing: -.055em; line-height: 1.04; color: inherit; }
 .ob-headline { font-size: clamp(4.8rem, 8.8vw, 9.9rem); margin: 0 0 1.7rem; }
-.ob-headline span { display: inline-block; transform: skewX(-8deg); transform-origin: left bottom; }
+.ob-headline span { display: block; font-style: italic; font-synthesis: style; }
 .ob-title { font-size: clamp(2.65rem, 5.2vw, 5.6rem); margin-bottom: clamp(1.5rem, 3vw, 2.9rem); }
 .ob-lead { max-width: 31rem; font-size: clamp(1rem, 1.38vw, 1.47rem); line-height: 1.48; }
 .ob-cover-actions { display: flex; gap: 1.05rem 1.4rem; flex-wrap: wrap; align-items: center; margin-top: 2rem; }

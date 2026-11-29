@@ -29,6 +29,7 @@ if (rail && dialog) {
     title.textContent = label;
     description.textContent = link.dataset.description ?? '';
     image.src = productImage.currentSrc || productImage.src;
+    details.hidden = link.protocol === 'tel:';
     details.href = link.href;
     order.dataset.orderProduct = label;
     opener = link;

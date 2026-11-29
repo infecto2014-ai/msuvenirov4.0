@@ -89,7 +89,7 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
     content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .065;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' d='M0 0h176v176H0z'/%3E%3C/svg%3E");
   }
-  .display { width: fit-content; max-width: calc(100% - .28em); font: 700 clamp(2rem, 4.5vw, 4.8rem)/1.04 'Merch Oswald', var(--font); letter-spacing: -.045em; text-transform: uppercase; transform: skewX(-11deg); transform-origin: left bottom; }
+  .display { width: fit-content; max-width: calc(100% - .28em); font: 700 clamp(2rem, 4.5vw, 4.8rem)/1.04 'Merch Oswald', var(--font); letter-spacing: -.045em; text-transform: uppercase; font-style: italic; font-synthesis: style; }
   .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .65rem 1.5rem; padding: clamp(2rem, 4.4vw, 4.75rem) 0 clamp(2.3rem, 4.1vw, 4.5rem); }
   .heading h1 { font-size: clamp(2.1rem, 9.6vw, 4.15rem); }
   .heading p { font-size: clamp(1.05rem, 1.8vw, 1.875rem); font-weight: 540; letter-spacing: -.04em; }
@@ -141,7 +141,7 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
   .tubes i::before { left: -.2rem; }
   .tubes i::after { right: -.2rem; }
   .own { background: #121210; color: #fafaf5; }
-  .own-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .55rem 1.5rem; padding-block: clamp(1.35rem, 2.8vw, 3.1rem); }
+  .own-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem 1.5rem; padding-block: clamp(1.35rem, 2.8vw, 3.1rem); }
   .own h2 { font-size: clamp(2.5rem, 4.6vw, 5rem); }
   .order-link { display: inline-flex; gap: .4em; align-items: center; min-height: 44px; color: var(--merch-lime); font-size: clamp(1.25rem, 2.45vw, 2.65rem); font-weight: 650; line-height: 1.1; letter-spacing: -.045em; text-decoration: none; }
   .order-link:focus-visible { outline-color: var(--merch-lime); }

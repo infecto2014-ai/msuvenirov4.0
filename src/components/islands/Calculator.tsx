@@ -426,7 +426,7 @@ export default function Calculator({ category, product, only, hideCategories, lo
   const selectedName = (g: OptionGroup) => g.choices.find((c) => c.id === sel.options[g.id])?.label;
 
   return (
-    <div class="calc" id="calc" ref={rootRef}>
+    <div class="calc" id="calc" ref={rootRef} tabIndex={-1} role="region" aria-label={title || "Калькулятор стоимости"}>
       {title && <h2 class="calc-title">{title}</h2>}
 
       {!hideCategories && cats.length > 1 && (

@@ -16,10 +16,12 @@
   container-type: inline-size;
 }
 
-.tshirt-content .tee-title {
+.tshirt-content .merch-section-title.tee-title {
   width: fit-content;
   max-width: calc(100% - .3em);
-  padding-inline-start: .07em;
+  font-style: italic;
+  font-synthesis: style;
+  transform: none;
 }
 
 .tshirt-content .tee-material .tee-title {

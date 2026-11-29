@@ -27,7 +27,6 @@ const works = layout.map((item) => {
   <div class="works-inner">
     <header class="works-header">
       <h2 class="merch-section-title" id="merch-works-title">Наши работы</h2>
-      <a class="works-all" href="/portfolio">Все работы <span aria-hidden="true">↗</span></a>
     </header>
 
     <ul class="works-grid" aria-label="Фотографии работ мастерской" role="list" data-works-grid>
@@ -106,27 +105,6 @@ const works = layout.map((item) => {
     margin-top: .24em;
     background: var(--merch-lime);
     content: '';
-  }
-
-  .works-all {
-    display: inline-flex;
-    align-items: center;
-    gap: .35em;
-    min-height: 44px;
-    color: inherit;
-    font-size: clamp(.875rem, 1.45cqi, 1.25rem);
-    white-space: nowrap;
-    text-decoration: none;
-  }
-
-  .works-all span,
-  .works-all:hover {
-    color: var(--merch-lime);
-  }
-
-  .works-all:hover {
-    text-decoration: underline;
-    text-underline-offset: .22em;
   }
 
   .works-grid {

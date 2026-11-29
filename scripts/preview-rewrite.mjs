@@ -37,6 +37,8 @@ for (const f of files) {
   const before = s;
   s = s.replace(srcsetRe, (_, a, list) => `${a}${list.replace(srcsetEntryRe, (_m, sep) => `${sep}${base}/`)}"`);
   s = s.replace(pathRe, `$1${base}/$2`).replace(homeRe, `$1${base}/`);
+  // Hydrated links in Preact islands use JS string literals instead of HTML attributes.
+  if (f.endsWith('.js')) s = s.replace(/(["'])\/#(?=[\w-])/g, `$1${base}/#`);
   if (f.endsWith('.html')) {
     if (pagesRoot) {
       s = s.replace(/(<meta property="og:image" content=")https:\/\/msuvenirov\.ru\//g, `$1${pagesRoot}/`);

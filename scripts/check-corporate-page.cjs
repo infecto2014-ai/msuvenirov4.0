@@ -3,6 +3,31 @@ const { chromium } = require(process.env.CATALOG_PLAYWRIGHT || 'playwright');
 const assert = require('node:assert/strict');
 const { mkdir } = require('node:fs/promises');
 const { join } = require('node:path');
+const sharp = require('sharp');
+
+async function checkTitleClearance(page) {
+  const subtitle = await page.addStyleTag({ content: '.team-hero-line p { visibility: hidden; }' });
+  try {
+    const header = page.locator('.team-hero header');
+    const headerBox = await header.boundingBox();
+    const buttonBox = await header.locator('.team-button').boundingBox();
+    const buttonTop = Math.floor(buttonBox.y - headerBox.y);
+    const shot = await header.screenshot();
+    const { data, info } = await sharp(shot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    // Include ink outside the H1 line box, especially the feet of Cyrillic Д.
+    let lowestInk = -1;
+    for (let y = buttonTop - 1; y >= 0 && lowestInk < 0; y--) {
+      for (let x = 0; x < info.width; x++) {
+        const offset = (y * info.width + x) * info.channels;
+        if (data[offset] < 70 && data[offset + 1] < 70 && data[offset + 2] < 70) {
+          lowestInk = y;
+          break;
+        }
+      }
+    }
+    assert.ok(lowestInk >= 0 && buttonTop - lowestInk - 1 >= 20, 'Между буквами H1 и кнопкой должно оставаться 20 px');
+  } finally { await subtitle.evaluate(style => style.remove()); }
+}
 
 async function main() {
   const [url, out] = process.argv.slice(2);
@@ -10,7 +35,7 @@ async function main() {
   await mkdir(out, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CATALOG_CHROME });
   try {
-    for (const width of [1440, 1024, 768, 360]) {
+    for (const width of [1920, 1440, 1024, 768, 360]) {
       const context = await browser.newContext({ viewport: { width, height: width === 360 ? 800 : 900 }, hasTouch: width === 360 });
       const page = await context.newPage();
       const errors = [], forbiddenRequests = [];
@@ -22,6 +47,13 @@ async function main() {
       await page.goto(url, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'Только необходимые' }).click();
       await page.evaluate(() => document.fonts.ready);
+      await checkTitleClearance(page);
+      const question = await page.locator('#directions-title').evaluate(el => {
+        const css = getComputedStyle(el);
+        return { transform: css.transform, leading: parseFloat(css.lineHeight) / parseFloat(css.fontSize) };
+      });
+      assert.equal(question.transform, 'none', 'Наклон всего блока сдвигает начало строк');
+      assert.ok(question.leading >= 1.3, 'Нужен интервал для верхних и нижних штрихов кириллицы');
       assert.equal((await page.locator('main h1').textContent()).trim(), 'Мерч для команды');
       const actions = page.locator('.team-button');
       await actions.first().click();

@@ -62,8 +62,8 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
       </div>
     </header>
 
-    <section class="ob-shell ob-section" id="calc-title" aria-labelledby="calc-heading">
-      <h2 class="ob-title" id="calc-heading" data-page-motion="heading">Рассчитайте тираж</h2>
+    <section class="ob-shell ob-section" aria-labelledby="calc-title">
+      <h2 class="ob-title" id="calc-title" tabindex="-1" data-page-motion="heading">Рассчитайте тираж</h2>
       <ObjectCalculator kind={kind} client:load />
       <noscript><style is:inline>.object-page #calc,.ob-look-link{display:none}</style><p>Цены по тиражам приведены в таблице ниже. Обсудить заказ можно по телефону <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
       <details class="ob-prices" id="object-rates"><summary>Цены по тиражам</summary>

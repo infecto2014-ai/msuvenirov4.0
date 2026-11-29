@@ -3,8 +3,9 @@
 .catalog-page :is(h1,h2,h3,p,ol,ul,dl,dd,figure,blockquote){margin:0}
 .catalog-page :is(button,input,select,textarea){font-family:inherit}
 .catalog-page :is(.catalog-crumbs ol,.catalog-steps,.catalog-color-list,.catalog-format-list){list-style:none;padding:0}
+.catalog-page .merch-section-title{font-style:italic;font-synthesis:style;transform:none}
 .catalog-page .catalog-heading,.catalog-hero h1>span{font-family:'Merch Oswald',var(--font);font-weight:700;line-height:1.02;letter-spacing:-.035em;font-style:italic;text-wrap:balance}
-.catalog-page .catalog-heading{font-size:clamp(2.5rem,5.9vw,6.4rem);max-width:22ch;scroll-margin-top:6.5rem}
+.catalog-page .catalog-heading{font-size:clamp(2.5rem,5.9vw,6.4rem);max-width:22ch}
 .catalog-crumbs{padding-block:.65rem 1.25rem;font-size:.84rem;color:var(--merch-muted)}
 .catalog-crumbs ol,.catalog-crumbs li{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
 .catalog-crumbs li+li:before{content:'›'}
@@ -29,7 +30,6 @@
 .catalog-section{padding-block:clamp(3.25rem,6.7vw,7rem)}
 .catalog-page .catalog-lead{max-width:67ch;margin-top:1.25rem;font-size:clamp(1.03rem,1.4vw,1.35rem);line-height:1.5}
 .catalog-calculator>astro-island>div{margin-top:2rem}
-.catalog-calculator #calc{scroll-margin-top:6rem}
 .catalog-prices{margin-top:2.5rem;border-block:1px solid var(--catalog-rule)}
 .catalog-page :is(.catalog-prices>summary,.catalog-detail>summary,.catalog-faq summary){display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;list-style:none;padding:1.25rem 0;font-weight:650;font-size:clamp(1.1rem,1.8vw,1.6rem);line-height:1.3}
 .catalog-page summary::-webkit-details-marker{display:none}
@@ -93,6 +93,7 @@
 .catalog-constructor .catalog-heading{font-size:clamp(2.5rem,4.5vw,4.5rem)}
 .catalog-constructor p{max-width:35ch;line-height:1.5}.catalog-constructor .catalog-button{border-color:#101010;background:transparent}
 .catalog-works-section{background:var(--merch-ink);color:var(--merch-paper)}
+.catalog-works-section :focus-visible{outline-color:var(--merch-lime)}
 .catalog-works{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,4vw,4rem);margin-top:2.5rem}
 .catalog-works img{display:block;width:100%;aspect-ratio:6/5;object-fit:cover;transition:transform .5s}
 .catalog-works a{display:block;overflow:hidden}.catalog-works a:hover img{transform:scale(1.025)}
@@ -152,4 +153,7 @@
 }
 @media(max-width:28rem){.catalog-feature-list article{grid-template-columns:1fr;gap:.55rem}.catalog-feature-list h3{font-size:1.3rem}.catalog-color-list{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-works{grid-template-columns:1fr}.catalog-works img{aspect-ratio:6/5}.catalog-steps{gap:1.5rem}.catalog-steps h3{font-size:1.08rem}.catalog-steps p{font-size:.9rem}.catalog-detail dl>div{grid-template-columns:1fr;gap:.3rem}.catalog-preset-body{grid-template-columns:1fr}.catalog-preset-body .catalog-button{font-size:.95rem}.catalog-print-diagram{grid-template-columns:1fr}.catalog-print-diagram svg{margin:auto}}
 @media(min-width:37.5rem) and (max-width:48rem){.catalog-hero-picture{aspect-ratio:1.85}.catalog-copy{grid-template-columns:1fr auto;align-items:center;max-width:none}.catalog-copy .catalog-link{grid-column:2}.catalog-copy p{grid-row:1/3;max-width:34ch}}
+@media(max-width:26rem){
+ .catalog-sublimation .catalog-hero h1>span{font-size:clamp(1.8rem,10.7vw,2.7rem)}
+}
 @media(prefers-reduced-motion:reduce){.catalog-button,.catalog-works img,.catalog-toggle{transition:none}.catalog-button:hover{transform:none}}

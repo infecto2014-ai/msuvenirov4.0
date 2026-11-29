@@ -61,14 +61,14 @@ const ld = [localBusiness(), website(), ...schema];
   </head>
   <body class:list={{ 'merch-home': homeConcept }}>
     <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <CookieSettings analyticsPage={noindex ? undefined : canonical} productionOrigin={site.url} counter={site.metrikaId} />
     {homeConcept ? <slot name="header" /> : <Header />}
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     {homeConcept ? <slot name="footer" /> : <Footer />}
     {!homeConcept && <MobileBar />}
     <OrderDialog client:load />
-    <CookieSettings analyticsPage={noindex ? undefined : canonical} productionOrigin={site.url} counter={site.metrikaId} />
 
     <script>
       import '@/scripts/estimate-badge';

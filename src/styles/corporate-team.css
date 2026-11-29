@@ -33,22 +33,21 @@
   height: 1px; background: currentColor; pointer-events: none;
 }
 .team-display {
-  font: 700 var(--team-heading)/1.06 'Merch Oswald', var(--font);
+  font: italic 700 var(--team-heading)/1.24 'Merch Oswald', var(--font);
+  font-synthesis: style;
   text-transform: uppercase;
-  letter-spacing: -.055em;
+  letter-spacing: -.035em;
   text-wrap: balance;
-  transform: skewX(-11deg);
-  transform-origin: left center;
 }
 .team-hero header { padding-block: var(--team-section) var(--team-gap); }
-.team-hero h1 { font-size: clamp(3.65rem, 10.2vw, 10.75rem); line-height: 1.04; }
+.team-hero h1 { font-size: clamp(3.65rem, 9.8vw, 10.25rem); line-height: 1.18; }
 .team-hero-line, .team-request, .team-works-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--team-gap);
 }
-.team-hero-line { margin-top: var(--s-4); }
+.team-hero-line { margin-top: clamp(1.5rem, 2.2vw, 2.5rem); }
 .team-hero-line p, .team-request p {
   font-size: var(--team-lead);
   line-height: 1.28;
@@ -84,6 +83,7 @@
   gap: var(--team-column-gap);
   padding-block: var(--team-section);
 }
+.team-choice h2 { line-height: calc(1.22em + 8px); }
 .team-options { display: none; padding: 0; margin: var(--team-gap) 0 0; border: 0; min-width: 0; }
 .team-options label { display: block; position: relative; cursor: pointer; }
 .team-options input {
@@ -108,7 +108,7 @@
 .team-panel p, .team-info p { font-size: var(--team-body); line-height: 1.5; max-width: 62ch; }
 .team-panel p { margin-top: var(--s-4); }
 .team-related { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-top: var(--s-2); }
-.team-related a { font-size: var(--team-small); text-decoration-color: #878780; }
+.team-related a { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--team-small); text-decoration-color: #878780; }
 .team-text-action { display: inline-flex; gap: .45em; align-items: center; font-size: var(--team-body); font-weight: 700; min-height: 44px; }
 .team-panel + .team-panel { margin-top: var(--team-gap); }
 @supports selector(:has(input:checked)) {
@@ -175,6 +175,8 @@
   .team-cover img { aspect-ratio: 1.42; object-position: 50% 58%; }
   .team-directions, .team-info { grid-template-columns: 1fr; gap: var(--team-gap); }
   .team-gallery { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .team-related { gap: var(--s-2) var(--s-4); }
+  .team-related a { min-height: 44px; }
   .team-gallery li:first-child { grid-column: 1/-1; }
   .team-gallery li:first-child img { aspect-ratio: 1.95; }
   .team-gallery li:not(:first-child) img { aspect-ratio: 1.28; }

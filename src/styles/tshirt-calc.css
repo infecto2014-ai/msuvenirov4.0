@@ -14,9 +14,8 @@
   margin-bottom: clamp(1.35rem, 3.5vw, 3rem);
   font: 700 clamp(2.05rem, 6.7vw, 6.7rem)/.99 'Merch Oswald', var(--font);
   letter-spacing: -.047em;
-  transform: skewX(-13deg);
-  transform-origin: left bottom;
-  text-wrap: wrap;
+  font-style: italic;
+  font-synthesis: style;
 }
 
 .tc-grid {
