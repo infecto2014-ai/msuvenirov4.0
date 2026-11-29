@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { findProduct, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
-import { reachGoal } from '@/lib/metrika';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import { applyServicePreset, serviceRun } from './service-selection';
 import './ServiceCalculator.css';
@@ -172,7 +171,6 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       };
       const updated = !!editingId && updateEstimateItem(editingId, item);
       setSavedId(updated ? editingId : addToEstimate(item));
-      reachGoal(order ? 'calc_order' : 'calc_add', { product: productId, tile: tile.id, total: quote?.total ?? 0 });
     }
     if (order) openOrder({ source: 'calculator', estimate: true });
   }

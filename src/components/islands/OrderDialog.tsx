@@ -13,11 +13,11 @@ import {
   stepQty,
   type EstimateItem,
 } from '@/lib/estimate';
-import { ACCEPT, MAX_FILES, phoneDigits, sendOrder, validateFiles, type ContactMethod } from '@/lib/order';
+import { ACCEPT, IMAGE_ACCEPT, MAX_FILES, orderIntakeEnabled, phoneDigits, sendOrder, validateFiles, type ContactMethod } from '@/lib/order';
 import { formatPhone } from '@/lib/phone';
-import { reachGoal } from '@/lib/metrika';
 import { findProduct, rub } from '@/data/pricing';
 import { site } from '@/data/site';
+import ConsentField from './ConsentField';
 import './OrderDialog.css';
 
 const methods: { id: ContactMethod; label: string }[] = [
@@ -27,7 +27,6 @@ const methods: { id: ContactMethod; label: string }[] = [
   { id: 'whatsapp', label: 'WhatsApp' },
   { id: 'vk', label: 'ВКонтакте' },
 ];
-const imageExtensions = ['.png', '.jpg', '.jpeg', '.webp', '.heic', '.tif', '.tiff', '.svg'];
 
 const Cross = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -75,10 +74,10 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
   }, []);
   const [fileError, setFileError] = useState('');
   const [website, setWebsite] = useState('');
+  const [consent, setConsent] = useState(false);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [drag, setDrag] = useState(false);
-  const startedAt = useRef(Date.now());
   // where focus goes after closing: the opener, or the «Меню» button when the opener was inside the closed mobile sheet
   const returnTo = useRef<HTMLElement | null>(null);
   // bumped by a submit with errors; the effect below focuses the first invalid field after it is rendered
@@ -109,17 +108,17 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
       returnTo.current = sheet ? sheet.querySelector<HTMLElement>('summary') : from;
       setProduct(selectedProduct);
       setItems(getEstimate());
-      if (status.kind === 'done') setStatus({ kind: 'idle' });
-      startedAt.current = Date.now();
       // the mobile menu sheet lies under the dialog: close it so it does not hang behind
       document.querySelectorAll<HTMLDetailsElement>('details.mnav[open]').forEach((d) => (d.open = false));
       const dlg = dialog.current;
       if (dlg && !dlg.open) {
+        setStatus((previous) => previous.kind === 'done' ? { kind: 'idle' } : previous);
+        setConsent(false);
+        setTouched(false);
         dlg.showModal();
         // Keep the keyboard closed when the compact sheet opens on a phone.
         if (!compactDefault || matchMedia('(pointer: fine)').matches) dlg.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
       }
-      reachGoal('order_open');
     };
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -144,56 +143,58 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
       window.removeEventListener(ORDER_OPEN_EVENT, onOpenEvent);
       document.removeEventListener('click', onClick);
     };
-  }, [status.kind, compactDefault]);
+  }, [compactDefault]);
 
   const close = () => dialog.current?.close();
 
   const addFiles = (list: FileList | null) => {
     if (!list?.length) return;
     const incoming = Array.from(list);
-    if (compact && incoming.some((file) => !imageExtensions.some((extension) => file.name.toLowerCase().endsWith(extension)))) {
-      setFileError('Выберите изображения в формате PNG, JPG, WebP, HEIC, TIFF или SVG.');
-      return;
-    }
-    const allFiles = [...files, ...incoming];
-    const next = compact ? allFiles : allFiles.slice(0, MAX_FILES);
-    const err = validateFiles(next);
+    const next = [...files, ...incoming];
+    const err = validateFiles(next, compact);
     setFileError(err ?? '');
     if (!err) {
       setFiles(next);
-      reachGoal('file_attached');
     }
   };
 
   const nameOk = name.trim().length >= 2;
-  const phoneOk = phoneDigits(phone).length === 11;
+  const phoneOk = /^7\d{10}$/.test(phoneDigits(phone));
+  const emailOk = compact || !email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const total = estimateTotal(items);
   const hasFrom = items.some((i) => i.from);
 
   const submit = async (e: Event) => {
     e.preventDefault();
-    if (status.kind === 'sending') return;
+    if (status.kind === 'sending' || !orderIntakeEnabled) return;
     setTouched(true);
-    if (!nameOk || !phoneOk) {
-      reachGoal('form_validation_error');
+    if (!nameOk || !phoneOk || !emailOk || !consent) {
       // move focus to the first field with an error (after the render that marks it), so it is seen and announced
       setInvalidTry((n) => n + 1);
       return;
     }
+    const invalidFiles = validateFiles(files, compact);
+    if (invalidFiles) {
+      setFileError(invalidFiles);
+      dialog.current?.querySelector<HTMLInputElement>('input[type="file"]')?.focus();
+      return;
+    }
     setStatus({ kind: 'sending' });
-    reachGoal('form_submit_attempt');
     const description = [product, comment.trim()].filter(Boolean).join('\n');
     const orderItems = compact ? [] : items;
-    const res = await sendOrder({ name, phone, contactMethod: method, email, comment: description, items: orderItems, files, website, startedAt: startedAt.current });
+    const res = await sendOrder({ name, phone, contactMethod: method, email, comment: description, items: orderItems, files, website, consent, compact });
     if (res.ok) {
       setStatus({ kind: 'done' });
-      reachGoal('form_submit_success', { total: estimateTotal(orderItems), items: orderItems.length, files: files.length });
       if (!compact) clearEstimate();
       setFiles([]);
+      setName('');
+      setPhone('');
+      setEmail('');
       setComment('');
+      setMethod('phone');
+      setConsent(false);
     } else {
       setStatus({ kind: 'error', message: res.message });
-      reachGoal('form_submit_error');
     }
   };
 
@@ -224,7 +225,7 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
               </button>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate>
+            <form method="post" action="/api/orders" onSubmit={submit} noValidate>
               <h2 id="order-title">{compact ? 'Обсудим заказ' : items.length ? 'Ваша смета' : 'Заявка на расчёт'}</h2>
               {!compact && items.length === 0 && <p class="order-empty">В смете пока пусто</p>}
               {compact && product && <p class="order-product">{product}</p>}
@@ -375,7 +376,8 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
 
               {!compact && <label class="order-field">
                 <span class="order-label">E-mail <span class="order-opt">(необязательно)</span></span>
-                <input class="order-input" name="email" type="email" autoComplete="email" maxLength={120} value={email} onInput={(e) => setEmail((e.target as HTMLInputElement).value)} />
+                <input class="order-input" name="email" type="email" autoComplete="email" maxLength={120} value={email} aria-invalid={touched && !emailOk} aria-describedby={touched && !emailOk ? 'order-email-err' : undefined} onInput={(e) => setEmail((e.target as HTMLInputElement).value)} />
+                {touched && !emailOk && <span class="order-err" id="order-email-err" role="alert">Проверьте адрес электронной почты.</span>}
               </label>}
 
               <div
@@ -398,7 +400,7 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
                   <input
                     type="file"
                     multiple
-                    accept={compact ? imageExtensions.join(',') : ACCEPT}
+                    accept={compact ? IMAGE_ACCEPT : ACCEPT}
                     class="order-file"
                     onChange={(e) => {
                       addFiles(e.currentTarget.files);
@@ -411,7 +413,7 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
                     </span>
                     <small>{compact
                       ? files.length ? `Прикреплено: ${files.length} из ${MAX_FILES}` : `До ${MAX_FILES} изображений · по желанию`
-                      : 'PNG, JPG, PDF, AI, CDR, PSD, ZIP — до 10 файлов, до 20 МБ каждый'}</small>
+                      : 'До 10 файлов, до 20 МБ каждый и до 50 МБ вместе'}</small>
                   </span>
                 </label>
                 {files.length > 0 && (
@@ -450,13 +452,12 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
                 </p>
               )}
 
-              <button type="submit" class="order-btn" disabled={status.kind === 'sending'}>
+              <ConsentField id="order-consent" checked={consent} invalid={touched && !consent} onChange={setConsent} />
+              {!orderIntakeEnabled && <p class="order-legal">Онлайн-заявки пока недоступны. <a href={site.phoneHref}>Позвоните нам</a>.</p>}
+              <button type="submit" class="order-btn" disabled={!orderIntakeEnabled || status.kind === 'sending'}>
                 {status.kind === 'sending' ? 'Отправляем…' : !compact && items.length ? 'Отправить смету' : 'Отправить заявку'}
               </button>
-              <p class="order-legal">
-                Нажимая кнопку, вы соглашаетесь с <a href="/privacy-policy">политикой обработки персональных данных</a>.
-                {!compact && ' Частным лицам — предоплата 50%, организациям — оплата по счёту.'}
-              </p>
+              {!compact && <p class="order-legal">Частным лицам — предоплата 50%, организациям — оплата по счёту.</p>}
             </form>
           )}
         </div>

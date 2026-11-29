@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const DIST = join(process.cwd(), 'dist');
+const DIST = join(process.cwd(), process.argv[2] || 'dist');
 if (!existsSync(DIST)) {
   console.error('Нет папки dist/ — сначала npm run build');
   process.exit(1);

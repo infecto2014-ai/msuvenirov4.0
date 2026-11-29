@@ -6,6 +6,7 @@ import '@/styles/base.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import MobileBar from '@/components/MobileBar.astro';
+import CookieSettings from '@/components/CookieSettings.astro';
 import OrderDialog from '@/components/islands/OrderDialog';
 import { localBusiness, website } from '@/lib/schema';
 import { site } from '@/data/site';
@@ -66,31 +67,13 @@ const ld = [localBusiness(), website(), ...schema];
     {homeConcept ? <slot name="footer" /> : <Footer />}
     {!homeConcept && <MobileBar />}
     <OrderDialog client:load compact={homeConcept} />
+    <CookieSettings analyticsPage={noindex ? undefined : canonical} productionOrigin={site.url} counter={site.metrikaId} />
 
     <script>
       import '@/scripts/estimate-badge';
     </script>
 
-    <script is:inline define:vars={{ metrikaId: site.metrikaId }}>
-      // Analytics loads after the page is interactive and idle, so it never slows down the first paint.
-      (function () {
-        var started = false;
-        function start() {
-          if (started) return;
-          started = true;
-          (function (m, e, t, r, i, k, a) {
-            m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
-            m[i].l = 1 * new Date();
-            k = e.createElement(t); a = e.getElementsByTagName(t)[0];
-            k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
-          })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
-          window.ym(metrikaId, 'init', { webvisor: true, clickmap: true, accurateTrackBounce: true, trackLinks: true });
-        }
-        ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
-          window.addEventListener(ev, start, { once: true, passive: true });
-        });
-        setTimeout(start, 3500);
-      })();
+    <script is:inline>
       // The old site registered a service worker; remove it so visitors always get fresh pages.
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(function (rs) {

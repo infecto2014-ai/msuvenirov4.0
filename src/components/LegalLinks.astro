@@ -1,0 +1,12 @@
+<nav class="legal-links" aria-label="Правовая информация">
+  <a href="/privacy">Политика обработки персональных данных</a>
+  <a href="/consent">Согласие на обработку персональных данных</a>
+  <a href="/cookies">Политика использования cookie</a>
+  <button type="button" data-cookie-settings hidden>Настройки cookie</button>
+  <a href="/privacy#operator">Реквизиты</a>
+  <a href="/public-offer">Публичная оферта</a>
+</nav>
+<style>
+  .legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.15rem; }
+  .legal-links :is(a,button) { font: inherit; color: inherit; background: none; border: 0; padding: .35rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+</style>

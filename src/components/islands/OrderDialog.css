@@ -484,6 +484,20 @@ textarea.order-input {
   font-size: var(--fs-xs);
   line-height: 1.5;
 }
+.order-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+}
+.order-consent input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: .125rem 0 0;
+}
+.order-legal p {
+  margin: .4rem 0 0;
+}
 .order-legal a {
   color: var(--blue-hover);
 }

@@ -6,7 +6,7 @@ import { join, extname } from 'node:path';
 
 const base = (process.argv[2] || '').replace(/\/$/, '');
 if (!base.startsWith('/')) throw new Error('Pass the base path, e.g. /msuvenirov2.0');
-const dist = 'dist';
+const dist = 'preview-dist';
 
 // Top-level names in dist: page slugs (price.html -> price) and folders/files (_astro, img, ...)
 const names = readdirSync(dist).map((n) => n.replace(/\.html$/, ''));

@@ -18,7 +18,6 @@ import {
 import { addToEstimate, openOrder } from '@/lib/estimate';
 import { activeTile, applyPreset, CALC_APPLY_EVENT, switchTile, takeCalcPreset, tileFromLabel, tileItemName, tileProducts, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import CalculatorFiles from './CalculatorFiles';
-import { reachGoal } from '@/lib/metrika';
 import { ProductIcon } from './productIcons';
 import './Calculator.css';
 
@@ -317,7 +316,6 @@ export default function Calculator({ category, product, only, hideCategories, lo
       from: quote.from,
       calc: { cat: cat.id, product: prod.id, sel },
     });
-    reachGoal(thenOrder ? 'calc_order' : 'calc_add', { product: prod.id, tile: tile?.id, total: quote.total });
     if (thenOrder) openOrder({ source: 'calculator', estimate: true });
     else {
       setToast(`${itemName} — в смете`);

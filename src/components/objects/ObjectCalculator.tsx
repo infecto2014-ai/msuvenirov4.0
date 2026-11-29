@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { findCategory, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
 import { ESTIMATE_EVENT, addToEstimate, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
-import { reachGoal } from '@/lib/metrika';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
 import { objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
@@ -170,7 +169,6 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
         calc: { cat: kind, product: productId, sel },
       };
       setSavedId(editingId && updateEstimateItem(editingId, item) ? editingId : addToEstimate(item));
-      reachGoal(order ? 'calc_order' : 'calc_add', { product: productId, total: quote?.total ?? 0 });
     }
     if (order) openOrder({ source: 'calculator', estimate: true });
   }

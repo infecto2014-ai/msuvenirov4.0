@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Статистика просмотров</title>
+</head>
+<body>
+  <script>
+    function init(event) {
+      if (window.parent === window || event.source !== window.parent || event.origin !== location.origin) return;
+      const { type, page, counter } = event.data ?? {};
+      if (type !== 'analytics:view' || typeof page !== 'string' || !Number.isSafeInteger(counter)) return;
+      const url = new URL(page, location.origin);
+      if (url.origin !== location.origin || url.search || url.hash) return;
+      window.removeEventListener('message', init);
+
+      window.ym = function () { (window.ym.a ||= []).push(arguments); };
+      window.ym.l = Date.now();
+      window.ym(counter, 'init', {
+        defer: true,
+        webvisor: false,
+        clickmap: false,
+        trackLinks: false,
+        trackHash: false,
+        accurateTrackBounce: false,
+        ecommerce: false,
+        disableYtm: true,
+        sendTitle: false,
+      });
+      window.ym(counter, 'hit', url.href, { referer: '', title: '' });
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.referrerPolicy = 'no-referrer';
+      tag.src = 'https://mc.yandex.ru/metrika/tag.js';
+      document.head.append(tag);
+    }
+
+    window.addEventListener('message', init);
+  </script>
+</body>
+</html>

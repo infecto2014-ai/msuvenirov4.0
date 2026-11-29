@@ -8,7 +8,9 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "build:preview": "astro check && node scripts/build-preview.mjs",
+    "privacy:archive": "node scripts/privacy-release.mjs --archive"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

@@ -115,6 +115,4 @@ export const infoNav: NavLink[] = [
   { href: '/trebovaniya-k-maketam', label: 'Требования к макетам' },
   { href: '/faq', label: 'Вопросы и ответы' },
   { href: '/otzyvy', label: 'Отзывы' },
-  { href: '/public-offer', label: 'Публичная оферта' },
-  { href: '/privacy-policy', label: 'Политика конфиденциальности' },
 ];

@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { COLOR_FREE, extraPrintFactor, findProduct, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { activeTile, CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
-import { reachGoal } from '@/lib/metrika';
 import GarmentPreview from './GarmentPreview';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import { applyGarmentPreset, garmentEstimateSelection, type GarmentKind, type Zone, printFormats, printGroups, singlePrintPerSide, zoneList } from './garment-prints';
@@ -151,7 +150,6 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
       };
       setSavedId(editingId && updateEstimateItem(editingId, item) ? editingId : addToEstimate(item));
       setEditingId('');
-      reachGoal(order ? 'calc_order' : 'calc_add', { product: product.id, tile: tile?.id, total: quote?.total ?? 0 });
     }
     if (order) openOrder({ estimate: true, source: 'calculator' });
   }

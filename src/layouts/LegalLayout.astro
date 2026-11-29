@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { legalVersion } from '@/data/legal-version.mjs';
+import { operator } from '@/data/legal';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <article data-legal-document class="wrap legal-document">
+    <h1>{title}</h1>
+    <p class="legal-version">{(process.env.PRIVACY_RELEASE_REVIEWED !== 'true' || !operator.address || !operator.hosting || !operator.processors || !operator.retention) && "Проект · "}Редакция {legalVersion}</p>
+    <slot />
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-document {
+    max-inline-size: 56rem;
+    padding-block: clamp(2rem, 5vw, 4rem);
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-size: var(--fs-h1);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .legal-version {
+    margin-block: 0.75rem 2rem;
+    color: var(--muted);
+  }
+
+  .legal-document :global(h2) {
+    margin-block: 2rem 0.75rem;
+    font-size: var(--fs-h3);
+    line-height: 1.25;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .legal-document :global(p + p),
+  .legal-document :global(p + ul),
+  .legal-document :global(ul + p),
+  .legal-document :global(li + li) {
+    margin-block-start: 0.75rem;
+  }
+
+  .legal-document :global(ul) {
+    padding-inline-start: 1.5rem;
+    list-style: disc;
+  }
+
+  .legal-document :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .legal-document :global([data-cookie-settings]) {
+    margin-block-start: 1rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+  }
+</style>

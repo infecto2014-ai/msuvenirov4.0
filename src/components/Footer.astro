@@ -1,6 +1,7 @@
 ---
 // Site footer: logo + contacts, three service groups, info links, legal details of the IP.
 import { flatLinks, infoNav, serviceNav, site } from '@/data/site';
+import LegalLinks from './LegalLinks.astro';
 import Icon from './ui/Icon.astro';
 
 const year = new Date().getFullYear();
@@ -92,6 +93,7 @@ const socials = [
       </nav>
     </div>
 
+    <LegalLinks />
     <div class="ftr-bottom">
       <p>© {site.founded}–{year} {site.name}</p>
       <p>{site.legal.name} · ОГРНИП {site.legal.ogrnip} · ИНН {site.legal.inn}</p>
