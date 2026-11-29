@@ -11,6 +11,7 @@ const crlf = '\r\n';
 const subject = Buffer.from('Новая заявка с сайта').toString('base64');
 const channels = new Map([
   ['phone', 'Телефон'],
+  ['email', 'Электронная почта'],
   ['telegram', 'Telegram'],
   ['max', 'MAX'],
   ['whatsapp', 'WhatsApp'],
@@ -26,10 +27,8 @@ function textFor(order, attachments, attachFiles) {
   const lines = [
     `Заявка ${order.id}`,
     order.kind === 'compact' ? 'Короткая форма' : 'Смета',
-    `Имя: ${order.name}`,
     `Способ связи: ${channels.get(order.contactMethod) ?? order.contactMethod}`,
-    `Телефон: ${order.phone}`,
-    `Электронная почта: ${order.email || 'не указана'}`,
+    `Контакт: ${order.contact}`,
     '',
     'Идея и комментарий',
     order.comment || 'Без комментария',
@@ -37,10 +36,22 @@ function textFor(order, attachments, attachFiles) {
   if (order.estimate.length) {
     lines.push('', 'Позиции сметы');
     for (const row of order.estimate) {
-      lines.push(`- ${row.title} · ${row.qty} × ${rubles.format(row.unitPrice)} = ${rubles.format(row.total)}`);
+      lines.push(row.individual ? `- ${row.title} · ${row.qty} шт. · стоимость уточнит мастер`
+        : `- ${row.title} · ${row.qty} × ${rubles.format(row.unitPrice)} = ${rubles.format(row.total)}`);
       if (row.details) lines.push(`  ${row.details}`);
+      const mm = n => Number(n.toFixed(2));
+      for (const p of row.prints ?? []) {
+        lines.push(`  ${p.side} / ${p.area}: ${mm(p.w)} × ${mm(p.h)} мм, от левого верхнего угла зоны (${mm(p.x)}, ${mm(p.y)}) мм.`,
+          `  Печатный PNG ${mm(p.zoneW)} × ${mm(p.zoneH)} мм, ${mm(p.dpi)} dpi: ${p.file}`);
+        for (const a of p.applications ?? []) {
+          lines.push(`    Нанесение ${a.name ? a.name + ' (' + a.id + ')' : a.id}: ${mm(a.w)} × ${mm(a.h)} мм, начало (${mm(a.x)}, ${mm(a.y)}) мм`);
+        }
+        for (const o of p.objects) lines.push(`    ${o.label}: ${mm(o.w)} × ${mm(o.h)} мм, центр (${mm(o.x)}, ${mm(o.y)}) мм, поворот ${mm(o.rotation)}°${o.placement ? ', нанесение ' + o.placement : ''}${o.group ? ', группа ' + o.group : ''}`);
+      }
     }
-    lines.push(`Ориентировочная стоимость: ${rubles.format(order.estimateTotal)}`);
+    if (order.estimate.some(row => !row.individual)) {
+      lines.push(`Ориентировочная стоимость${order.estimate.some(row => row.individual) ? ' рассчитанных позиций' : ''}: ${rubles.format(order.estimateTotal)}`);
+    }
   }
   lines.push('', `Файлы: ${attachments.length}`);
   if (attachments.length) {

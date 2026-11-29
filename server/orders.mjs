@@ -33,6 +33,40 @@ function textField(form, field, max, required = false) {
   return value.trim();
 }
 
+const label = (value, max) => typeof value === 'string' && value.length > 0 && value.length <= max &&
+  !/[\u0000-\u001f\u007f]/.test(value);
+const coordinate = value => Number.isFinite(value) && Math.abs(value) <= 100_000;
+const positive = value => coordinate(value) && value > 0;
+
+function printAreas(prints) {
+  if (!Array.isArray(prints) || !prints.length || prints.length > 10) throw invalid();
+  return prints.map(p => {
+    if (!p || !label(p.side, 100) || !label(p.area, 100) || !label(p.file, 180) || !/\.png$/i.test(p.file) ||
+      ![p.x, p.y].every(coordinate) || ![p.w, p.h, p.zoneW, p.zoneH, p.dpi].every(positive) ||
+      !Array.isArray(p.objects)) throw invalid();
+    let applications;
+    if (p.applications !== undefined) {
+      if (!Array.isArray(p.applications) || !p.applications.length) throw invalid();
+      applications = p.applications.map(a => {
+        if (!a || !label(a.id, 100) || (a.name !== undefined && !label(a.name, 80)) ||
+          ![a.x, a.y].every(coordinate) || ![a.w, a.h].every(positive)) throw invalid();
+        const { id, name, x, y, w, h } = a;
+        return { id, name, x, y, w, h };
+      });
+      if (new Set(applications.map(a => a.id)).size !== applications.length) throw invalid();
+    }
+    const objects = p.objects.map(o => {
+      if (!o || !label(o.label, 80) || ![o.x, o.y, o.rotation].every(coordinate) || ![o.w, o.h].every(positive) ||
+        (o.group !== undefined && !label(o.group, 100)) ||
+        (o.placement !== undefined && !applications?.some(a => a.id === o.placement))) throw invalid();
+      const { label: name, x, y, w, h, rotation, group, placement } = o;
+      return { label: name, x, y, w, h, rotation, group, placement };
+    });
+    const { side, area, x, y, w, h, zoneW, zoneH, dpi, file } = p;
+    return { side, area, x, y, w, h, zoneW, zoneH, dpi, file, objects, applications };
+  });
+}
+
 function estimateRows(value) {
   if (!value) return [];
   let rows;
@@ -49,7 +83,9 @@ function estimateRows(value) {
       typeof details !== 'string' || details.length > 300 ||
       !Number.isSafeInteger(qty) || qty < 1 || qty > 1_000_000 ||
       ![unitPrice, total].every((amount) => Number.isFinite(amount) && amount >= 0 && amount <= 1_000_000_000)) throw invalid();
-    return { title, details, qty, unitPrice, total };
+    if (row.individual !== undefined && row.individual !== true) throw invalid();
+    return { title, details, qty, unitPrice, total, ...(row.individual ? { individual: true } : {}),
+      ...(row.prints === undefined ? {} : { prints: printAreas(row.prints) }) };
   });
 }
 
@@ -75,6 +111,10 @@ function validateOrder(form) {
     /[\u0000-\u001f\u007f/\\]/.test(file.name))) throw invalid();
   const fileError = validateFiles(files);
   if (fileError) throw new RequestError(400, fileError);
+  const linked = estimate.flatMap(row => (row.prints ?? []).map(p => p.file));
+  if (new Set(linked).size !== linked.length || linked.some(name => files.filter(f => f.name === name).length !== 1)) {
+    throw new RequestError(400, 'Для каждой зоны печати нужен соответствующий файл PNG.');
+  }
   if (!comment && !files.length && !estimate.length) {
     throw new RequestError(400, 'Опишите задачу, прикрепите файл или добавьте смету.');
   }

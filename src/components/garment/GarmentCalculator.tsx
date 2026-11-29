@@ -1,4 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useId, useRef, useState } from 'preact/hooks';
+import DesignLink from '../islands/DesignLink';
+import { editorForSelection, syncEditorLinks } from '@/lib/editor-links';
 import { COLOR_FREE, extraPrintFactor, findProduct, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { activeTile, CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
@@ -42,6 +44,8 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
 
   const colorChoices = tile?.own ? [] : product.options?.find(group => group.id === 'color')?.choices ?? [];
   const color = colorChoices.find(choice => choice.id === selection.options.color);
+  const editor = !tile?.own && editorForSelection(product.id, selection.options, selection.qty);
+  useLayoutEffect(() => syncEditorLinks(editor), [editor]);
   const extraColor = color && !COLOR_FREE.includes(color.id) ? color : undefined;
   const colorMinimum = colorChoices.find(choice => choice.hint)?.hint;
   const prints = groups.flatMap((group, index) => {
@@ -351,6 +355,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
         {isIndividual && <p>Для тиража больше {product.qty.max} шт. подготовим индивидуальный расчёт.</p>}
         {quote?.error && <p role="alert">{quote.error}</p>}
         <div class="tc-actions">
+          {editor && <a href={editor}>Открыть в конструкторе</a>}
           <button type="button" class="tc-order" disabled={!orderable} onClick={() => save(true)}>Оформить заявку <span aria-hidden="true">↗</span></button>
           <button type="button" class="tc-save" disabled={!orderable || saved} onClick={() => save(false)}>
             {saved ? 'Добавлено в смету' : editingId ? 'Сохранить изменения' : 'Добавить в смету'}
@@ -365,6 +370,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
         const calc = garmentEstimateSelection(row, category, tiles);
         return <li class="gc-estimate-row" key={row.id}>
           <span><b>{row.title}</b> · {row.details} · {quantityLabel(row.qty)} {row.calc?.cat === 'transfers' ? 'л.' : 'шт.'} · {row.note || rub(row.total)}</span>
+          <DesignLink item={row} />
           {calc && <button type="button" aria-label={`Редактировать позицию «${row.title}»`} onClick={() => {
             window.dispatchEvent(new CustomEvent<RestoreDetail>(CALC_APPLY_EVENT, {
               detail: { ...calc.sel, product: calc.product, itemId: row.id },

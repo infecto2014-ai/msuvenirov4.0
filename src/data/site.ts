@@ -28,7 +28,7 @@ export const site = {
     vk: 'https://vk.com/msuvenirov39',
   },
   /** онлайн-конструктор принтов */
-  constructorUrl: 'https://infecto2014-ai.github.io/konstruktor/',
+  constructorUrl: '/konstruktor',
   yandexMapsOrg: 'https://yandex.ru/maps/org/105530576058',
   twoGis: 'https://2gis.ru/kaliningrad/firm/70000001042531447/tab/reviews',
   avito: 'https://www.avito.ru/brands/i75765968/all/predlozheniya_uslug',
@@ -82,6 +82,7 @@ export const serviceNav: { group: string; links: NavLink[] }[] = [
     group: 'Подарки и сувениры',
     links: [
       { href: '/pechat-na-kruzhkah', label: 'Печать на кружках' },
+      { href: site.constructorUrl, label: 'Конструктор' },
       { href: '/znachki', label: 'Значки' },
       { href: '/breloki', label: 'Брелоки' },
       { href: '/magnity', label: 'Магниты' },

@@ -1,10 +1,14 @@
 // Client-side estimate ("смета"): several calculator lines sent as one order.
 // Stored in localStorage; every change is broadcast with a window event.
 import { ESTIMATE_EVENT, ESTIMATE_KEY } from './estimate-count';
+import { editorPriceFields } from './editor-price';
+import type { EstimateDesign } from './estimate-design';
+import { readExtras, removeDesign, writeExtras } from './editor-storage';
 import { findProduct, type Product, type QtyConfig, type Selection } from '@/data/pricing';
 
 export interface EstimateItem {
   id: string;
+  design?: EstimateDesign;
   title: string;
   details: string;
   qty: number;
@@ -48,10 +52,11 @@ const read = (): EstimateItem[] => {
   }
 };
 
-const write = (items: EstimateItem[]) => {
+const write = (items: EstimateItem[], persistent = false) => {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
   } catch {
+    if (persistent) throw new Error('Не удалось сохранить смету в браузере. Скачайте проект и освободите место.');
     /* private mode or storage full — the estimate still lives in memory for this page */
   }
   memory = items;
@@ -59,26 +64,36 @@ const write = (items: EstimateItem[]) => {
 };
 
 let memory: EstimateItem[] | null = null;
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('storage', event => {
+    if (event.key === KEY) {
+      memory = read();
+      window.dispatchEvent(new CustomEvent(ESTIMATE_EVENT, { detail: memory }));
+    }
+  });
+}
 
-export const getEstimate = (): EstimateItem[] => {
+export const getEstimate = (refresh = false): EstimateItem[] => {
   if (typeof window === 'undefined') return [];
-  if (!memory) memory = read();
+  if (!memory || refresh) memory = read();
   return memory;
 };
 
-export const addToEstimate = (item: Omit<EstimateItem, 'id'>) => {
+export const addToEstimate = (item: Omit<EstimateItem, 'id'>, persistent = false) => {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  write([...getEstimate(), { ...item, id }].slice(-30));
+  const next = [...getEstimate(), { ...item, id }];
+  write(next.slice(-30), persistent);
+  for (const stale of next.slice(0, -30)) if (stale.design) void removeDesign(stale.design.key).catch(() => {});
   return id;
 };
 
-export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>): boolean => {
+export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>, persistent = false): boolean => {
   const items = getEstimate();
   const index = items.findIndex(row => row.id === id);
   if (index === -1) return false;
   const next = items.slice();
   next[index] = { ...item, id };
-  write(next);
+  write(next, persistent);
   return true;
 };
 
@@ -100,6 +115,11 @@ export const roundUpFixedRun = (rules: QtyConfig, qty: number): number =>
 export const setEstimateQty = (id: string, qty: number) => {
   const items = getEstimate();
   const it = items.find((i) => i.id === id);
+  if (it?.design) {
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > 1_000_000) return;
+    const price = editorPriceFields({ doc: it.design, quantity: qty, placements: it.design.placements });
+    return updateEstimateItem(id, { ...it, ...price, qty }, true) ? qty : undefined;
+  }
   if (!it?.calc) return;
   const p: Product | undefined = findProduct(it.calc.cat, it.calc.product);
   if (!p) return;
@@ -116,21 +136,49 @@ export const setEstimateQty = (id: string, qty: number) => {
   return updateEstimateItem(id, next) ? q : undefined;
 };
 
-export const removeFromEstimate = (id: string) => write(getEstimate().filter((i) => i.id !== id));
+export const removeFromEstimate = (id: string) => {
+  const removed = getEstimate().find(item => item.id === id);
+  write(getEstimate().filter(i => i.id !== id), !!removed?.design);
+  if (removed?.design) void removeDesign(removed.design.key).catch(() => {});
+};
 
-export const clearEstimate = () => write([]);
+export const clearEstimate = (submitted?: EstimateItem[]) => {
+  const items = getEstimate();
+  const removed = submitted ? items.filter(i => submitted.some(s => s.id === i.id && JSON.stringify(s) === JSON.stringify(i))) : items;
+  write(items.filter(i => !removed.includes(i)));
+  for (const item of removed) if (item.design) void removeDesign(item.design.key).catch(() => {});
+};
 
 export const estimateTotal = (items: EstimateItem[]) => items.reduce((a, i) => a + (i.note ? 0 : i.total), 0);
 
-/** Files for the order, shared by the calculators and the order form (owner, 07.11.2026: attach files right in the
- * calculator). Kept in memory only — a File cannot be stored; every change is broadcast with FILES_EVENT. */
+/** Client-supplied attachments are shared by calculators and the order form across page loads. */
 export const FILES_EVENT = 'orderfiles:change';
 let orderFiles: File[] = [];
 export const getOrderFiles = () => orderFiles;
-export const setOrderFiles = (files: File[]) => {
+const publishFiles = (files: File[]) => {
   orderFiles = files;
   window.dispatchEvent(new CustomEvent(FILES_EVENT, { detail: files }));
 };
+let restoration: Promise<void> | undefined;
+let pendingFileWrite = Promise.resolve();
+let filesChanged = false;
+export function restoreOrderFiles() {
+  return restoration ??= readExtras().then(files => { if (files && !filesChanged) publishFiles(files); })
+    .catch(error => { restoration = undefined; throw error; });
+}
+export async function setOrderFiles(files: File[]) {
+  filesChanged = true;
+  publishFiles(files);
+  const save = pendingFileWrite.then(async () => { await writeExtras(files); });
+  pendingFileWrite = save.catch(() => {});
+  return save;
+}
+
+export async function savedOrderFiles() {
+  await restoreOrderFiles().catch(() => {});
+  await pendingFileWrite;
+  return getOrderFiles();
+}
 
 /** Open the order dialog from anywhere: buttons with [data-order] or code. */
 export const openOrder = (detail: { source?: string; estimate?: boolean } = {}) =>

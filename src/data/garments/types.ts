@@ -68,7 +68,7 @@ export interface GarmentPage {
   /** name of the Service in JSON-LD */
   serviceName: string;
   hero: { priceLabel: string; priceUnit?: string };
-  /** The clothing constructor is not offered for mugs and other non-clothing products. */
+  /** Controls the generic clothing banner. Calculators link eligible model/colour combinations separately. */
   showConstructor?: boolean;
   /**
    * the calculator: its tiles (a tile with `own` — the customer's item, only the print). The page's products — for

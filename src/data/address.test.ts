@@ -5,7 +5,7 @@ import { site } from './site';
 test('адрес — Челнокова, 9', () => {
   expect(site.address.street).toBe('ул. Генерала Челнокова, 9');
   expect(site.address.place).toBe('ТЦ «Экватор», 2 этаж');
-  expect(site.constructorUrl).toBe('https://infecto2014-ai.github.io/konstruktor/');
+  expect(site.constructorUrl).toBe('/konstruktor');
 });
 
 test('в данных нет старого номера дома', () => {

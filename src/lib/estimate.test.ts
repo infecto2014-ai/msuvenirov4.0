@@ -202,6 +202,25 @@ test('setEstimateQty: квартальный календарь «3 в 1» ис�
   expect(getEstimate()[0]).toMatchObject({ qty: 201, note: expect.any(String) });
 });
 
+test('тираж позиции конструктора меняет цену без замены проекта и файлов', async () => {
+  const design = { productId: 'mug', key: 'saved', color: null, placements: [] };
+  const row = { id: 'm', title: 'Белая кружка', details: '', qty: 1, unitPrice: 650, total: 650, design };
+  const { setEstimateQty, getEstimate } = await load(JSON.stringify([row]));
+  expect(setEstimateQty('m', 50)).toBe(50);
+  expect(getEstimate()[0]).toMatchObject({ qty: 50, total: 15750, design });
+  expect(setEstimateQty('m', 301)).toBe(301);
+  expect(getEstimate()[0]).toMatchObject({ qty: 301, total: 0, note: expect.any(String), design });
+});
+
+test('успешная отправка очищает только неизменившиеся отправленные строки', async () => {
+  const row = { id: 'm', title: 'Кружка', details: '', qty: 1, unitPrice: 650, total: 650 };
+  const { clearEstimate, getEstimate, updateEstimateItem } = await load(JSON.stringify([row, { ...row, id: 'n' }]));
+  const sent = getEstimate();
+  updateEstimateItem('n', { ...row, qty: 5 });
+  clearEstimate(sent);
+  expect(getEstimate()).toMatchObject([{ id: 'n', qty: 5 }]);
+});
+
 test('updateEstimateItem: заменяет одну позицию и сообщает об изменении один раз', async () => {
   const base = { title: 'Листы', details: 'А3', qty: 1, unitPrice: 220, total: 220 };
   const stored = [{ id: 'first', ...base }, { id: 'second', ...base }];

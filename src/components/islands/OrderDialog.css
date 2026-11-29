@@ -658,3 +658,5 @@ textarea.order-input {
     transition: none !important;
   }
 }
+.order-item-text span > span { display: block; }
+.order-item-text { overflow-wrap: anywhere; }

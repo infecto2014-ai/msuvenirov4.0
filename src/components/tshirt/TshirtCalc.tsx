@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import DesignLink from '../islands/DesignLink';
+import { editorForSelection, syncEditorLinks } from '@/lib/editor-links';
 import { dtfPrint, GARMENT_COLORS, GARMENT_MAX, rub } from '@/data/pricing';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, type EstimateItem } from '@/lib/estimate';
 import { fromPreset, initialConfig, isShoulder, MAX_PRINTS, models, places, printCount, tshirtOrder, type Format, type Model, type Print, type TshirtConfig } from '@/lib/tshirt-order';
@@ -47,6 +49,8 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
   const { item, min, blank, printsCost } = garmentQuote(config);
   const applications = printCount(config.prints);
   const color = GARMENT_COLORS.find(c => c.id === config.color)!;
+  const editor = config.model === 'adult' && editorForSelection('tshirt-unisex', { color: color.id }, item.qty);
+  useLayoutEffect(() => syncEditorLinks(editor), [editor]);
   const tinted = config.model !== 'own' && color.id !== 'white';
   const channels = color.swatch!.slice(1).match(/../g)!.map(hex => {
     const tone = parseInt(hex, 16) / 255;
@@ -272,6 +276,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
           {!print && <p class="tc-result-empty">Добавьте принт для расчёта стоимости.</p>}
         </div>
         <div class="tc-actions">
+          {editor && <a href={editor}>Открыть в конструкторе</a>}
           <button type="button" class="tc-order" disabled={!print} onClick={() => save(true)}>Оформить заявку <span aria-hidden="true">↗</span></button>
           <button type="button" class="tc-save" disabled={!print || !!savedId} onClick={() => save(false)}>{savedId ? 'Добавлено в смету' : 'Добавить в смету'}</button>
         </div>
@@ -279,7 +284,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     </div>
     {items.length > 0 && <details class="tc-estimate">
       <summary>Ваша смета ({items.length})</summary>
-      <ul>{items.map(row => <li key={row.id}><b>{row.title}</b> · {row.details} · {row.qty} шт. · {row.note || rub(row.total)}</li>)}</ul>
+      <ul>{items.map(row => <li key={row.id}><b>{row.title}</b> · {row.details} · {row.qty} шт. · {row.note || rub(row.total)} <DesignLink item={row} /></li>)}</ul>
       <button type="button" onClick={() => openOrder({ estimate: true })}>Открыть смету и оформить заявку</button>
     </details>}
   </section>;

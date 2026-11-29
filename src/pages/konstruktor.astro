@@ -1,0 +1,83 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Logo from '@/components/Logo.astro';
+import '@/styles/merch-home.css';
+import { site } from '@/data/site';
+---
+<BaseLayout title="Конструктор сувениров — Мастерская сувениров" description="Создайте макет, проверьте размер печати и добавьте изделие в смету." homeConcept noindex>
+  <link slot="head" rel="stylesheet" href="/editor-module/styles/konstruktor.css" />
+  <header class="editor-nav" slot="header">
+    <a href="/" aria-label="Мастерская сувениров — на главную"><Logo size={32}/></a>
+    <a href={site.phoneHref} data-order="">Смета</a>
+  </header>
+  <div id="konstruktor"><p role="status">Открываем конструктор…</p>
+    <noscript>Для редактирования включите JavaScript. Обсудить макет можно по телефону <a href={site.phoneHref}>{site.phone}</a>.</noscript>
+  </div>
+</BaseLayout>
+<style>
+  .editor-nav, #konstruktor { width: min(100%, var(--layout-max)); margin-inline: auto; }
+  .editor-nav { height: 2.75rem; display: flex; align-items: center; justify-content: space-between; padding-inline: clamp(.75rem,3vw,2rem); border-bottom: 1px solid #dededb; }
+  .editor-nav a { display: inline-flex; align-items: center; color: #171916; min-height: 44px; font-weight: 700; }
+  #konstruktor { height: calc(100dvh - 2.75rem); min-height: 0; }
+  @media (min-width: 90rem) {
+    #konstruktor { height: calc(min(100dvh, 56.25rem) - 2.75rem); }
+  }
+  #konstruktor :global(p[role="alert"]), #konstruktor > p { padding: 1rem; }
+</style>
+<script is:inline>
+  window.loadKonstruktor = () => import('/editor-module/src/main.js');
+</script>
+<script>
+  import { getEstimate } from '@/lib/estimate';
+  import { editDesignUrl } from '@/lib/editor-links';
+  import { readDesign } from '@/lib/editor-storage';
+  import { editorQuote, type EditorDoc } from '@/lib/editor-price';
+  import { saveEstimateDesign, type EditorPayload } from '@/lib/estimate-design';
+  declare global {
+    interface Window {
+      loadKonstruktor: () => Promise<{ mountKonstruktor: (root: HTMLElement, options: Record<string, unknown>) => Promise<unknown> }>;
+    }
+  }
+
+  async function start() {
+    const root = document.querySelector<HTMLElement>('#konstruktor')!;
+    const params = new URLSearchParams(location.search);
+    const itemId = params.get('item');
+    const pages: Record<string, string> = { tshirt: '/pechat-na-futbolkah', hoodie: '/pechat-na-hudi', shopper: '/pechat-na-shopperah', mug: '/pechat-na-kruzhkah', 'mug-chameleon': '/pechat-na-kruzhkah' };
+    const item = itemId && getEstimate().find(i => i.id === itemId);
+    let initialDoc: EditorDoc | undefined;
+    try {
+      if (itemId) {
+        const record = item && item.design && await readDesign(item.design.key);
+        if (!record) throw new Error('Эта позиция или её проект больше не хранятся в браузере.');
+        initialDoc = record.doc;
+        initialDoc.order.quantity = item.qty;
+      }
+      const { mountKonstruktor } = await window.loadKonstruktor();
+      root.replaceChildren();
+      const model = initialDoc?.productId || params.get('product') || 'tshirt';
+      await mountKonstruktor(root, {
+        initialDoc,
+        product: model,
+        color: initialDoc?.color || params.get('color') || undefined,
+        quantity: initialDoc?.order.quantity || Number(params.get('quantity')) || undefined,
+        returnUrl: pages[model] ?? '/',
+        quote: editorQuote,
+        async onEstimate(payload: EditorPayload) {
+          const savedId = await saveEstimateDesign(payload, itemId, item ? item.design?.key : undefined);
+          if (!savedId) throw new Error('Не удалось сохранить позицию сметы.');
+          history.replaceState(null, '', editDesignUrl(savedId));
+          location.assign((pages[payload.doc.productId] ?? '/') + '#zakaz');
+        },
+      });
+    } catch (error) {
+      const message = document.createElement('p');
+      message.setAttribute('role', 'alert');
+      message.textContent = error instanceof Error ? error.message : 'Не удалось открыть конструктор.';
+      root.replaceChildren(message);
+    }
+  }
+  void start();
+  // Going back to a bfcached editor must read the newly saved row (and its latest revision).
+  window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+</script>

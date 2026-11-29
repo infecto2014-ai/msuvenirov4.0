@@ -6,7 +6,7 @@ import { portfolio } from '../portfolio';
 
 const category = mugs.calc.category;
 
-test('калькулятор: четыре модели из прайса, без своей кружки и конструктора', () => {
+test('калькулятор: четыре модели из прайса, без своей кружки и общего баннера одежды', () => {
   expect(mugs.calc.tiles.map((t) => [t.label, t.product])).toEqual([
     ['Кружка 330 мл', 'mug'], ['Кружка 425 мл', 'mug-big'], ['Кофейный набор', 'coffee-set'], ['Пивная 600 мл', 'beer-mug'],
   ]);

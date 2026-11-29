@@ -111,6 +111,24 @@ test('сохраняет смету и контакты, после шести �
   expect((await send(url, form)).status).toBe(429);
 });
 
+test('связывает каждый печатный PNG с нанесением в заявке', async () => {
+  const url = await start();
+  const application = { id: 'front:chest', name: 'Знак', x: 5, y: 2, w: 120, h: 210 };
+  const print = { side: 'Перед', area: 'Грудь', file: 'front.png', x: 5, y: 2, w: 120, h: 210, zoneW: 280, zoneH: 380, dpi: 300,
+    applications: [application], objects: [{ label: 'Логотип', x: 65, y: 107, w: 120, h: 210, rotation: 0, placement: application.id }] };
+  const row = { title: 'Футболка', details: 'Размер M', qty: 1, total: 1550, unitPrice: 1550, prints: [print] };
+  const fd = order({ kind: 'estimate', estimate: JSON.stringify([row]) });
+  expect((await send(url, fd)).status).toBe(400);
+  fd.append('files', new File([Buffer.from('89504e470d0a1a0a', 'hex')], print.file));
+  expect((await send(url, fd)).status).toBe(201);
+  const [saved] = await readdir(dir);
+  expect(JSON.parse(await readFile(join(dir, saved, 'order.json'), 'utf8')).estimate).toEqual([row]);
+  fd.set('estimate', JSON.stringify([{ ...row, prints: [print, print] }]));
+  expect((await send(url, fd)).status).toBe(400);
+  fd.set('estimate', JSON.stringify([{ ...row, prints: [{ ...print, applications: [{ ...application, id: 'other' }] }] }]));
+  expect((await send(url, fd)).status).toBe(400);
+});
+
 test('требует содержимое заявки и ровно один контакт', async () => {
   const url = await start();
   expect((await send(url, order({ comment: '   ', estimate: '[]' }))).status).toBe(400);

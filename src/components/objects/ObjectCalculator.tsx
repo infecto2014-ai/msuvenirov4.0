@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import DesignLink from '../islands/DesignLink';
+import { editorForSelection } from '@/lib/editor-links';
 import { findCategory, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
 import { ESTIMATE_EVENT, addToEstimate, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
@@ -77,6 +79,7 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
     result.status === 'below' ? 'Минимальный тираж — ' + formatNumber(rules.min) + ' ' + unit.short :
     result.status === 'above' ? 'Максимальный тираж в калькуляторе — ' + formatNumber(rules.max) + ' ' + unit.short : '';
   const orderable = qty !== undefined && !invalidDims;
+  const editor = kind === 'mugs' && orderable && editorForSelection(productId, selection.options, qty!);
   const currentOptions = JSON.stringify(selection.options);
   const currentDims = JSON.stringify(selection.dims);
   const matches = (item: EstimateItem) => item.id === savedId && item.qty === qty &&
@@ -277,6 +280,7 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
             {request && orderable ? 'Запросить стоимость' : 'Оставить заявку'} <span aria-hidden="true">↗</span>
           </button>
         </div>
+        {editor && <a href={editor}>Открыть в конструкторе</a>}
         {editingId && <button type="button" class="oc-new" onClick={() => {
           setEditingId('');
           setSavedId('');
@@ -306,6 +310,7 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
         return <li key={item.id}>
           <div><strong>{item.title}</strong>{item.details && <small>{item.details}</small>}</div>
           <span>{formatNumber(item.qty)} {rowUnit} · {item.note ? 'По запросу' : (item.from ? 'от ' : '') + rub(item.total)}</span>
+          <DesignLink item={item} />
           {canRestore && calc && <button type="button" aria-label={'Восстановить расчёт: ' + item.title}
             onClick={() => window.dispatchEvent(new CustomEvent<RestoreDetail>(CALC_APPLY_EVENT, {
               detail: { ...calc.sel, product: calc.product, itemId: item.id },

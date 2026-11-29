@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { FILES_EVENT, getOrderFiles, setOrderFiles } from '@/lib/estimate';
+import { FILES_EVENT, getOrderFiles, restoreOrderFiles, setOrderFiles } from '@/lib/estimate';
 import { ACCEPT, validateFiles } from '@/lib/order';
 import './CalculatorFiles.css';
 
@@ -11,6 +11,7 @@ export default function CalculatorFiles() {
     setFiles(getOrderFiles());
     const on = (e: Event) => setFiles([...(e as CustomEvent<File[]>).detail]);
     window.addEventListener(FILES_EVENT, on);
+    void restoreOrderFiles().catch(() => setFileError('Не удалось открыть хранилище вложений браузера.'));
     return () => window.removeEventListener(FILES_EVENT, on);
   }, []);
   const attach = (fl: FileList | null) => {
@@ -18,7 +19,7 @@ export default function CalculatorFiles() {
     const next = [...getOrderFiles(), ...Array.from(fl)];
     const err = validateFiles(next);
     setFileError(err ?? '');
-    if (!err) setOrderFiles(next);
+    if (!err) void setOrderFiles(next).catch(() => setFileError('Файлы доступны в этой вкладке. Сохранить их после перезагрузки не удалось.'));
   };
 
   return (
@@ -49,7 +50,7 @@ export default function CalculatorFiles() {
           {files.map((f, i) => (
             <li>
               <span>{f.name}</span>
-              <button type="button" aria-label={`Убрать файл ${f.name}`} onClick={() => setOrderFiles(files.filter((_, j) => j !== i))}>
+              <button type="button" aria-label={`Убрать файл ${f.name}`} onClick={() => void setOrderFiles(files.filter((_, j) => j !== i)).catch(() => setFileError('Не удалось убрать файл.'))}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M18 6 6 18M6 6l12 12" />
                 </svg>

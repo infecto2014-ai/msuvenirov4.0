@@ -9,9 +9,7 @@ const env = { ORDER_SENDMAIL_PATH: process.execPath, ORDER_MAIL_FROM: 'workshop@
 const order = {
   id: 'ec4871d5-81c1-4c13-9f52-fe24f2b239ec',
   kind: 'estimate',
-  name: 'Иван',
-  phone: '+79001234567',
-  email: 'customer@example.org',
+  contact: '@customer_example',
   contactMethod: 'telegram',
   comment: 'Макет для команды\nBcc: outsider@example.org',
   estimate: [{ title: 'Футболка', details: 'А4 на спине', qty: 2, unitPrice: 800, total: 1600 }],
@@ -60,7 +58,7 @@ describe('order mail', () => {
     const boundary = /boundary="([^"]+)"/.exec(headers)[1];
     const [, text, binary, end] = message.split(`--${boundary}`);
     const decoded = Buffer.from(text.split(separator)[1], 'base64').toString('utf8');
-    for (const expected of [order.id, 'Иван', 'Telegram', order.phone, order.email, 'Макет для команды',
+    for (const expected of [order.id, 'Telegram', order.contact, 'Макет для команды',
       'А4 на спине', '800,00', '1\u00a0600,00', 'Макет.png', basename(dir), 'Файлы приложены']) {
       expect(decoded).toContain(expected);
     }
@@ -71,8 +69,13 @@ describe('order mail', () => {
   });
 
   it('uses a private storage reference when files exceed the MIME limit', async () => {
+    const estimate = [{ ...order.estimate[0], individual: true, total: 0, prints: [{
+      side: 'Рукав', area: 'Левый', x: 5, y: 6, w: 10, h: 20, zoneW: 80, zoneH: 360, dpi: 300,
+      file: 'макет.png', applications: [{ id: 'badge-1', name: 'Нашивка', x: 5, y: 6, w: 10, h: 20 }],
+      objects: [{ label: 'Звезда', x: 10, y: 16, w: 10, h: 20, rotation: 8, placement: 'badge-1' }],
+    }] }];
     const mailer = createOrderMailer(env, { spawnProcess: captureTransport });
-    await mailer.send(order, [{ ...attachment, size: 15 * 1024 * 1024 + 1 }]);
+    await mailer.send({ ...order, contactMethod: 'email', contact: 'example@example.test', estimate }, [{ ...attachment, size: 15 * 1024 * 1024 + 1 }]);
     const [headers, body] = (await readFile(output, 'utf8')).split(separator);
     expect(headers).toContain('Content-Type: text/plain; charset=UTF-8');
     expect(headers).not.toContain('multipart');
@@ -81,6 +84,10 @@ describe('order mail', () => {
     expect(decoded).toContain(basename(dir));
     expect(decoded).toContain('Макет.png');
     expect(decoded).toContain('в письмо не вложены');
+    for (const text of ['example@example.test', 'Рукав / Левый', '10 × 20 мм', '80 × 360 мм', '300 dpi', 'Нашивка (badge-1)', 'Звезда', 'нанесение badge-1', 'макет.png', 'стоимость уточнит мастер']) {
+      expect(decoded).toContain(text);
+    }
+    expect(decoded).not.toContain('0,00');
     expect(decoded).not.toContain(dir);
   });
 

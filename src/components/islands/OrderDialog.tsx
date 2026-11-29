@@ -8,6 +8,8 @@ import {
   removeFromEstimate,
   FILES_EVENT,
   getOrderFiles,
+  restoreOrderFiles,
+  savedOrderFiles,
   setOrderFiles,
   setEstimateQty,
   stepQty,
@@ -17,6 +19,8 @@ import { ACCEPT, MAX_FILES, orderIntakeEnabled, sendOrder, validateFiles, type C
 import { validateContact } from '@/lib/order-contact';
 import { findProduct, rub } from '@/data/pricing';
 import { site } from '@/data/site';
+import { getDesignFiles } from '@/lib/estimate-design';
+import DesignLink from './DesignLink';
 import ConsentField from './ConsentField';
 import './OrderDialog.css';
 
@@ -73,6 +77,7 @@ export default function OrderDialog() {
     setFilesState(getOrderFiles());
     const on = (e: Event) => setFilesState([...(e as CustomEvent<File[]>).detail]);
     window.addEventListener(FILES_EVENT, on);
+    void restoreOrderFiles().catch(() => setFileError('Не удалось открыть хранилище вложений браузера.'));
     return () => window.removeEventListener(FILES_EVENT, on);
   }, []);
   const [fileError, setFileError] = useState('');
@@ -175,7 +180,7 @@ export default function OrderDialog() {
     const err = validateFiles(next);
     setFileError(err ?? '');
     if (!err) {
-      setOrderFiles(next);
+      void setOrderFiles(next).catch(() => setFileError('Файлы доступны в этой вкладке. Сохранить их после перезагрузки не удалось.'));
     }
   };
 
@@ -206,11 +211,20 @@ export default function OrderDialog() {
       return;
     }
     setStatus({ kind: 'sending' });
-    const res = await sendOrder({ contactMethod: method, contact, comment: description, corporate, items, files, website, consent, compact: !hasEstimate });
+    let res: Awaited<ReturnType<typeof sendOrder>>;
+    try {
+      const designFiles = await getDesignFiles(items);
+      const attachments = [...await savedOrderFiles(), ...designFiles];
+      const combinedError = validateFiles(attachments);
+      if (combinedError) throw new Error(combinedError + ' Уберите лишние файлы или измените позиции сметы.');
+      res = await sendOrder({ contactMethod: method, contact, comment: description, corporate, items, files: attachments, website, consent, compact: !hasEstimate });
+    } catch (error) {
+      res = { ok: false, message: error instanceof Error ? error.message : 'Не удалось загрузить файлы заявки.' };
+    }
     if (res.ok) {
       setStatus({ kind: 'done', method });
-      if (hasEstimate) clearEstimate();
-      setOrderFiles([]);
+      if (hasEstimate) clearEstimate(items);
+      void setOrderFiles([]).catch(() => setFileError('Не удалось очистить прикреплённые файлы в браузере.'));
       setContacts({});
       if (corporate) {
         setCorporateComment('');
@@ -271,7 +285,7 @@ export default function OrderDialog() {
                 </summary>
                 {items.map((i) => {
                   const p = i.calc ? findProduct(i.calc.cat, i.calc.product) : undefined;
-                  const rules = p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
+                  const rules = i.design ? { min: 1, max: 1_000_000, default: 1 } : p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
                   const minQty = rules && i.calc ? Math.max(rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
                   const less = rules ? stepQty(rules, i.qty, -1, minQty) : i.qty;
                   const more = rules ? stepQty(rules, i.qty, 1, minQty) : i.qty;
@@ -290,6 +304,16 @@ export default function OrderDialog() {
                           {!i.note && (fixedRun ? ' · Цена за тираж' : ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : packs ? 'набор' : 'шт'}`)}
                         </span>
                         {i.note && <span class="order-item-note">{i.note}</span>}
+                        {i.design && <>
+                          {i.design.placements.map(p => <span key={p.fileName}>
+                            {p.sideTitle} · {p.areaTitle}
+                            {(p.applications?.length ? p.applications : [p]).map((a, index) =>
+                              <span key={index}>{'name' in a && a.name ? a.name : 'Нанесение ' + (index + 1)} · {Number((a.w / 10).toFixed(2))} × {Number((a.h / 10).toFixed(2))} см
+                                {' · '}{p.objects.filter(o => !('id' in a) || o.placement === a.id).map(o => o.label).join(', ') || 'Фон зоны'}
+                              </span>)}
+                          </span>)}
+                          <DesignLink item={i} />
+                        </>}
                         {rules && (
                           <span class="order-qty" role="group" aria-label={`${qtyLabel}: ${i.title}`}>
                             <button type="button" aria-label="Меньше" disabled={less >= i.qty} onClick={() => setEstimateQty(i.id, less)}>
@@ -324,7 +348,7 @@ export default function OrderDialog() {
                   );
                 })}
                 <div class="order-items-total">
-                  <span>Итого по смете</span>
+                  <span>{items.some(item => item.note) && items.some(item => !item.note) ? 'Итого по рассчитанным позициям' : 'Итого по смете'}</span>
                   <b>
                     {estimateAmount}
                   </b>
@@ -400,7 +424,7 @@ export default function OrderDialog() {
                     <li key={`${idx}-${f.name}`}>
                       <span>{f.name}</span>
                       <button type="button" aria-label={`Убрать файл ${f.name}`} onClick={() => {
-                        setOrderFiles(files.filter((_, j) => j !== idx));
+                        void setOrderFiles(files.filter((_, j) => j !== idx)).catch(() => setFileError('Не удалось убрать файл.'));
                         setFileError('');
                       }}>
                         <Cross />

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import DesignLink from '../islands/DesignLink';
 import { findProduct, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
@@ -298,6 +299,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
           return <li key={item.id}>
             <div><strong>{item.title}</strong><small>{item.details}</small></div>
             <span>{numberLabel(item.qty)} {calc?.cat === 'transfers' ? 'л.' : 'шт.'} · {item.note ? 'Индивидуально' : (item.from ? 'от ' : '') + rub(item.total)}</span>
+            <DesignLink item={item} />
             {canRestore && calc && <button type="button" aria-label={'Восстановить расчёт: ' + item.title + ', ' + item.details}
               onClick={() => window.dispatchEvent(new CustomEvent<RestoreDetail>(CALC_APPLY_EVENT, {
                 detail: { ...calc.sel, product: calc.product, itemId: item.id },

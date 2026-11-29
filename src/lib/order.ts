@@ -46,18 +46,30 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
   fd.append('kind', p.compact ? 'compact' : 'estimate');
   if (comment) fd.append('comment', comment);
   if (p.items.length) {
-    fd.append(
-      'estimate',
-      JSON.stringify(
+    const estimate = JSON.stringify(
         p.items.map((i) => ({
           title: i.title.slice(0, 120),
           details: [i.note, `${i.from ? 'от, ' : ''}${i.details}`].filter(Boolean).join(' · ').slice(0, 300),
           qty: i.qty,
           unitPrice: i.note ? 0 : i.unitPrice,
           total: i.note ? 0 : i.total,
+          ...(i.note ? { individual: true } : {}),
+          ...(i.design ? { prints: i.design.placements.map(p => ({
+            side: p.sideTitle, area: p.areaTitle, x: p.x, y: p.y, w: p.w, h: p.h, zoneW: p.zoneW, zoneH: p.zoneH,
+            dpi: p.dpi, file: p.fileName, applications: p.applications?.map(a => ({
+              id: a.id, name: a.name?.replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 80) || undefined,
+              x: a.x, y: a.y, w: a.w, h: a.h,
+            })), objects: p.objects.map(o => ({
+              label: (o.label || 'Объект').replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 80), x: o.x, y: o.y, w: o.w, h: o.h,
+              rotation: o.rotation, group: o.group || undefined, placement: o.placement,
+            })),
+          })) } : {}),
         })),
-      ),
     );
+    if (estimate.length > 64 * 1024) {
+      return { ok: false, message: 'Для одной заявки слишком много данных о нанесениях. Скачайте проекты и разделите смету или обсудите макеты с мастерской.' };
+    }
+    fd.append('estimate', estimate);
   }
   fd.append('website', p.website);
   fd.append('consent', 'yes');
