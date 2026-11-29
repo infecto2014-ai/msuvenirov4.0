@@ -106,7 +106,7 @@ export const mainNav: NavLink[] = [
   { href: site.constructorUrl, label: 'Конструктор' },
   { href: '/price', label: 'Цены' },
   { href: '/korporativnym-klientam', label: 'Для бизнеса' },
-  { href: '/portfolio', label: 'Портфолио' },
+  { href: '/portfolio', label: 'Наши работы' },
   { href: '/o-nas', label: 'О нас' },
   { href: '/otzyvy', label: 'Отзывы' },
 ];

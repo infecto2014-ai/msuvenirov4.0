@@ -10,9 +10,7 @@ export const catalogNav = serviceNav.map(group => ({
   links: group.links.filter(available),
 }));
 
-export const pageNav = mainNav
-  .map(link => link.href === '/portfolio' ? { ...link, href: '/#portfolio' } : link)
-  .filter(available);
+export const pageNav = mainNav.filter(available);
 
 export const footerNav = infoNav
   .map(link => link.href === '/faq' ? { ...link, href: '/#faq' } : link)
