@@ -1,0 +1,220 @@
+.hoodie-page {
+  --hd-gutter: clamp(1.125rem, 4.25vw, 4.5rem);
+  --hd-rule: #cdcecc;
+  --hd-gray: #eeefed;
+  --hd-pad: clamp(3.25rem, 7vw, 7.5rem);
+  color: var(--merch-ink);
+  overflow: clip;
+}
+
+.hd-shell { width: min(100%, 96rem); margin-inline: auto; padding-inline: var(--hd-gutter); }
+.hd-section { padding-block: var(--hd-pad); }
+.hoodie-page :is(h1, h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; }
+.hoodie-page :is(a, button, summary, [tabindex]) { scroll-margin-block-start: 6rem; }
+.hd-heading {
+  font: 650 clamp(2.45rem, 5.7vw, 5.85rem)/1.02 'Merch Oswald', var(--font);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.hd-section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  gap: clamp(1rem, 4vw, 4.5rem);
+  align-items: end;
+  margin-bottom: clamp(1.5rem, 3vw, 3rem);
+}
+.hd-section-head p { font-size: clamp(1rem, 1.35vw, 1.22rem); max-width: 46ch; line-height: 1.5; text-wrap: pretty; }
+
+.hd-crumbs { padding-block: .95rem 1.85rem; color: #555; font-size: .82rem; }
+.hd-crumbs ol { display: flex; flex-wrap: wrap; gap: .3rem .6rem; padding: 0; list-style: none; }
+.hd-crumbs li + li::before { content: '›'; margin-inline-end: .6rem; }
+.hd-hero-intro { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .75fr); align-items: end; gap: clamp(1rem, 5vw, 5rem); padding-bottom: clamp(1.15rem, 2.75vw, 2.65rem); }
+.hd-hero h1 { display: grid; gap: .5rem; }
+.hd-hero h1 > span { display: block; font: 700 clamp(3.25rem, 8.55vw, 8.65rem)/.98 'Merch Oswald', var(--font); letter-spacing: -.045em; text-transform: uppercase; }
+.hd-hero h1 small { font-size: clamp(1.2rem, 2.25vw, 1.85rem); font-weight: 660; line-height: 1.13; }
+.hd-hero-copy { display: grid; justify-items: start; gap: 1rem; }
+.hd-hero-copy p { font-size: clamp(1.03rem, 1.36vw, 1.28rem); max-width: 35ch; line-height: 1.47; text-wrap: pretty; }
+
+.hd-button, .hd-text-link { display: inline-flex; min-height: 44px; align-items: center; gap: .75rem; font-weight: 720; line-height: 1.2; }
+.hd-button { width: fit-content; max-width: 100%; padding: .75rem 1.2rem; border: 1px solid transparent; border-radius: 99rem; background: var(--merch-lime); color: var(--merch-ink); text-decoration: none; transition: background-color .2s, transform .2s; }
+.hoodie-page .hd-button:hover { background: #b9ed00; color: var(--merch-ink); transform: translateY(-2px); }
+.hd-button:active { transform: translateY(1px); }
+.hd-text-link { text-decoration: underline; text-underline-offset: .24em; }
+.hd-text-link span, .hd-button span { font-size: 1.2em; }
+
+.hd-hero-frame, .hd-detail-frame { overflow: hidden; background: #d9d9d7; }
+.hd-hero-frame { aspect-ratio: 1.82; }
+.hd-hero-frame img { object-position: center 35%; }
+.hd-hero-frame img, .hd-detail-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hoodie-page figcaption { padding-top: .55rem; font-size: .78rem; color: #555; }
+.hd-hero-shot figcaption { text-align: end; }
+.hd-hero-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 1.15rem 2.2rem; }
+.hd-hero-facts > div { display: grid; align-content: start; border-top: 1px solid var(--hd-rule); padding: 1rem 1.5rem 0 0; gap: .45rem; }
+.hd-hero-facts dt { color: #555; font-size: clamp(.76rem, 1.2vw, .94rem); max-width: 24ch; line-height: 1.3; }
+.hd-hero-facts dd { font: 620 clamp(1.625rem, 3.3vw, 3.35rem)/1 'Merch Oswald', var(--font); letter-spacing: -.03em; }
+
+.hd-cut { background: var(--merch-ink); color: var(--merch-paper); }
+.hd-cut .hd-section-head p { color: #ddd; }
+.hd-map { display: grid; grid-template-columns: minmax(16rem, .44fr) minmax(0, 1fr); gap: clamp(1rem, 3.5vw, 3.5rem); }
+.hd-map-controls { min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+.hd-zone-option { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 49px; border-top: 1px solid #626262; padding: .72rem .6rem .72rem 0; cursor: pointer; }
+.hd-zone-option:last-child { border-bottom: 1px solid #626262; }
+.hd-zone-option input { position: absolute; inset-block-start: .75rem; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; }
+.hd-zone-option:has(input:focus-visible) { outline: 2px solid var(--merch-lime); outline-offset: 2px; }
+.hd-zone-copy { display: grid; gap: .2rem; line-height: 1.23; }
+.hd-zone-copy strong { font-size: clamp(1.05rem, 1.6vw, 1.35rem); font-weight: 670; transition: color .18s ease; }
+.hd-zone-copy small { color: #ccc; font-size: .82rem; line-height: 1.36; }
+.hd-zone-option:has(input:checked) .hd-zone-copy strong, .hd-zone-option:hover .hd-zone-copy strong { color: var(--merch-lime); }
+.hd-zone-indicator { position: relative; display: grid; flex: 0 0 auto; place-items: center; width: 1rem; height: 1rem; border: 1px solid #bbb; border-radius: 50%; }
+.hd-zone-indicator::before { content: ''; display: block; width: .48rem; height: .48rem; border-radius: 50%; background: var(--merch-lime); scale: 0; transition: scale .18s ease; }
+.hd-zone-option:has(input:checked) .hd-zone-indicator { border-color: var(--merch-lime); }
+.hd-zone-option:has(input:checked) .hd-zone-indicator::before { scale: 1; }
+.hd-zone-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; place-content: center; gap: 0; padding: clamp(.6rem, 1.6vw, 1.35rem); background-color: #252525; background-image: radial-gradient(circle at 1px 1px, #555 1px, transparent 1px); background-size: .8rem .8rem; }
+.hd-zone-view { min-width: 0; }
+.hoodie-page .hd-zone-view figcaption { text-align: center; color: #ddd; }
+.hd-zone-art { position: relative; width: 100%; aspect-ratio: 1; }
+.hd-zone-art img { display: block; width: 100%; height: 100%; }
+.hd-zone-mark { position: absolute; inset-inline-start: var(--hd-x, 50%); inset-block-start: var(--hd-y); width: var(--hd-w); height: var(--hd-h); transform: translate(-50%, -50%) rotate(var(--hd-angle, 0deg)); border: 1px dashed #5b5b5b; background: transparent; opacity: .62; transition: opacity .24s, background-color .24s, border-color .24s; }
+.hd-zone-mark[data-place="front"] { --hd-y: 39%; --hd-w: 23%; --hd-h: 28%; }
+.hd-zone-mark[data-place="back"] { --hd-y: 51%; --hd-w: 28%; --hd-h: 35%; }
+.hd-zone-mark[data-place="left"] { --hd-x: 82.2%; --hd-y: 58%; --hd-w: 10%; --hd-h: 19%; --hd-angle: -17deg; }
+.hd-zone-mark[data-place="right"] { --hd-x: 17.7%; --hd-y: 58%; --hd-w: 10%; --hd-h: 19%; --hd-angle: 17deg; }
+.hd-zone-mark[data-place="hood"] { --hd-x: 39.5%; --hd-y: 13.8%; --hd-w: 12%; --hd-h: 13%; --hd-angle: -11deg; }
+.hd-map:has(input[value="back"]:checked) [data-place="back"],
+.hd-map:has(input[value="front"]:checked) [data-place="front"],
+.hd-map:has(input[value="left"]:checked) [data-place="left"],
+.hd-map:has(input[value="right"]:checked) [data-place="right"],
+.hd-map:has(input[value="hood"]:checked) [data-place="hood"] { opacity: 1; border-color: #363b22; box-shadow: 0 0 0 1px var(--merch-lime); background: rgb(200 255 0 / .58); }
+
+.hd-calculator #calc { scroll-margin-top: 6rem; }
+.hd-calculator .tc { --tc-panel: #e9eae8; }
+.hd-calculator .tc-garment { min-block-size: 7rem; }
+.hd-calculator .tc-editor { --tc-editor-zones: 3.75rem; }
+.hd-calc #g-calc-title { scroll-margin-block-start: 6.2rem; }
+.hd-rates { margin-top: 2.3rem; }
+.hd-rates > summary, .hd-model-more summary, .hd-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 58px; cursor: pointer; }
+.hd-rates, .hd-model-more details, .hd-example-list details, .hd-faq details { border-top: 1px solid var(--hd-rule); }
+.hd-rates, .hd-model-more details:last-child, .hd-example-list details:last-child, .hd-faq details:last-child { border-bottom: 1px solid var(--hd-rule); }
+.hd-rates summary, .hd-model-more summary, .hd-faq summary { font-weight: 675; font-size: clamp(1.05rem, 1.6vw, 1.3rem); }
+.hoodie-page summary::-webkit-details-marker { display: none; }
+.hd-plus { position: relative; flex: 0 0 1rem; width: 1rem; height: 1rem; }
+.hd-plus::before, .hd-plus::after { content: ''; position: absolute; height: 1px; width: 100%; inset-block-start: 50%; background: currentColor; }
+.hd-plus::after { rotate: 90deg; transition: rotate .22s ease; }
+.hoodie-page details[open] > summary .hd-plus::after { rotate: 0deg; }
+.hoodie-page .hd-rates .section { padding: 1rem 0 2rem; }
+.hoodie-page .hd-rates .wrap { padding-inline: 0; }
+.hoodie-page .hd-rates .tpr-block { background: transparent; box-shadow: none; }
+.hoodie-page .hd-rates .sh-squiggle { display: none; }
+
+.hd-examples { background: var(--hd-gray); }
+.hd-example-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(1.25rem, 6vw, 6rem); }
+.hd-detail-frame { aspect-ratio: .89; }
+.hd-detail-frame img { object-position: center 45%; }
+.hd-example-list summary { display: grid; grid-template-columns: minmax(0, 1fr) max-content 1rem; align-items: center; gap: .75rem; min-height: 70px; padding-block: .55rem; list-style: none; cursor: pointer; }
+.hd-example-list summary > span:first-child { font-weight: 675; font-size: clamp(1rem, 1.7vw, 1.62rem); line-height: 1.2; }
+.hd-example-total { display: grid; text-align: end; }
+.hd-example-total b { font: 625 clamp(1.45rem, 2.75vw, 2.75rem)/1 'Merch Oswald', var(--font); white-space: nowrap; }
+.hd-example-total small { color: #505050; font-size: .8rem; white-space: nowrap; }
+.hd-example-body { padding-bottom: .9rem; max-width: 39ch; }
+.hd-example-body p { margin-bottom: .15rem; color: #505050; }
+
+.hd-model-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(1.5rem, 6vw, 5rem); align-items: center; margin-bottom: 2rem; }
+.hd-material { background: var(--merch-ink); color: var(--merch-paper); padding: clamp(1.05rem, 2.5vw, 2.4rem); }
+.hd-material > div { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); align-items: baseline; gap: .6rem; padding-block: .71rem; }
+.hd-material > div + div { border-top: 1px solid #777; }
+.hd-material dt { color: #ddd; font-size: .86rem; }
+.hd-material dd { font-weight: 650; font-size: clamp(1rem, 1.55vw, 1.45rem); line-height: 1.2; }
+.hd-colors h3 { font-size: 1.3rem; font-weight: 690; }
+.hd-colors p { margin-top: .2rem; color: #505050; }
+.hd-colors ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(3.65rem, 100%), 1fr)); gap: .75rem .4rem; list-style: none; padding: 0; margin-top: 1rem; }
+.hd-colors li { display: grid; gap: .3rem; justify-items: center; min-width: 0; }
+.hd-colors li span { width: 1.85rem; height: 1.85rem; border-radius: 50%; border: 1px solid #777; background: var(--hd-swatch); }
+.hd-colors li small { font-size: .69rem; line-height: 1.15; white-space: nowrap; }
+.hd-table { width: 100%; overflow: auto; margin-bottom: 1rem; }
+.hd-table table { width: 100%; border-collapse: collapse; font-size: clamp(.82rem, 1.16vw, 1rem); }
+.hd-table th, .hd-table td { padding: .62rem .35rem; text-align: start; border-bottom: 1px solid var(--hd-rule); }
+.hd-model-more details > ul { padding: 0 0 1rem 1.1rem; }
+
+.hd-work { background: var(--merch-ink); color: var(--merch-paper); }
+.hd-work-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: clamp(1.25rem, 6vw, 6rem); }
+.hd-work-grid figure a { display: block; background: #252525; overflow: hidden; }
+.hd-work-grid img { display: block; width: 100%; height: auto; max-height: 36rem; object-fit: contain; }
+.hoodie-page .hd-work-grid figcaption { color: #ddd; }
+.hd-work-grid h3 { font-size: clamp(1.1rem, 1.65vw, 1.65rem); margin-block: 1rem .5rem; }
+.hd-work-grid p { color: #ddd; max-width: 39ch; }
+.hd-work-grid .hd-text-link { margin-block-start: .8rem; color: var(--merch-lime); }
+
+.hd-order ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2.2rem); list-style-position: inside; padding: 0; margin-block-start: clamp(1.4rem, 3vw, 2.9rem); }
+.hd-order li { border-top: 1px solid var(--hd-rule); padding-top: .65rem; }
+.hd-order li::marker { font: 620 1.8rem/1 'Merch Oswald', var(--font); }
+.hd-order h3 { margin-top: .5rem; font-size: clamp(1.04rem, 1.35vw, 1.25rem); }
+.hd-order p { margin-top: .35rem; color: #505050; }
+.hd-faq { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); align-items: start; gap: clamp(1rem, 4vw, 4rem); padding-top: 0; }
+.hd-faq details > p { max-width: 61ch; padding-block: .25rem 1rem; }
+
+.hd-contact { background: var(--hd-gray); }
+.hd-contact .hd-section-head { align-items: center; margin-bottom: 0; }
+.hd-contact p { margin-top: 1rem; }
+.hd-contact .hd-button { margin-top: 1rem; }
+.hd-contact address { display: grid; gap: .4rem; font-style: normal; }
+.hd-contact address > a:first-child { font: 630 clamp(1.7rem, 3.7vw, 3.4rem)/1.12 'Merch Oswald', var(--font); text-decoration: none; }
+
+.hd-work-dialog { width: min(94vw, 65rem); max-height: 94dvh; padding: 0; border: 0; background: var(--merch-ink); color: var(--merch-paper); }
+.hd-work-dialog::backdrop { background: #000b; }
+.hd-work-dialog button { position: absolute; inset-block-start: .65rem; inset-inline-end: .65rem; width: 44px; height: 44px; border: 0; border-radius: 50%; background: white; color: black; font-size: 1.55rem; line-height: 1; cursor: pointer; }
+.hd-work-dialog img { display: block; width: 100%; max-height: 82dvh; object-fit: contain; }
+.hoodie-page .hd-work-dialog figcaption { padding: .6rem 1rem; color: #eee; }
+
+@media (min-width: 68rem) {
+  .hd-calculator .tc-grid {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr) minmax(0, .95fr);
+    grid-template-areas: 'preview model result' 'preview settings result';
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1.1rem, 2.5vw, 3rem);
+  }
+}
+@media (max-width: 55rem) {
+  .hd-hero-intro { grid-template-columns: 1fr; }
+  .hd-hero h1 > span { font-size: clamp(2.95rem, 9.7vw, 5.5rem); }
+  .hd-hero-copy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .8rem 1.2rem; }
+  .hd-hero-copy p { max-width: 45ch; }
+  .hd-hero-frame { aspect-ratio: 1.8; }
+  .hd-map { grid-template-columns: minmax(13rem, .45fr) minmax(0, 1fr); }
+  .hd-zone-views { align-items: center; }
+  .hd-order ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 43rem) {
+  .hd-section-head, .hd-example-grid, .hd-model-grid, .hd-work-grid, .hd-faq { grid-template-columns: 1fr; }
+  .hd-crumbs { padding-block: .65rem .9rem; }
+  .hd-hero-copy { grid-template-columns: 1fr; justify-items: start; }
+  .hd-hero-frame { aspect-ratio: auto; }
+  .hd-hero-frame img { height: auto; }
+  .hd-hero-facts { padding-block: .9rem 1.65rem; }
+  .hd-hero-facts > div { padding: .62rem .45rem 0 0; }
+  .hd-hero-facts dt { min-block-size: 2.58em; }
+  .hd-hero-facts dd { font-size: clamp(1.17rem, 4.95vw, 1.85rem); }
+  .hd-map { grid-template-columns: 1fr; gap: .75rem; }
+  .hd-zone-views { grid-row: 1; grid-template-columns: minmax(0, 15rem); min-height: clamp(13rem, 75vw, 17rem); justify-content: center; }
+  .hd-zone-view { display: none; }
+  .hd-map:has(input:is([value="back"], [value="hood"]):checked) [data-view="back"],
+  .hd-map:has(input:is([value="front"], [value="left"], [value="right"]):checked) [data-view="front"] { display: block; }
+  .hd-zone-option { padding-block: .55rem; }
+  .hd-map-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .8rem; }
+  .hd-zone-option:last-child { border-bottom: 0; }
+  .hd-zone-copy small { font-size: .76rem; }
+  .hd-detail-frame { aspect-ratio: 1.23; }
+  .hd-calculator .tc-garment { min-block-size: 6.6rem; }
+}
+@media (max-width: 24rem) {
+  .hd-table th, .hd-table td { padding-inline: .24rem; }
+  .hd-hero h1 > span { font-size: 11.5vw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-hoodie-view-state="waiting"] .hd-zone-art { opacity: .72; }
+  [data-hoodie-view-state="waiting"] [data-view="front"] .hd-zone-art { clip-path: inset(0 0 0 42%); translate: 4% 0; }
+  [data-hoodie-view-state="waiting"] [data-view="back"] .hd-zone-art { clip-path: inset(0 42% 0 0); translate: -4% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoodie-page :is(.hd-button, .hd-zone-copy strong, .hd-zone-mark, .hd-zone-indicator::before, .hd-plus::after) { transition: none; }
+  .hoodie-page .hd-button:hover { transform: none; }
+}

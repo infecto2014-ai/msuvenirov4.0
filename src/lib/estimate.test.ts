@@ -215,3 +215,13 @@ test('updateEstimateItem: заменяет одну позицию и сообщ
   expect(getEstimate()).toEqual([{ id: 'first', ...next }, stored[1]]);
   expect(dispatch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: ESTIMATE_EVENT }));
 });
+
+test('setEstimateQty: ручной ввод для карманных календарей совпадает с оплаченным тиражом', async () => {
+  const item = {
+    id: 'pocket', title: 'Карманные календари', details: '', qty: 100, unitPrice: 6.25, total: 625,
+    calc: { cat: 'calendars', product: 'cal-pocket', sel: { qty: 100, options: {}, dims: {} } },
+  };
+  const { setEstimateQty, getEstimate } = await load(JSON.stringify([item]));
+  setEstimateQty('pocket', 101);
+  expect(getEstimate()[0]).toMatchObject({ qty: 200, total: 1170, calc: { sel: { qty: 200 } } });
+});

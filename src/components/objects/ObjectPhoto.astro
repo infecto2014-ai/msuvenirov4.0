@@ -1,0 +1,14 @@
+---
+interface Props {
+  name: string;
+  alt: string;
+  priority?: boolean;
+  portrait?: boolean;
+  sizes?: string;
+}
+const { name, alt, priority=false, portrait=false, sizes='(max-width: 700px) 100vw, 52vw' } = Astro.props;
+const base = '/img/objects/' + name;
+---
+<img src={base + '-720.webp'} srcset={base + '-720.webp 720w, ' + base + '-1440.webp 1440w'} {sizes}
+  width={portrait ? 960 : 1440} height={portrait ? 1200 : 960} {alt}
+  loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : 'auto'} decoding="async" />

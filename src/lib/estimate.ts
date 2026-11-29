@@ -93,6 +93,9 @@ export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.
   return Math.max(min, q.individualAbove && cur >= q.max ? cur + dir : Math.min(q.max, cur + dir));
 };
 
+export const roundUpFixedRun = (rules: QtyConfig, qty: number): number =>
+  rules.presets && !rules.freeFrom ? rules.presets.find(run => run >= qty) ?? rules.max : qty;
+
 /** Change the quantity of one line and recalculate its price with the same rules as the calculator. */
 export const setEstimateQty = (id: string, qty: number) => {
   const items = getEstimate();
@@ -104,7 +107,7 @@ export const setEstimateQty = (id: string, qty: number) => {
   const rules = p.qtyFor?.(it.calc.sel) ?? p.qty;
   const minimum = Math.max(rules.min, p.minQty?.(it.calc.sel) ?? 0);
   const requested = Math.max(Math.round(qty), minimum);
-  const q = rules.individualAbove ? requested : Math.min(requested, rules.max);
+  const q = roundUpFixedRun(rules, rules.individualAbove ? requested : Math.min(requested, rules.max));
   const sel = { ...it.calc.sel, qty: q };
   const quote = q > rules.max ? undefined : p.quote(sel);
   const next: EstimateItem = quote && !quote.error

@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { findProduct } from '@/data/pricing';
+import { objectDetails, objectQuote, objectSelection, parseObjectDimension } from './object-model';
+
+describe('object calculator pricing', () => {
+  it('keeps the exact price and quantity of a discrete pocket-calendar run', () => {
+    const product = findProduct('calendars', 'cal-pocket')!;
+    const selection = objectSelection(product, { qty: 105 });
+    expect(selection.qty).toBe(200);
+    expect(objectQuote(product, selection, '105')).toMatchObject({ status: 'priced', qty: 200, quote: { total: 1170 } });
+  });
+
+  it('keeps a large pin-badge run for a request', () => {
+    const product = findProduct('badges', 'badge-pin')!;
+    const selection = objectSelection(product, { qty: 1001, options: { variant: 'd25' } });
+    expect(selection.qty).toBe(1001);
+    expect(objectQuote(product, selection, '1001')).toMatchObject({ status: 'request', qty: 1001 });
+  });
+
+  it('charges for calendar extras and preserves the separate maximum of the 3-in-1 model', () => {
+    const product = findProduct('calendars', 'cal-quarterly')!;
+    const selection = objectSelection(product, { qty: 200, options: { model: 'trio', strip: 'gold', fold: ['fold'] } });
+    expect(objectQuote(product, selection, '200')).toMatchObject({ status: 'priced', quote: { unit: 530, total: 106000 } });
+    expect(objectQuote(product, selection, '201')).toMatchObject({ status: 'request', qty: 201 });
+  });
+
+  it('raises the sticker quantity using the actual area and minimum order price', () => {
+    const product = findProduct('stickers', 'sticker-3d')!;
+    const selection = objectSelection(product, { qty: 30, dims: { w: 1, h: 1 }, options: { cut: 'simple' } });
+    expect(selection.qty).toBe(140);
+    expect(objectQuote(product, selection, '140')).toMatchObject({ status: 'priced', quote: { total: 865 } });
+  });
+
+  it('accepts a decimal comma in dimensions and rejects incomplete and unsafe quantities', () => {
+    const product = findProduct('mugs', 'mug')!;
+    const selection = objectSelection(product);
+    expect(parseObjectDimension('3,5')).toBe(3.5);
+    expect(parseObjectDimension('1e3')).toBeUndefined();
+    for (const value of ['', '1.5', '9007199254740993']) expect(objectQuote(product, selection, value).status).toBe('invalid');
+  });
+
+  it('keeps the selected mug finish in the estimate at its shared tier price', () => {
+    const product = findProduct('mugs', 'mug')!;
+    const selection = objectSelection(product, { qty: 1, options: { variant: 'gold', surface: 'glass' } });
+    expect(objectDetails(product, selection)).toMatch(/ · Стекло$/);
+    expect(objectQuote(product, selection, '1')).toMatchObject({ status: 'priced', quote: { total: 1320 } });
+  });
+
+  it('requests individual pricing for sticker packs with different sizes', () => {
+    const product = findProduct('stickers', 'sticker-pack')!;
+    const selection = objectSelection(product, { qty: 10, options: { layout: ['custom'] } });
+    expect(objectQuote(product, selection, '10')).toMatchObject({ status: 'request', qty: 10 });
+  });
+});

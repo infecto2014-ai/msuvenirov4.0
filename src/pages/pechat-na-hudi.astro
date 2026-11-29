@@ -1,6 +1,257 @@
 ---
-import CatalogPage from '@/layouts/CatalogPage.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import PageMotion from '@/components/ui/PageMotion.astro';
+import GarmentCalculator from '@/components/garment/GarmentCalculator';
+import GarmentPrices from '@/components/garment/GarmentPrices.astro';
+import HoodieZones from '@/components/hoodie/HoodieZones.astro';
 import { hoodie } from '@/data/garments/hoodie';
+import { garmentColors, garmentFaq, garmentFrom, garmentWorks, presetPrice } from '@/data/garments/select';
+import { COLOR_MIN, HOODIE_BLANK, rub } from '@/data/pricing';
+import { orderSteps } from '@/data/merch-order';
+import { site } from '@/data/site';
+import { breadcrumbs, faqPage, service } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/hoodie-page.css';
+
+const price = garmentFrom(hoodie);
+const colors = garmentColors(hoodie);
+const sizes = hoodie.sizes!.adult!;
+const work = garmentWorks(hoodie)[0];
+const faq = garmentFaq(hoodie);
+const presetZones = [['front'], ['front', 'back'], ['front', 'back', 'sleeve'], ['front', 'back']];
+const examples = hoodie.presets.map((preset, index) => ({
+  ...preset,
+  totals: presetPrice(preset, hoodie.calc.category),
+  config: JSON.stringify({
+    product: preset.product,
+    options: preset.options,
+    qty: preset.qty,
+    printZones: presetZones[index],
+  }),
+}));
+const schema = [
+  breadcrumbs(hoodie.crumbs.map(({ label: name, href }) => ({ name, href }))),
+  service({ name: hoodie.serviceName, description: hoodie.description, url: hoodie.slug, lowPrice: price }),
+  faqPage(faq),
+];
+const photo = (name: 'hero' | 'detail', width: number) => `/img/objects/hoodie-${name}-${width}.webp`;
+const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(name, 1440)} 1440w`;
 ---
 
-<CatalogPage page={hoodie} />
+<BaseLayout title={hoodie.title} description={hoodie.description} path={hoodie.slug} {schema} homeConcept>
+  <ConceptHeader slot="header" />
+
+  <div class="hoodie-page">
+    <section class="hd-hero" aria-labelledby="th-title">
+      <div class="hd-shell">
+        <nav class="hd-crumbs" aria-label="Хлебные крошки">
+          <ol role="list">{hoodie.crumbs.map(({ label, href }, index) => (
+            <li>{index === hoodie.crumbs.length - 1 ? <span aria-current="page">{label}</span> : <a href={href}>{label}</a>}</li>
+          ))}</ol>
+        </nav>
+        <div class="hd-hero-intro">
+          <h1 id="th-title"><span data-page-motion="heading">Печать на худи</span>{' '}<small>в Калининграде</small></h1>
+          <div class="hd-hero-copy" data-page-motion="text">
+            <p>Крупный рисунок на спине, имя на рукаве или логотип над карманом. Печатаем на наших худи и на ваших.</p>
+            <a class="hd-button" href="#g-calc-title">Рассчитать печать <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <figure class="hd-hero-shot">
+          <div class="hd-hero-frame">
+            <img src={photo('hero', 1440)} srcset={sources('hero')} sizes="(min-width: 96rem) 1400px, 94vw"
+              width="1440" height="960" loading="eager" fetchpriority="high" decoding="async"
+              data-page-motion="hero" alt="Чёрное худи с крупным лаймовым принтом в виде волны на спине" />
+          </div>
+          <figcaption>Пример оформления</figcaption>
+        </figure>
+        <dl class="hd-hero-facts">
+          <div data-page-motion="row"><dt>Худи с печатью в тираже</dt><dd>от {rub(price)}</dd></div>
+          <div data-page-motion="row"><dt>Белые и чёрные худи</dt><dd>от 1 штуки</dd></div>
+          <div data-page-motion="row"><dt>Нанесений на одном худи</dt><dd>до 5 принтов</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="hd-cut hd-section" id="kroy" aria-labelledby="hd-cut-title">
+      <div class="hd-shell">
+        <div class="hd-section-head">
+          <h2 class="hd-heading" id="hd-cut-title" data-page-motion="heading">Где разместить принт</h2>
+          <p data-page-motion="text">На груди и спине доступны форматы от А6 до А3. На рукавах и капюшоне размер зависит от кроя и швов.</p>
+        </div>
+        <HoodieZones />
+      </div>
+    </section>
+
+    <section class="hd-shell hd-section hd-calc" aria-labelledby="g-calc-title">
+      <div class="hd-section-head">
+        <h2 class="hd-heading" id="g-calc-title" data-page-motion="heading">Рассчитайте печать</h2>
+        <p data-page-motion="text">Выберите худи, добавьте нужные принты и укажите тираж. Готовый расчёт можно сохранить в смете.</p>
+      </div>
+      <div class="hd-calculator" data-page-motion="section">
+        <GarmentCalculator client:load kind="hoodie" category={hoodie.calc.category} tiles={hoodie.calc.tiles} />
+      </div>
+      <noscript>
+        <style is:inline>.hoodie-page #calc,.hoodie-page [data-hoodie-preset]{display:none!important}</style>
+        <p>Для онлайн-расчёта включите JavaScript. Все цены по тиражам доступны ниже. Телефон мастерской <a href={site.phoneHref}>{site.phone}</a>.</p>
+      </noscript>
+      <details id="ceny" class="hd-rates">
+        <summary>Цены по тиражам <span class="hd-plus" aria-hidden="true"></span></summary>
+        <GarmentPrices page={hoodie} />
+      </details>
+    </section>
+
+    <section class="hd-examples hd-section" aria-labelledby="tp-title">
+      <div class="hd-shell">
+        <div class="hd-section-head">
+          <h2 class="hd-heading" id="tp-title" data-page-motion="heading">Примеры оформления</h2>
+          <p data-page-motion="text">Выберите готовый расчёт и поменяйте параметры под свой заказ. Если макет ещё в работе, <a href={site.constructorUrl} target="_blank" rel="noopener noreferrer">примерьте рисунок в конструкторе</a>.</p>
+        </div>
+        <div class="hd-example-grid">
+          <figure class="hd-detail">
+            <div class="hd-detail-frame"><img src={photo('detail', 720)} srcset={sources('detail')}
+              sizes="(min-width: 59rem) 36vw, 94vw" width="720" height="900" alt="Лаймовый принт и швы на плотном трикотаже крупным планом"
+              loading="lazy" decoding="async" data-page-motion="mask" /></div>
+            <figcaption>Пример оформления крупным планом</figcaption>
+          </figure>
+          <div class="hd-example-list">
+            {examples.map(({ title, note, totals, config, qty }, index) => (
+              <details name="hoodie-examples" open={index === 0}>
+                <summary data-page-motion="row">
+                  <span>{title}</span>
+                  <span class="hd-example-total"><b>{rub(totals.total)}</b><small>за {qty} шт.</small></span>
+                  <span class="hd-plus" aria-hidden="true"></span>
+                </summary>
+                <div class="hd-example-body">
+                  <p>{note}</p>
+                  <a class="hd-text-link" href="#calc" data-hoodie-preset={config}>Настроить расчёт <span aria-hidden="true">↑</span></a>
+                  <noscript><a class="hd-text-link" href={site.phoneHref}>Обсудить этот вариант</a></noscript>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hd-shell hd-section hd-model" aria-labelledby="hd-model-title">
+      <div class="hd-section-head">
+        <h2 class="hd-heading" id="hd-model-title" data-page-motion="heading">Худи мастерской</h2>
+        <p data-page-motion="text">Унисекс с капюшоном и карманом «кенгуру». Само худи стоит {rub(HOODIE_BLANK)} при любом тираже. Печать рассчитываем отдельно.</p>
+      </div>
+      <div class="hd-model-grid">
+        <dl class="hd-material" data-page-motion="section">
+          <div><dt>Плотность</dt><dd>320 г/м²</dd></div>
+          <div><dt>Состав</dt><dd>80% хлопок, 20% полиэстер</dd></div>
+          <div><dt>Изнанка</dt><dd>С начёсом</dd></div>
+        </dl>
+        <div class="hd-colors" data-page-motion="text">
+          <h3>11 цветов</h3>
+          <p>Белые и чёрные от 1 штуки. Остальные от {COLOR_MIN.hoodie} штук.</p>
+          <ul role="list" aria-label="Цвета худи">
+            {colors.map(({ label, swatch }) => <li title={label}><span style={`--hd-swatch:${swatch}`} aria-hidden="true"></span><small>{label}</small></li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="hd-model-more">
+        <details>
+          <summary>Размеры и мерки <span class="hd-plus" aria-hidden="true"></span></summary>
+          <div class="hd-table" tabindex="0" role="region" aria-label="Таблица размеров худи">
+            <table>
+              <thead><tr>{sizes.columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
+              <tbody>{sizes.rows.map(([size, ...measurements]) => <tr><th scope="row">{size}</th>{measurements.map(value => <td>{value}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        </details>
+        <details>
+          <summary>Уход после печати <span class="hd-plus" aria-hidden="true"></span></summary>
+          <ul>{hoodie.care!.map(item => <li>{item}</li>)}</ul>
+        </details>
+      </div>
+    </section>
+
+    {work && <section class="hd-work hd-section" id="raboty" aria-labelledby="hd-work-title">
+      <div class="hd-shell hd-work-grid">
+        <figure>
+          <a href={work.src} data-hoodie-work aria-label="Увеличить фото худи с иллюстрацией">
+            <img src={work.src} alt={work.title} width="900" height="750" loading="lazy" decoding="async" data-page-motion="photo" />
+          </a>
+          <figcaption>{work.tech}</figcaption>
+        </figure>
+        <div>
+          <h2 class="hd-heading" id="hd-work-title" data-page-motion="heading">Работа мастерской</h2>
+          <h3 data-page-motion="text">{work.title}</h3>
+          <p data-page-motion="text">Пришлите свой рисунок, если хотите похожее расположение. Подберём размер под модель худи.</p>
+          <a class="hd-text-link" href="/#portfolio">Смотреть портфолио <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>}
+
+    <section class="hd-shell hd-section hd-order" aria-labelledby="hd-order-title">
+      <h2 class="hd-heading" id="hd-order-title" data-page-motion="heading">Как заказать</h2>
+      <ol>{orderSteps.map(({ title, text }) => <li data-page-motion="row"><h3>{title}</h3><p>{text}</p></li>)}</ol>
+    </section>
+
+    <section class="hd-shell hd-section hd-faq" id="faq" aria-labelledby="faq-title">
+      <h2 class="hd-heading" id="faq-title" data-page-motion="heading">Частые вопросы</h2>
+      <div>{faq.map(({ q, a }) => <details><summary data-page-motion="row">{q} <span class="hd-plus" aria-hidden="true"></span></summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <section class="hd-contact hd-section" id="kontakty" aria-labelledby="hd-contact-title">
+      <div class="hd-shell hd-section-head">
+        <div>
+          <h2 class="hd-heading" id="hd-contact-title" data-page-motion="heading">Есть своё худи или макет?</h2>
+          <p data-page-motion="text">Приложите фото вещи или рисунок. Подскажем, где и в каком размере лучше разместить печать.</p>
+          <a class="hd-button" href={site.phoneHref} data-order="" data-order-product={hoodie.serviceName}>Оставить заявку <span aria-hidden="true">↗</span></a>
+        </div>
+        <address data-page-motion="row">
+          <a href={site.phoneHref}>{site.phone}</a>
+          <span>{site.address.place}, {site.address.street}</span>
+          <span>{site.hours}</span>
+          <a class="hd-text-link" href={site.yandexMapsOrg} target="_blank" rel="noopener noreferrer">Как добраться <span aria-hidden="true">↗</span></a>
+        </address>
+      </div>
+    </section>
+
+    {work && <dialog class="hd-work-dialog" aria-label={work.title}>
+      <button type="button" aria-label="Закрыть фото">×</button>
+      <figure><img alt={work.title} /><figcaption>{work.title}</figcaption></figure>
+    </dialog>}
+  </div>
+
+  <MerchFooter slot="footer" />
+  <PageMotion />
+</BaseLayout>
+
+<script>
+  import { CALC_APPLY_EVENT, queueCalcPreset } from '@/lib/calc-preset';
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-hoodie-preset]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const detail = JSON.parse(link.dataset.hoodiePreset!);
+      const island = document.querySelector('.hoodie-page #calc')?.closest('astro-island');
+      if (!island || island.hasAttribute('ssr')) {
+        queueCalcPreset(window, detail);
+        return;
+      }
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent(CALC_APPLY_EVENT, { detail }));
+    });
+  });
+
+  const link = document.querySelector<HTMLAnchorElement>('[data-hoodie-work]');
+  const dialog = document.querySelector<HTMLDialogElement>('.hd-work-dialog');
+  if (link && dialog?.showModal) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      dialog.querySelector('img')!.src = link.href;
+      dialog.showModal();
+    });
+    dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => link.focus({ preventScroll: true }));
+  }
+</script>

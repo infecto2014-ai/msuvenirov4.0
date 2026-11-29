@@ -1,0 +1,107 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import CalendarDeskPhoto from '@/components/objects/CalendarDeskPhoto.astro';
+import ObjectPhoto from '@/components/objects/ObjectPhoto.astro';
+import ObjectGuide from '@/components/objects/ObjectGuide.astro';
+import ObjectCalculator from '@/components/objects/ObjectCalculator';
+import PageMotion from '@/components/ui/PageMotion.astro';
+import { objectStories } from '@/data/object-stories';
+import { garmentFrom, garmentWorks } from '@/data/garments/select';
+import type { GarmentPage } from '@/data/garments/types';
+import { findProduct } from '@/data/pricing';
+import { site } from '@/data/site';
+import { breadcrumbs, service, faqPage } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/object-pages.css';
+
+interface Props { kind: keyof typeof objectStories; page: GarmentPage }
+const { kind, page } = Astro.props;
+const story = objectStories[kind];
+const editorial = {
+  mugs: { action:'Рассчитать кружки', models:'Модели и покрытия', alt:'Холодная тёмная кружка и светлая кружка-хамелеон с проявившимся рисунком', feature:'Хамелеон', note:'На холодной кружке рисунок едва виден. Налейте горячий чай, и покрытие посветлеет.', detail:'Кофейный набор', detailText:'Чашка 150 мл с блюдцем и ложкой. На небольшой чашке хорошо читаются монограмма и лаконичный рисунок.' },
+  badges: { action:'Рассчитать значки', models:'Размеры и крепления', alt:'Оборот круглого значка с булавкой и металлического значка со штифтом и застёжкой-бабочкой', feature:'Два крепления', note:'Булавка у закатного значка проходит вдоль оборота. У значка на цанге штифт проходит через ткань и фиксируется застёжкой.', detail:'Значок на лацкане', detailText:'Для небольшого знака на форме выбирайте чёткий силуэт. Для иллюстрации с деталями подойдёт закатной значок большего диаметра.' },
+  stickers: { action:'Рассчитать стикеры', models:'Виды и форматы', alt:'Виниловый стикерпак с авторскими рисунками на белой подложке', feature:'Стикерпак на листе', note:'Несколько рисунков остаются на общей подложке. Для виниловых паков есть два формата листа — А6 и А5.', detail:'Прозрачная линза', detailText:'В объёмном стикере слой смолы приподнимает рисунок над поверхностью. Свет скользит по закруглённому краю.' },
+  calendars: { action:'Рассчитать календари', models:'Сравнить форматы', alt:'Карманные календари с оформлением на лицевой стороне и сеткой года на обороте', feature:'Карманный', note:'На одной стороне остаётся место для изображения и контактов, на другой помещается весь год.', detail:'Настольный домик', detailText:'Сложенное основание удерживает календарь на столе. Есть обычный вариант и модель со сменой месяцев.' },
+}[kind];
+const lookPresets = {
+  mugs: [{product:'coffee-set'}, {product:'mug',options:{variant:'chameleon'}}],
+  badges: [{product:'badge-pin',options:{variant:'d25'}},{product:'badge-roll',options:{variant:'d56'}}],
+  stickers: [{product:'sticker-3d'},{product:'vinyl-pack'}],
+  calendars: [{product:'cal-desk'},{product:'cal-pocket'}],
+}[kind];
+const coverFacts = {
+  mugs: [['Тираж','От одной кружки'],['Модели','150–600 мл'],['Нанесение','Сублимация']],
+  badges: [['Закатные','38 и 56 мм'],['На цанге','15–35 мм'],['Крепление','Булавка или бабочка']],
+  stickers: [['Объёмные','Эпоксидная линза'],['Плоские','Матовый и глянцевый винил'],['Листы','А6 и А5']],
+  calendars: [['Сетка','2027 год'],['Для офиса','МИНИ, МИДИ и «3 в 1»'],['Другие форматы','Настенные, настольные, карманные']],
+}[kind];
+const modelPrices = page.prices.products.flatMap(item => {
+  const table = findProduct(page.calc.category, item.id)?.table;
+  return table ? [{title:item.title,table}] : [];
+});
+const works = kind === 'mugs' ? garmentWorks(page).filter(w => w.tags.includes('kruzhki')).slice(0,3) : [];
+const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href}))), service({name:page.serviceName,description:story.description,url:page.slug,lowPrice:garmentFrom(page),priceUnit:page.hero.priceUnit}), faqPage(story.faq)];
+---
+<BaseLayout title={story.title} description={story.description} path={page.slug} {schema} homeConcept>
+  <ConceptHeader slot="header" />
+  <div class:list={['object-page','object-'+kind]}>
+    <header class="ob-hero">
+      <div class="ob-shell">
+        <nav class="ob-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">{story.heading}</span></nav>
+        <div class="ob-cover">
+          <div class="ob-cover-copy">
+            <h1 class="ob-headline"><span data-page-motion="heading">{story.heading}</span></h1>
+            <p class="ob-lead" data-page-motion="text">{story.lead}</p>
+            <div class="ob-cover-actions"><a class="ob-button" href="#calc-title">{editorial.action}<span aria-hidden="true">↓</span></a><a class="ob-link" href="#models">{editorial.models}</a></div>
+          </div>
+          <figure class="ob-cover-art"><div class="ob-stage" data-object-arrival={kind}><ObjectPhoto name={kind+'-hero'} alt={story.heroAlt} priority sizes="(max-width: 700px) 100vw, 60vw" /></div><figcaption>Пример оформления</figcaption></figure>
+        </div>
+        <dl class="ob-facts">{coverFacts.map(([label,value])=><div data-page-motion="row"><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      </div>
+    </header>
+
+    <section class="ob-shell ob-section" id="calc-title" aria-labelledby="calc-heading">
+      <h2 class="ob-title" id="calc-heading" data-page-motion="heading">Рассчитайте тираж</h2>
+      <ObjectCalculator kind={kind} client:load />
+      <noscript><style is:inline>.object-page #calc,.ob-look-link{display:none}</style><p>Цены по тиражам приведены в таблице ниже. Обсудить заказ можно по телефону <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
+      <details class="ob-prices" id="object-rates"><summary>Цены по тиражам</summary>
+        {modelPrices.map(({title,table})=><div class="ob-price-table"><h3>{title}</h3><div tabindex="0" role="region" aria-label={title}><table><thead><tr><th scope="col">{page.prices.unitLabel??'Изделие'}</th>{table.columns.map(c=><th scope="col">{c}</th>)}</tr></thead><tbody>{table.rows.map(row=><tr><th scope="row">{row.label}</th>{row.cells.map(c=><td>{c}</td>)}</tr>)}</tbody></table></div>{table.note&&<p>{table.note}</p>}</div>)}
+        {page.prices.rules.map(rule=><p>{rule.text}</p>)}
+      </details>
+    </section>
+    <section class="ob-lookbook"><div class="ob-shell ob-section">
+      <div class="ob-intro"><h2 class="ob-title" data-page-motion="heading">{story.featureTitle}</h2><p data-page-motion="text">{story.featureText}</p></div>
+      <div class="ob-spread">
+        <figure><div class="ob-frame" data-object-arrival={kind==='calendars'?undefined:kind} data-page-motion={kind==='calendars'?'mask':undefined}>{kind==='calendars'?<CalendarDeskPhoto alt={story.detailAlt}/>:<ObjectPhoto name={kind+'-detail'} alt={story.detailAlt} portrait />}</div><figcaption><h3>{editorial.detail}</h3><p>{editorial.detailText}</p><a class="ob-look-link" href="#calc" data-object-preset={JSON.stringify(lookPresets[0])}>Рассчитать этот вариант</a></figcaption></figure>
+        <figure><div class="ob-frame ob-wide" data-object-arrival={kind}><ObjectPhoto name={kind+'-alternative'} alt={editorial.alt} /></div><figcaption><h3>{editorial.feature}</h3><p>{editorial.note}</p><a class="ob-look-link" href="#calc" data-object-preset={JSON.stringify(lookPresets[1])}>Рассчитать этот вариант</a></figcaption></figure>
+      </div>
+      <p class="ob-caption">Иллюстрации показывают варианты оформления.</p>
+    </div></section>
+    <div class="ob-shell ob-models" id="models"><ObjectGuide kind={kind} /></div>
+    <section class="ob-uses"><div class="ob-shell ob-section">
+      <h2 class="ob-title" data-page-motion="heading">Идеи для заказа</h2>
+      <div class="ob-example-list">{story.examples.map(item=><article data-page-motion="row"><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
+    </div></section>
+    {works.length>0&&<section class="ob-shell ob-section"><h2 class="ob-title" data-page-motion="heading">Кружки из мастерской</h2><div class="ob-work">{works.map(item=><figure><a href={item.src} aria-label={'Посмотреть крупнее. '+item.title}><img src={item.src} alt={item.title} width="500" height="420" loading="lazy" /></a><figcaption>{item.title}</figcaption></figure>)}</div></section>}
+    <section class="ob-shell ob-section ob-help"><div><h2 class="ob-title" data-page-motion="heading">О заказе</h2><div class="ob-related">{story.related.map(link=><a class="ob-link" href={link.href}>{link.label}</a>)}</div></div><div class="ob-faq">{story.faq.map(item=><details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></section>
+    <section class="ob-end"><div class="ob-shell"><div><h2 class="ob-title" data-page-motion="heading">{story.ctaTitle}</h2><p>{story.ctaText}</p><a class="ob-button" href={site.phoneHref} data-order="" data-order-product={page.serviceName}>Оставить заявку<span aria-hidden="true">↗</span></a></div><address><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span></address></div></section>
+  </div>
+  <PageMotion /><MerchFooter slot="footer" />
+</BaseLayout>
+<script>
+  import '@/scripts/object-arrivals';
+  import { CALC_APPLY_EVENT, queueCalcPreset } from '@/lib/calc-preset';
+  document.querySelectorAll<HTMLAnchorElement>('[data-object-preset]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const calc = document.querySelector<HTMLElement>('#calc');
+      calc?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+      const preset = JSON.parse(link.dataset.objectPreset!);
+      if (document.querySelector('#calc')?.closest('astro-island')?.hasAttribute('ssr')) queueCalcPreset(window,preset);
+      else window.dispatchEvent(new CustomEvent(CALC_APPLY_EVENT, {detail:preset}));
+    });
+  });
+</script>

@@ -1,0 +1,79 @@
+---
+import QuarterlyFormats from './QuarterlyFormats.astro';
+import { objectStories, type ObjectKind } from '@/data/object-stories';
+
+interface Props {
+  kind: ObjectKind;
+}
+
+const { kind } = Astro.props;
+const { title, headings, rows, note } = objectStories[kind].guide;
+const headingId = `object-guide-${kind}`;
+---
+<section class="object-guide" aria-labelledby={headingId}>
+  <h2 id={headingId} data-page-motion="heading">{title}</h2>
+  {kind === 'calendars' && <QuarterlyFormats />}
+  <table aria-labelledby={headingId}>
+    <thead>
+      <tr>{headings.map(heading => <th scope="col">{heading}</th>)}</tr>
+    </thead>
+    <tbody>
+      {rows.map(([name, detail, use]) =>
+        <tr data-page-motion="row">
+          <th scope="row">{name}</th>
+          <td>{detail}</td>
+          <td>{use}</td>
+        </tr>
+      )}
+    </tbody>
+  </table>
+  <p data-page-motion="text">{note}</p>
+</section>
+
+<style>
+  .object-guide {
+    padding-block: clamp(2rem, 6vw, 5rem);
+  }
+
+  .object-guide h2 {
+    margin: 0 0 clamp(1rem, 3vw, 2rem);
+    font: italic 700 clamp(2rem, 5vw, 4rem) / 1 'Merch Oswald', sans-serif;
+    text-transform: uppercase;
+  }
+
+  .object-guide table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  .object-guide :is(th, td) {
+    padding: .8rem clamp(.35rem, 2vw, 1rem) .8rem 0;
+    border-bottom: 1px solid currentColor;
+    border-bottom-color: color-mix(in srgb, currentColor 19%, transparent);
+    overflow-wrap: anywhere;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+
+  .object-guide thead th {
+    font-size: .8em;
+  }
+
+  .object-guide th:first-child {
+    width: 26%;
+  }
+
+  .object-guide p {
+    max-width: 65ch;
+    margin: 1rem 0 0;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 36rem) {
+    .object-guide table {
+      font-size: .875rem;
+    }
+  }
+</style>

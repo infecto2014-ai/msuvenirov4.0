@@ -242,9 +242,11 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
                     const minQty = rules && i.calc ? Math.max(rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
                     const less = rules ? stepQty(rules, i.qty, -1, minQty) : i.qty;
                     const more = rules ? stepQty(rules, i.qty, 1, minQty) : i.qty;
-                    const sheets = i.calc?.cat === 'transfers';
-                    const unit = sheets ? 'л.' : 'шт';
-                    const qtyLabel = sheets ? 'Количество листов' : 'Количество';
+                    const sheets = i.calc?.cat === 'transfers' || i.calc?.product === 'vinyl-pack';
+                    const packs = i.calc?.product === 'sticker-pack';
+                    const fixedRun = i.calc?.product === 'cal-pocket';
+                    const unit = sheets ? 'л.' : packs ? 'наб.' : 'шт';
+                    const qtyLabel = sheets ? 'Количество листов' : packs ? 'Количество наборов' : 'Количество';
                     return (
                       <div class="order-item">
                         <div class="order-item-text">
@@ -252,7 +254,7 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
                           <span>
                             {i.details}
                             {!rules && `${i.details ? ' · ' : ''}${i.qty.toLocaleString('ru-RU')} ${unit}`}
-                            {!i.note && ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : 'шт'}`}
+                            {!i.note && (fixedRun ? ' · Цена за тираж' : ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : packs ? 'набор' : 'шт'}`)}
                           </span>
                           {i.note && <span class="order-item-note">{i.note}</span>}
                           {rules && (
@@ -266,7 +268,7 @@ export default function OrderDialog({ compact: compactDefault = false }: { compa
                                 min={minQty}
                                 max={rules.individualAbove ? undefined : rules.max}
                                 value={i.qty}
-                                aria-label={sheets ? qtyLabel : 'Количество, шт'}
+                                aria-label={sheets || packs ? qtyLabel : 'Количество, шт'}
                                 onChange={(e) => {
                                   const input = e.currentTarget;
                                   input.value = String(setEstimateQty(i.id, Number(input.value)) ?? i.qty);

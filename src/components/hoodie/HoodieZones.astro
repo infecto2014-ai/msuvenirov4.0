@@ -1,0 +1,79 @@
+---
+const zones = [
+  { id: 'back', name: 'Спина', note: 'Крупный рисунок или название команды.' },
+  { id: 'front', name: 'Грудь', note: 'Логотип, надпись или рисунок над карманом.' },
+  { id: 'left', name: 'Левый рукав', note: 'Имя, дата или надпись вдоль рукава.' },
+  { id: 'right', name: 'Правый рукав', note: 'Надпись или небольшая эмблема.' },
+  { id: 'hood', name: 'Капюшон', note: 'Короткая надпись на участке без шва.' },
+] as const;
+
+const views = [
+  { id: 'front', name: 'Вид спереди', marks: ['front', 'left', 'right'] },
+  { id: 'back', name: 'Вид сзади', marks: ['back', 'hood'] },
+];
+---
+
+<div class="hd-map">
+  <fieldset class="hd-map-controls">
+    <legend class="visually-hidden">Зона печати на худи</legend>
+    {zones.map(({ id, name, note }, index) => (
+      <label class="hd-zone-option">
+        <input type="radio" name="hoodie-placement" value={id} checked={index === 0} />
+        <span class="hd-zone-copy"><strong>{name}</strong><small>{note}</small></span>
+        <span class="hd-zone-indicator" aria-hidden="true"></span>
+      </label>
+    ))}
+  </fieldset>
+  <div class="hd-zone-views" aria-hidden="true" data-hoodie-views>
+    {views.map(({ id, name, marks }) => (
+      <figure class="hd-zone-view" data-view={id}>
+        <div class="hd-zone-art">
+          <img src={`/img/catalog/previews/hoodie-${id}.webp`} alt="" width="720" height="720" loading="lazy" decoding="async" />
+          {marks.map(mark => <span class="hd-zone-mark" data-place={mark}></span>)}
+        </div>
+        <figcaption>{name}</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const board = document.querySelector<HTMLElement>('[data-hoodie-views]');
+  if (board && 'IntersectionObserver' in window) {
+    const motion = gsap.matchMedia();
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      const views = gsap.utils.toArray<HTMLElement>(board.querySelectorAll('.hd-zone-art'));
+      const fromFront = (view: HTMLElement) => view.closest('[data-view="front"]') !== null;
+      let tween: gsap.core.Tween | undefined;
+      board.dataset.hoodieViewState = 'waiting';
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        delete board.dataset.hoodieViewState;
+        if (entry.boundingClientRect.top < innerHeight * .08) return;
+        const visible = views.filter(view => view.getClientRects().length);
+        tween = gsap.fromTo(visible, {
+          clipPath: (_index: number, view: HTMLElement) => fromFront(view) ? 'inset(0 0 0 42%)' : 'inset(0 42% 0 0)',
+          xPercent: (_index: number, view: HTMLElement) => fromFront(view) ? 4 : -4,
+          opacity: .72,
+        }, {
+          clipPath: 'inset(0 0 0 0)',
+          xPercent: 0,
+          opacity: 1,
+          duration: 1.2,
+          stagger: .12,
+          ease: 'power3.out',
+          clearProps: 'clipPath,transform,opacity',
+        });
+      }, { rootMargin: `0px 0px -${Math.round(innerHeight * .22)}px 0px` });
+      observer.observe(board);
+      return () => {
+        observer.disconnect();
+        tween?.kill();
+        delete board.dataset.hoodieViewState;
+      };
+    });
+  }
+</script>

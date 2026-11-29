@@ -1,0 +1,149 @@
+---
+import ObjectPhoto from './ObjectPhoto.astro';
+import { monthArt } from '../calendar/calendar-geometry';
+
+interface Props { alt: string }
+const { alt } = Astro.props;
+const year = 2027;
+const width = 310;
+const height = 260;
+const header = 43;
+const gap = 8;
+const monthWidth = (width - 3 * gap) / 4;
+const monthHeight = (height - header - 2 * gap) / 3;
+const sheets = [
+  { columns: 4, width, height },
+  { columns: 2, width: 2 * monthWidth + gap, height: header + 6 * monthHeight + 5 * gap },
+];
+const months = Array.from({ length: 12 }, (_, index) => ({
+  id: `desk-2027-month-${index + 1}`,
+  x: (index % 4) * (monthWidth + gap),
+  y: header + Math.floor(index / 4) * (monthHeight + gap),
+  art: monthArt({ x: 0, y: 0, w: monthWidth, h: monthHeight }, year, index, 'c', { compact: true }),
+}));
+
+// Corners of the print area on the paper, in the 600×750 photo coordinates.
+const [upperLeft, upperRight, lowerRight, lowerLeft] = [[223, 279], [524, 297], [490, 549], [192, 520]];
+const dx1 = upperRight[0] - lowerRight[0];
+const dx2 = lowerLeft[0] - lowerRight[0];
+const dy1 = upperRight[1] - lowerRight[1];
+const dy2 = lowerLeft[1] - lowerRight[1];
+const sx = upperLeft[0] - upperRight[0] + lowerRight[0] - lowerLeft[0];
+const sy = upperLeft[1] - upperRight[1] + lowerRight[1] - lowerLeft[1];
+const denominator = dx1 * dy2 - dx2 * dy1;
+const gx = (sx * dy2 - dx2 * sy) / denominator;
+const gy = (dx1 * sy - sx * dy1) / denominator;
+
+function project(x: number, y: number) {
+  const u = x / width;
+  const v = y / height;
+  return upperLeft.map((start, axis) => (
+    (start + (upperRight[axis] * (1 + gx) - start) * u + (lowerLeft[axis] * (1 + gy) - start) * v)
+      / (1 + gx * u + gy * v)
+  ));
+}
+
+// Each month follows the local perspective of the paper surface.
+function paperTransform(x: number, y: number, w: number, h: number) {
+  const [left, top] = project(x, y);
+  const [right, upper] = project(x + w, y);
+  const [lower, bottom] = project(x, y + h);
+  return `matrix(${[(right - left) / w, (upper - top) / w, (lower - left) / h, (bottom - top) / h, left, top].join(' ')})`;
+}
+---
+
+<div class="calendar-desk-photo">
+  <ObjectPhoto name="calendars-detail" portrait {alt} />
+  <svg class="cd-defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <g id="desk-2027-heading">
+        <text x="0" y="29" class="cd-year">{year}</text>
+        <path d={`M0 35H${width}`} stroke="currentColor" stroke-width=".5" />
+      </g>
+      {months.map(({ id, art }) => (
+        <g {id}>
+          <text x="1" y="7.5" font-size="8.1" font-weight="700">{art.name}</text>
+          {art.weekdays.map(day => <text x={day.x} y={day.y + 1.5} class:list={['cd-weekday', { 'cd-weekend': day.we }]}>{day.t}</text>)}
+          {art.cells.filter(date => date.cur).map(date => (
+            <text x={date.tx} y={date.ty + .75} class:list={['cd-day', { 'cd-weekend': date.we }]}>{date.d}</text>
+          ))}
+        </g>
+      ))}
+    </defs>
+  </svg>
+
+  <svg class="cd-print" aria-hidden="true" viewBox="0 0 600 750" preserveAspectRatio="xMidYMid slice">
+    <use href="#desk-2027-heading" transform={paperTransform(0, 0, width, header)} />
+    {months.map(({ id, x, y }) => <use href={`#${id}`} transform={paperTransform(x, y, monthWidth, monthHeight)} />)}
+  </svg>
+
+  <button type="button" class="cd-open" aria-haspopup="dialog" aria-controls="calendar-desk-grid-2027" hidden>
+    Рассмотреть сетку 2027 <span aria-hidden="true">↗</span>
+  </button>
+  <dialog id="calendar-desk-grid-2027" class="cd-dialog" aria-labelledby="calendar-desk-grid-title">
+    <header class="cd-dialog-head">
+      <h2 id="calendar-desk-grid-title">Календарная сетка</h2>
+      <button type="button" class="cd-close" aria-label="Закрыть календарную сетку" autofocus>×</button>
+    </header>
+    <div class="cd-paper" tabindex="0" role="region" aria-label="Календарь на 2027 год, с понедельника по воскресенье">
+      {sheets.map(sheet => (
+        <svg class:list={['cd-sheet', { 'cd-sheet-mobile': sheet.columns === 2 }]}
+          viewBox={`0 0 ${sheet.width} ${sheet.height}`} role="img" aria-label="Двенадцать месяцев 2027 года">
+          <use href="#desk-2027-heading" />
+          {months.map(({ id }, index) => (
+            <use href={`#${id}`} x={(index % sheet.columns) * (monthWidth + gap)} y={header + Math.floor(index / sheet.columns) * (monthHeight + gap)} />
+          ))}
+        </svg>
+      ))}
+    </div>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.cd-open').forEach(button => {
+    const dialog = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.showModal) return;
+    button.hidden = false;
+    button.addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('.cd-close')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => button.focus({ preventScroll: true }));
+  });
+</script>
+
+<style>
+  .calendar-desk-photo { position: relative; isolation: isolate; width: 100%; height: 100%; }
+  .cd-defs { position: absolute; overflow: hidden; }
+  .cd-print { position: absolute; inset: 0; width: 100%; height: 100%; fill: currentColor; color: #202020; mix-blend-mode: multiply; pointer-events: none; }
+  .cd-year { font: 720 34px/1 'Merch Oswald', var(--font, Arial, sans-serif); letter-spacing: -.7px; }
+  .cd-weekday, .cd-day { text-anchor: middle; font-variant-numeric: tabular-nums; }
+  .cd-weekday { font-size: 5.1px; font-weight: 690; }
+  .cd-day { font-size: 6.3px; font-weight: 520; }
+  .cd-weekend { opacity: .67; }
+  .cd-open {
+    position: absolute; inset-block-start: .7rem; inset-inline-start: .7rem;
+    display: inline-flex; gap: .6rem; align-items: center; min-height: 44px;
+    padding: .4rem .75rem; border: 0; border-radius: 50rem;
+    color: var(--merch-ink); background: var(--merch-paper); cursor: pointer;
+    font: 680 .82rem/1.15 var(--font);
+  }
+  .cd-open[hidden] { display: none; }
+  .cd-open:hover { background: var(--merch-lime); }
+  .cd-open:focus-visible { outline: 2px solid var(--merch-lime); outline-offset: 3px; }
+  .cd-dialog { width: min(94vw, 51rem); max-height: 94dvh; padding: 0; border: 0; color: #181818; background: var(--merch-paper); }
+  .cd-dialog::backdrop { background: #000b; }
+  .cd-dialog-head {
+    position: sticky; top: 0; display: flex; justify-content: space-between;
+    align-items: center; gap: .7rem; padding: .6rem 1rem; background: var(--merch-paper);
+    border-bottom: 1px solid #cfcfcf; z-index: 1;
+  }
+  .cd-dialog-head h2 { margin: 0; font-size: clamp(1.05rem, 3vw, 1.45rem); }
+  .cd-close { width: 44px; height: 44px; flex: 0 0 auto; border: 1px solid currentColor; border-radius: 50%; background: transparent; cursor: pointer; font: 400 1.5rem/1 var(--font); }
+  .cd-paper { max-height: calc(94dvh - 4.1rem); overflow: auto; padding: clamp(.85rem, 3vw, 2rem); }
+  .cd-sheet { display: block; width: 100%; height: auto; overflow: hidden; fill: currentColor; }
+  .cd-sheet-mobile { display: none; }
+  @media (max-width: 40rem) {
+    .cd-sheet:not(.cd-sheet-mobile) { display: none; }
+    .cd-sheet-mobile { display: block; }
+  }
+</style>

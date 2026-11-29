@@ -1,8 +1,5 @@
 ---
-import GarmentPage from '@/layouts/GarmentPage.astro';
-import CalendarModels from '@/components/calendar/CalendarModels.astro';
+import ObjectPage from '@/layouts/ObjectPage.astro';
 import { calendars } from '@/data/garments/calendars';
 ---
-<GarmentPage page={{ ...calendars, specs: undefined }} compact>
-  <CalendarModels slot="before-details" />
-</GarmentPage>
+<ObjectPage kind="calendars" page={calendars} />
