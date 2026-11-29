@@ -34,7 +34,9 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
           {garments.map(({ href, label, file, pivotX, pivotY }) => (
             <li>
               <a class="piece" href={href} style={`--hook-x:${pivotX / 600 * 100}%;--hook-y:${pivotY / 840 * 100}%`}>
-                <img src={`/img/clothing-rail/${file}.webp`} width="600" height="840" alt="" draggable="false" />
+                <span class="garment-frame">
+                  <img src={`/img/clothing-rail/${file}.webp`} width="600" height="840" alt="" draggable="false" />
+                </span>
                 <span class="label">{label} <span class="label-arrow" aria-hidden="true">↗</span></span>
               </a>
             </li>
@@ -71,30 +73,64 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
 
 <style>
   .rail-wrap { width: min(100%, 105rem); margin-inline: auto; padding-inline: clamp(1.125rem, 4.2vw, 4.75rem); }
-  .showroom { background: radial-gradient(ellipse at 48% 32%, #fffcf4 0%, #f7f3e9 65%, #f0ece2 100%); color: #11110f; }
+  .showroom {
+    position: relative; isolation: isolate; color: #11110f;
+    --floor: calc(clamp(2.1rem, 4.3vw, 4.8rem) + clamp(1.85rem, 2.7vw, 2.75rem));
+    background: radial-gradient(ellipse at 23% 9%, #e9e9e6, #d8d8d5 53%, #bdbebb 100%);
+  }
+  .showroom::before {
+    content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: var(--floor);
+    box-shadow: 0 -3px 9px rgb(41 43 42 / .13);
+    background:
+      linear-gradient(to bottom, rgb(45 47 46 / .29), rgb(65 67 66 / .12) 3px, transparent 15px),
+      linear-gradient(165deg, #c1c2bf, #b3b4b1 64%, #a9aaa8);
+  }
+  .showroom::after {
+    content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .065;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' d='M0 0h176v176H0z'/%3E%3C/svg%3E");
+  }
   .display { width: fit-content; max-width: calc(100% - .28em); font: 700 clamp(2rem, 4.5vw, 4.8rem)/1.04 'Merch Oswald', var(--font); letter-spacing: -.045em; text-transform: uppercase; transform: skewX(-11deg); transform-origin: left bottom; }
   .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .65rem 1.5rem; padding: clamp(2rem, 4.4vw, 4.75rem) 0 clamp(2.3rem, 4.1vw, 4.5rem); }
   .heading h1 { font-size: clamp(2.1rem, 9.6vw, 4.15rem); }
   .heading p { font-size: clamp(1.05rem, 1.8vw, 1.875rem); font-weight: 540; letter-spacing: -.04em; }
-  .rail { --columns: 2; --row-gap: clamp(2.5rem, 4vw, 4rem); --tube: clamp(7px, .92vw, 15px); container-type: inline-size; position: relative; padding-bottom: clamp(2.1rem, 4.3vw, 4.8rem); }
+  .rail {
+    --columns: 2; --row-gap: clamp(2.5rem, 4vw, 4rem);
+    --frame-width: calc(100cqi / var(--columns));
+    --tube: max(7px, var(--frame-width) * .044);
+    --tube-top: calc(var(--frame-width) * 14 / 600);
+    container-type: inline-size; position: relative; padding-bottom: clamp(2.1rem, 4.3vw, 4.8rem);
+  }
   .pieces, .tubes { display: grid; grid-auto-rows: 1fr; row-gap: var(--row-gap); }
   .pieces { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); position: relative; }
   .pieces li { min-width: 0; }
   .piece { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
-  .piece img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(2px 5px 4px rgb(58 49 33 / .13)); transform-origin: var(--hook-x) var(--hook-y); }
+  /* All six hooks open to the left. The stationary notch hides the far wire exactly where it passes behind the tube. */
+  .garment-frame {
+    position: relative; display: block; width: var(--frame-width); pointer-events: none;
+    --far-edge: calc(var(--tube-top) + .65px);
+    clip-path: polygon(-10% -5%, 110% -5%, 110% 105%, -10% 105%, -10% calc(var(--tube-top) + var(--tube)), 50% calc(var(--tube-top) + var(--tube)), 50% var(--far-edge), -10% var(--far-edge));
+  }
+  .garment-frame::before {
+    content: ''; position: absolute; left: var(--wire-x, 53.4%); top: var(--tube-top);
+    width: 1.5%; height: var(--tube); border-radius: 50%;
+    background: linear-gradient(180deg, rgb(35 36 35 / .39), rgb(35 36 35 / .13) 75%, transparent);
+    filter: blur(.7px); transform: rotate(-6deg);
+  }
+  .piece[href$="shopperah"] { --wire-x: 52%; }
+  .piece[href$="kepkah"] { --wire-x: 52.6%; }
+  .piece img { display: block; width: 100%; height: auto; user-select: none; filter: drop-shadow(2px 5px 4px rgb(39 40 38 / .16)); transform-origin: var(--hook-x) var(--hook-y); }
   .label { position: relative; display: block; padding: .13em .04em; margin-top: clamp(.25rem, .6vw, .75rem); max-width: 100%; font-size: clamp(.975rem, 1.4vw, 1.55rem); font-weight: 660; letter-spacing: -.045em; line-height: 1.22; text-align: center; }
   .label-arrow { font-size: .84em; white-space: nowrap; }
   .label::after { content: ''; position: absolute; inset: auto 0 0; height: .16em; background: var(--merch-lime); transform: scaleX(0); transform-origin: left; }
   .piece:focus-visible { outline: 3px solid #232321; outline-offset: 3px; border-radius: 3px; }
   .piece:focus-visible .label::after { transform: scaleX(1); }
   .tubes { position: absolute; inset: 0 0 clamp(2.1rem, 4.3vw, 4.8rem); pointer-events: none; }
-  /* The shared contact point is 10 px down a 600 px-wide cutout. */
   .tubes i {
     position: relative; display: block; height: var(--tube); margin-inline: -.25rem;
-    margin-top: calc(var(--frame-width, 100cqi / var(--columns)) / 60 - var(--tube) / 2);
+    margin-top: var(--tube-top);
     border-radius: 99px;
-    background: linear-gradient(180deg, #777774, #c2c2be 12%, #f7f7f0 25%, #fcfcf7 32%, #a6a7a3 42%, #676863 54%, #939490 71%, #c9cac4 85%, #82837d 95%, #545450);
-    box-shadow: 0 .55rem .7rem -.28rem rgb(67 59 45 / .3);
+    background: linear-gradient(180deg, #767976, #c3c6c3 12%, #f6f7f5 25%, #e7e9e7 36%, #abb0ad 51%, #777c79 65%, #a4a9a6 81%, #c3c6c3 88%, #666b68);
+    box-shadow: 1px .55rem .7rem -.28rem rgb(43 46 44 / .33);
   }
   .tubes i::before, .tubes i::after {
     content: ''; position: absolute; top: 50%; width: calc(var(--tube) * 1.02); height: calc(var(--tube) * 1.75);
@@ -135,7 +171,6 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
     .heading { margin-inline: calc(clamp(1.125rem, 4.2vw, 4.75rem) - 1.5rem); padding-block: clamp(1.5rem, 2.9vw, 3.1rem) clamp(1.6rem, 3vw, 3rem); }
     .rail { --frame-width: 19.7cqi; }
     .pieces { grid-template-columns: 18.9fr 19.8fr 12.7fr 8.9fr 19.8fr 19.9fr; }
-    .piece img { width: var(--frame-width); max-width: none; }
     .own-inner { padding-block: clamp(.9rem, 1.05vw, 1.15rem); }
   }
   @media (hover: hover) and (pointer: fine) {
