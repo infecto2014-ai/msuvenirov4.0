@@ -3,7 +3,6 @@ import { portfolio } from './portfolio';
 import type { Faq } from './types';
 import type { IconName } from '@/components/ui/Icon.astro';
 
-// Business facts adapted from msuvenirov2.0/src/data/pages.ts (aboutPage).
 // The old page contains an outdated street address; use site.ts for all contacts.
 export const aboutFacts = [
   { value: String(site.founded), label: 'год открытия мастерской' },
@@ -37,7 +36,7 @@ export const aboutTechnologies = [
   { title: 'УФ-печать', text: 'Твёрдые поверхности: пластик, акрил, цветные кружки.', href: '/pechat-na-kruzhkah' },
   { title: 'Шелкография', text: 'Для больших тиражей одежды и мерча.', href: '/pechat-na-odezhde' },
   { title: 'Цифровая полиграфия', text: 'Визитки, листовки, флаеры, блокноты и календари.', href: '/poligrafiya' },
-  { title: 'Широкоформатная печать', text: 'Баннеры, самоклеящаяся и перфорированная плёнка, таблички на ПВХ.', href: '/shirokoformatnaya-pechat' },
+  { title: 'Широкоформатная печать', text: 'Баннеры, самоклеящаяся и перфорированная плёнка, таблички на ПВХ.' },
 ];
 
 export const aboutFaq: Faq[] = [

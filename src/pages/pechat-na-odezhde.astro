@@ -21,6 +21,7 @@ const artworks: Record<string, { file: string; text: string; pivotX: number; piv
 const garments = section.children!.map(({ href, label }) => ({ href, label, ...artworks[href] }));
 ---
 <BaseLayout title="Печать на одежде в Калининграде — Мастерская сувениров" {description} {path} schema={[breadcrumbs(trail)]} homeConcept>
+  <link slot="head" rel="preload" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin />
   <ConceptHeader slot="header" />
   <section class="showroom" aria-labelledby="rail-title">
     <div class="rail-wrap">
@@ -72,6 +73,16 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
 </BaseLayout>
 
 <style>
+  /* Preserve the width and baseline of the Cyrillic headings while Oswald loads. */
+  @font-face {
+    font-family: 'Rail Oswald Fallback';
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+    font-weight: 700;
+    size-adjust: 83%;
+    ascent-override: 144%;
+    descent-override: 35%;
+    line-gap-override: 0%;
+  }
   .rail-wrap { width: min(100%, var(--layout-max)); margin-inline: auto; padding-inline: clamp(1.125rem, 4.2vw, 4.75rem); }
   .showroom {
     position: relative; isolation: isolate; color: #11110f;
@@ -89,7 +100,7 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
     content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .065;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23n)' d='M0 0h176v176H0z'/%3E%3C/svg%3E");
   }
-  .display { width: fit-content; max-width: calc(100% - .28em); font: 700 clamp(2rem, 4.5vw, 4.8rem)/1.04 'Merch Oswald', var(--font); letter-spacing: -.045em; text-transform: uppercase; font-style: italic; font-synthesis: style; }
+  .display { width: fit-content; max-width: calc(100% - .28em); font: 700 clamp(2rem, 4.5vw, 4.8rem)/1.04 'Merch Oswald', 'Rail Oswald Fallback', var(--font); letter-spacing: -.045em; text-transform: uppercase; font-style: italic; font-synthesis: style; }
   .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .65rem 1.5rem; padding: clamp(2rem, 4.4vw, 4.75rem) 0 clamp(2.3rem, 4.1vw, 4.5rem); }
   .heading h1 { font-size: clamp(2.1rem, 9.6vw, 4.15rem); }
   .heading p { font-size: clamp(1.05rem, 1.8vw, 1.875rem); font-weight: 540; letter-spacing: -.04em; }

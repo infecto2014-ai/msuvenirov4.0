@@ -1,4 +1,3 @@
-// Тексты: msuvenirov2.0/src/data/stickersPage.ts. Цены и условия расчёта — pricing.ts.
 import type { Faq } from '../types';
 import type { GarmentPage, GarmentPreset, DetailExtra } from './types';
 import { defaultSelection, findProduct, rub, STICKER_MIN, STICKER_MAX, STICKER_MIN_SUM, stickerRate, stickerDiscounts, SMALL_STICKER_AREA, SMALL_STICKER_EXTRA, PACK_MIN, PACK_MAX, VINYL_MIN, VINYL_PACK_MIN, vinylTiers } from '../pricing';
@@ -15,11 +14,6 @@ const presets: GarmentPreset[] = [
     "dims": {
       "w": 4,
       "h": 4
-    },
-    "pic": {
-      "name": "sticker-product",
-      "label": "стикеры с вашим дизайном",
-      "alt": "Стикеры с печатью"
     }
   },
   {
@@ -33,11 +27,6 @@ const presets: GarmentPreset[] = [
     "dims": {
       "w": 5,
       "h": 2
-    },
-    "pic": {
-      "name": "sticker-product",
-      "label": "стикеры с вашим дизайном",
-      "alt": "Стикеры с печатью"
     }
   },
   {
@@ -51,11 +40,6 @@ const presets: GarmentPreset[] = [
     "dims": {
       "w": 4,
       "h": 4
-    },
-    "pic": {
-      "name": "sticker-product",
-      "label": "стикеры с вашим дизайном",
-      "alt": "Стикеры с печатью"
     }
   },
   {
@@ -70,11 +54,6 @@ const presets: GarmentPreset[] = [
     "dims": {
       "w": 3,
       "h": 3
-    },
-    "pic": {
-      "name": "sticker-product",
-      "label": "стикеры с вашим дизайном",
-      "alt": "Стикеры с печатью"
     }
   },
   {
@@ -82,12 +61,7 @@ const presets: GarmentPreset[] = [
     "note": "5 стикеров 3 × 3 см — в подарок",
     "product": "sticker-set",
     "qty": 5,
-    "options": {},
-    "pic": {
-      "name": "sticker-product",
-      "label": "стикеры с вашим дизайном",
-      "alt": "Стикеры с печатью"
-    }
+    "options": {}
   },
   {
     "title": "Виниловый стикерпак А6",
@@ -96,11 +70,6 @@ const presets: GarmentPreset[] = [
     "qty": 50,
     "options": {
       "variant": "a6"
-    },
-    "pic": {
-      "name": "sticker-product",
-      "label": "стикеры с вашим дизайном",
-      "alt": "Стикеры с печатью"
     }
   }
 ];
@@ -321,8 +290,6 @@ export const buildStickerFaq = (p: {
   },
 ];
 
-
-
 const epoxy = findProduct('stickers', 'sticker-3d')!;
 const exampleSelection = { ...defaultSelection(epoxy), qty: STICKER_MIN, dims: { w: 4, h: 4 } };
 const faq = buildStickerFaq({ min: STICKER_MIN, max: STICKER_MAX, simple: stickerRate.simple, complex: stickerRate.complex,
@@ -355,5 +322,4 @@ export const stickers: GarmentPage = {
     ],
   },
   heads: { details: 'о стикерах', worksLead: 'Настоящие работы мастерской' },
-  images: { hero: 'sticker-hero', heroSize: { w: 1536, h: 1024 }, heroMobile: 'sticker-hero-mobile', heroMobileSize: { w: 1536, h: 1024 }, alt: 'Листы с наклейками, рулон винила и режущий плоттер', label: 'наклейки и режущий плоттер' },
 };

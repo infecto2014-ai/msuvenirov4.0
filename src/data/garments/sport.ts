@@ -1,18 +1,6 @@
-// «Печать на спортивной форме» (/pechat-na-sportivnoy-forme) on the clothing template: print on the team's own kit
-// (product 'own-item'), our sublimation T-shirt (tshirt-sub) or our cotton T-shirt (tshirt-unisex). Texts are taken
-// verbatim from msuvenirov 2.0 (src/data/sportPage.ts), changed only where the owner's answers of 16.11.2026 differ:
-// up to 5 prints on the team's kit, every next −30% (was «второй принт дешевле»); we source the kit like workwear
-// (from 10 pcs, depends on stock in Kaliningrad, 1–2 days if in stock, the kit's price is named after the choice —
-// the conditions are the workwear ones of 2.0, to be shown to the owner); surname + number on the back is ONE print;
-// different surnames and numbers cost no extra. No size scheme (the kit varies). No delivery, no rush surcharge,
-// no embroidery, no screen printing. Prices are never written here — a variant's price is quoted by pricing.ts
-// (presetPrice); the numbers in the questions are computed from pricing.ts, as 2.0 did.
 import { defaultSelection, extraPrintFactor, findProduct, rub, type Selection } from '../pricing';
 import type { Faq } from '../types';
 import type { GarmentPage, GarmentPreset } from './types';
-
-/** the calm product photo is not there yet: a labelled slot in public/img/v3 */
-const SPORT_PRODUCT = { name: 'sport-product', label: 'sport-product — футбольная футболка', alt: 'Спортивная форма с номером и фамилией' };
 
 const own = findProduct('textile', 'own-item')!;
 const sub = findProduct('textile', 'tshirt-sub')!;
@@ -37,7 +25,6 @@ const presets: GarmentPreset[] = [
     product: 'own-item',
     qty: 15,
     options: { print1: 'a4', print2: 'a6', print3: 'none' },
-    pic: SPORT_PRODUCT,
   },
   {
     title: 'Футболки для команды — сублимация',
@@ -46,7 +33,6 @@ const presets: GarmentPreset[] = [
     product: 'tshirt-sub',
     qty: 12,
     options: { print1: 'a4', print2: 'a6' },
-    pic: SPORT_PRODUCT,
   },
   {
     title: 'Хлопковые футболки на турнир',
@@ -54,7 +40,6 @@ const presets: GarmentPreset[] = [
     product: 'tshirt-unisex',
     qty: 20,
     options: { color: 'black', print1: 'a4', print2: 'a6' },
-    pic: SPORT_PRODUCT,
   },
   {
     title: 'Номер на шорты',
@@ -63,7 +48,6 @@ const presets: GarmentPreset[] = [
     product: 'own-item',
     qty: 15,
     options: { print1: 'a6', print2: 'none', print3: 'none' },
-    pic: SPORT_PRODUCT,
   },
 ];
 
@@ -74,13 +58,12 @@ const care = [
   'Не сушите в барабанной сушилке и на батарее.',
 ];
 
-/** the questions of 2.0 (buildSportFaq), prices from pricing.ts; the owner's answers of 16.11.2026 applied */
 const a4 = rub(quoteOf(1, { print1: 'a4' }).unit);
 const a6 = rub(quoteOf(1, { print1: 'a6' }).unit);
 const faq: Faq[] = [
   {
     q: 'Сколько стоит нанести номер и фамилию на форму?',
-    // 2.0: «второй принт на той же вещи — на N% дешевле» — now: surname + number is one print, up to 5 prints, every next −N%
+
     a: `Если форма ваша — вы платите только за печать: номер с фамилией на спину (формат А4) — это один принт, ${a4} за одну вещь, эмблема на грудь (А6) — ${a6}. С ростом количества цена за принт снижается. На одной вещи можно сделать до 5 принтов, каждый до А3: каждый следующий принт стоит на ${extraOff}% дешевле. Точная сумма — в калькуляторе на этой странице.`,
   },
   {
@@ -101,7 +84,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Есть ли у вас своя форма?',
-    // 2.0: «можно взять наши футболки…, чаще команды приносят свою» — now we also source the kit (workwear conditions)
+
     a: `Подберём и закажем — от 10 штук. Срок зависит от наличия в Калининграде: если нужная форма есть, делаем всё за 1–2 дня. Цену формы назовём после подбора. Ещё можно взять наши хлопковые футболки или футболки для сублимации (от ${sub.qty.min} штук) — цена в калькуляторе сразу учитывает футболку и печать. Если форма у вас уже есть, платите только за печать.`,
   },
   {
@@ -254,13 +237,5 @@ export const sport: GarmentPage = {
     // short accent: a longer one is one unbreakable piece and overflows a 360px screen
     details: 'о форме',
     worksLead: 'Настоящая форма и награды наших клиентов',
-  },
-  images: {
-    hero: 'sport-hero',
-    heroSize: { w: 1448, h: 1086 },
-    heroMobile: 'sport-hero-mobile',
-    heroMobileSize: { w: 1448, h: 1086 },
-    alt: 'Белая спортивная футболка, шорты и оборудование для печати',
-    label: 'спортивная форма и термопресс',
   },
 };

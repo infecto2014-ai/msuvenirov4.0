@@ -1,4 +1,4 @@
-/* Design tokens of msuvenirov 3.0 — the single source for colours, spacing, radii and type. */
+/* Design tokens of the workshop — the single source for colours, spacing, radii and type. */
 :root {
   /* colours (contrast on white: ink 16.9:1, muted 6.1:1, blue 5.0:1, blue-hover 7.3:1) */
   --blue: #1557ff;

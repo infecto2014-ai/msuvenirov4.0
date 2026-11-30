@@ -559,7 +559,7 @@ const textile: Category = {
       id: 'tshirt-unisex',
       name: 'Футболка унисекс',
       short: '160–180 г/м², белая или чёрная',
-      image: '/img/showcase/tshirt.webp',
+      image: '/img/products/tshirts-640.webp',
       blank: tiers([1, 5, 20], [750, 650, 550]),
       formats: ['a6', 'a5', 'a4', 'a3'],
       // owner, 16.11.2026: up to 5 prints (was 4)
@@ -571,7 +571,7 @@ const textile: Category = {
       id: 'tshirt-kids',
       name: 'Футболка детская',
       short: '100% хлопок, размеры 98–164',
-      image: '/img/showcase/tshirt.webp',
+      image: '/img/products/tshirts-640.webp',
       blank: tiers([1, 5, 20], [750, 550, 500]),
       // owner, 16.11.2026: up to 5 prints and up to А3 (was 2 prints up to А4)
       formats: ['a6', 'a5', 'a4', 'a3'],
@@ -582,7 +582,7 @@ const textile: Category = {
       id: 'hoodie',
       name: 'Худи',
       short: '80% хлопок, 320 г/м², с начёсом',
-      image: '/img/showcase/hoodie.webp',
+      image: '/portfolio/scroll/constructivism-hoodie.webp',
       // owner, 16.11.2026: 2 600 ₽ at any run (was «от 2 000 ₽, уточняйте наличие»); all 11 colours, coloured from 5 pcs
       blank: tiers([1], [HOODIE_BLANK]),
       formats: ['a6', 'a5', 'a4', 'a3'],
@@ -597,7 +597,7 @@ const textile: Category = {
       id: 'oversize',
       name: 'Футболка оверсайз',
       short: 'от 180 г/м², уточняйте наличие',
-      image: '/img/showcase/tshirt.webp',
+      image: '/img/products/tshirts-640.webp',
       blank: tiers([1], [1200]),
       blankFrom: true,
       formats: ['a6', 'a5', 'a4', 'a3'],
@@ -617,7 +617,7 @@ const textile: Category = {
       id: 'cap',
       name: 'Бейсболка',
       short: 'TEXTILLER, 100% хлопок, саржа, 5 панелей',
-      image: '/img/showcase/cap.webp',
+      image: '/img/products/caps-640.webp',
       // owner, 06.11.2026: 1–9 — 650, 10–29 — 550, 30–100 — 450; print priced as DTF A6; more than 100 — individually
       blank: tiers([1, 10, 30], [650, 550, 450]),
       formats: ['a6'],
@@ -633,7 +633,7 @@ const textile: Category = {
       id: 'shopper',
       name: 'Шоппер',
       short: 'хлопковая сумка',
-      image: '/img/showcase/shopper.webp',
+      image: '/portfolio/scroll/illustrated-tote.webp',
       blank: tiers([1, 5, 20], [450, 350, 250]),
       // owner, 16.11.2026: up to 2 prints, up to А4
       formats: ['a6', 'a5', 'a4'],
@@ -649,7 +649,7 @@ const textile: Category = {
       id: 'shopper-sub',
       name: 'Шоппер для сублимации',
       short: 'небелёный лён, 330 г/м², от 10 шт',
-      image: '/img/showcase/shopper.webp',
+      image: '/portfolio/scroll/illustrated-tote.webp',
       blank: tiers([10, 50], [250, 230]),
       min: 10,
       places: 2,
@@ -661,7 +661,7 @@ const textile: Category = {
       id: 'tshirt-sub',
       name: 'Футболка для сублимации',
       short: '50% полиэстер / 50% хлопок, от 10 шт',
-      image: '/img/showcase/tshirt.webp',
+      image: '/img/products/tshirts-640.webp',
       blank: tiers([10], [720]),
       min: 10,
       places: 2,
@@ -836,7 +836,7 @@ const badges: Category = {
       id: 'badge-roll',
       name: 'Значок закатной',
       short: 'круглый, на булавке',
-      image: '/img/showcase/keychains.webp',
+      image: '/img/products/badges-640.webp',
       qty: { min: 10, max: 1000, default: 25, individualAbove: true },
       variantLabel: 'Диаметр',
       variants: [
@@ -863,13 +863,12 @@ const badges: Category = {
 const keychains: Category = {
   id: 'keychains',
   name: 'Брелоки',
-  page: '/breloki',
   products: [
     tiered({
       id: 'keychain-acrylic',
       name: 'Брелок акриловый',
       short: '40×56 мм, печать с двух сторон',
-      image: '/img/showcase/keychains.webp',
+      image: '/portfolio/scroll/club-keychain-and-medal.webp',
       qty: { min: 1, max: 1000, default: 1 },
       variants: [{ id: 'std', label: '40×56 мм', tiers: tiers([1, 25, 100, 200, 300, 400, 500], [150, 130, 65, 60, 54, 49, 43]) }],
     }),
@@ -888,7 +887,6 @@ const magnetTiers = [100, 200, 300, 400, 500];
 const magnets: Category = {
   id: 'magnets',
   name: 'Магниты',
-  page: '/magnity',
   products: [
     tiered({
       id: 'magnet-vinyl',
@@ -1000,7 +998,7 @@ const vinylSticker: Product = {
   id: 'vinyl-sticker',
   name: 'Виниловые стикеры с контурной резкой',
   short: `глянец или мат, от ${VINYL_MIN} шт`,
-  image: '/img/showcase/stickers-3d.webp',
+  image: '/img/products/stickers-640.webp',
   qty: { min: VINYL_MIN, max: 10000, default: 140 },
   options: [vinylFilm],
   dims: [
@@ -1047,7 +1045,7 @@ const stickers: Category = {
       id: 'sticker-3d',
       name: '3D-стикеры с эпоксидной смолой',
       short: `объёмные наклейки, от ${STICKER_MIN} шт`,
-      image: '/img/showcase/stickers-3d.webp',
+      image: '/img/products/stickers-640.webp',
       qty: { min: STICKER_MIN, max: STICKER_MAX, default: 50, individualAbove: true },
       options: [cutGroup],
       dims: [
@@ -1087,7 +1085,7 @@ const stickers: Category = {
       id: 'sticker-pack',
       name: 'Стикерпак из 3D-стикеров',
       short: 'набор из нескольких разных стикеров',
-      image: '/img/showcase/stickers-3d.webp',
+      image: '/img/products/stickers-640.webp',
       qty: { min: PACK_MIN, max: PACK_MAX, default: PACK_MIN, individualAbove: true },
       options: [
         {
@@ -1153,7 +1151,7 @@ const stickers: Category = {
       id: 'sticker-set',
       name: 'Набор 3D-стикеров 3×3 см',
       short: 'по вашим фото или картинкам, от 3 шт',
-      image: '/img/showcase/stickers-3d.webp',
+      image: '/img/products/stickers-640.webp',
       qty: { min: 3, max: 30, default: 3, moreIn: { product: 'sticker-3d', label: 'как 3D-стикеры', dims: { w: 3, h: 3 } } },
       variants: [{ id: 'std', label: '3×3 см', tiers: tiers([3, 5, 10], [200, 150, 100]) }],
       notes: ['Стикеры 3×3 см по вашим фото или картинкам. От 30 шт выгоднее считать как 3D-стикеры из эпоксидной смолы — по цене за см².'],
@@ -1163,7 +1161,7 @@ const stickers: Category = {
       id: 'vinyl-pack',
       name: 'Стикерпак на виниловой плёнке',
       short: `А6 или А5, контурная резка, от ${VINYL_PACK_MIN} шт`,
-      image: '/img/showcase/stickers-3d.webp',
+      image: '/img/products/stickers-640.webp',
       qty: { min: VINYL_PACK_MIN, max: 200, default: VINYL_PACK_MIN, individualAbove: true },
       variantLabel: 'Формат листа',
       variants: [
@@ -1245,7 +1243,7 @@ function fixedPrintProduct(
 export const NOTEBOOK_SHEETS = 40;
 const notebookRuns = [20, 50, 100, 200, 300];
 const notebookPrint = fixedPrintProduct(
-  { id: 'notebook', name: 'Блокнот с вашей обложкой', short: `${NOTEBOOK_SHEETS} листов на металлической пружине`, image: '/img/v3/notebooks-hero-mobile.png' },
+  { id: 'notebook', name: 'Блокнот с вашей обложкой', short: `${NOTEBOOK_SHEETS} листов на металлической пружине`, image: '/portfolio/scroll/full-works-notebooks.webp' },
   [{ id: 'variant', label: 'Формат', type: 'one', default: 'a5', choices: [{ id: 'a5', label: 'А5', hint: '148 × 210 мм' }, { id: 'a6', label: 'А6', hint: '105 × 148 мм' }] }],
   [
     { label: 'А5, цветная обложка', choices: { variant: 'a5' }, rates: printRates(notebookRuns, [150, 110, 100, 95, 80]) },
@@ -1388,7 +1386,7 @@ const calendars: Category = {
         id: 'cal-quarterly',
         name: 'Квартальный календарь',
         short: 'МИДИ, МИНИ и «3 в 1», от 10 шт',
-        image: '/img/showcase/stationery.webp',
+        image: '/img/products/calendar-640.webp',
         qty: { min: 10, max: 5000, default: 50 },
         options: [
           { id: 'model', label: 'Модель', type: 'one', choices: models.map((m) => ({ id: m.id, label: m.label, hint: m.hint })), default: 'midi3' },
@@ -1508,13 +1506,11 @@ const wideMaterials: Record<string, { label: string; perM2: number; from?: boole
 const wide: Category = {
   id: 'wide',
   name: 'Широкоформатная печать',
-  page: '/shirokoformatnaya-pechat',
   products: [
     {
       id: 'wide-print',
       name: 'Наклейки, баннеры, плёнка',
       short: 'цена за м²',
-      image: '/img/showcase/stickers-3d.webp',
       qty: { min: 1, max: 100, default: 1 },
       options: [
         { id: 'material', label: 'Материал', type: 'one', choices: Object.entries(wideMaterials).map(([id, m]) => ({ id, label: m.label, hint: `${m.from ? 'от ' : ''}${m.perM2.toLocaleString('ru-RU')} ₽/м²` })), default: 'film' },
@@ -1547,13 +1543,12 @@ const wide: Category = {
 const gifts: Category = {
   id: 'gifts',
   name: 'Фотоподарки',
-  page: '/fotopodarki',
   products: [
     fixed('puzzle-a3', 'Пазл А3', 950),
     fixed('puzzle-a4', 'Пазл А4', 850),
     fixed('puzzle-a5', 'Пазл А5', 650),
     fixed('puzzle-heart', 'Пазл «Сердце»', 850),
-    fixed('pillow', 'Подушка с фото', 1450, { image: '/img/showcase/pillow.webp' }),
+    fixed('pillow', 'Подушка с фото', 1450, { image: '/img/products/pillow-640.webp' }),
     fixed('mousepad', 'Коврик для мыши', 800),
     fixed('pennant', 'Вымпел', 1100),
     fixed('ball', 'Ёлочный шар 70 мм', 450),

@@ -24,6 +24,23 @@ export const PANELS = [
   { id: 'projects', title: 'Проекты', icon: 'folder' },
 ];
 
+export function renderProductColors(container, product, selected, choose) {
+  if (container.dataset.product !== product.id) {
+    container.dataset.product = product.id;
+    container.replaceChildren(...product.colors.map(color => h('button', {
+      type: 'button', class: 'kz-swatch', style: `--sw:${color.hex}`,
+      title: color.name, 'aria-label': color.name, onclick: () => choose(color.id),
+    })));
+  }
+  product.colors.forEach((color, index) => {
+    const button = container.children[index];
+    const active = color.id === selected;
+    button.hidden = Boolean(color.legacy && !active);
+    button.classList.toggle('is-on', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
 function thumbSVG(p, side) {
   const color = p.colors?.find((c) => c.id === p.defaultColor)?.hex || p.colors?.[0]?.hex || '#ffffff';
   const m = p.preview?.type === 'mug' ? p.preview.body({ hot: !p.chameleon }) : side.mockup({ color, isDark: isDarkColor(color) });
@@ -73,8 +90,12 @@ export function createPanels(app) {
     const bg = h('div', { class: 'kz-colors' },
       h('button', { class: 'kz-sw kz-sw-none' + (!S.doc.backgrounds[bgKey()] ? ' is-on' : ''), title: 'Без фона', onclick: () => { actions.setBackground(null); catalog(body); } }),
       PALETTE.map((c) => h('button', { class: 'kz-sw' + (S.doc.backgrounds[bgKey()] === c ? ' is-on' : ''), style: `--sw:${c}`, title: c, onclick: () => { actions.setBackground(c); catalog(body); } })));
-    const colors = cur.colors ? [h('h4', null, 'Цвет изделия'), h('div', { class: 'kz-swatches' }, cur.colors.filter((c) => !c.legacy || c.id === S.doc.color).map((c) =>
-      h('button', { class: 'kz-swatch' + (c.id === S.doc.color ? ' is-on' : ''), style: `--sw:${c.hex}`, title: c.name, 'aria-label': c.name, onclick: () => actions.setColor(c.id) })))] : [];
+    const colors = [];
+    if (cur.colors) {
+      const palette = h('div', { class: 'kz-swatches', role: 'group', 'aria-label': 'Цвет изделия' });
+      renderProductColors(palette, cur, S.doc.color, actions.setColor);
+      colors.push(h('h4', null, 'Цвет изделия'), palette);
+    }
     body.replaceChildren(...colors, ...(cur.measurementNote ? [h('p', { class: 'kz-note' }, cur.measurementNote)] : []), list, h('h4', null, 'Фон области печати'), bg, h('p', { class: 'kz-note' }, 'Заливает выбранную область целиком — удобно для подушек, магнитов и брелоков.'));
   }
 

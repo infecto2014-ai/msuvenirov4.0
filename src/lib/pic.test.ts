@@ -1,19 +1,8 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { imageSize, resolvePic } from './pic';
-test('resolvePic: файл владельца → запасной → заглушка', () => {
-  const pub = mkdtempSync(join(tmpdir(), 'pic-'));
-  mkdirSync(join(pub, 'img/v3'), { recursive: true });
-  mkdirSync(join(pub, 'img/products'), { recursive: true });
-  writeFileSync(join(pub, 'img/v3/hero.png'), '');
-  writeFileSync(join(pub, 'img/products/mugs-640.webp'), '');
-  expect(resolvePic('hero', undefined, pub)).toEqual({ src: '/img/v3/hero.png' });
-  expect(resolvePic('catalog-mugs', '/img/products/mugs-640.webp', pub)).toEqual({ src: '/img/products/mugs-640.webp' });
-  expect(resolvePic('cat-peek', '/img/nope.webp', pub)).toEqual({ placeholder: true });
-});
-
+import { imageSize } from './pic';
 test('imageSize: PNG; null для непонятного и отсутствующего файла', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pic-'));
   // minimal PNG header: signature + IHDR with 40×30
@@ -51,12 +40,4 @@ test('imageSize: WebP с заголовками VP8X, VP8 и VP8L', () => {
   // VP8L (lossless): signature 0x2f at 20, then width-1 (14 bits) and height-1 (14 bits)
   writeFileSync(join(dir, 'n.webp'), webp('VP8L', (b) => { b[20] = 0x2f; b.writeUInt32LE((1400 - 1) | ((1000 - 1) << 14), 21); }));
   expect(imageSize(join(dir, 'n.webp'))).toEqual({ w: 1400, h: 1000 });
-});
-
-test('resolvePic: PNG заменяет прежний WebP с тем же именем', () => {
-  const pub = mkdtempSync(join(tmpdir(), 'pic-png-'));
-  mkdirSync(join(pub, 'img/v3'), { recursive: true });
-  writeFileSync(join(pub, 'img/v3/hero.webp'), 'previous image');
-  writeFileSync(join(pub, 'img/v3/hero.png'), 'new image');
-  expect(resolvePic('hero', undefined, pub)).toEqual({ src: '/img/v3/hero.png' });
 });

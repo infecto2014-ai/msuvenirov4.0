@@ -1,5 +1,4 @@
-// The site calculator (3.0): category → product → options → quantity → price → estimate / order.
-// Logic ported from 2.0 (Calculator.tsx), look drawn anew on the 3.0 tokens. All prices come from pricing.ts.
+// Calculator prices and options come from pricing.ts.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import {

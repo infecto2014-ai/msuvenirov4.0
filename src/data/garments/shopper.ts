@@ -1,16 +1,6 @@
-// «Печать на шопперах» (/pechat-na-shopperah) on the clothing template: ready-made variants, two kinds of shopper,
-// «DTF или сублимация», print sizes, care. Texts are taken verbatim from msuvenirov 2.0 (src/data/shoppersPage.ts),
-// changed only where the owner's rules of 16.11.2026 differ: the cotton shopper comes in the 11 garment colours,
-// white and black from 1 pc, coloured from 10 (no «светлый (как лён)», no «другой цвет от 20 шт»), up to 2 prints
-// up to А4. The sublimation shopper (shopper-sub) is unchanged. Prices are never written here — a variant's price is
-// quoted by the calculator rules in pricing.ts (presetPrice).
 import { COLOR_MIN, extraPrintFactor } from '../pricing';
 import type { GarmentPage, GarmentPreset } from './types';
 
-/** the calm product photo is not there yet: a labelled slot in public/img/v3 */
-const SHOPPER_PRODUCT = { name: 'shopper-product', label: 'shopper-product — шоппер', alt: 'Шоппер с принтом' };
-
-// 2.0 drew the cotton shoppers «natural» (light) — that colour is gone (owner, 16.11.2026): white instead; the
 // two-sided one was black
 const presets: GarmentPreset[] = [
   {
@@ -28,7 +18,6 @@ const presets: GarmentPreset[] = [
     product: 'shopper',
     qty: 1,
     options: { color: 'black', print1: 'a4', print2: 'a4' },
-    pic: SHOPPER_PRODUCT,
   },
   {
     title: '20 шопперов для мероприятия',
@@ -36,7 +25,6 @@ const presets: GarmentPreset[] = [
     product: 'shopper',
     qty: 20,
     options: { color: 'white', print1: 'a5', print2: 'none' },
-    pic: SHOPPER_PRODUCT,
   },
   {
     title: '50 светлых шопперов с сублимацией',
@@ -52,7 +40,6 @@ const presets: GarmentPreset[] = [
     product: 'shopper-sub',
     qty: 100,
     options: { print1: 'a5', print2: 'none' },
-    pic: SHOPPER_PRODUCT,
   },
 ];
 
@@ -63,7 +50,6 @@ const printSizes = [
   { label: 'А4', w: 21, h: 28 },
 ];
 
-// 2.0 had the care only in a question («Как стирать шоппер с печатью?») — the same words as a list
 const care = [
   'Хлопковый шоппер с DTF-принтом стирайте навыворот вручную или в деликатном режиме до 30 °C, без отбеливателя.',
   'Гладьте с изнанки.',
@@ -119,7 +105,7 @@ export const shopper: GarmentPage = {
         },
         {
           title: 'Светлый шоппер цвета льна',
-          // review 16.11.2026: the calculator tile's name next to the 2.0 title
+
           tag: 'Шоппер для сублимации · для тиража',
           rows: [
             { label: 'Материал', value: 'синтетическая ткань для сублимации, 330 г/м²' },
@@ -191,13 +177,5 @@ export const shopper: GarmentPage = {
   heads: {
     details: 'о шопперах',
     worksLead: 'Настоящие шопперы наших клиентов',
-  },
-  images: {
-    hero: 'shopper-hero',
-    heroSize: { w: 1536, h: 1024 },
-    heroMobile: 'shopper-hero-mobile',
-    heroMobileSize: { w: 1536, h: 1024 },
-    alt: 'Светлые хлопковые шопперы и термопресс',
-    label: 'шопперы и термопресс',
   },
 };

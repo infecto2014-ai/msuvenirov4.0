@@ -33,7 +33,6 @@ test('пять вариантов имеют допустимые изделия
     expect(product.options?.some((group) => group.id === 'variant' && group.choices.some((choice) => choice.id === preset.options.variant)), preset.title).toBe(true);
     expect(presetPrice(preset, category).unit).toBeGreaterThan(0);
     expect(presetPrice(preset, category).total).toBe(presetPrice(preset, category).unit * preset.qty);
-    expect(preset.pic?.name).toBe('badge-product');
     expect(preset.img).toBeUndefined();
   }
 });

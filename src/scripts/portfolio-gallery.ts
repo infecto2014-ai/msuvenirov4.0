@@ -1,7 +1,4 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+export {};
 
 const gallery = document.querySelector<HTMLElement>('[data-portfolio]');
 const grid = gallery?.querySelector<HTMLElement>('[data-pf-grid]');
@@ -15,73 +12,39 @@ if (gallery && grid) {
   const counter = gallery.querySelector<HTMLElement>('[data-pf-progress]')!;
   const meter = gallery.querySelector<HTMLElement>('[data-pf-meter]')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const toolbar = gallery.querySelector<HTMLElement>('.pf-toolbar')!;
+  const nativeTimeline = CSS.supports('animation-timeline: view()');
   let staticMode = false;
-  let media: gsap.MatchMedia | undefined;
+  let frame = 0;
   let current = 0;
   let opener: HTMLAnchorElement | undefined;
   const pad = (n: number) => String(n).padStart(2, '0');
 
+  function updateProgress() {
+    frame = 0;
+    if (staticMode || reduce.matches) return;
+    const bounds = gallery!.getBoundingClientRect();
+    const travel = Math.max(0, bounds.height - document.documentElement.clientHeight);
+    const offset = Math.max(0, Math.min(-bounds.top, travel));
+    const progress = travel ? offset / travel : 0;
+    const count = pad(1 + Math.round(progress * (cards.length - 1)));
+    if (counter.textContent !== count) counter.textContent = count;
+    meter.style.transform = `scaleX(${progress})`;
+    // Browsers without scroll timelines use the same start and end positions.
+    if (!nativeTimeline) grid!.style.setProperty('--pf-offset', `${2 * offset}px`);
+  }
+
+  function queueProgress() {
+    if (!frame && !staticMode && !reduce.matches) frame = requestAnimationFrame(updateProgress);
+  }
+
   function applyMode() {
-    media?.revert();
-    media = gsap.matchMedia();
-    media.add({
-      wide: '(min-width: 1025px)',
-      compact: '(max-width: 1024px)',
-      reduce: '(prefers-reduced-motion: reduce)',
-    }, context => {
-      const reduced = context.conditions!.reduce;
-      mode.hidden = reduced;
-      mode.textContent = staticMode ? 'Включить движение' : 'Обычная сетка';
-      hint.textContent = 'Нажмите на фото, чтобы рассмотреть';
-      if (reduced || staticMode) {
-        counter.textContent = pad(1);
-        return;
-      }
-
-      const columns = Array.from({ length: context.conditions!.wide ? 4 : 2 }, () => {
-        const column = document.createElement('div');
-        column.className = 'pf-column';
-        return column;
-      });
-      cards.forEach((card, i) => columns[i % columns.length].append(card));
-      grid!.replaceChildren(...columns);
-      gallery!.setAttribute('data-animated', '');
-      hint.textContent = 'Листайте — колонки движутся навстречу';
-
-      const viewport = gallery!.querySelector<HTMLElement>('.pf-window')!;
-      const overflow = (column: HTMLElement) => Math.max(0, column.scrollHeight - viewport.clientHeight);
-      const distance = () => Math.max(1, ...columns.map(overflow));
-      const measure = () => gallery!.style.setProperty('--pf-height', `${gallery!.querySelector<HTMLElement>('.pf-stage')!.offsetHeight + distance()}px`);
-      measure();
-      const timeline = gsap.timeline();
-      columns.forEach((column, i) => {
-        timeline.fromTo(column,
-          { y: () => i % 2 ? -overflow(column) : 0 },
-          { y: () => i % 2 ? 0 : -overflow(column), ease: 'none', duration: 1 }, 0);
-      });
-      const trigger = ScrollTrigger.create({
-        trigger: gallery,
-        start: 'top top',
-        end: () => `+=${distance()}`,
-        animation: timeline,
-        scrub: .45,
-        invalidateOnRefresh: true,
-        onRefreshInit: measure,
-        onUpdate: self => {
-          counter.textContent = pad(Math.min(cards.length, 1 + Math.round(self.progress * (cards.length - 1))));
-          meter.style.transform = `scaleX(${self.progress})`;
-        },
-      });
-      // Keyboard browsing exposes every original card in normal document order.
-      return () => {
-        trigger.kill();
-        timeline.revert();
-        gallery!.removeAttribute('data-animated');
-        gallery!.style.removeProperty('--pf-height');
-        grid!.replaceChildren(...cards);
-        meter.style.removeProperty('transform');
-      };
-    });
+    gallery!.toggleAttribute('data-static', staticMode);
+    mode.hidden = reduce.matches;
+    mode.textContent = staticMode ? 'Включить движение' : 'Обычная сетка';
+    hint.textContent = staticMode || reduce.matches ? 'Нажмите на фото, чтобы рассмотреть' : 'Листайте — колонки движутся навстречу';
+    if (staticMode || reduce.matches) counter.textContent = pad(1);
+    else queueProgress();
   }
 
   mode.addEventListener('click', () => {
@@ -89,17 +52,26 @@ if (gallery && grid) {
     staticMode = !staticMode;
     applyMode();
     scrollTo({ top, behavior: 'instant' });
-    ScrollTrigger.refresh();
   });
   grid.addEventListener('focusin', event => {
     const link = (event.target as Element).closest<HTMLAnchorElement>('[data-pf-photo]');
-    if (!link?.matches(':focus-visible') || !gallery.hasAttribute('data-animated')) return;
+    if (!link?.matches(':focus-visible') || staticMode || reduce.matches) return;
     staticMode = true;
     applyMode();
-    link.focus({ preventScroll: true });
     link.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   });
-  void document.fonts.ready.then(applyMode);
+  reduce.addEventListener('change', applyMode);
+  window.addEventListener('scroll', queueProgress, { passive: true });
+  window.addEventListener('resize', queueProgress);
+  const resize = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === toolbar) gallery.style.setProperty('--pf-toolbar-height', `${toolbar.offsetHeight}px`);
+    }
+    queueProgress();
+  });
+  resize.observe(gallery);
+  resize.observe(toolbar);
+  applyMode();
 
   if (dialog && typeof dialog.showModal === 'function') {
     const full = dialog.querySelector<HTMLImageElement>('[data-pf-full]')!;
@@ -125,7 +97,7 @@ if (gallery && grid) {
       full.style.backgroundSize = 'contain';
       full.style.backgroundPosition = 'center';
       full.style.backgroundRepeat = 'no-repeat';
-      if (!reduce.matches) gsap.fromTo(full, { autoAlpha: .65 }, { autoAlpha: 1, duration: .2, overwrite: true });
+      if (!reduce.matches) full.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 200 });
     };
 
     photos.forEach(link => link.setAttribute('aria-haspopup', 'dialog'));
@@ -146,8 +118,6 @@ if (gallery && grid) {
     });
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => {
-      gsap.killTweensOf(full);
-      gsap.set(full, { clearProps: 'opacity,visibility' });
       opener?.focus({ preventScroll: true });
     });
     // Horizontal swipes navigate photos without blocking native vertical gestures.

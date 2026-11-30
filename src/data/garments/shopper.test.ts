@@ -24,7 +24,7 @@ test('цена «от» на первом экране — самая низка
   expect(garmentFrom(shopper)).toBe(Math.min(cotton.fromPrice, sub.fromPrice));
 });
 
-test('готовые варианты: пять из 2.0 дословно, цена по прайсу', () => {
+test('готовые варианты: пять, цена по прайсу', () => {
   expect(presets.map((v) => [v.title, v.product, v.qty])).toEqual([
     ['Шоппер с принтом в подарок', 'shopper', 1],
     ['С двух сторон', 'shopper', 1],
@@ -53,12 +53,11 @@ test('готовые варианты: пять из 2.0 дословно, це�
   expect(presetPrice(presets[3], cat).unit).toBe(380);
 });
 
-test('фото вариантов: настоящие работы с тегом shoppery, остальные — слот shopper-product', () => {
+test('фото вариантов: настоящие работы с тегом shoppery', () => {
   const works = garmentWorks(shopper).map((w) => w.src);
   const imgs = presets.filter((v) => v.img).map((v) => v.img);
   expect(imgs.length).toBeGreaterThan(0);
   for (const i of imgs) expect(works).toContain(i);
-  for (const v of presets.filter((x) => !x.img)) expect(v.pic?.name).toBe('shopper-product');
   expect(JSON.stringify(shopper)).not.toContain('portfolio-14');
   expect(JSON.stringify(shopper)).not.toContain('showcase/');
 });
@@ -82,7 +81,7 @@ test('цвета хлопкового: 11 цветов, белый и чёрны
   expect(all).not.toMatch(/как лён|от 20 шт|светлый \(|или чёрный;/i);
 });
 
-test('«Подробнее»: два вида шоппера и «DTF или сублимация» — тексты 2.0, у хлопкового цвет по новым правилам', () => {
+test('«Подробнее»: два вида шоппера и «DTF или сублимация» и условия для цветного хлопка', () => {
   const ids = shopper.extra!.map((s) => s.id);
   expect(ids).toEqual(['kinds', 'tech']);
   const kinds = shopper.extra![0].cards;
@@ -115,7 +114,7 @@ test('размеры принтов на контуре шоппера: А6–А
   expect(shopper.sizes).toBeUndefined();
 });
 
-test('уход — из 2.0', () => {
+test('рекомендации по уходу за шоппером', () => {
   expect(shopper.care!.join(' ')).toContain('Светлый шоппер с сублимацией можно стирать в машинке при 30–40 °C.');
 });
 
@@ -142,10 +141,8 @@ test('таблица цен «Цена печати на шопперах» — 
   expect(shopper.prices.rules[0].text).toBe('Цветные шопперы — от 10 шт. Белые и чёрные — с 1 шт.');
 });
 
-test('первый экран, картинки, адрес', () => {
+test('заголовок, акцент и адрес в данных каталога', () => {
   expect(shopper.h1.replace(/\u00a0/g, ' ')).toBe('Печать на шопперах в Калининграде');
   expect(shopper.accent).toBe('от 1 штуки');
-  expect(shopper.images.hero).toBe('shopper-hero');
-  expect(shopper.images.heroMobile).toBe('shopper-hero-mobile');
   expect(JSON.stringify(shopper)).not.toContain('Челнокова, 11');
 });

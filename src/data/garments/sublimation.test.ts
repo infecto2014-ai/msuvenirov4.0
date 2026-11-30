@@ -7,15 +7,13 @@ import { portfolio } from '../portfolio';
 
 const s = sublimation;
 
-test('адрес, заголовок, акцент, title и description 2.0', () => {
+test('адрес, заголовок, акцент, title и description', () => {
   expect(s.slug).toBe('/sublimacionnaya-pechat');
   expect(s.h1).toBe('Сублимационная печать в Калининграде');
   expect(s.accent).toBe('от 1 штуки');
   expect(s.title).toBe('Сублимационная печать в Калининграде на заказ — цены А6–А3 | Мастерская сувениров');
   expect(s.description).toContain('Сублимационная печать в Калининграде от 1 шт: на светлой синтетике');
   expect(s.crumbs.map((c) => c.href)).toEqual(['/', '/pechat-na-odezhde', '/sublimacionnaya-pechat']);
-  expect(s.images.hero).toBe('sub-hero');
-  expect(s.images.heroMobile).toBe('sub-hero-mobile');
   // short accent: a long one is one unbreakable piece and overflows a 360px screen
   expect(s.heads.details.length).toBeLessThanOrEqual(12);
 });
@@ -38,7 +36,7 @@ test('«Подробнее»: характеристики, карточки п�
   const [how, items, fit, compare, layout] = s.extra!;
   expect(how.cards).toHaveLength(4);
   expect(items.cards.map((c) => c.title)).toEqual(['Кружки', 'Светлые шопперы', 'Спортивная форма и синтетика', 'Фотоподарки', 'Магниты']);
-  for (const c of items.cards) expect(c.href, c.title).toMatch(/^\//);
+  expect(items.cards.filter(c => c.href).map(c => c.href)).toEqual(['/pechat-na-kruzhkah', '/pechat-na-shopperah', '/pechat-na-sportivnoy-forme']);
   expect(JSON.stringify(items)).not.toMatch(/₽|\d+\s*руб/);
   expect(fit.cards.map((c) => c.title)).toEqual(['Подходит', 'Не подходит']);
   expect(fit.cards[0].points).toHaveLength(3);
@@ -59,7 +57,7 @@ test('«Подробнее»: характеристики, карточки п�
   expect(s.colors).toBeUndefined();
 });
 
-test('вопросы 2.0: цены из pricing.ts, без доставки', () => {
+test('вопросы: цены из pricing.ts, без доставки', () => {
   const faq = garmentFaq(s);
   expect(faq).toHaveLength(11);
   const price = faq.find((f) => f.q === 'Сколько стоит сублимационная печать?')!;

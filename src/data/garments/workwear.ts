@@ -1,17 +1,6 @@
-// «Печать на спецодежде и униформе» (/pechat-na-specodezhde) on the clothing template: print on the customer's own
-// workwear (product 'own-item') or we source it. Texts are taken verbatim from msuvenirov 2.0 (src/data/workwearPage.ts),
-// changed only where the owner's rules of 16.11.2026 differ: up to 5 prints (was 3), every next print −30%
-// («второй принт дешевле» → «каждый следующий принт на N% дешевле»). Facts of 06.11.2026: we print on jackets, fleece,
-// vests (signal ones too), overalls, aprons, polo — gowns are not listed; the back up to А3; we source workwear from 10 pcs,
-// 1–2 days if in stock in Kaliningrad. No delivery, no rush surcharge, no screen printing, no embroidery offered.
-// No size scheme (workwear varies); no colours/specs sections (2.0 had none). Prices are never written here — a variant's
-// price is quoted by pricing.ts (presetPrice); the numbers in the questions are computed from pricing.ts, as 2.0 did.
 import { defaultSelection, extraPrintFactor, findProduct, rub, type Selection } from '../pricing';
 import type { Faq } from '../types';
 import type { GarmentPage, GarmentPreset } from './types';
-
-/** the calm product photo is not there yet: a labelled slot in public/img/v3 */
-const WORKWEAR_PRODUCT = { name: 'workwear-product', label: 'workwear-product — рабочая куртка', alt: 'Рабочая куртка с логотипом' };
 
 const own = findProduct('textile', 'own-item')!;
 const extraOff = Math.round((1 - extraPrintFactor[1]) * 100);
@@ -27,7 +16,6 @@ const presets: GarmentPreset[] = [
     product: 'own-item',
     qty: 10,
     options: { print1: 'a6', print2: 'none', print3: 'none' },
-    pic: WORKWEAR_PRODUCT,
   },
   {
     title: 'Логотип и название на спине',
@@ -36,7 +24,6 @@ const presets: GarmentPreset[] = [
     product: 'own-item',
     qty: 20,
     options: { print1: 'a3', print2: 'a6', print3: 'none' },
-    pic: WORKWEAR_PRODUCT,
   },
   {
     title: 'Сигнальные жилеты с логотипом',
@@ -45,7 +32,6 @@ const presets: GarmentPreset[] = [
     product: 'own-item',
     qty: 30,
     options: { print1: 'a4', print2: 'none', print3: 'none' },
-    pic: WORKWEAR_PRODUCT,
   },
   {
     title: 'Фартуки для кафе',
@@ -53,7 +39,6 @@ const presets: GarmentPreset[] = [
     product: 'own-item',
     qty: 10,
     options: { print1: 'a5', print2: 'none', print3: 'none' },
-    pic: WORKWEAR_PRODUCT,
   },
   {
     title: 'Поло для персонала',
@@ -72,7 +57,6 @@ const care = [
   'Не сушите в барабанной сушилке и на батарее.',
 ];
 
-/** the questions of 2.0 (buildWorkwearFaq), prices from pricing.ts */
 const a6 = rub(quoteOf(1, { print1: 'a6' }).unit);
 const a3 = rub(quoteOf(1, { print1: 'a3' }).unit);
 const faq: Faq[] = [
@@ -82,7 +66,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Сколько стоит нанести логотип на спецодежду?',
-    // 2.0: «второй принт на том же изделии стоит на N% дешевле» — now up to 5 prints, every next −N% (owner, 16.11.2026)
+
     a: `Если одежда ваша — вы платите только за печать: логотип формата А6 на груди — ${a6} за штуку при заказе одной вещи, надпись А3 на спину — ${a3}. С ростом количества цена за принт снижается. На одной вещи можно сделать до 5 принтов, каждый до А3: каждый следующий принт стоит на ${extraOff}% дешевле. Точная сумма — в калькуляторе на этой странице.`,
   },
   {
@@ -228,13 +212,5 @@ export const workwear: GarmentPage = {
     // the spec says «о печати на спецодежде», but the accent is one unbreakable piece and overflows a 360px screen
     details: 'о спецодежде',
     worksLead: 'Настоящая униформа и фирменная одежда наших клиентов',
-  },
-  images: {
-    hero: 'workwear-hero',
-    heroSize: { w: 1448, h: 1086 },
-    heroMobile: 'workwear-hero-mobile',
-    heroMobileSize: { w: 1448, h: 1086 },
-    alt: 'Рабочая куртка, сигнальный жилет, каска и термопресс',
-    label: 'спецодежда и оборудование для печати',
   },
 };

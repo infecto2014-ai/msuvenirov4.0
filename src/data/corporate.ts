@@ -101,8 +101,6 @@ export const corporate: CorporatePage = {
       links: [
         { href: '/pechat-na-kruzhkah', label: 'Кружки с логотипом' },
         { href: '/znachki', label: 'Значки' },
-        { href: '/breloki', label: 'Брелоки' },
-        { href: '/magnity', label: 'Магниты' },
         { href: '/nakleyki', label: '3D-стикеры' },
       ],
     },
@@ -155,8 +153,6 @@ export const corporate: CorporatePage = {
       imageAlt: 'Сувенирные магниты-календари с логотипом — новогодние корпоративные подарки',
       links: [
         { href: '/kalendari', label: 'Календари' },
-        { href: '/magnity', label: 'Магниты-календари' },
-        { href: '/fotopodarki', label: 'Ёлочные шары' },
         { href: '/pechat-na-kruzhkah', label: 'Кружки' },
       ],
     },
@@ -181,7 +177,6 @@ export const corporate: CorporatePage = {
       image: '/portfolio/portfolio-26.webp',
       imageAlt: 'Корпоративный вымпел с символикой организации — продукция для мероприятий',
       links: [
-        { href: '/shirokoformatnaya-pechat', label: 'Широкоформатная печать' },
         { href: '/nakleyki', label: 'Наклейки' },
         { href: '/znachki', label: 'Значки' },
       ],
@@ -233,9 +228,7 @@ export const corporate: CorporatePage = {
       image: '/portfolio/portfolio-16.webp',
       imageAlt: 'Наградная медаль — наградная продукция на заказ',
       links: [
-        { href: '/fotopodarki', label: 'Медали и вымпелы' },
         { href: '/znachki', label: 'Значки' },
-        { href: '/magnity', label: 'Магниты' },
         { href: '/portfolio', label: 'Примеры работ' },
       ],
     },

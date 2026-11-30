@@ -1,14 +1,6 @@
-// «Печать на худи» (/pechat-na-hudi) on the clothing template: ready-made variants, specs, size chart, print sizes,
-// care. Texts are taken verbatim from msuvenirov 2.0 (src/data/garments.ts); prices are never written here — a
-// variant's price is quoted by the calculator rules in pricing.ts (presetPrice). Specs and sizes are confirmed by
-// the owner (16.11.2026) — no «уточняйте» notes. Colours: the 11 garment colours of pricing.ts, coloured from 5 pcs
-// (owner, 16.11.2026; no grey melange).
 import { COLOR_MIN, extraPrintFactor } from '../pricing';
 import { site } from '../site';
 import type { GarmentPage, GarmentPreset, SizeTable } from './types';
-
-/** the calm product photo is not there yet (the neon one of 2.0 does not fit): a labelled slot in public/img/v3 */
-const HOODIE_PRODUCT = { name: 'hoodie-product', label: 'hoodie-product — худи', alt: 'Худи с принтом' };
 
 const presets: GarmentPreset[] = [
   {
@@ -25,7 +17,6 @@ const presets: GarmentPreset[] = [
     product: 'hoodie',
     qty: 1,
     options: { color: 'white', print1: 'a6', print2: 'a3', print3: 'none' },
-    pic: HOODIE_PRODUCT,
   },
   {
     title: 'Грудь, спина и рукав',
@@ -33,7 +24,6 @@ const presets: GarmentPreset[] = [
     product: 'hoodie',
     qty: 1,
     options: { color: 'black', print1: 'a6', print2: 'a3', print3: 'a6' },
-    pic: HOODIE_PRODUCT,
   },
   {
     title: 'Для класса или команды',
@@ -41,7 +31,6 @@ const presets: GarmentPreset[] = [
     product: 'hoodie',
     qty: 20,
     options: { color: 'black', print1: 'a6', print2: 'a4', print3: 'none' },
-    pic: HOODIE_PRODUCT,
   },
 ];
 
@@ -109,7 +98,7 @@ export const hoodie: GarmentPage = {
     lead: 'Выберите худи, цвет и принты — цена за штуку и за тираж посчитается сразу.',
   },
   presets,
-  // owner, 16.11.2026: all 11 colours like the T-shirts (the grey melange of 2.0 is not shown)
+
   colors: { product: 'hoodie', sub: `Белый и чёрный — в наличии, остальные — от ${COLOR_MIN.hoodie} шт` },
   specs: { items: specs, sub: '80% хлопок, 320 г/м² с начёсом, печать DTF' },
   sizes: { adult: adultSizes, sub: 'Унисекс, от S до 3XL' },
@@ -136,13 +125,5 @@ export const hoodie: GarmentPage = {
   heads: {
     details: 'о худи',
     worksLead: 'Настоящие худи наших клиентов',
-  },
-  images: {
-    hero: 'hoodie-hero',
-    heroSize: { w: 1536, h: 1024 },
-    heroMobile: 'hoodie-hero-mobile',
-    heroMobileSize: { w: 1536, h: 1024 },
-    alt: 'Белое худи, сложенные худи и оборудование для переноса изображения',
-    label: 'худи и оборудование для печати',
   },
 };

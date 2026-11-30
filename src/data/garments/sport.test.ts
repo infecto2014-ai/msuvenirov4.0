@@ -19,8 +19,6 @@ test('адрес, заголовок, акцент, title и description', () =>
   expect(sport.title).toContain('Печать на спортивной форме в Калининграде — номера и фамилии');
   expect(sport.description).toContain('На вашей форме, на наших футболках или подберём форму. От 1 шт.');
   expect(sport.crumbs.map((c) => c.href)).toEqual(['/', '/pechat-na-odezhde', '/pechat-na-sportivnoy-forme']);
-  expect(sport.images.hero).toBe('sport-hero');
-  expect(sport.images.heroMobile).toBe('sport-hero-mobile');
   expect(sport.heads.details).toBe('о форме');
 });
 
@@ -49,7 +47,7 @@ test('до 5 принтов, фамилия и номер — один прин�
   expect(JSON.stringify(sport)).not.toMatch(/до 3 принтов|до трёх|Второй принт|халат|вышив|шелкограф|доставк/i);
 });
 
-test('готовые варианты: пять из 2.0, цена по прайсу, количество не меняется', () => {
+test('готовые варианты: пять, цена по прайсу, количество не меняется', () => {
   expect(presets.map((v) => [v.title, v.product, v.qty])).toEqual([
     ['Фамилия и номер на спину', 'own-item', 15],
     ['Номер, фамилия и эмблема', 'own-item', 15],
@@ -69,10 +67,9 @@ test('готовые варианты: пять из 2.0, цена по прай
   expect(presetPrice(presets[1], cat).unit).toBe(Math.round(a4 + a6 * 0.7));
 });
 
-test('фото вариантов: первый — настоящая работа, остальные — слот sport-product', () => {
+test('фото вариантов: первый — настоящая работа', () => {
   expect(presets[0].img).toBe('/portfolio/sport-jersey.webp');
   expect(portfolio.map((p) => p.src)).toContain(presets[0].img);
-  for (const v of presets.slice(1)) expect(v.pic?.name).toBe('sport-product');
   expect(JSON.stringify(sport)).not.toContain('portfolio-14');
 });
 

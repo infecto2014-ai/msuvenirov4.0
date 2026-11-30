@@ -1,5 +1,4 @@
-// One clothing page («Печать на одежде»: футболки, худи, …) is one GarmentPage record; the template
-// src/layouts/GarmentPage.astro draws it. Prices are never written here — they come from pricing.ts.
+// Shared product data for catalog pages and calculators. Prices come from pricing.ts.
 import type { CalcTile } from '@/lib/calc-preset';
 import type { IconName } from '@/components/ui/Icon.astro';
 import type { ShapeId } from './shapes';
@@ -20,8 +19,6 @@ export interface GarmentPreset {
   dims?: Record<string, number>;
   /** a real work of the workshop (/portfolio/…) */
   img?: string;
-  /** or a picture slot of public/img/v3 (Pic name, 1000×1000): the product photo, a labelled placeholder until it arrives */
-  pic?: { name: string; label: string; alt: string };
 }
 
 export interface SizeTable {
@@ -40,7 +37,7 @@ export interface DetailCard {
   points?: string[];
   /** a closing line under the rows / points */
   text?: string;
-  /** the card's title is a link to this page (an existing address — a «переезжает» stub page is fine) */
+  /** Optional destination for cards linking to another published service. */
   href?: string;
 }
 
@@ -121,18 +118,4 @@ export interface GarmentPage {
    * «Подробнее о …» — not «на футболках» in every section)
    */
   heads: { details: string; worksLead: string };
-  /**
-   * picture names for Pic (public/img/v3), the alt text, what the placeholder says until the picture arrives
-   * («футболки и термопресс»), `extra.measure` — a product illustration next to the size charts
-   */
-  /** first-screen composition (shared HeroArt): tight cut-outs in public/img/v3 with their pixel sizes */
-  images: {
-    hero: string;
-    heroSize: { w: number; h: number };
-    heroMobile: string;
-    heroMobileSize: { w: number; h: number };
-    alt: string;
-    label: string;
-    extra?: { measure?: string };
-  };
 }

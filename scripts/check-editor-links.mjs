@@ -19,7 +19,8 @@ try {
     });
     page.on('response', r => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
     await page.goto(base + '/pechat-na-futbolkah');
-    const tee = page.getByRole('link', { name: 'Открыть в конструкторе', exact: true });
+    await page.locator('[data-cookie-choice="off"]').click();
+    const tee = page.getByRole('link', { name: /Открыть конструктор/ });
     await page.locator('astro-island:not([ssr]) #tshirt-calc').waitFor();
     const black = page.getByRole('button', { name: 'Чёрный', exact: true });
     if (width < 768) await black.tap(); else await black.click();
@@ -27,33 +28,36 @@ try {
     assert.equal(await page.locator('[data-selection-editor]').getAttribute('href'), await tee.getAttribute('href'));
     await tee.focus();
     await page.keyboard.press('Enter');
-    await page.locator('#konstruktor.kz .kz-prodchip').waitFor();
+    await page.locator('#konstruktor.kz[data-product="tshirt"]').waitFor();
     assert.match(new URL(page.url()).search, /color=black/);
-    assert.equal(await page.getByRole('link', { name: 'Вернуться к товару' }).getAttribute('href'), prefix + '/pechat-na-futbolkah');
+    if (width < 860) await page.getByRole('button', { name: 'Изделие', exact: true }).click();
+    const palette = page.getByRole('group', { name: 'Цвет изделия' });
+    await palette.getByRole('button', { name: 'чёрный', pressed: true }).waitFor();
+    const yellow = palette.getByRole('button', { name: 'жёлтый', exact: true });
+    await yellow.press('Enter');
+    assert.equal(await yellow.evaluate(el => el === document.activeElement), true);
+    assert.equal(await palette.getByRole('button', { pressed: true }).getAttribute('aria-label'), 'жёлтый');
+    const productReturn = await page.getByRole('link', { name: 'Вернуться на сайт' }).getAttribute('href');
+    assert.equal(new URL(productReturn, base).href, base + '/pechat-na-futbolkah');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(base + '/pechat-na-kruzhkah');
     await page.locator('astro-island:not([ssr]) [data-group="variant"] select').waitFor();
     const select = page.locator('[data-group="variant"] select');
-    const mug = page.getByRole('link', { name: 'Открыть в конструкторе', exact: true });
+    const mug = page.getByRole('link', { name: /Открыть конструктор/ });
     await select.selectOption('glitter');
     assert.equal(await mug.count(), 0);
     await select.selectOption('white');
     await mug.click();
     await page.locator('#konstruktor.kz .kz-prodchip').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('product'), 'mug');
-    const back = page.getByRole('link', { name: 'Вернуться к товару' });
+    const back = page.getByRole('link', { name: 'Вернуться на сайт' });
     await back.click();
     await page.waitForURL('**/pechat-na-kruzhkah');
     if (width === 1440 || width === 375) {
       await page.goto(base + '/');
-      if (width === 1440) {
-        await page.locator('.desktop-catalog > summary').click();
-      } else {
-        await page.locator('.mobile-menu > summary').click();
-        await page.locator('.mobile-panel > details > summary').click();
-        await page.locator('.mobile-group > summary').filter({ hasText: 'Подарки и сувениры' }).click();
-      }
-      await page.getByRole('link', { name: 'Конструктор', exact: true }).click();
+      const headerEditor = page.locator('header').getByRole('link', { name: 'Конструктор заказов', exact: true });
+      assert.equal(await headerEditor.getAttribute('href'), prefix + '/konstruktor');
+      await headerEditor.click();
       await page.locator('#konstruktor.kz[data-product="tshirt"]').waitFor();
       await page.getByRole('link', { name: 'Смета', exact: true }).click();
       const form = page.locator('dialog.order[open]');

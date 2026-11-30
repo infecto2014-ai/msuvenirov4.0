@@ -49,7 +49,7 @@ export const printShowcase = [
   {
     name: 'Печать на вымпелах',
     text: 'Вымпел с вашим рисунком или эмблемой.',
-    href: '/vympely', image: pennant, layout: [161, 0, 23, 24, -8], caption: [171, -2.4],
+    image: pennant, layout: [161, 0, 23, 24, -8], caption: [171, -2.4],
   },
   {
     name: '3D-стикеры',

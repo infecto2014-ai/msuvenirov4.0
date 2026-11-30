@@ -1,7 +1,7 @@
 import type { Faq } from './types';
 import { COLOR_MIN, HOODIE_BLANK, rub } from './pricing';
 
-/** Общие вопросы для страницы /faq, сгруппированные по темам. */
+/** Общие вопросы мастерской, сгруппированные по темам. */
 export const generalFaq: { group: string; items: Faq[] }[] = [
   {
     group: 'Заказ и оплата',

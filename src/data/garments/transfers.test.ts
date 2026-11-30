@@ -4,7 +4,6 @@ import { garmentFaq, garmentFrom, garmentReviews, garmentWorks, presetPrice } fr
 import { tileProducts } from '@/lib/calc-preset';
 import { SHEET_MAX, defaultSelection, findProduct, rub } from '../pricing';
 import { portfolio } from '../portfolio';
-import { stubSlugs } from '@/lib/stubs';
 import { flatLinks, serviceNav, mainNav, infoNav } from '../site';
 
 const t = transfers;
@@ -15,15 +14,13 @@ const quote = (p: typeof sheet, qty: number, options: Record<string, string> = {
   return p.quote({ ...b, qty, options: { ...b.options, ...options } });
 };
 
-test('адрес, заголовок, акцент, title и description 2.0', () => {
+test('адрес, заголовок, акцент, title и description', () => {
   expect(t.slug).toBe('/dtf-pechat');
   expect(t.h1).toBe('DTF и сублимация без нанесения в Калининграде');
   expect(t.accent).toBe('от 1 листа');
   expect(t.title).toBe('DTF-печать на заказ в Калининграде — трансферы листами А3 | Мастерская сувениров');
   expect(t.description).toContain('DTF-печать без нанесения в Калининграде: готовые трансферы листами 28×38 см');
   expect(t.crumbs.map((c) => c.href)).toEqual(['/', '/pechat-na-odezhde', '/dtf-pechat']);
-  expect(t.images.hero).toBe('dtf-hero');
-  expect(t.images.heroMobile).toBe('dtf-hero-mobile');
   expect(t.heads.details).toBe('о листах');
   expect(t.heads.details.length).toBeLessThanOrEqual(12);
 });
@@ -46,7 +43,7 @@ test('калькулятор: категория transfers, две плитки 
   expect(quote(sub, SHEET_MAX, { variant: 'a4' }).error).toBeFalsy();
 });
 
-test('5 готовых вариантов 2.0, цены из pricing.ts, фото-слоты', () => {
+test('5 готовых вариантов, цены из pricing.ts', () => {
   expect(t.presets.map((p) => p.title)).toEqual([
     'Один лист DTF',
     '5 листов DTF',
@@ -61,7 +58,6 @@ test('5 готовых вариантов 2.0, цены из pricing.ts, фот�
     ['sub-sheet', 10, { variant: 'a3' }],
     ['sub-sheet', 5, { variant: 'a4' }],
   ]);
-  expect(t.presets.map((p) => p.pic!.name)).toEqual(['dtf-sheet-product', 'dtf-sheet-product', 'dtf-sheet-product', 'sub-sheet-product', 'sub-sheet-product']);
   expect(presetPrice(t.presets[0], 'transfers')).toEqual({ unit: 900, total: 900 });
   expect(presetPrice(t.presets[3], 'transfers').total).toBe(1500);
   expect(presetPrice(t.presets[4], 'transfers').total).toBe(450);
@@ -77,11 +73,10 @@ test('«Подробнее»: карточки по порядку, ссылки
   expect(tech.cards.map((c) => c.title)).toEqual(['DTF-трансферы', 'Сублимационные листы']);
   expect(apply.cards.map((c) => c.title)).toEqual(['Футболки', 'Худи', 'Ваша вещь', 'Спецодежда', 'Спортивная форма', 'Бейсболки', 'Шопперы', 'Сублимация на изделиях']);
   expect(apply.cards.find((c) => c.title === 'Ваша вещь')!.href).toBe('/pechat-na-futbolkah');
-  // каждая ссылка ведёт на уже готовую страницу (и в карте сайта её нет среди заглушек)
-  const stubs = stubSlugs();
+  const menuPaths = flatLinks(serviceNav.flatMap(group => group.links)).map(link => link.href);
   for (const c of apply.cards) {
     expect(c.href, c.title).toMatch(/^\//);
-    expect(stubs, c.title).not.toContain(c.href!.slice(1));
+    expect(menuPaths, c.title).toContain(c.href);
   }
   expect(layout.cards[0].points).toHaveLength(4);
   expect(JSON.stringify(t.extra)).not.toMatch(/₽|\d+\s*руб/);
@@ -89,7 +84,7 @@ test('«Подробнее»: карточки по порядку, ссылки
   expect(mainNav.length + infoNav.length).toBeGreaterThan(0);
 });
 
-test('вопросы 2.0: 8 штук, цены из pricing.ts, без доставки', () => {
+test('вопросы: 8 штук, цены из pricing.ts, без доставки', () => {
   const faq = garmentFaq(t);
   expect(faq).toHaveLength(8);
   const price = faq.find((f) => f.q === 'Сколько стоит DTF-печать?')!;

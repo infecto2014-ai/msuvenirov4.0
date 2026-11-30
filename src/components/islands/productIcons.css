@@ -1,5 +1,5 @@
-/* Product icons of the calculator (ported from 2.0). The drawings use --c / --m / --y for the «print» accent
-   and --paper-2 for small fills; here they get the 3.0 colours: blue accents on a light-blue tile. */
+/* Product icons of the calculator. The drawings use --c / --m / --y for the «print» accent
+   and --paper-2 for small fills; here they get the calculator colours: blue accents on a light-blue tile. */
 .calc-product-ico,
 .calc-result-ico {
   --c: var(--blue);

@@ -9,6 +9,10 @@ import { breadcrumbs } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/portfolio.css';
 
+// Contiguous slices keep DOM, keyboard and static grid order identical at every breakpoint.
+const works = portfolio.map((work, index) => ({ work, index }));
+const quarter = (i: number) => works.slice(Math.ceil(i * works.length / 4), Math.ceil((i + 1) * works.length / 4));
+const pairs = [[quarter(0), quarter(1)], [quarter(2), quarter(3)]];
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <BaseLayout
@@ -18,6 +22,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   schema={[breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Наши работы', href: '/portfolio' }])]}
   homeConcept
 >
+  <link slot="head" rel="preload" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin />
   <ConceptHeader slot="header" />
   <div class="portfolio-page">
     <header class="pf-intro pf-shell">
@@ -37,17 +42,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </div>
         <div class="pf-window">
           <div class="pf-grid pf-shell" data-pf-grid>
-            {portfolio.map((work, index) => {
-              const file = work.src.split('/').pop()!;
-              const [width, height] = dimensions[file as keyof typeof dimensions];
-              return <figure class="pf-work" data-pf-work style={`--pf-ratio:${[.82, 1.15, .95, .76, 1.05][Math.floor(index / 4) % 5]}`}>
-                <a class="pf-photo" href={work.src} data-pf-photo data-index={index} data-title={work.title} data-tech={work.tech} aria-label={`Рассмотреть: ${work.title}`}>
-                  <img src={'/portfolio/scroll/' + file} srcset={width > 640 ? `/portfolio/scroll/${file} 640w, ${work.src} ${width}w` : undefined} sizes="(min-width: 1025px) 24vw, 48vw" width={width} height={height} alt={work.alt ?? work.title} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" />
-                  <span class="pf-photo-open" aria-hidden="true">+</span>
-                </a>
-                <figcaption><span class="pf-work-index" aria-hidden="true">{pad(index + 1)}</span><div><h2>{work.title}</h2><p>{work.tech}</p></div></figcaption>
-              </figure>;
-            })}
+            {pairs.map(pair => <div class="pf-pair">
+              {pair.map(lane => <div class="pf-column">
+                {lane.map(({ work, index }) => {
+                  const file = work.src.split('/').pop()!;
+                  const [width, height] = dimensions[file as keyof typeof dimensions];
+                  return <figure class="pf-work" data-pf-work style={`--pf-ratio:${[.82, 1.15, .95, .76, 1.05][Math.floor(index / 4) % 5]}`}>
+                    <a class="pf-photo" href={work.src} data-pf-photo data-index={index} data-title={work.title} data-tech={work.tech} aria-label={`Рассмотреть: ${work.title}`}>
+                      <img src={'/portfolio/scroll/' + file} srcset={width > 640 ? `/portfolio/scroll/${file} 640w, ${work.src} ${width}w` : undefined} sizes="(min-width: 1025px) 24vw, 48vw" width={width} height={height} alt={work.alt ?? work.title} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} decoding="async" />
+                      <span class="pf-photo-open" aria-hidden="true">+</span>
+                    </a>
+                    <figcaption><span class="pf-work-index" aria-hidden="true">{pad(index + 1)}</span><div><h2>{work.title}</h2><p>{work.tech}</p></div></figcaption>
+                  </figure>;
+                })}
+              </div>)}
+            </div>)}
           </div>
         </div>
         <div class="pf-meter" aria-hidden="true"><span data-pf-meter></span></div>

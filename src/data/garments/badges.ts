@@ -3,14 +3,12 @@ import { portfolio } from '../portfolio';
 import type { Faq } from '../types';
 import type { GarmentPage, GarmentPreset } from './types';
 
-const productPic = { name: 'badge-product', label: 'badge-product — значок', alt: 'Значки с полноцветной печатью' };
-
 const packages: GarmentPreset[] = [
-  { title: 'Набор для фандома', note: 'персонажи, арты, мемы — можно разные рисунки', product: 'badge-roll', qty: 10, options: { variant: 'd38' }, pic: productPic },
-  { title: 'Значки на выпускной', note: 'класс, год, школа — каждому на память', product: 'badge-roll', qty: 25, options: { variant: 'd56' }, pic: productPic },
-  { title: '50 значков для акции', note: 'промо, забег, открытие — с 50 шт дешевле', product: 'badge-roll', qty: 50, options: { variant: 'd38' }, pic: productPic },
-  { title: '100 значков с логотипом', note: 'мерч компании, клуба или конференции', product: 'badge-roll', qty: 100, options: { variant: 'd56' }, pic: productPic },
-  { title: 'Значки на цанге для команды', note: 'логотип на форму и лацкан, 25 мм', product: 'badge-pin', qty: 50, options: { variant: 'd25' }, pic: productPic },
+  { title: 'Набор для фандома', note: 'персонажи, арты, мемы — можно разные рисунки', product: 'badge-roll', qty: 10, options: { variant: 'd38' } },
+  { title: 'Значки на выпускной', note: 'класс, год, школа — каждому на память', product: 'badge-roll', qty: 25, options: { variant: 'd56' } },
+  { title: '50 значков для акции', note: 'промо, забег, открытие — с 50 шт дешевле', product: 'badge-roll', qty: 50, options: { variant: 'd38' } },
+  { title: '100 значков с логотипом', note: 'мерч компании, клуба или конференции', product: 'badge-roll', qty: 100, options: { variant: 'd56' } },
+  { title: 'Значки на цанге для команды', note: 'логотип на форму и лацкан, 25 мм', product: 'badge-pin', qty: 50, options: { variant: 'd25' } },
 ];
 
 const faqPrice = (id: string, qty: number, variant: string) => {
@@ -68,5 +66,4 @@ export const badges: GarmentPage = {
     { icon: 'calculator', text: 'Тиражи больше ' + maxRun + ' штук рассчитаем индивидуально.' },
   ] },
   heads: { details: 'о значках', worksLead: 'Значки и брелоки с печатью на заказ' },
-  images: { hero: 'badge-hero', heroSize: { w: 1536, h: 1024 }, heroMobile: 'badge-hero-mobile', heroMobileSize: { w: 1536, h: 1024 }, alt: 'Круглые значки, заготовки и пресс для изготовления значков', label: 'значки и пресс' },
 };

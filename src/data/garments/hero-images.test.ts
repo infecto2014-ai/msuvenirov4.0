@@ -1,29 +1,34 @@
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { imageMetadata } from 'astro/assets/utils';
 import { expect, test } from 'vitest';
-import { imageSize, resolvePic } from '../../lib/pic';
-import { tshirt } from './tshirt';
-import { hoodie } from './hoodie';
-import { shopper } from './shopper';
-import { cap } from './cap';
-import { workwear } from './workwear';
-import { sport } from './sport';
-import { sublimation } from './sublimation';
-import { transfers } from './transfers';
-import { mugs } from './mugs';
-import { badges } from './badges';
-import { stickers } from './stickers';
-import { calendars } from './calendars';
+import { catalogEditorial } from '../catalog-editorial';
+import { objectStories } from '../object-stories';
 
-const pages = { tshirt, hoodie, shopper, cap, workwear, sport, sublimation, transfers, mugs, badges, stickers, calendars };
-const file = (name: string) => {
-  const pic = resolvePic(name);
-  if (!('src' in pic)) throw new Error(`Missing hero image: ${name}`);
-  return join(process.cwd(), 'public', pic.src);
-};
+async function expectImage(path: string, width: number, height: number, format = 'webp') {
+  const metadata = await imageMetadata(await readFile(path), path);
+  expect(metadata, path).toMatchObject({ width, height, format });
+}
 
-// The composition dimensions in data must match the selected PNG, so layout space stays correct.
-test.each(Object.entries(pages))('изображение первого экрана %s: файлы есть, размеры совпадают', (_, page) => {
-  const { hero, heroSize, heroMobile, heroMobileSize } = page.images;
-  expect(imageSize(file(hero))).toEqual(heroSize);
-  expect(imageSize(file(heroMobile))).toEqual(heroMobileSize);
+test.each(Object.entries(catalogEditorial))('обложка каталога %s: широкие и мобильный кадры', async (_, { key, alt }) => {
+  const base = `public/img/catalog/${key}-hero`;
+  expect(alt.trim()).not.toBe('');
+  await Promise.all([
+    expectImage(base + '.webp', 1920, 835),
+    expectImage(base + '-1280.webp', 1280, 557),
+    expectImage(base + '-768.webp', 768, 334),
+    expectImage(base + '-mobile.webp', 1080, 830),
+  ]);
+});
+
+test.each(Object.entries(objectStories))('обложка изделия %s: обе ширины для srcset', async (kind, { heroAlt }) => {
+  const base = `public/img/objects/${kind}-hero`;
+  expect(heroAlt.trim()).not.toBe('');
+  await Promise.all([
+    expectImage(base + '-1440.webp', 1440, 960),
+    expectImage(base + '-720.webp', 720, 480),
+  ]);
+});
+
+test('панорамная обложка страницы футболок для обработки Astro', async () => {
+  await expectImage('src/assets/tshirt/hero.png', 2061, 763, 'png');
 });

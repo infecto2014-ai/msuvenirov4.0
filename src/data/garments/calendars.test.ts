@@ -16,7 +16,6 @@ test('квартальные модели, изделия и пресеты со
     expect(calendarPresetQuote(preset).unit).toBeGreaterThan(0);
     const quote = calendarPresetQuote(preset);
     expect(presetPrice(preset, category)).toEqual({ unit: quote.unit, total: quote.total });
-    expect(preset.pic).toBeUndefined();
     expect(preset.art?.kind).toBe('calendar');
   }
   const folded = calendars.presets[3];
@@ -46,6 +45,4 @@ test('страница использует данные и схему 2027 го
   expect(calendarAnatomy).toHaveLength(5);
   expect(calendars.description).toContain('2027 год');
   expect(calendars.extra?.find((section) => section.id === 'layout')?.cards[0].points?.join(' ')).toContain('2027 год');
-  expect(calendars.images.hero).toBe('calendar-hero');
-  expect(calendars.images.heroMobile).toBe('calendar-hero-mobile');
 });

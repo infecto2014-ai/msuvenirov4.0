@@ -36,7 +36,7 @@ export interface ServicePage {
   calcCategory: string;
   /** optional product id inside that category to preselect */
   calcProduct?: string;
-  /** hero image path under /public, e.g. "/img/showcase/tshirt.webp" */
+  /** hero image path under /public, e.g. "/img/products/tshirts-640.webp" */
   image: string;
   imageAlt: string;
   blocks: ServiceBlock[];

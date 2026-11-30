@@ -3,7 +3,6 @@
 // indexable). The tables are the `table` of the page's calculator products in pricing.ts (blank by run + DTF print
 // A6–A3); the rules under them (colour minimum, every next print −30 %) come from the page's data.
 import SectionHead from '@/components/ui/SectionHead.astro';
-import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { findProduct } from '@/data/pricing';
 import type { GarmentPage } from '@/data/garments/types';
@@ -67,9 +66,6 @@ const rules = prices.rules;
       }
     </ul>
 
-    <div class="tpr-more">
-      <Button href="/price" variant="ghost" arrow>Все цены</Button>
-    </div>
   </div>
 </section>
 
@@ -158,9 +154,6 @@ const rules = prices.rules;
     background: var(--white);
     color: var(--blue);
   }
-  .tpr-more {
-    margin-top: var(--s-5);
-  }
   @media (max-width: 1100px) {
     .tpr-tables {
       grid-template-columns: minmax(0, 1fr);
@@ -182,9 +175,6 @@ const rules = prices.rules;
     }
     .tpr-rule {
       padding: var(--s-3) var(--s-4);
-    }
-    .tpr-more :global(.btn) {
-      width: 100%;
     }
   }
 </style>

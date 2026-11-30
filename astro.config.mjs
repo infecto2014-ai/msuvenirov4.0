@@ -6,7 +6,7 @@ import preact from '@astrojs/preact';
 
 const site = 'https://msuvenirov.ru';
 
-// Static site: every page is a ready HTML file (/price -> price.html),
+// Static site: every page is a ready HTML file (/portfolio -> portfolio.html),
 // served by nginx with `try_files $uri $uri.html`.
 export default defineConfig({
   site,

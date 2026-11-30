@@ -29,7 +29,7 @@ test('пять готовых пакетов используют допусти
       if (group?.type === 'one') expect(group.choices.some((c) => c.id === value), `${preset.title}: ${value}`).toBe(true);
       else if (key === 'variant') expect(p.options?.some((g) => g.id === 'variant' && g.choices.some((c) => c.id === value))).toBe(true);
     }
-    expect(preset.img ? portfolio.some((w) => w.src === preset.img && w.tags.includes('kruzhki')) : preset.pic?.name === 'mug-product').toBe(true);
+    if (preset.img) expect(portfolio.some((w) => w.src === preset.img && w.tags.includes('kruzhki'))).toBe(true);
   }
   expect(JSON.stringify(mugs)).not.toContain('portfolio-14');
 });
@@ -50,7 +50,7 @@ test('описания моделей и покрытия, ценовая таб
   for (const row of mugs.prices.products) expect(findProduct(category, row.id)?.table, row.id).toBeTruthy();
 });
 
-test('FAQ передаёт актуальные цены и сохраняет тексты 2.0; уход и фото без выдуманных решений', () => {
+test('FAQ и рекомендации по уходу соответствуют характеристикам кружек', () => {
   const one = (id: string, variant?: string) => {
     const p = findProduct(category, id)!;
     const base = defaultSelection(p);
@@ -63,10 +63,7 @@ test('FAQ передаёт актуальные цены и сохраняет �
   expect(expected[3].a).toContain(one('mug', 'chameleon'));
   expect(mugs.care).toHaveLength(4);
   expect(mugs.careSub).toBe('Как мыть, чтобы рисунок оставался ярким');
-  expect(mugs.images).toMatchObject({ hero: 'mug-hero', heroMobile: 'mug-hero-mobile' });
   expect(JSON.stringify(mugs)).not.toMatch(/УФ|своя кружка|свою кружку|portfolio-14/iu);
-  expect(mugs.images.label).not.toMatch(/пресс/);
-  expect(mugs.images.alt).not.toMatch(/пресс/);
 });
 
 test('работы — настоящие кружки с тегом kruzhki, исключая portfolio-14', () => {

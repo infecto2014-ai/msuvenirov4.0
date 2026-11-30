@@ -4,7 +4,7 @@ import './productIcons.css';
 /**
  * Минималистичные значки изделий для плиток калькулятора.
  * Линия currentColor, без заливки + один цветной акцент-«принт». Цвета акцентов (--c / --m / --y)
- * и подложки (--paper-2) задаёт productIcons.css на токенах 3.0; размер — CSS (.calc-product-ico).
+ * и подложки (--paper-2) задаёт productIcons.css на общих токенах сайта; размер — CSS (.calc-product-ico).
  */
 
 const C = 'var(--c)';

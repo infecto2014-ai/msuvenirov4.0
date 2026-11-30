@@ -1,10 +1,154 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import StubNotice from '@/components/StubNotice.astro';
+import { site } from '@/data/site';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
 ---
 
 <BaseLayout title="Страница не найдена — Мастерская сувениров" description="Такой страницы нет. Перейдите на главную или оставьте заявку." path="/404" noindex>
-  <StubNotice title="Страница не найдена" eyebrow="Ошибка 404">
-    Возможно, адрес изменился или в нём опечатка. Загляните на главную или оставьте заявку — поможем.
-  </StubNotice>
+  <section class="section not-found">
+    <div class="wrap">
+      <div class="not-found-panel bg-wash">
+        <div class="not-found-text">
+          <p class="not-found-eyebrow">Ошибка 404</p>
+          <h1>Страница не найдена</h1>
+          <p class="not-found-lead">Возможно, адрес изменился или в нём опечатка. Загляните на главную или оставьте заявку — поможем.</p>
+          <div class="not-found-actions">
+            <Button href="/" variant="ghost" icon="chevron-left">На главную</Button>
+            <Button href={site.phoneHref} data-order="" arrow>Заявка</Button>
+          </div>
+        </div>
+        <aside class="not-found-card" aria-label="Связаться с мастерской">
+          <p class="not-found-card-title">Мастерская на связи</p>
+          <ul role="list">
+            <li>
+              <span class="not-found-ic"><Icon name="phone" size={20} /></span>
+              <a href={site.phoneHref}>{site.phone}</a>
+            </li>
+            <li>
+              <span class="not-found-ic"><Icon name="clock" size={20} /></span>
+              <span>{site.hours}</span>
+            </li>
+            <li>
+              <span class="not-found-ic"><Icon name="map-pin" size={20} /></span>
+              <span>{site.address.street}, <span class="not-found-nowrap">{site.address.place}</span></span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .not-found-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-7);
+    padding: var(--s-8) var(--s-8);
+    border-radius: var(--radius-panel);
+  }
+  .not-found-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin-bottom: var(--s-5);
+    padding: 4px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--blue-hover);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .not-found-text h1 {
+    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
+    max-width: 16ch;
+  }
+  .not-found-lead {
+    margin-top: var(--s-5);
+    color: var(--muted);
+    font-size: var(--fs-lg);
+    max-width: 34rem;
+  }
+  .not-found-lead :global(strong) {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .not-found-card {
+    padding: var(--s-5) var(--s-6);
+    border-radius: var(--radius-card);
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+  .not-found-card-title {
+    margin-bottom: var(--s-3);
+    font-weight: 700;
+  }
+  .not-found-card ul {
+    display: grid;
+    gap: var(--s-1);
+    margin: 0;
+  }
+  .not-found-card li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 48px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .not-found-card a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .not-found-card a:hover {
+    color: var(--blue-hover);
+  }
+  .not-found-nowrap {
+    white-space: nowrap;
+  }
+  .not-found-ic {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--sky);
+    color: var(--blue);
+  }
+
+  @media (max-width: 900px) {
+    .not-found-panel {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-6);
+      padding: var(--s-7) var(--s-6);
+    }
+  }
+  @media (max-width: 560px) {
+    .not-found {
+      padding-top: var(--s-5);
+    }
+    .not-found-panel {
+      padding: var(--s-6) var(--s-5);
+      border-radius: var(--radius-card);
+    }
+    .not-found-lead {
+      font-size: var(--fs-base);
+    }
+    .not-found-actions :global(.btn) {
+      flex: 1 1 100%;
+    }
+    .not-found-card {
+      padding: var(--s-4) var(--s-5);
+    }
+  }
+</style>

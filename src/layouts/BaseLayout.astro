@@ -75,11 +75,13 @@ const ld = [localBusiness(), website(), ...schema];
     </script>
 
     <script is:inline>
-      // The old site registered a service worker; remove it so visitors always get fresh pages.
+      // This static site serves fresh HTML. Retire only a worker registered for this deployment.
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (rs) {
-          rs.forEach(function (r) { if (r.scope.indexOf('/admin') === -1) r.unregister(); });
-        });
+        const manifest = document.querySelector('link[rel="manifest"]');
+        const root = new URL('.', manifest.href).href;
+        navigator.serviceWorker.getRegistration(root).then(registration => {
+          if (registration?.scope === root) return registration.unregister();
+        }).catch(() => {});
       }
     </script>
   </body>

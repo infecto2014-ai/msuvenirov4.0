@@ -68,16 +68,13 @@ test('таблица цен «Цена печати на худи»; принт�
   expect(product.options!.filter((g) => /^print\d$/.test(g.id))).toHaveLength(5);
 });
 
-test('изображения изделий и схема принтов', () => {
-  expect(hoodie.images.hero).toBe('hoodie-hero');
-  expect(hoodie.images.heroMobile).toBe('hoodie-hero-mobile');
+test('схема принтов худи', () => {
   expect(hoodie.prints!.shape).toBe('hoodie');
 });
 
-test('фото вариантов: первый — настоящая работа, остальные — слот hoodie-product (не неоновое фото)', () => {
+test('фото вариантов: первый — настоящая работа', () => {
   expect(presets[0].img).toBe('/portfolio/portfolio-5.webp');
   for (const v of presets.slice(1)) {
-    expect(v.pic?.name).toBe('hoodie-product');
     expect(v.img).toBeUndefined();
   }
   expect(JSON.stringify(hoodie)).not.toContain('showcase/hoodie');

@@ -36,7 +36,7 @@ test('цены бейсболки: 650 / 550 / 450 + печать; до 4 при
   expect(four.breakdown.filter((b) => b.label.includes('(−30%)'))).toHaveLength(3);
 });
 
-test('готовые варианты: пять из 2.0, цена по прайсу, количество не меняется', () => {
+test('готовые варианты: пять, цена по прайсу, количество не меняется', () => {
   expect(presets.map((v) => [v.title, v.qty])).toEqual([
     ['Именная кепка', 1],
     ['Логотип спереди и сбоку', 1],
@@ -71,12 +71,11 @@ test('цветная бейсболка в готовом варианте по�
   expect(quote({ color: 'red' }, 1).error).toBe('Цветные бейсболки — от 10 шт');
 });
 
-test('фото вариантов: настоящие работы с тегом kepki, остальные — слот cap-product', () => {
+test('фото вариантов: настоящие работы с тегом kepki', () => {
   const works = garmentWorks(cap).map((w) => w.src);
   const imgs = presets.filter((v) => v.img).map((v) => v.img);
   expect(imgs.length).toBeGreaterThan(0);
   for (const i of imgs) expect(works).toContain(i);
-  for (const v of presets.filter((x) => !x.img)) expect(v.pic?.name).toBe('cap-product');
   expect(JSON.stringify(cap)).not.toContain('portfolio-14');
   expect(JSON.stringify(cap)).not.toContain('showcase/');
 });
@@ -96,7 +95,7 @@ test('тексты по новым правилам: 11 цветов, до 4 п�
   expect(places).toBe('спереди, сбоку и сзади над застёжкой — до 4 принтов, каждый А6');
 });
 
-test('характеристики — из 2.0; без схемы размеров, места печати — карточками', () => {
+test('характеристики кепки; без схемы размеров, места печати — карточками', () => {
   expect(cap.specs!.items.map((s) => s.label)).toEqual(['Модель', 'Состав', 'Ткань', 'Размер', 'Застёжка', 'Печать', 'Места печати']);
   expect(cap.specs!.items.find((s) => s.label === 'Ткань')!.value).toBe('саржа, 250 г/м²');
   expect(cap.prints).toBeUndefined();
@@ -110,7 +109,7 @@ test('характеристики — из 2.0; без схемы размер�
   expect(where.cards[0].rows![0].value).toBe('до А6 по ширине; по высоте ограничивает панель — около 11 × 6 см');
 });
 
-test('уход — из 2.0 дословно', () => {
+test('рекомендации по уходу за кепкой', () => {
   expect(cap.care).toEqual([
     'Не стирайте в машинке — козырёк и передняя часть могут потерять форму.',
     'Чистите вручную: тёплая вода, мягкая губка, без отбеливателя.',
@@ -142,11 +141,9 @@ test('таблица цен «Цена печати на бейсболках»'
   expect(cap.prices.rules[0].text).toBe('Цветные бейсболки — от 10 шт. Белые и чёрные — с 1 шт.');
 });
 
-test('первый экран, картинки, адрес', () => {
+test('заголовок, акцент и адрес в данных каталога', () => {
   expect(cap.slug).toBe('/pechat-na-kepkah');
   expect(cap.h1.replace(/ /g, ' ')).toBe('Печать на бейсболках в Калининграде');
   expect(cap.accent).toBe('от 1 штуки');
-  expect(cap.images.hero).toBe('cap-hero');
-  expect(cap.images.heroMobile).toBe('cap-hero-mobile');
   expect(JSON.stringify(cap)).not.toContain('Челнокова, 11');
 });

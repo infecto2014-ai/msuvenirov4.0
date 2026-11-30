@@ -47,17 +47,14 @@ export const site = {
 export interface NavLink {
   href: string;
   label: string;
-  /** for pages that have no services.ts entry (own .astro page): card picture and price on /uslugi */
-  image?: string;
-  calc?: { category: string; product: string };
   /** nested pages shown as a collapsible list under this link in the menu (owner, 06.11.2026: «Печать на одежде») */
   children?: NavLink[];
 }
 
-/** a group's links with the nested ones listed right after their parent (footer, /uslugi, active-page checks) */
+/** a group's links with the nested ones listed right after their parent (footer and active-page checks) */
 export const flatLinks = (links: NavLink[]): NavLink[] => links.flatMap((l) => [l, ...(l.children ?? [])]);
 
-/** Service landing pages grouped for the menu and footer. Must match src/data/services.ts slugs. */
+/** Service landing pages grouped for the menu and footer. */
 export const serviceNav: { group: string; links: NavLink[] }[] = [
   {
     group: 'Одежда',
@@ -70,12 +67,12 @@ export const serviceNav: { group: string; links: NavLink[] }[] = [
           { href: '/pechat-na-hudi', label: 'Худи' },
           { href: '/pechat-na-shopperah', label: 'Шопперы' },
           { href: '/pechat-na-kepkah', label: 'Бейсболки' },
-          { href: '/pechat-na-specodezhde', label: 'Спецодежда', image: '/portfolio/corporate-polo.webp', calc: { category: 'textile', product: 'own-item' } },
-          { href: '/pechat-na-sportivnoy-forme', label: 'Спортивная форма', image: '/portfolio/sport-jersey.webp', calc: { category: 'textile', product: 'own-item' } },
+          { href: '/pechat-na-specodezhde', label: 'Спецодежда' },
+          { href: '/pechat-na-sportivnoy-forme', label: 'Спортивная форма' },
         ],
       },
-      { href: '/sublimacionnaya-pechat', label: 'Сублимационная печать', image: '/portfolio/sublimation-anime.webp', calc: { category: 'textile', product: 'sub-print' } },
-      { href: '/dtf-pechat', label: 'DTF и сублимация без нанесения', image: '/img/showcase/tshirt.webp', calc: { category: 'transfers', product: 'sub-sheet' } },
+      { href: '/sublimacionnaya-pechat', label: 'Сублимационная печать' },
+      { href: '/dtf-pechat', label: 'DTF и сублимация без нанесения' },
     ],
   },
   {
@@ -83,10 +80,7 @@ export const serviceNav: { group: string; links: NavLink[] }[] = [
     links: [
       { href: '/pechat-na-kruzhkah', label: 'Печать на кружках' },
       { href: '/znachki', label: 'Значки' },
-      { href: '/breloki', label: 'Брелоки' },
-      { href: '/magnity', label: 'Магниты' },
       { href: '/nakleyki', label: 'Стикеры' },
-      { href: '/fotopodarki', label: 'Фотоподарки' },
     ],
   },
   {
@@ -96,14 +90,12 @@ export const serviceNav: { group: string; links: NavLink[] }[] = [
       { href: '/poligrafiya', label: 'Листовки и флаеры' },
       { href: '/bloknoty', label: 'Блокноты' },
       { href: '/kalendari', label: 'Календари' },
-      { href: '/shirokoformatnaya-pechat', label: 'Широкоформатная печать' },
     ],
   },
 ];
 
 export const mainNav: NavLink[] = [
   { href: site.constructorUrl, label: 'Конструктор' },
-  { href: '/price', label: 'Цены' },
   { href: '/korporativnym-klientam', label: 'Для бизнеса' },
   { href: '/portfolio', label: 'Наши работы' },
   { href: '/o-nas', label: 'О нас' },
@@ -111,8 +103,6 @@ export const mainNav: NavLink[] = [
 ];
 
 export const infoNav: NavLink[] = [
-  { href: '/stati', label: 'Статьи' },
-  { href: '/trebovaniya-k-maketam', label: 'Требования к макетам' },
-  { href: '/faq', label: 'Вопросы и ответы' },
+  { href: '/#faq', label: 'Вопросы и ответы' },
   { href: '/otzyvy', label: 'Отзывы' },
 ];

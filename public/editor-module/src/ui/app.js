@@ -9,7 +9,7 @@ import { saveProject, loadProject, rememberLast, lastProjectId, projectFromFile,
 import { createCanvas, productColor } from '../editor/canvas.js';
 import { attachInteraction } from '../editor/interaction.js';
 import { createActions } from '../editor/actions.js';
-import { createPanels, PANELS } from './panels.js';
+import { createPanels, PANELS, renderProductColors } from './panels.js';
 import { createProps } from './props.js';
 import { loadProduct, products } from '../products/index.js';
 import { ACCEPT } from '../elements/image.js';
@@ -71,7 +71,7 @@ export async function createApp(root, options = {}) {
   const focusB = h('button', { class: 'kz-chip kz-focus', title: 'Переключить: область печати крупно / всё изделие' });
   const zoomBox = h('div', { class: 'kz-zoom' }, zoomOut, zoomV, zoomIn);
   const bottom = h('div', { class: 'kz-bottom' }, h('div', { class: 'kz-isle kz-isle-b' }, areaChips, viewSeg, focusB, zoomBox));
-  const colorsBar = h('div', { class: 'kz-isle kz-colorsbar', 'aria-label': 'Цвет изделия' });
+  const colorsBar = h('div', { class: 'kz-isle kz-colorsbar', role: 'group', 'aria-label': 'Цвет изделия' });
 
   const stageHost = h('div', { class: 'kz-stagehost' });
   const mugHost = h('div', { class: 'kz-mughost', hidden: true });
@@ -267,8 +267,9 @@ export async function createApp(root, options = {}) {
     drawnColor = S.doc.color;
     colorsBar.hidden = !p.colors;
     if (!p.colors) { root.dataset.tone = 'light'; return; }
-    colorsBar.replaceChildren(...p.colors.filter((c) => !c.legacy || c.id === S.doc.color).map((c) =>
-      h('button', { class: 'kz-swatch' + (c.id === S.doc.color ? ' is-on' : ''), style: `--sw:${c.hex}`, title: c.name, 'aria-label': c.name, onclick: () => actions.setColor(c.id) })));
+    renderProductColors(colorsBar, p, S.doc.color, actions.setColor);
+    const catalogColors = panelBody.querySelector('.kz-swatches');
+    if (catalogColors) renderProductColors(catalogColors, p, S.doc.color, actions.setColor);
     // фон студии подстраивается под изделие, чтобы и белое, и чёрное смотрелось контрастно
     root.dataset.tone = isDarkColor(productColor(p, S.doc)) ? 'dark' : 'light';
   }
@@ -595,7 +596,7 @@ export async function createApp(root, options = {}) {
       autosave();
     }
     if (S.ui.panel === 'layers' && ['doc', 'selection', 'side', 'load'].includes(what)) panels.render('layers', panelBody);
-    if (S.ui.panel === 'catalog' && (what === 'load' || colorChanged)) panels.render('catalog', panelBody);
+    if (S.ui.panel === 'catalog' && what === 'load') panels.render('catalog', panelBody);
     if (['doc', 'load', 'selection', 'area', 'side'].includes(what)) panels.placements(placementList);
     if (['load','side','area','selection','mug','doc'].includes(what)) {
       const hasSelection = S.ui.selection.length > 0;

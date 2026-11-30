@@ -1,12 +1,3 @@
-// «Сублимационная печать» (/sublimacionnaya-pechat) on the clothing template: print on the customer's own item of
-// light synthetics (product 'sub-print'), our sublimation T-shirt (tshirt-sub) and the linen shopper for sublimation
-// (shopper-sub). Texts are taken verbatim from msuvenirov 2.0 (src/data/sublimationPage.ts), changed only where the 3.0
-// template differs: «На чём печатаем» has no prices (the cards link to the pages), «Подходит / не подходит» are two
-// cards of checked lists, «Сублимация или DTF» two cards of «параметр — значение» lines. Rules (owner, 16.11.2026):
-// sublimation has NO second-print discount — every side is at its full price; the maximum is A3, no all-over printing;
-// the T-shirt and the shopper for sublimation are from 10 pcs. No ready-made variants (2.0 had none), no colours
-// section (one white T-shirt, one linen shopper). No delivery, no rush surcharge. Prices are never written here — the
-// numbers in the questions come from pricing.ts, as 2.0 computed them on the page.
 import { findProduct, rub, subPrint } from '../pricing';
 import { portfolio } from '../portfolio';
 import type { Faq } from '../types';
@@ -14,7 +5,6 @@ import type { DetailCard, GarmentPage, SizeTable } from './types';
 
 const tee = findProduct('textile', 'tshirt-sub')!;
 
-/** «Как работает» — 2.0 `steps` */
 const steps: DetailCard[] = [
   {
     title: 'Печать на бумаге',
@@ -34,7 +24,6 @@ const steps: DetailCard[] = [
   },
 ];
 
-/** «На чём печатаем» — 2.0 `items` without prices; the title is a link */
 const items: DetailCard[] = [
   {
     title: 'Кружки',
@@ -48,23 +37,20 @@ const items: DetailCard[] = [
   },
   {
     title: 'Спортивная форма и синтетика',
-    // 2.0 linked the T-shirts page; the sport-uniform page of the new design fits the card better
+
     href: '/pechat-na-sportivnoy-forme',
     text: 'Светлые футболки, майки и форма из полиэстера — номера, фамилии, логотипы и яркие рисунки. Принесите своё изделие.',
   },
   {
     title: 'Фотоподарки',
-    href: '/fotopodarki',
     text: 'Подушки, пазлы, коврики для мыши, ёлочные шары и вымпелы с вашими фото и надписями.',
   },
   {
     title: 'Магниты',
-    href: '/magnity',
     text: 'Сувенирные магниты и магниты-календари с фото и логотипом — для подарков и рекламы.',
   },
 ];
 
-/** «Подходит / не подходит» — 2.0 `fit` */
 const fitYes = [
   ['Светлые ткани из полиэстера', 'Белые и светлые футболки, майки, спортивная форма, флаги и вымпелы из синтетики — цвета получаются самыми яркими.'],
   ['Изделия с полимерным покрытием', 'Кружки, ёлочные шары, пазлы, магниты и другие заготовки, специально подготовленные для сублимации.'],
@@ -77,7 +63,6 @@ const fitNo = [
 ];
 const point = ([title, text]: string[]) => `${title}: ${text}`;
 
-/** «Сублимация или DTF» — 2.0 `compare`: one card per technology, a «parameter — value» line each */
 const compareRows: [string, string, string][] = [
   ['Ткань', 'Полиэстер и светлая синтетика', 'Хлопок, смесовые, синтетика'],
   ['Цвет изделия', 'Белый и светлые', 'Любой, включая чёрный'],
@@ -102,7 +87,6 @@ const printSizes = (['a6', 'a5', 'a4', 'a3'] as const).map((f) => {
   return { label: subPrint[f].label, w, h };
 });
 
-/** the questions of 2.0 (buildSublimationFaq), the prices from pricing.ts */
 const a6 = rub(subPrint.a6.tiers[0].price);
 const a4 = rub(subPrint.a4.tiers[0].price);
 const faq: Faq[] = [
@@ -271,13 +255,5 @@ export const sublimation: GarmentPage = {
   heads: {
     details: 'о сублимации',
     worksLead: 'Настоящие работы нашей мастерской',
-  },
-  images: {
-    hero: 'sub-hero',
-    heroSize: { w: 1536, h: 1024 },
-    heroMobile: 'sub-hero-mobile',
-    heroMobileSize: { w: 1536, h: 1024 },
-    alt: 'Сублимационный принтер, футболка, кружка и материалы для печати',
-    label: 'изделия и оборудование для сублимации',
   },
 };

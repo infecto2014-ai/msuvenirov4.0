@@ -1,7 +1,6 @@
 ---
 // Site footer: logo + contacts, three service groups, info links, legal details of the IP.
-import { flatLinks, site } from '@/data/site';
-import { catalogNav, footerNav } from '@/lib/navigation';
+import { flatLinks, infoNav, serviceNav, site } from '@/data/site';
 import LegalLinks from './LegalLinks.astro';
 import Icon from './ui/Icon.astro';
 
@@ -65,7 +64,7 @@ const socials = [
       </div>
 
       {
-        catalogNav.map((g) => (
+        serviceNav.map((g) => (
           <nav class="ftr-col" aria-label={g.group}>
             <p class="ftr-title">{g.group}</p>
             <ul role="list">
@@ -84,7 +83,7 @@ const socials = [
         <ul role="list">
           <li><a href="/#print-series">На чём печатаем</a></li>
           {
-            footerNav.map((l) => (
+            infoNav.map((l) => (
               <li>
                 <a href={l.href}>{l.label}</a>
               </li>

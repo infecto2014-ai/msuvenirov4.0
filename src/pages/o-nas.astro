@@ -5,7 +5,6 @@ import MerchLocation from '@/components/home-concept/MerchLocation.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { aboutTechnologies, aboutFaq } from '@/data/about';
 import { site } from '@/data/site';
-import { isAvailableHref } from '@/lib/navigation';
 import { breadcrumbs, faqPage, BUSINESS_ID } from '@/lib/schema';
 import '@/styles/merch-home.css';
 
@@ -36,7 +35,7 @@ const schema = [
       <div class="questions">
         <details id="about-technologies">
           <summary>Что у нас можно напечатать</summary>
-          <ul>{aboutTechnologies.map(t => <li>{isAvailableHref(t.href) ? <a href={t.href}>{t.title}</a> : <strong>{t.title}</strong>}<p>{t.text}</p></li>)}</ul>
+          <ul>{aboutTechnologies.map(t => <li>{t.href ? <a href={t.href}>{t.title}</a> : <strong>{t.title}</strong>}<p>{t.text}</p></li>)}</ul>
         </details>
         {aboutFaq.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
       </div>

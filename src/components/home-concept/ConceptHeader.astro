@@ -3,8 +3,7 @@ import Logo from '../Logo.astro';
 import ConstructorLink from '../ConstructorLink.astro';
 import Icon from '../ui/Icon.astro';
 import ConceptCatalogLinks from './ConceptCatalogLinks.astro';
-import { site } from '@/data/site';
-import { catalogNav } from '@/lib/navigation';
+import { site, serviceNav } from '@/data/site';
 
 const links = [
   { href: '/korporativnym-klientam', label: 'Компаниям' },
@@ -29,7 +28,7 @@ const links = [
         </summary>
         <div class="nav-panel catalog-panel">
           <div class="catalog-grid">
-            {catalogNav.map(({ group, links }) => (
+            {serviceNav.map(({ group, links }) => (
               <section>
                 <h2 class="catalog-heading">{group}</h2>
                 <ConceptCatalogLinks links={links} />
@@ -59,7 +58,7 @@ const links = [
             Каталог <Icon name="chevron-down" size={21} class="chevron" />
           </summary>
           <div class="mobile-groups">
-            {catalogNav.map(({ group, links }) => (
+            {serviceNav.map(({ group, links }) => (
               <details class="accordion mobile-group" name="header-catalog" data-nav-disclosure>
                 <summary class="catalog-heading">
                   {group} <Icon name="chevron-down" size={18} class="chevron" />

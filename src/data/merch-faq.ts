@@ -20,8 +20,6 @@ export const merchFaq: MerchQuestion[] = [
     a: 'Печатаем фото и надписи на белых и цветных кружках, в том числе на кружках-хамелеонах. Делаем магниты, подушки, пазлы и ёлочные шары с вашими фотографиями.',
     links: [
       { href: '/pechat-na-kruzhkah', label: 'Кружки с фото' },
-      { href: '/fotopodarki', label: 'Фотоподарки' },
-      { href: '/magnity', label: 'Магниты' },
     ],
   },
   {
@@ -30,7 +28,6 @@ export const merchFaq: MerchQuestion[] = [
     links: [
       { href: '/pechat-na-kepkah', label: 'Бейсболки' },
       { href: '/znachki', label: 'Значки' },
-      { href: '/breloki', label: 'Брелоки' },
       { href: '/korporativnym-klientam', label: 'Для компаний' },
     ],
   },
@@ -42,7 +39,6 @@ export const merchFaq: MerchQuestion[] = [
       { href: '/poligrafiya', label: 'Листовки и флаеры' },
       { href: '/bloknoty', label: 'Блокноты' },
       { href: '/kalendari', label: 'Календари' },
-      { href: '/shirokoformatnaya-pechat', label: 'Широкоформатная печать' },
     ],
   },
   {

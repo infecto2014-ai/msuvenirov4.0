@@ -1,6 +1,3 @@
-// «Печать на футболках» (/pechat-na-futbolkah) on the clothing template: ready-made variants, specs, size charts,
-// print sizes, care. Texts are taken verbatim from msuvenirov 2.0 (src/data/garments.ts); prices are never written
-// here — a variant's price is quoted by the calculator rules in pricing.ts (presetPrice), rules use its constants.
 import { COLOR_MIN, extraPrintFactor } from '../pricing';
 import type { GarmentPage, GarmentPreset, SizeTable } from './types';
 
@@ -34,9 +31,9 @@ const presets: GarmentPreset[] = [
     note: '20 футболок в цвет команды: логотип А6 на груди, А4 на спине',
     product: 'tshirt-unisex',
     qty: 20,
-    // 2.0 had «другой цвет»; in 3.0 every colour is in the list — blue (spec, 16.11.2026)
+
     options: { color: 'blue', print1: 'a6', place1: 'front', print2: 'a4', place2: 'back', print3: 'none' },
-    // 2.0 showed portfolio-9 (red face masks) — replaced with a real batch of team T-shirts
+
     img: '/portfolio/portfolio-20.webp',
   },
 ];
@@ -154,14 +151,5 @@ export const tshirt: GarmentPage = {
   heads: {
     details: 'о футболке',
     worksLead: 'Настоящие футболки наших клиентов',
-  },
-  images: {
-    hero: 'tee-hero',
-    heroSize: { w: 1536, h: 1024 },
-    heroMobile: 'tee-hero-mobile',
-    heroMobileSize: { w: 1536, h: 1024 },
-    alt: 'Белая футболка на термопрессе и сложенные футболки',
-    label: 'футболки и термопресс',
-    extra: { measure: 'tee-hero' },
   },
 };

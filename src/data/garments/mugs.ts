@@ -1,18 +1,15 @@
-// Тексты: msuvenirov2.0/src/data/mugsPage.ts. Цены, покрытия и цвета — pricing.ts.
 import { defaultSelection, findProduct, rub } from '../pricing';
 import type { Faq } from '../types';
 import type { GarmentPage, GarmentPreset } from './types';
 
-const productPic = { name: 'mug-product', label: 'mug-product — кружка с принтом', alt: 'Кружка с принтом' };
-
 const mugColors = (group: string) => (findProduct('mugs', 'mug')!.options?.find((g) => g.id === group)?.choices ?? []).map((c) => c.label);
 
 const packages: GarmentPreset[] = [
-  { title: 'Кружка с фото в подарок', note: 'белая 330 мл, фото по кругу', product: 'mug', qty: 1, options: { variant: 'white' }, pic: productPic },
-  { title: 'Кружка-хамелеон', note: 'фото проявляется от горячего', product: 'mug', qty: 1, options: { variant: 'chameleon' }, pic: productPic },
-  { title: 'Кофейный набор в подарок', note: 'чашка 150 мл, блюдце и ложка', product: 'coffee-set', qty: 1, options: {}, pic: productPic },
-  { title: 'Пивная кружка 600 мл для папы', note: 'надпись или фото на большой кружке', product: 'beer-mug', qty: 1, options: {}, pic: productPic },
-  { title: 'Кружки с логотипом для офиса', note: 'белые 330 мл, для команды и гостей', product: 'mug', qty: 50, options: { variant: 'white' }, pic: productPic },
+  { title: 'Кружка с фото в подарок', note: 'белая 330 мл, фото по кругу', product: 'mug', qty: 1, options: { variant: 'white' } },
+  { title: 'Кружка-хамелеон', note: 'фото проявляется от горячего', product: 'mug', qty: 1, options: { variant: 'chameleon' } },
+  { title: 'Кофейный набор в подарок', note: 'чашка 150 мл, блюдце и ложка', product: 'coffee-set', qty: 1, options: {} },
+  { title: 'Пивная кружка 600 мл для папы', note: 'надпись или фото на большой кружке', product: 'beer-mug', qty: 1, options: {} },
+  { title: 'Кружки с логотипом для офиса', note: 'белые 330 мл, для команды и гостей', product: 'mug', qty: 50, options: { variant: 'white' } },
 ];
 
 const faqPrice = (id: string, variant?: string) => {
@@ -22,7 +19,6 @@ const faqPrice = (id: string, variant?: string) => {
   return rub(q.unit);
 };
 
-/** Тексты buildMugFaq из версии 2.0; цены передаются из текущего прайса. */
 export const buildMugFaq = (p: { one330: string; oneChameleon: string }): Faq[] => [
   { q: 'Можно ли заказать одну кружку?', a: 'Да, печатаем от 1 штуки — для подарка или как образец перед тиражом. Чем больше кружек, тем ниже цена за штуку.' },
   { q: 'Сколько стоит кружка с фото?', a: `Белая кружка 330 мл с фото — ${p.one330} за 1 штуку, в цену входят кружка, печать по кругу и подготовка макета. Цены на другие кружки и тиражи — в калькуляторе на этой странице.` },
@@ -98,5 +94,4 @@ export const mugs: GarmentPage = {
     { icon: 'info', text: 'Больше 300 шт — индивидуально.' },
   ] },
   heads: { details: 'о кружках', worksLead: 'Настоящие кружки наших клиентов' },
-  images: { hero: 'mug-hero', heroSize: { w: 1536, h: 1024 }, heroMobile: 'mug-hero-mobile', heroMobileSize: { w: 1536, h: 1024 }, alt: 'Классические белые кружки с чайкой и маяком', label: 'белые кружки разных размеров' },
 };

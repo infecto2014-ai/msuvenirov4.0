@@ -145,7 +145,6 @@ export const objectStories: Record<ObjectKind, ObjectStory> = {
     faq: stickers.faq!,
     related: [
       { href: '/znachki', label: 'Значки с вашим дизайном' },
-      { href: '/shirokoformatnaya-pechat', label: 'Крупные наклейки и плёнка' },
     ],
     ctaTitle: 'Рассчитаем ваши стикеры',
     ctaText: 'Укажите размеры, количество и вид материала. Для стикерпака приложите все рисунки. Если размеры разные, подпишите каждый.',
