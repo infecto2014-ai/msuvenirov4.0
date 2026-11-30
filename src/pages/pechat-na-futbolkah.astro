@@ -70,7 +70,6 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
       <div class="shirt-wrap shirt-copy">
         <p data-shirt-arrival="line">Напечатаем фото, надпись или логотип на нашей футболке или на вашей</p>
         <a class="shirt-cta" data-shirt-arrival="action" href="#tshirt-calc">Рассчитать печать <span aria-hidden="true">↓</span></a>
-        <a class="shirt-work-link" data-shirt-arrival="line" href="#raboty">Примеры работ</a>
       </div>
     </div>
     <dl class="shirt-wrap shirt-rates">
@@ -206,8 +205,7 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
     text-wrap: pretty;
   }
 
-  .shirt-cta,
-  .shirt-work-link {
+  .shirt-cta {
     display: inline-flex;
     align-items: center;
     gap: .38em;

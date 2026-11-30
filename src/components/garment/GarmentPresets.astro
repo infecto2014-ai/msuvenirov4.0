@@ -27,7 +27,7 @@ const cards = presets.map((v) => {
   return {
     ...v,
     ...size,
-    alt: v.pic?.alt ?? portfolio.find((w) => w.src === v.img)?.title ?? v.title,
+    alt: v.pic?.alt ?? portfolio.find((w) => w.src === v.img)?.alt ?? v.title,
     price: presetPrice(v, category),
     detail: JSON.stringify(detail),
   };

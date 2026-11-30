@@ -26,7 +26,7 @@ const ideas = tshirt.presets.map((preset, index) => {
     ...preset,
     ...ideaCopy[index],
     img,
-    alt: portfolio.find((work) => work.src === img)?.title ?? preset.title,
+    alt: portfolio.find((work) => work.src === img)?.alt ?? preset.title,
     size: imageSize(join(process.cwd(), 'public', img)),
     price: presetPrice(preset, tshirt.calc.category),
     config: JSON.stringify({ product: preset.product, options: preset.options, qty: preset.qty }),
@@ -40,15 +40,6 @@ const tables = [
 ];
 const shape = SHAPES.tshirt;
 const formats = tshirt.prints!.sizes;
-const workPhotos = [
-  { file: 'portfolio-22', caption: 'Детали фотопечати на чёрной ткани' },
-  { file: 'sport-jersey', caption: 'Небольшая эмблема на спортивной футболке' },
-  { file: 'dtf-bestdad', caption: 'Семейный фотоколлаж на спине' },
-  { file: 'portfolio-20', caption: 'Готовый тираж для команды' },
-].map(({ file, caption }) => {
-  const src = `/portfolio/${file}.webp`;
-  return { src, caption, size: imageSize(join(process.cwd(), 'public', src)) };
-});
 const selectedReviews = reviews.filter(({ name }) => name === 'Николай' || name === 'Анна');
 const leadTime = merchFaq.find(({ q }) => q === 'Сколько времени занимает изготовление?')!;
 const questions = [
@@ -164,20 +155,10 @@ const questions = [
     </div>
   </section>
 
-  <section class="tee-works" id="raboty" aria-labelledby="tee-works-title">
+  <section class="tee-testimonials" aria-labelledby="tee-reviews-title">
     <div class="tee-wrap">
-      <h2 data-shirt-arrival="headline" class="merch-section-title tee-title tee-stroke" id="tee-works-title">Наши работы</h2>
-      <div class="tee-work-grid">
-        {workPhotos.map(({ src, caption, size }) => (
-          <figure class="tee-work">
-            <a data-shirt-arrival="proof" href={src} aria-label={`Увеличить фото: ${caption}`}>
-              <img src={src} alt={caption} width={size?.w} height={size?.h} loading="lazy" decoding="async" />
-            </a>
-            <figcaption data-shirt-arrival="line">{caption}</figcaption>
-          </figure>
-        ))}
-      </div>
-      <div class="tee-reviews" aria-label="Отзывы о футболках">
+      <h2 data-shirt-arrival="headline" class="merch-section-title tee-title tee-stroke" id="tee-reviews-title">Отзывы о футболках</h2>
+      <div class="tee-reviews">
         {selectedReviews.map(({ name, source, text }) => (
           <figure>
             <blockquote data-shirt-arrival="quote">«{text}»</blockquote>

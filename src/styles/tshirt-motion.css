@@ -30,7 +30,6 @@
     --enter-alpha: .7;
     --duration: 1250ms;
   }
-  .tee-work:nth-child(even) [data-shirt-arrival="proof"] { --enter-cut: inset(0 0 0 12%); }
   [data-shirt-arrival="table"], [data-shirt-arrival="diagram"] {
     --enter-cut: inset(0 0 19%);
     --enter-y: 0px;
@@ -85,8 +84,7 @@
     to { scale: 1 1; }
   }
   @media (min-width: 42rem) {
-    .tee-steps li:nth-child(2)[data-shirt-state="playing"],
-    .tee-work:nth-child(even) a[data-shirt-state="playing"] { animation-delay: 60ms; }
+    .tee-steps li:nth-child(2)[data-shirt-state="playing"] { animation-delay: 60ms; }
     .tee-steps li:nth-child(3)[data-shirt-state="playing"] { animation-delay: 100ms; }
   }
   [data-shirt-state="playing"] > .tee-step-num {
@@ -95,19 +93,6 @@
   @keyframes shirt-stamp {
     from { rotate: -5deg; scale: 1.12; }
     to { rotate: 0deg; scale: 1; }
-  }
-  .tee-work a { overflow: hidden; }
-  @supports (animation-timeline: view()) {
-    .tee-work { view-timeline-name: --shirt-proof; }
-    .tee-work a[data-shirt-state] img {
-      animation: shirt-proof-ink linear both;
-      animation-timeline: --shirt-proof;
-      animation-range: entry 25% cover 65%;
-    }
-    @keyframes shirt-proof-ink {
-      from { filter: saturate(.2); scale: 1.045; }
-      to { filter: saturate(1); scale: 1; }
-    }
   }
   @media (max-width: 42rem) {
     [data-shirt-arrival] { --duration: 800ms; }

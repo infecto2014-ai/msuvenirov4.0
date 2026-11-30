@@ -7,7 +7,7 @@ import GarmentCalculator from '@/components/garment/GarmentCalculator';
 import GarmentPrices from '@/components/garment/GarmentPrices.astro';
 import HoodieZones from '@/components/hoodie/HoodieZones.astro';
 import { hoodie } from '@/data/garments/hoodie';
-import { garmentColors, garmentFaq, garmentFrom, garmentWorks, presetPrice } from '@/data/garments/select';
+import { garmentColors, garmentFaq, garmentFrom, presetPrice } from '@/data/garments/select';
 import { COLOR_MIN, HOODIE_BLANK, rub } from '@/data/pricing';
 import { orderSteps } from '@/data/merch-order';
 import { site } from '@/data/site';
@@ -18,7 +18,6 @@ import '@/styles/hoodie-page.css';
 const price = garmentFrom(hoodie);
 const colors = garmentColors(hoodie);
 const sizes = hoodie.sizes!.adult!;
-const work = garmentWorks(hoodie)[0];
 const faq = garmentFaq(hoodie);
 const presetZones = [['front'], ['front', 'back'], ['front', 'back', 'sleeve'], ['front', 'back']];
 const examples = hoodie.presets.map((preset, index) => ({
@@ -171,23 +170,6 @@ const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(
       </div>
     </section>
 
-    {work && <section class="hd-work hd-section" id="raboty" aria-labelledby="hd-work-title">
-      <div class="hd-shell hd-work-grid">
-        <figure>
-          <a href={work.src} data-hoodie-work aria-label="Увеличить фото худи с иллюстрацией">
-            <img src={work.src} alt={work.title} width="900" height="750" loading="lazy" decoding="async" data-page-motion="photo" />
-          </a>
-          <figcaption>{work.tech}</figcaption>
-        </figure>
-        <div>
-          <h2 class="hd-heading" id="hd-work-title" data-page-motion="heading">Работа мастерской</h2>
-          <h3 data-page-motion="text">{work.title}</h3>
-          <p data-page-motion="text">Пришлите свой рисунок, если хотите похожее расположение. Подберём размер под модель худи.</p>
-          <a class="hd-text-link" href="/portfolio">Смотреть портфолио <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </section>}
-
     <section class="hd-shell hd-section hd-order" aria-labelledby="hd-order-title">
       <h2 class="hd-heading" id="hd-order-title" data-page-motion="heading">Как заказать</h2>
       <ol>{orderSteps.map(({ title, text }) => <li data-page-motion="row"><h3>{title}</h3><p>{text}</p></li>)}</ol>
@@ -213,11 +195,6 @@ const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(
         </address>
       </div>
     </section>
-
-    {work && <dialog class="hd-work-dialog" aria-label={work.title}>
-      <button type="button" aria-label="Закрыть фото">×</button>
-      <figure><img alt={work.title} /><figcaption>{work.title}</figcaption></figure>
-    </dialog>}
   </div>
 
   <MerchFooter slot="footer" />
@@ -240,18 +217,4 @@ const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(
       window.dispatchEvent(new CustomEvent(CALC_APPLY_EVENT, { detail }));
     });
   });
-
-  const link = document.querySelector<HTMLAnchorElement>('[data-hoodie-work]');
-  const dialog = document.querySelector<HTMLDialogElement>('.hd-work-dialog');
-  if (link && dialog?.showModal) {
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      dialog.querySelector('img')!.src = link.href;
-      dialog.showModal();
-    });
-    dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => link.focus({ preventScroll: true }));
-  }
 </script>

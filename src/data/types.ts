@@ -51,6 +51,8 @@ export interface PortfolioItem {
   /** path under /public */
   src: string;
   title: string;
+  /** Description of the visible photograph for search and assistive technology. */
+  alt?: string;
   /** e.g. "DTF-печать", "Сублимация" */
   tech: string;
   tags: string[];

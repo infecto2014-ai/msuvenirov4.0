@@ -33,9 +33,8 @@ const assert=(v,m)=>{if(!v)throw Error(m)};
   if(slug==='pechat-na-hudi')assert((await dialog.innerText()).includes('qa-mockup.png'),'attached file passed to order form');
   await dialog.locator('.order-close').tap();
   const faq=page.locator('.catalog-faq details,.hd-faq details').first();await faq.locator('summary').tap();assert(await faq.getAttribute('open')!==null,slug+' touch FAQ');
-  const photo=page.locator('[data-catalog-lightbox],[data-hoodie-work]').first();if(await photo.count()){await photo.tap();await page.locator('.catalog-lightbox[open] button,.hd-work-dialog[open] button').tap();}
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' touch overflow');
-  results.push({slug,touch:true,menu:true,calculator:true,form:true,faq:true,gallery:true,heroSource,heroRequests});console.log(slug+' touch OK');await ctx.close();
+  results.push({slug,touch:true,menu:true,calculator:true,form:true,faq:true,heroSource,heroRequests});console.log(slug+' touch OK');await ctx.close();
  }
  await fs.writeFile(qaOut+'/touch-results.json',JSON.stringify(results,null,2));await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

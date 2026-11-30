@@ -87,7 +87,6 @@
 
 .tee-ideas-list,
 .tee-size-grid,
-.tee-work-grid,
 .tee-steps {
   margin-top: var(--tee-gap);
 }
@@ -304,36 +303,9 @@ details[open] > summary .tee-toggle::after,
 .tee-diagram h3 { font-size: clamp(.95rem, 1.7vw, 1.3rem); }
 .tee-diagram p, .tee-format-list { margin-top: .32rem; font-size: .9rem; line-height: 1.45; }
 
-.tee-works {
+.tee-testimonials {
   background: var(--tee-ink);
   color: #fafaf9;
-}
-
-.tee-work-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(.8rem, 1.7vw, 1.55rem) clamp(.5rem, 1vw, .9rem);
-}
-
-.tee-work a {
-  display: block;
-  background: #282828;
-  cursor: zoom-in;
-}
-
-.tee-work img {
-  width: 100%;
-  aspect-ratio: 1.2;
-  height: auto;
-  object-fit: cover;
-}
-
-.tee-work:last-child img { object-position: 50% 62%; }
-
-.tee-work figcaption {
-  margin-top: .45em;
-  font-size: clamp(.79rem, 1.28vw, 1rem);
-  line-height: 1.35;
 }
 
 .tee-reviews {
@@ -431,10 +403,6 @@ details[open] > summary .tee-toggle::after,
   outline-offset: 3px;
 }
 
-.tee-works a:focus-visible {
-  outline-color: var(--tee-lime);
-}
-
 @media (min-width: 42rem) {
   .tee-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tee-reviews { grid-template-columns: 1fr 1fr; }
@@ -449,9 +417,4 @@ details[open] > summary .tee-toggle::after,
     border-top: 0;
     padding-top: clamp(.2rem, .6cqi, .75rem);
   }
-}
-
-@media (min-width: 64rem) {
-  .tee-work-grid { grid-template-columns: 1fr .84fr .92fr 1.2fr; }
-  .tee-work img { aspect-ratio: auto; height: clamp(9rem, 17vw, 17rem); }
 }

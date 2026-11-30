@@ -6,8 +6,6 @@ const routes=(process.env.QA_ROUTES||'pechat-na-hudi,pechat-na-shopperah,pechat-
 const origin=process.env.QA_BASE||'http://127.0.0.1:4338';
 const storyHeading='.catalog-story .catalog-heading,.hd-cut .hd-heading';
 const heroCta='.catalog-copy .catalog-button,.hd-hero-copy .hd-button';
-const galleryLink='[data-catalog-lightbox],[data-hoodie-work]';
-const galleryDialog='.catalog-lightbox,.hd-work-dialog';
 const assert=(v,msg)=>{if(!v)throw Error(msg)};
 (async()=>{
  await fs.mkdir(qaOut,{recursive:true});
@@ -34,16 +32,15 @@ const assert=(v,msg)=>{if(!v)throw Error(msg)};
   await page.evaluate(top=>scrollTo(0,top-innerHeight*.7),top);
   let frames=[];for(const [i,delay]of [80,420,850].entries()){await page.waitForTimeout(delay);frames.push(await title.evaluate(e=>({state:e.dataset.pageMotionState,clip:getComputedStyle(e).clipPath,opacity:getComputedStyle(e).opacity})));await page.screenshot({path:`${out}/${slug}-${i}.png`});}
   assert(before==='waiting',slug+' triggered before entering');assert(frames.at(-1).state==='done',slug+' reveal unfinished');
-  // Real FAQ, photo dialog, and keyboard focus.
+  // Real FAQ, and keyboard focus.
   const question=page.locator('.catalog-faq details,.hd-faq details').first();await question.locator('summary').click();assert(await question.getAttribute('open')!==null,slug+' FAQ');
-  const photo=page.locator(galleryLink).first();if(await photo.count()){await photo.click();assert(await page.locator(galleryDialog).evaluate(e=>e.open),slug+' gallery');await page.keyboard.press('Escape');await page.waitForFunction(e=>e===document.activeElement,await photo.elementHandle());}
   await page.locator(heroCta).focus();assert(await page.locator(heroCta).evaluate(e=>getComputedStyle(e).outlineStyle!=='none'),slug+' focus');
   await ctx.close();
   const reduced=await browser.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'});const rp=await reduced.newPage();await rp.route(/mc\.yandex\.ru/,r=>r.fulfill({body:''}));await rp.goto(origin+'/'+slug,{waitUntil:'networkidle'});
   const rs=await rp.locator(storyHeading).evaluate(e=>({opacity:getComputedStyle(e).opacity,state:e.dataset.pageMotionState}));assert(rs.opacity==='1'&&rs.state==='done',slug+' reduced-motion');await reduced.close();
   const nojs=await browser.newContext({viewport:{width:360,height:800},javaScriptEnabled:false});const np=await nojs.newPage();await np.goto(origin+'/'+slug,{waitUntil:'networkidle'});
   assert(!await np.locator('#calc').isVisible(),slug+' noJS controls');assert(await np.locator('[data-catalog-preset]:visible,[data-hoodie-preset]:visible').count()===0,slug+' noJS preset');await np.locator('.catalog-prices>summary,.hd-rates>summary').click();assert(await np.locator('.catalog-prices table,.hd-rates table').first().isVisible(),slug+' noJS prices');await np.screenshot({path:`${out}/${slug}-nojs.png`});await nojs.close();
-  results.push({slug,speeds,before,frames,reduced:rs,nojs:true,faq:true,gallery:true,focus:true});console.log(slug+' motion/reduced/noJS/FAQ/gallery/focus OK');
+  results.push({slug,speeds,before,frames,reduced:rs,nojs:true,faq:true,focus:true});console.log(slug+' motion/reduced/noJS/FAQ/focus OK');
  }
  await fs.writeFile(out+'/results.json',JSON.stringify(results,null,2));await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -81,9 +81,6 @@
 .ob-uses { background: var(--ob-fog); }
 .ob-example-list article { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 2rem; padding-block: clamp(1.15rem,2vw,2.2rem); border-top: 1px solid var(--ob-line); }
 .ob-example-list p { max-width: 44rem; }
-.ob-work { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.8rem,2vw,2rem); }
-.ob-work img { width: 100%; aspect-ratio: 1.25; object-fit: cover; }
-.ob-work figcaption { margin-top: .55rem; }
 .ob-faq p { color: var(--ob-muted); padding: 0 1.3rem 1.15rem 0; }
 .ob-related { display: grid; justify-items: start; gap: .7rem; }
 .ob-end { background: var(--merch-lime); }
@@ -119,8 +116,5 @@
   .ob-related { margin-bottom: 1rem; }
   .ob-example-list article { grid-template-columns: minmax(0,1fr); gap: .55rem; }
   .ob-end .ob-shell { align-items: start; flex-direction: column; }
-  .ob-work { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
-  .ob-work figure:first-child { grid-column: 1/-1; }
-  .ob-work figcaption { font-size: .88rem; }
 }
 .ob-look-link { display: inline-block; margin-top: .75rem; padding-block: .3rem; color: inherit; text-underline-offset: .25em; font-weight: 600; } .ob-lookbook :focus-visible { outline-color: currentColor; }

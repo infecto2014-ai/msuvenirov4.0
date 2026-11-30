@@ -9,7 +9,7 @@ import ObjectGuide from '@/components/objects/ObjectGuide.astro';
 import ObjectCalculator from '@/components/objects/ObjectCalculator';
 import PageMotion from '@/components/ui/PageMotion.astro';
 import { objectStories } from '@/data/object-stories';
-import { garmentFrom, garmentWorks } from '@/data/garments/select';
+import { garmentFrom } from '@/data/garments/select';
 import type { GarmentPage } from '@/data/garments/types';
 import { findProduct } from '@/data/pricing';
 import { site } from '@/data/site';
@@ -42,7 +42,6 @@ const modelPrices = page.prices.products.flatMap(item => {
   const table = findProduct(page.calc.category, item.id)?.table;
   return table ? [{title:item.title,table}] : [];
 });
-const works = kind === 'mugs' ? garmentWorks(page).filter(w => w.tags.includes('kruzhki')).slice(0,3) : [];
 const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href}))), service({name:page.serviceName,description:story.description,url:page.slug,lowPrice:garmentFrom(page),priceUnit:page.hero.priceUnit}), faqPage(story.faq)];
 ---
 <BaseLayout title={story.title} description={story.description} path={page.slug} {schema} homeConcept>
@@ -86,7 +85,6 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
       <h2 class="ob-title" data-page-motion="heading">Идеи для заказа</h2>
       <div class="ob-example-list">{story.examples.map(item=><article data-page-motion="row"><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
     </div></section>
-    {works.length>0&&<section class="ob-shell ob-section"><h2 class="ob-title" data-page-motion="heading">Кружки из мастерской</h2><div class="ob-work">{works.map(item=><figure><a href={item.src} aria-label={'Посмотреть крупнее. '+item.title}><img src={item.src} alt={item.title} width="500" height="420" loading="lazy" /></a><figcaption>{item.title}</figcaption></figure>)}</div></section>}
     <section class="ob-shell ob-section ob-help"><div><h2 class="ob-title" data-page-motion="heading">О заказе</h2><div class="ob-related">{story.related.map(link=><a class="ob-link" href={link.href}>{link.label}</a>)}</div></div><div class="ob-faq">{story.faq.map(item=><details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></section>
     <section class="ob-end"><div class="ob-shell"><div><h2 class="ob-title" data-page-motion="heading">{story.ctaTitle}</h2><p>{story.ctaText}</p><a class="ob-button" href={site.phoneHref} data-order="" data-order-product={page.serviceName}>Оставить заявку<span aria-hidden="true">↗</span></a></div><address><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span></address></div></section>
   </div>

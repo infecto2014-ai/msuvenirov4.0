@@ -1,25 +1,26 @@
 ---
 import { portfolio } from '@/data/portfolio';
+import dimensions from '@/data/portfolio-images.json';
 
 const layout = [
-  { file: 'corporate-polo', dimensions: [745, 800], wide: true, position: '50% 37%', description: 'Тёмно-синее поло с логотипом пиццерии на спине.' },
-  { file: 'portfolio-2', dimensions: [378, 374], position: '50% 50%', description: 'Белая кружка с изображением рыбы и надписью «Kaliningrad Fishing City».' },
-  { file: 'portfolio-7', dimensions: [378, 468], position: '50% 63%', description: 'Светлая сумка с цветной иллюстрацией городских фасадов.' },
-  { file: 'branded-caps', dimensions: [745, 800], wide: true, position: '50% 46%', description: 'Чёрные кепки с жёлтым логотипом спереди.' },
-  { file: 'portfolio-5', dimensions: [378, 371], position: '50% 76%', description: 'Светлое худи с чёрно-белым рисунком на груди.' },
-  { file: 'sport-jersey', dimensions: [800, 791], position: '50% 76%', description: 'Жёлтая игровая футболка с номером 86 и эмблемой.' },
+  { file: 'constructivism-hoodie', wide: true, position: '50% 50%' },
+  { file: 'v-pole-mug-batch', position: '50% 50%' },
+  { file: 'illustrated-tote', position: '50% 50%' },
+  { file: 'black-cap-with-crest', wide: true, position: '50% 50%' },
+  { file: 'landscape-tshirt-batch', position: '50% 50%' },
+  { file: 'baltic-fleet-pennants', position: '50% 50%' },
 ];
 
 const works = layout.map((item) => {
   const work = portfolio.find(({ src }) => src === `/portfolio/${item.file}.webp`);
   if (!work) throw new Error(`Missing portfolio item: ${item.file}`);
-  const [width, height] = item.dimensions;
-  const previews = [256, 480].filter((size) => size < width);
+  const [width, height] = dimensions[`${item.file}.webp` as keyof typeof dimensions];
+  const previews = [256, 480, 960].filter((size) => size < width);
   const srcset = [
     ...previews.map((size) => `/portfolio/gallery/${item.file}-${size}.webp ${size}w`),
     `${work.src} ${width}w`,
   ].join(', ');
-  return { ...item, work, width, height, srcset };
+  return { ...item, description: work.alt ?? work.title, work, width, height, srcset };
 });
 ---
 
@@ -46,7 +47,7 @@ const works = layout.map((item) => {
               sizes={wide ? '(min-width: 90rem) 41.4rem, (min-width: 45rem) 46vw, 93vw' : '(min-width: 90rem) 20.7rem, (min-width: 45rem) 23vw, 45vw'}
               {width}
               {height}
-              alt={work.title}
+              alt={work.alt ?? work.title}
               loading="lazy"
               decoding="async"
               style={`object-position:${position}`}

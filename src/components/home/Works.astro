@@ -53,7 +53,7 @@ const { works = homeWorks, eyebrow = 'Портфолио', title = 'Наши', a
             return (
               <li class="wk-item">
                 <figure class="wk-card">
-                  <img src={w.src} alt={w.title} width="400" height="500" loading="lazy" decoding="async" />
+                  <img src={w.src} alt={w.alt ?? w.title} width="400" height="500" loading="lazy" decoding="async" />
                   <figcaption class="wk-label">
                     <Icon name={labelIcon[label] ?? 'image'} size={18} />
                     {label}

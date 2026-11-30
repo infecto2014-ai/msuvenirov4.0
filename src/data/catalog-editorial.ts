@@ -12,8 +12,6 @@ export interface CatalogEditorial {
   detailsTitle: string;
   cta: string;
   orderLead: string;
-  workFiles?: string[];
-  worksLead?: string;
 }
 
 export const catalogEditorial: Record<string, CatalogEditorial> = {
@@ -63,7 +61,7 @@ export const catalogEditorial: Record<string, CatalogEditorial> = {
     cta: 'Подберём размер логотипа', orderLead: 'Пришлите логотип и фото бейсболки, если она ваша. Проверим, как рисунок помещается на панели.',
   },
   '/pechat-na-specodezhde': {
-    key: 'workwear', title: 'Брендирование спецодежды', workFiles: ['/portfolio/corporate-polo.webp'],
+    key: 'workwear', title: 'Брендирование спецодежды',
     copy: 'Единый вид вашей команды. Логотипы на рабочей одежде и униформе.',
     alt: 'Пример брендирования рабочей куртки на спине и поло на груди',
     detailAlt: 'Демонстрационный логотип на грудке рабочего фартука',
@@ -78,7 +76,7 @@ export const catalogEditorial: Record<string, CatalogEditorial> = {
     cta: 'Рассчитаем заказ для компании', orderLead: 'Укажите виды одежды, количество, размеры логотипов и нужную дату. Для подбора изделий добавьте размерный ряд.',
   },
   '/pechat-na-sportivnoy-forme': {
-    key: 'sport', title: 'Печать на спортивной форме', workFiles: ['/portfolio/sport-jersey.webp'], worksLead: 'Настоящая спортивная форма наших клиентов',
+    key: 'sport', title: 'Печать на спортивной форме',
     copy: 'Фамилия. Номер. Эмблема. Форма, в которой узнают вашу команду.',
     alt: 'Пример спортивных футболок: эмблема на белой и номер 17 на чёрной',
     detailAlt: 'Деталь демонстрационного номера 17 на спортивном трикотаже',

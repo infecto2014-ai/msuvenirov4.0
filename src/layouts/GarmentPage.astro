@@ -1,10 +1,10 @@
 ---
 // Template of a clothing page («Печать на футболках», «Печать на худи», …) in the 3.0 design. One data record
 // (src/data/garments/<page>.ts, type GarmentPage) per page. Order: first screen → calculator (the page's tiles)
-// → ready-made variants → constructor invitation (the home block) → «Подробнее о …» → works → reviews (no rating
+// → ready-made variants → constructor invitation (the home block) → «Подробнее о …» → reviews (no rating
 // strip — owner, 16.11.2026: only on the home page) → questions → price table (open, at the very bottom).
 // JSON-LD: breadcrumbs, service with the «от» price, FAQPage. Section headings (owner, 16.11.2026): the product name
-// only in h1, «Подробнее о …» and the price table; the rest are neutral («Наши работы», «Отзывы клиентов», …).
+// only in h1, «Подробнее о …» and the price table; the rest are neutral («Отзывы клиентов», …).
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import GarmentHero from '@/components/garment/GarmentHero.astro';
 import GarmentPresets from '@/components/garment/GarmentPresets.astro';
@@ -14,11 +14,10 @@ import ConstructorBanner from '@/components/home/ConstructorBanner.astro';
 import SectionHead from '@/components/ui/SectionHead.astro';
 import Button from '@/components/ui/Button.astro';
 import Calculator from '@/components/islands/Calculator';
-import Works from '@/components/home/Works.astro';
 import Reviews from '@/components/home/Reviews.astro';
 import Faq from '@/components/home/Faq.astro';
 import { site } from '@/data/site';
-import { garmentFaq, garmentFrom, garmentReviews, garmentWorks } from '@/data/garments/select';
+import { garmentFaq, garmentFrom, garmentReviews } from '@/data/garments/select';
 import type { GarmentPage } from '@/data/garments/types';
 import { breadcrumbs, faqPage, service } from '@/lib/schema';
 
@@ -27,12 +26,11 @@ interface Props {
   compact?: boolean;
 }
 const { page, compact = false } = Astro.props;
-const { calc, heads } = page;
+const { calc } = page;
 
 const faq = garmentFaq(page);
 // the garment's reviews first, topped up from the home selection
 const reviews = garmentReviews(page);
-const works = garmentWorks(page);
 const lowPrice = garmentFrom(page);
 const schema = [
   breadcrumbs(page.crumbs.map((c) => ({ name: c.label, href: c.href }))),
@@ -74,9 +72,6 @@ const schema = [
   {page.showConstructor !== false && <div class="g-cb"><ConstructorBanner /></div>}
   <slot name="before-details" />
   <GarmentDetails page={page} />
-  {works.length > 0 && <div class="band-sky">
-    <Works works={works} title="Наши" accent="работы" lead={heads.worksLead} />
-  </div>}
   <Reviews items={reviews.items} title="Отзывы" accent="клиентов" showRatings={false} />
   <div class="band-sky">
     {compact ? <details class="wrap compact-panel"><summary>Частые вопросы · {faq.length}</summary><Faq items={faq} title="Частые" accent="вопросы" /></details> : <Faq items={faq} title="Частые" accent="вопросы" />}

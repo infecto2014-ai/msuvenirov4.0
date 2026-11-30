@@ -16,8 +16,7 @@ export function exposeGallery(grid: HTMLElement) {
         scrollTrigger: { trigger: header, start: 'clamp(top 78%)', once: true },
       });
       intro.from(heading, { y: 18, opacity: .55, duration: 1.05, ease: 'power2.out' })
-        .fromTo(heading, { '--underline-scale': 0 }, { '--underline-scale': 1, duration: .8 }, .22)
-        .from(header.querySelector('.works-all'), { y: 10, opacity: .55, duration: .78 }, .38);
+        .fromTo(heading, { '--underline-scale': 0 }, { '--underline-scale': 1, duration: .8 }, .22);
     }
     const tiles = Array.from(grid.querySelectorAll<HTMLElement>('.works-item'));
     const rowTops = [...new Set(tiles.map(tile => tile.offsetTop))].sort((a, b) => a - b);
