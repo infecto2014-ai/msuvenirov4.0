@@ -38,8 +38,7 @@ export const merchFaq: MerchQuestion[] = [
     q: 'Можно заказать полиграфию и широкоформатную печать?',
     a: 'Печатаем визитки, листовки, блокноты и календари — квартальные, настенные и карманные. Для вывесок и витрин печатаем на плёнке и баннере. Поможем с макетом.',
     links: [
-      { href: '/vizitki', label: 'Визитки' },
-      { href: '/poligrafiya', label: 'Листовки' },
+      { href: '/poligrafiya', label: 'Листовки и визитки' },
       { href: '/bloknoty', label: 'Блокноты' },
       { href: '/kalendari', label: 'Календари' },
       { href: '/shirokoformatnaya-pechat', label: 'Широкоформатная печать' },

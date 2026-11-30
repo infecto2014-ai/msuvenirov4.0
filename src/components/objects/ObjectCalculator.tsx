@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import PrintStudioLink from '../islands/PrintStudioLink';
 import DesignLink from '../islands/DesignLink';
 import { calculatorReturnState, editorForSelection } from '@/lib/editor-links';
@@ -50,8 +51,15 @@ function OptionField({ group, value, name, select, label = group.label, onChange
   </fieldset>;
 }
 
-export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
-  const products = findCategory(kind)!.products;
+type CalculatorProps = { kind: ObjectKind } | {
+  kind: 'flyers';
+  products: Product[];
+  preview: (product: Product, selection: Selection) => ComponentChildren;
+};
+
+export default function ObjectCalculator(props: CalculatorProps) {
+  const { kind } = props;
+  const products = props.kind === 'flyers' ? props.products : findCategory(kind)!.products;
   const [productId, setProductId] = useState(products[0].id);
   const product = products.find(item => item.id === productId) ?? products[0];
   const [selection, setSelection] = useState(() => objectSelection(product));
@@ -71,13 +79,14 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
   const quote = result.status === 'priced' ? result.quote : undefined;
   const request = result.status === 'request' ? result.note : '';
   const qty = 'qty' in result ? result.qty : undefined;
-  const discrete = rules.presets && !rules.freeFrom ? rules.presets : undefined;
+  const exactRuns = rules.individualOther ? rules.presets : undefined;
+  const discrete = rules.presets && !rules.freeFrom && !rules.individualOther ? rules.presets : undefined;
   const dims = product.dims ?? [];
   const customLayout = selection.options.layout?.includes('custom');
   const dimText = (dim: DimInput) => dimensionText[dim.id] ?? String(selection.dims[dim.id]).replace('.', ',');
   const invalidDims = !customLayout && dims.some(dim => parseObjectDimension(dimText(dim), dim) === undefined);
   const qtyError = result.status === 'invalid' ? 'Укажите тираж целым числом.' :
-    result.status === 'below' ? 'Минимальный тираж — ' + formatNumber(rules.min) + ' ' + unit.short :
+    result.status === 'below' ? 'Минимальный тираж — ' + formatNumber(rules.individualOther ? 1 : rules.min) + ' ' + unit.short :
     result.status === 'above' ? 'Максимальный тираж в калькуляторе — ' + formatNumber(rules.max) + ' ' + unit.short : '';
   const orderable = qty !== undefined && !invalidDims;
   const editor = kind === 'mugs' && orderable && editorForSelection(productId, selection.options, qty!);
@@ -185,8 +194,8 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
 
   const hintId = id + '-quantity-hint';
   return <div id="calc" class={'oc oc--' + kind} role="region" aria-label="Калькулятор стоимости" tabIndex={-1} ref={root}>
-    <fieldset class="oc-product">
-      <legend>{kind === 'badges' ? 'Крепление' : kind === 'stickers' ? 'Вид стикеров' : 'Модель'}</legend>
+    {products.length > 1 && <fieldset class="oc-product">
+      <legend>{kind === 'badges' ? 'Крепление' : kind === 'stickers' ? 'Вид стикеров' : kind === 'flyers' ? 'Что печатаем' : 'Модель'}</legend>
       <div class="oc-choices">
         {products.map(item => <label class="oc-choice" key={item.id}>
           <input type="radio" name={id + '-product'} value={item.id} checked={item.id === productId}
@@ -194,10 +203,11 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
           <span>{objectLabels[item.id] ?? item.name}</span>
         </label>)}
       </div>
-    </fieldset>
+    </fieldset>}
 
     <div class="oc-main">
-      <ObjectPreview key={productId} kind={kind} product={product} selection={selection} />
+      {props.kind === 'flyers' ? props.preview(product, selection) :
+        <ObjectPreview key={productId} kind={props.kind} product={product} selection={selection} />}
       <div class="oc-controls">
         <div class="oc-options">
           {groups.map(group => {
@@ -238,6 +248,10 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
         <PrintStudioLink product={productId} href={editor} remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />
         <div class="oc-run">
           <label class="oc-run-label" for={id + '-quantity'}>Тираж</label>
+          {exactRuns && <div class="paper-runs" role="group" aria-label="Тиражи по прайсу">
+            {exactRuns.map(value => <button key={value} type="button" aria-pressed={qty === value}
+              onClick={() => setRun(String(value))}>{formatNumber(value)} шт.</button>)}
+          </div>}
           {discrete ? <select id={id + '-quantity'} data-object-qty aria-label={unit.label}
             aria-describedby={hintId} value={quantity} onChange={event => setRun(event.currentTarget.value)}>
             {discrete.map(run => <option value={String(run)} key={run}>{formatNumber(run)} {unit.short}</option>)}
@@ -251,7 +265,7 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
             <button type="button" aria-label="Увеличить тираж" disabled={qty !== undefined && (moreQty <= currentQty || !Number.isSafeInteger(moreQty))}
               onClick={() => setRun(String(qty === undefined ? rules.min : moreQty))}>+</button>
           </div>}
-          <p class="oc-muted" id={hintId} aria-live="polite">{qtyError || request || (discrete ? 'Выберите один из печатных тиражей.' : minNote)}</p>
+          <p class="oc-muted" id={hintId} aria-live="polite">{qtyError || request || (exactRuns ? 'Другой тираж можно ввести вручную. Стоимость уточнит мастерская.' : discrete ? 'Выберите один из печатных тиражей.' : minNote)}</p>
           <div class="oc-tier">
             {more && (qty === rules.max || result.status === 'above')
               ? <button type="button" onClick={showMoreProduct}>Рассчитать больший тираж {more.label}</button>
@@ -295,7 +309,7 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
       </div>
     </div>
 
-    {(kind === 'stickers' || kind === 'calendars') && <div class="oc-price-note">
+    {(kind === 'stickers' || kind === 'calendars' || kind === 'flyers') && <div class="oc-price-note">
       {quote && orderable && <details>
         <summary>Детали расчёта</summary>
         <ul>{quote.breakdown.map(line => <li key={line.label}>
@@ -309,7 +323,9 @@ export default function ObjectCalculator({ kind }: { kind: ObjectKind }) {
       <summary>Смета · {estimate.length}</summary>
       <ul>{estimate.map(item => {
         const calc = item.calc;
-        const canRestore = calc?.cat === kind && products.some(entry => entry.id === calc.product);
+        const retiredStock = (calc?.product === 'notebook' && calc.sel.options.cover !== undefined) ||
+          calc?.sel.options.stock === 'legacy-115-300';
+        const canRestore = calc?.cat === kind && !retiredStock && products.some(entry => entry.id === calc.product);
         const rowUnit = calc?.cat === 'transfers' ? 'л.' : objectUnit(calc?.product ?? '').short;
         return <li key={item.id}>
           <div><strong>{item.title}</strong>{item.details && <small>{item.details}</small>}</div>

@@ -51,6 +51,8 @@ export interface QtyConfig {
   freeFrom?: number;
   /** above `max` the price is set individually (clothing: more than 50 pcs) — the last tier reads «20–50 шт» */
   individualAbove?: boolean;
+  /** Any positive whole run outside the published presets can be requested at an individual price. */
+  individualOther?: boolean;
   /** above `max` the order is counted as another product of the same category (set of 3×3 stickers → epoxy stickers) */
   moreIn?: { product: string; label: string; dims?: Record<string, number> };
 }
@@ -147,6 +149,7 @@ export const rub = (n: number): string =>
 
 /** Labels for price tiers: exact print runs for presets, ranges for free quantities. */
 export const qtyLabels = (from: number[], qty: QtyConfig): string[] => {
+  if (qty.individualOther) return from.map(run => `${run} шт`);
   if (qty.individualAbove || qty.moreIn) {
     const labels = rangeLabels(from);
     labels[labels.length - 1] = `${from[from.length - 1]}–${qty.max} шт`;
@@ -1173,60 +1176,81 @@ const stickers: Category = {
 
 // ---------------------------------------------------------------- print: cards, flyers, notebooks, office
 
-/** Notebook rules confirmed by the owner, 20.11.2026. Base price includes the front cover. */
-export const NOTEBOOK_SHEETS = 30;
-export const NOTEBOOK_BOTH_COVERS_MARKUP = 0.15;
-export const NOTEBOOK_PRICES = { a5: 200, a6: 170 } as const;
+// Fixed print runs and unit rates from https://rpk-runa.ru/polygraphy (30.11.2026).
+// Each listed service is rounded to whole rubles before multiplying by the ordered quantity.
+interface PrintRow {
+  label: string;
+  choices: Record<string, string | string[]>;
+  rates: Tier[];
+}
 
-function notebookProduct(): Product {
-  const variants = [{ id: 'a5', label: 'А5' }, { id: 'a6', label: 'А6' }] as const;
-  const notes = [
-    `${NOTEBOOK_SHEETS} чистых внутренних листов.`,
-    'Печать внутри — индивидуально, уточняйте при заказе.',
-    'Тираж больше 30 штук — индивидуальный расчёт.',
-  ];
-  const formatOf = (sel: Selection) => variants.find((v) => v.id === one(sel, 'variant', 'a5')) ?? variants[0];
-  const bothCovers = (sel: Selection) => one(sel, 'cover', 'front') === 'both';
-  const unitAt = (sel: Selection) => round(NOTEBOOK_PRICES[formatOf(sel).id] * (bothCovers(sel) ? 1 + NOTEBOOK_BOTH_COVERS_MARKUP : 1));
+const printRates = (runs: number[], source: number[]) => tiers(runs, source.map(Math.round));
+
+const fixedPrintQty = (rates: Tier[]): QtyConfig => {
+  const presets = rates.map(rate => rate.from);
+  return { min: presets[0], default: presets[0], max: presets[presets.length - 1], presets, individualAbove: true, individualOther: true };
+};
+
+function fixedPrintProduct(
+  info: Pick<Product, 'id' | 'name' | 'short' | 'image'>,
+  options: OptionGroup[], rows: PrintRow[], notes: string[], legacyError?: (sel: Selection) => string | undefined,
+): Product {
+  const defaults = Object.fromEntries(options.map(group => [group.id, group.default]));
+  const rowOf = (values: Selection['options']) => rows.find(row => Object.entries(row.choices).every(([group, choice]) => {
+    const value = values[group] ?? defaults[group];
+    return Array.isArray(choice) ? typeof value === 'string' && choice.includes(value) : value === choice;
+  }));
+  const qty = fixedPrintQty(rowOf({})!.rates);
+  const columns = [...new Set(rows.flatMap(row => row.rates.map(rate => rate.from)))].sort((a, b) => a - b);
   return {
-    id: 'notebook',
-    name: 'Блокнот с вашей обложкой',
-    short: `${NOTEBOOK_SHEETS} чистых листов, печать передней обложки`,
-    image: '/img/showcase/stationery.webp',
-    qty: { min: 10, max: 30, default: 10, individualAbove: true },
-    options: [
-      { id: 'variant', label: 'Формат', type: 'one', choices: [...variants], default: 'a5' },
-      {
-        id: 'cover', label: 'Печать обложки', type: 'one', default: 'front', choices: [
-          { id: 'front', label: 'Передняя обложка', hint: 'включена в цену' },
-          { id: 'both', label: 'Передняя и задняя обложка', hint: '+15% к цене' },
-        ],
-      },
-    ],
-    fromPrice: Math.min(...Object.values(NOTEBOOK_PRICES)),
-    table: {
-      columns: ['10–30 шт'],
-      rows: variants.flatMap((variant) => [
-        { label: `${variant.label}, передняя обложка`, cells: [rub(NOTEBOOK_PRICES[variant.id])] },
-        { label: `${variant.label}, передняя и задняя обложка`, cells: [rub(round(NOTEBOOK_PRICES[variant.id] * (1 + NOTEBOOK_BOTH_COVERS_MARKUP)))] },
-      ]),
-      note: `${NOTEBOOK_SHEETS} чистых листов. Обе обложки — +15%. Печать внутри и тиражи больше 30 шт — индивидуально.`,
+    ...info, options, qty,
+    qtyFor: sel => {
+      const row = rowOf(sel.options);
+      return row ? fixedPrintQty(row.rates) : qty;
     },
-    ladder: (sel) => [{ from: 10, price: unitAt(sel) }],
-    quote: (sel) => {
-      if (!Number.isInteger(sel.qty) || sel.qty < 10 || sel.qty > 30) return {
-        unit: 0, total: 0, breakdown: [], notes,
-        error: sel.qty > 30 ? 'Тираж больше 30 штук — индивидуальный расчёт.' : 'Минимальный тираж — 10 штук. Укажите целое количество.',
+    fromPrice: Math.min(...rows.map(row => minPrice(row.rates))),
+    table: {
+      columns: columns.map(count => `${count} шт`),
+      rows: rows.map(row => ({
+        label: row.label,
+        cells: columns.map(count => {
+          const rate = row.rates.find(item => item.from === count);
+          return rate ? rub(rate.price) : '—';
+        }),
+      })),
+      note: notes.join(' '),
+    },
+    ladder: sel => legacyError?.(sel) ? [] : rowOf(sel.options)?.rates ?? [],
+    quote: sel => {
+      const row = rowOf(sel.options);
+      const rate = row?.rates.find(item => item.from === sel.qty);
+      const error = legacyError?.(sel);
+      if (error || !row || !rate) {
+        return { unit: 0, total: 0, breakdown: [], notes, error: error ?? 'Для этого тиража или варианта нужен индивидуальный расчёт.' };
+      }
+      const next = nextTier(row.rates, sel.qty);
+      return {
+        unit: rate.price, total: rate.price * sel.qty,
+        breakdown: [{ label: row.label, amount: rate.price, per: 'шт' }], notes,
+        next: next && { qty: next.from, unit: next.price },
       };
-      const variant = formatOf(sel);
-      const base = NOTEBOOK_PRICES[variant.id];
-      const unit = unitAt(sel);
-      const breakdown: Quote['breakdown'] = [{ label: `Блокнот ${variant.label}, передняя обложка`, amount: base, per: 'шт' }];
-      if (bothCovers(sel)) breakdown.push({ label: 'Печать передней и задней обложки (+15%)', amount: round(unit - base), per: 'шт' });
-      return { unit, total: round(unit * sel.qty), breakdown, notes };
     },
   };
 }
+
+export const NOTEBOOK_SHEETS = 40;
+const notebookRuns = [20, 50, 100, 200, 300];
+const notebookPrint = fixedPrintProduct(
+  { id: 'notebook', name: 'Блокнот с вашей обложкой', short: `${NOTEBOOK_SHEETS} листов на металлической пружине`, image: '/img/v3/notebooks-hero-mobile.png' },
+  [{ id: 'variant', label: 'Формат', type: 'one', default: 'a5', choices: [{ id: 'a5', label: 'А5', hint: '148 × 210 мм' }, { id: 'a6', label: 'А6', hint: '105 × 148 мм' }] }],
+  [
+    { label: 'А5, цветная обложка', choices: { variant: 'a5' }, rates: printRates(notebookRuns, [150, 110, 100, 95, 80]) },
+    { label: 'А6, цветная обложка', choices: { variant: 'a6' }, rates: printRates(notebookRuns, [85, 75, 70, 65, 60]) },
+  ],
+  [`Внутри ${NOTEBOOK_SHEETS} листов бумаги 80 г/м². Подложка 240 г/м² без печати. Другие тиражи и печать на внутренних листах рассчитываем индивидуально.`],
+  sel => sel.options.cover !== undefined
+    ? 'Блокнот из прежнего прайса с блоком на 30 листов рассчитываем индивидуально.' : undefined,
+);
 
 const cards: Category = {
   id: 'cards',
@@ -1263,80 +1287,83 @@ const cards: Category = {
 };
 
 type FlyerRow = { s: number[]; d: number[] };
-const flyerPrices: Record<string, { label: string; hint: string; thin: FlyerRow; thick: FlyerRow }> = {
-  a3: { label: 'А3', hint: '297×420 мм', thin: { s: [65, 56, 45], d: [110, 97, 86] }, thick: { s: [120, 108, 96], d: [195, 175, 155] } },
-  a4: { label: 'А4', hint: '210×297 мм', thin: { s: [40, 34, 30], d: [60, 54, 48] }, thick: { s: [80, 70, 62], d: [125, 113, 100] } },
-  a5: { label: 'А5', hint: '148×210 мм', thin: { s: [25, 20, 18], d: [35, 30, 27] }, thick: { s: [40, 35, 31], d: [65, 56, 50] } },
-  euro: { label: 'Еврофлаер', hint: '1/3 А4', thin: { s: [15, 14, 13], d: [25, 20, 18] }, thick: { s: [25, 23, 21], d: [45, 38, 34] } },
-  a6: { label: 'А6', hint: '105×148 мм', thin: { s: [25, 20, 18], d: [25, 20, 18] }, thick: { s: [20, 18, 16], d: [30, 29, 25] } },
-};
-const flyerTierFrom = [50, 100, 200];
+const flyerPrices = {
+  a3: { label: 'А3', hint: '297 × 420 мм', first: { s: 1, d: 1 }, thin: { s: [75, 68.75, 62.50, 56.25, 45], d: [129, 118.25, 107.50, 96.75, 86] }, thick: { s: [150, 132, 120, 108, 96], d: [235, 215, 195, 175, 155] } },
+  a4: { label: 'А4', hint: '210 × 297 мм', first: { s: 2, d: 2 }, thin: { s: [45, 41.30, 37.50, 33.80, 30], d: [72, 66, 60, 54, 48] }, thick: { s: [95, 85, 78, 70, 62], d: [150, 138, 125, 113, 100] } },
+  a5: { label: 'А5', hint: '148 × 210 мм', first: { s: 4, d: 4 }, thin: { s: [27, 24.75, 22.50, 20.25, 18], d: [40.50, 37.15, 33.75, 30.40, 27] }, thick: { s: [47, 43, 39, 35, 31], d: [75, 69, 63, 56, 50] } },
+  euro: { label: 'Еврофлаер', hint: '99 × 210 мм', first: { s: 6, d: 6 }, thin: { s: [18.90, 17.30, 15.75, 14.20, 12.60], d: [27, 24.75, 22.50, 20.25, 18] }, thick: { s: [31, 29, 26, 23, 21], d: [51, 47, 43, 38, 34] } },
+  a6: { label: 'А6', hint: '105 × 148 мм', first: { s: 8, d: 6 }, thin: { s: [27, 24.75, 22.50, 20.25, 18], d: [27, 24.75, 22.50, 20.25, 18] }, thick: { s: [23, 21, 20, 18, 16], d: [38, 35, 32, 29, 25] } },
+} satisfies Record<string, { label: string; hint: string; first: { s: number; d: number }; thin: FlyerRow; thick: FlyerRow }>;
 
-const flyerTiers = (sel: Selection): Tier[] => {
-  const f = flyerPrices[one(sel, 'format', 'a4')] ?? flyerPrices.a4;
-  const paper = one(sel, 'paper', 'thin') === 'thick' ? f.thick : f.thin;
-  return tiers(flyerTierFrom, one(sel, 'sides', 's') === 'd' ? paper.d : paper.s);
+const printSides: OptionGroup = {
+  id: 'sides', label: 'Печать', type: 'one', default: 's',
+  choices: [{ id: 's', label: 'Односторонняя' }, { id: 'd', label: 'Двусторонняя' }],
 };
+
+const flyerRows: PrintRow[] = [];
+export const flyerDensity = (format: string, paper: string, sides: string): string => {
+  if (paper === 'thin') return '80 г/м²';
+  return format === 'a5' && sides === 'd' ? '115–200 г/м²' : '115–300 г/м²';
+};
+for (const [format, sheet] of Object.entries(flyerPrices)) {
+  for (const paper of ['thin', 'thick'] as const) {
+    for (const sides of ['s', 'd'] as const) {
+      flyerRows.push({
+        label: `${sheet.label}, ${flyerDensity(format, paper, sides)}, ${sides === 's' ? '1 сторона' : '2 стороны'}`,
+        choices: { format, paper, sides },
+        rates: printRates([sheet.first[sides], 20, 50, 100, 200], sheet[paper][sides]),
+      });
+    }
+  }
+}
+
+const digitalPrint = fixedPrintProduct(
+  { id: 'flyers', name: 'Листовки и флаеры', short: 'Цветная цифровая печать на одной или двух сторонах', image: '/img/v3/catalog-print.webp' },
+  [
+    { id: 'format', label: 'Формат', type: 'one', default: 'a4', choices: Object.entries(flyerPrices).map(([id, { label, hint }]) => ({ id, label, hint })) },
+    { id: 'paper', label: 'Бумага', type: 'one', default: 'thin', choices: [
+      { id: 'thin', label: '80 г/м²' }, { id: 'thick', label: 'Плотная', hint: '115–300 г/м², при двусторонней печати А5 — 115–200 г/м²' },
+    ] },
+    printSides,
+  ],
+  flyerRows,
+  ['Цены указаны за лист выбранного формата. Другие тиражи рассчитываем индивидуально.'],
+  sel => sel.options.stock === 'legacy-115-300'
+    ? 'Двустороннюю печать А5 на ранее выбранной бумаге 115–300 г/м² рассчитываем индивидуально.' : undefined,
+);
+
+const glossCardRuns = [48, 96, 192, 288];
+const foilRates = printRates([96, 192, 288], [6.50, 6.30, 6.00]);
+const foilChoices = [{ id: 'gold', label: 'Золото' }, { id: 'silver', label: 'Серебро' }, { id: 'blue', label: 'Синяя фольга' }];
+const glossCardRows: PrintRow[] = [];
+for (const [sides, prices] of Object.entries({ s: [7.50, 6.50, 5.90, 5.20], d: [12.60, 10.50, 9.45, 8.40] })) {
+  const rates = printRates(glossCardRuns, prices);
+  const label = sides === 's' ? 'Односторонняя' : 'Двусторонняя';
+  glossCardRows.push(
+    { label: `${label}, без фольги`, choices: { sides, foil: 'none' }, rates },
+    {
+      label: `${label}, с фольгой`,
+      choices: { sides, foil: foilChoices.map(choice => choice.id) },
+      rates: foilRates.map(extra => ({ from: extra.from, price: rates.find(rate => rate.from === extra.from)!.price + extra.price })),
+    },
+  );
+}
+
+const glossCards = fixedPrintProduct(
+  { id: 'gloss-cards', name: 'Глянцевые визитки', short: 'Цветная печать на бумаге 300 г/м², с фольгой или без', image: '/img/products/business-cards-640.webp' },
+  [printSides, { id: 'foil', label: 'Фольгирование', type: 'one', default: 'none', choices: [{ id: 'none', label: 'Без фольги' }, ...foilChoices] }],
+  glossCardRows,
+  ['Цена за визитку на глянцевой бумаге 300 г/м². В строках «с фольгой» фольгирование включено в стоимость.'],
+);
 
 const flyers: Category = {
   id: 'flyers',
   name: 'Листовки и полиграфия',
   page: '/poligrafiya',
   products: [
-    {
-      id: 'flyers',
-      name: 'Листовки и флаеры',
-      short: 'цифровая печать от 50 шт',
-      image: '/img/showcase/stationery.webp',
-      qty: { min: 50, max: 2000, default: 100 },
-      options: [
-        { id: 'format', label: 'Формат', type: 'one', choices: Object.entries(flyerPrices).map(([id, f]) => ({ id, label: f.label, hint: f.hint })), default: 'a4' },
-        {
-          id: 'paper',
-          label: 'Бумага',
-          type: 'one',
-          choices: [
-            { id: 'thin', label: 'Офсетная 80 г', hint: 'тонкая' },
-            { id: 'thick', label: 'Плотная 115–300 г', hint: 'мелованная' },
-          ],
-          default: 'thin',
-        },
-        {
-          id: 'sides',
-          label: 'Печать',
-          type: 'one',
-          choices: [
-            { id: 's', label: 'Односторонняя' },
-            { id: 'd', label: 'Двусторонняя' },
-          ],
-          default: 's',
-        },
-      ],
-      fromPrice: 13,
-      table: {
-        columns: rangeLabels(flyerTierFrom),
-        rows: Object.values(flyerPrices).flatMap((f) => [
-          { label: `${f.label}, 80 г, 1 сторона`, cells: f.thin.s.map(rub) },
-          { label: `${f.label}, 80 г, 2 стороны`, cells: f.thin.d.map(rub) },
-          { label: `${f.label}, 115–300 г, 1 сторона`, cells: f.thick.s.map(rub) },
-          { label: `${f.label}, 115–300 г, 2 стороны`, cells: f.thick.d.map(rub) },
-        ]),
-      },
-      ladder: flyerTiers,
-      quote: (sel) => {
-        const t = flyerTiers(sel);
-        const unit = tierPrice(t, sel.qty);
-        const nt = nextTier(t, sel.qty);
-        return {
-          unit,
-          total: Math.round(unit * sel.qty),
-          breakdown: [{ label: `Листовка ${flyerPrices[one(sel, 'format', 'a4')]?.label ?? 'А4'}`, amount: unit, per: 'шт' }],
-          next: nt ? { qty: nt.from, unit: nt.price } : undefined,
-          notes: [],
-        };
-      },
-    },
-    notebookProduct(),
+    digitalPrint,
+    glossCards,
+    notebookPrint,
     tiered({
       id: 'office',
       name: 'Печать документов',

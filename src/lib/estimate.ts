@@ -4,7 +4,7 @@ import { ESTIMATE_EVENT, ESTIMATE_KEY } from './estimate-count';
 import { editorPriceFields } from './editor-price';
 import type { EstimateDesign } from './estimate-design';
 import { readExtras, removeDesign, writeExtras } from './editor-storage';
-import { findProduct, type Product, type QtyConfig, type Selection } from '@/data/pricing';
+import { findProduct, NOTEBOOK_SHEETS, type Product, type QtyConfig, type Selection } from '@/data/pricing';
 
 export interface EstimateItem {
   id: string;
@@ -37,6 +37,34 @@ const sane = (i: EstimateItem): EstimateItem => {
   return rest;
 };
 
+// Paper prices changed to exact runs. Retain the specifications of a saved notebook
+// when its old 30-sheet block has no matching item in the current price list.
+function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
+  const calc = item.calc;
+  if (calc?.cat !== 'flyers' || !['flyers', 'notebook', 'gloss-cards'].includes(calc.product)) return item;
+  const product = findProduct(calc.cat, calc.product);
+  if (!product) return item;
+  let sel = { ...calc.sel, qty: item.qty };
+  if (stored && calc.product === 'flyers' && sel.options.format === 'a5' && sel.options.sides === 'd' &&
+      sel.options.paper === 'thick' && /115\s*[–—-]\s*300/.test(item.details)) {
+    sel = { ...sel, options: { ...sel.options, stock: 'legacy-115-300' } };
+  }
+  if (calc.product === 'notebook') {
+    const options = { ...sel.options };
+    const oldStock = options.cover !== undefined || (stored && (
+      /30\s+(?:чистых\s+)?лист/i.test(item.details) || options.sheets !== String(NOTEBOOK_SHEETS)
+    ));
+    if (oldStock) options.cover ??= 'front';
+    else options.sheets = String(NOTEBOOK_SHEETS);
+    sel = { ...sel, options };
+  }
+  const quote = product.quote(sel);
+  return {
+    ...item, calc: { ...calc, sel }, note: quote.error, from: quote.from,
+    unitPrice: quote.error ? 0 : quote.unit, total: quote.error ? 0 : quote.total,
+  };
+}
+
 const read = (): EstimateItem[] => {
   try {
     const raw = localStorage.getItem(KEY);
@@ -46,6 +74,7 @@ const read = (): EstimateItem[] => {
           .filter((i): i is EstimateItem => !!i && typeof i === 'object' && typeof i.id === 'string')
           .map(sane)
           .slice(0, 30)
+          .map(item => refreshPaperPrice(item, true))
       : [];
   } catch {
     return [];
@@ -81,7 +110,7 @@ export const getEstimate = (refresh = false): EstimateItem[] => {
 
 export const addToEstimate = (item: Omit<EstimateItem, 'id'>, persistent = false) => {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  const next = [...getEstimate(), { ...item, id }];
+  const next = [...getEstimate(), refreshPaperPrice({ ...item, id }, false)];
   write(next.slice(-30), persistent);
   for (const stale of next.slice(0, -30)) if (stale.design) void removeDesign(stale.design.key).catch(() => {});
   return id;
@@ -92,7 +121,7 @@ export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>, p
   const index = items.findIndex(row => row.id === id);
   if (index === -1) return false;
   const next = items.slice();
-  next[index] = { ...item, id };
+  next[index] = refreshPaperPrice({ ...item, id }, false);
   write(next, persistent);
   return true;
 };
@@ -100,6 +129,7 @@ export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>, p
 /** next allowed quantity up (dir = 1) or down (dir = -1), following presets where the product has them;
  * `min` — smallest run for the current selection (Product.minQty), default q.min */
 export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.min): number => {
+  if (q.individualOther) return Math.max(1, cur + dir);
   if (q.presets && (!q.freeFrom || cur + dir < q.freeFrom)) {
     const list = q.freeFrom ? [...q.presets.filter((x) => x < q.freeFrom!), q.freeFrom] : q.presets;
     if (dir > 0) return list.find((x) => x > cur) ?? (q.freeFrom ? cur + 1 : cur);
@@ -109,7 +139,7 @@ export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.
 };
 
 export const roundUpFixedRun = (rules: QtyConfig, qty: number): number =>
-  rules.presets && !rules.freeFrom ? rules.presets.find(run => run >= qty) ?? rules.max : qty;
+  rules.presets && !rules.freeFrom && !rules.individualOther ? rules.presets.find(run => run >= qty) ?? rules.max : qty;
 
 /** Change the quantity of one line and recalculate its price with the same rules as the calculator. */
 export const setEstimateQty = (id: string, qty: number) => {
@@ -125,7 +155,7 @@ export const setEstimateQty = (id: string, qty: number) => {
   if (!p) return;
   if (!Number.isSafeInteger(Math.round(qty))) return;
   const rules = p.qtyFor?.(it.calc.sel) ?? p.qty;
-  const minimum = Math.max(rules.min, p.minQty?.(it.calc.sel) ?? 0);
+  const minimum = rules.individualOther ? 1 : Math.max(rules.min, p.minQty?.(it.calc.sel) ?? 0);
   const requested = Math.max(Math.round(qty), minimum);
   const q = roundUpFixedRun(rules, rules.individualAbove ? requested : Math.min(requested, rules.max));
   const sel = { ...it.calc.sel, qty: q };

@@ -129,8 +129,8 @@ export const corporate: CorporatePage = {
       imageAlt: 'Дизайнерские шопперы с авторским принтом — пример печати на сумках',
       links: [
         { href: '/pechat-na-shopperah', label: 'Шопперы' },
-        { href: '/poligrafiya', label: 'Блокноты' },
-        { href: '/vizitki', label: 'Визитки' },
+        { href: '/bloknoty', label: 'Блокноты' },
+        { href: '/poligrafiya', label: 'Листовки и визитки' },
       ],
     },
     {
@@ -207,8 +207,8 @@ export const corporate: CorporatePage = {
       image: '/portfolio/portfolio-29.webp',
       imageAlt: 'Сувенирные магниты-календари — пример корпоративной полиграфии',
       links: [
-        { href: '/vizitki', label: 'Визитки' },
-        { href: '/poligrafiya', label: 'Листовки и блокноты' },
+        { href: '/poligrafiya', label: 'Листовки и визитки' },
+        { href: '/bloknoty', label: 'Блокноты' },
         { href: '/kalendari', label: 'Календари' },
       ],
     },

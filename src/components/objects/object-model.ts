@@ -1,4 +1,4 @@
-import type { DimInput, Product, Quote, Selection } from '@/data/pricing';
+import { flyerDensity, NOTEBOOK_SHEETS, type DimInput, type Product, type Quote, type Selection } from '@/data/pricing';
 import { applyPreset, type CalcPreset } from '@/lib/calc-preset';
 import { roundUpFixedRun } from '@/lib/estimate';
 
@@ -20,7 +20,12 @@ export const objectUnit = (id: string) => id === 'vinyl-pack'
 
 export const objectGroups = (product: Product, selection: Selection) => (product.options ?? []).filter(group =>
   (!group.showWhen || selection.options[group.showWhen.group] === group.showWhen.value) &&
-  (!group.hideWhen || selection.options[group.hideWhen.group] !== group.hideWhen.value));
+  (!group.hideWhen || selection.options[group.hideWhen.group] !== group.hideWhen.value)).map(group =>
+    product.id === 'flyers' && group.id === 'paper' ? {
+      ...group, choices: group.choices.map(choice => ({
+        ...choice, label: flyerDensity(String(selection.options.format), choice.id, String(selection.options.sides)),
+      })),
+    } : group);
 
 export const objectRules = (product: Product, selection: Selection) => {
   const rules = product.qtyFor?.(selection) ?? product.qty;
@@ -34,7 +39,9 @@ export function objectSelection(product: Product, preset: CalcPreset = {}): Sele
   const options = product.id === 'mug' && preset.options?.variant === 'gold' && preset.options.surface === 'glass'
     ? { ...preset.options, variant: 'marble', marble: 'mgold' } : preset.options;
   const selection = applyPreset(product, { ...preset, options, qty: usable });
+  if (product.id === 'notebook') selection.options.sheets = String(NOTEBOOK_SHEETS);
   const rules = objectRules(product, selection);
+  if (rules.individualOther && usable !== undefined && usable > 0) selection.qty = usable;
   if (rules.individualAbove && usable !== undefined && usable > rules.max) selection.qty = usable;
   selection.qty = roundUpFixedRun(rules, selection.qty);
   return selection;
@@ -56,6 +63,9 @@ export function objectQuote(product: Product, selection: Selection, quantity: st
   const requested = Number(quantity);
   if (!/^\d+$/.test(quantity.trim()) || !Number.isSafeInteger(requested)) return { status: 'invalid' };
   const rules = objectRules(product, selection);
+  if (rules.individualOther && requested > 0 && !rules.presets?.includes(requested)) {
+    return { status: 'request', qty: requested, note: 'Индивидуальный расчёт тиража' };
+  }
   if (requested < rules.min) return { status: 'below' };
   if (requested > rules.max) return rules.individualAbove
     ? { status: 'request', qty: requested, note: 'Индивидуальный расчёт тиража' }
@@ -71,9 +81,10 @@ export function objectQuote(product: Product, selection: Selection, quantity: st
 export function objectDetails(product: Product, selection: Selection) {
   const options = objectGroups(product, selection).flatMap(group => {
     const value = selection.options[group.id];
-    return group.choices.filter(choice => choice.id !== 'none' &&
+    return group.choices.filter(choice => (choice.id !== 'none' || group.id === 'foil') &&
       (Array.isArray(value) ? value.includes(choice.id) : value === choice.id)).map(choice => choice.label);
   });
+  if (product.id === 'notebook' && product.short) options.push(product.short);
   if (product.dims?.length && !selection.options.layout?.includes('custom')) {
     options.unshift(product.dims.map(dim => selection.dims[dim.id].toLocaleString('ru-RU', { maximumFractionDigits: 3 })).join(' × ') + ' см');
   }

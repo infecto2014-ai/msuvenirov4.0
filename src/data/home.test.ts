@@ -4,7 +4,7 @@ import { portfolio } from './portfolio';
 import { categoryFrom, findCategory } from './pricing';
 
 test('каталог: 6 карточек с существующими категориями и ценой из прайса', () => {
-  expect(catalog.map((c) => c.href)).toEqual(['/pechat-na-odezhde', '/pechat-na-kruzhkah', '/znachki', '/nakleyki', '/vizitki', '/fotopodarki']);
+  expect(catalog.map((c) => c.href)).toEqual(['/pechat-na-odezhde', '/pechat-na-kruzhkah', '/znachki', '/nakleyki', '/poligrafiya', '/fotopodarki']);
   for (const c of catalog) {
     for (const id of c.categories) expect(findCategory(id), id).toBeTruthy();
     const prices = c.categories.map((id) => categoryFrom(id).price);

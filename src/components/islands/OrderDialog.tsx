@@ -286,7 +286,7 @@ export default function OrderDialog() {
                 {items.map((i) => {
                   const p = i.calc ? findProduct(i.calc.cat, i.calc.product) : undefined;
                   const rules = i.design ? { min: 1, max: 1_000_000, default: 1 } : p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
-                  const minQty = rules && i.calc ? Math.max(rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
+                  const minQty = rules?.individualOther ? 1 : rules && i.calc ? Math.max(rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
                   const less = rules ? stepQty(rules, i.qty, -1, minQty) : i.qty;
                   const more = rules ? stepQty(rules, i.qty, 1, minQty) : i.qty;
                   const sheets = i.calc?.cat === 'transfers' || i.calc?.product === 'vinyl-pack';

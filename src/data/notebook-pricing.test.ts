@@ -1,56 +1,97 @@
 import { describe, expect, test } from 'vitest';
-import { defaultSelection, findProduct, rub } from './pricing';
+import { defaultSelection, findProduct, NOTEBOOK_SHEETS, qtyLabels, rub, type Selection } from './pricing';
 
 const notebook = findProduct('flyers', 'notebook')!;
-const quote = (variant: 'a5' | 'a6', qty: number, cover?: 'front' | 'both') => {
-  const selection = defaultSelection(notebook);
-  selection.qty = qty;
-  selection.options.variant = variant;
-  if (cover) selection.options.cover = cover;
-  else delete selection.options.cover;
-  return notebook.quote(selection);
-};
+const digital = findProduct('flyers', 'flyers')!;
+const cards = findProduct('flyers', 'gloss-cards')!;
+const selection = (options: Selection['options'], qty: number): Selection => ({ options, qty, dims: {} });
 
-describe('блокноты: новый прайс владельца', () => {
-  test('доступны от 10 до 30 штук, выше — индивидуальный расчёт', () => {
-    expect(notebook.qty).toMatchObject({ min: 10, max: 30, default: 10, individualAbove: true });
-    expect(quote('a5', 9).error).toBeTruthy();
-    expect(quote('a5', 31).error).toBeTruthy();
+describe('полиграфия по прайсу «Руны»', () => {
+  test('цена за штуку всегда округляется до рубля до умножения на тираж', () => {
+    expect(digital.quote(selection({ format: 'a4', sides: 's', paper: 'thin' }, 50))).toMatchObject({ unit: 38, total: 1900 });
+    expect(digital.quote(selection({ format: 'a3', sides: 's', paper: 'thin' }, 20))).toMatchObject({ unit: 69, total: 1380 });
+    expect(digital.quote(selection({ format: 'euro', sides: 's', paper: 'thin' }, 200))).toMatchObject({ unit: 13, total: 2600 });
+    expect(digital.fromPrice).toBe(13);
   });
 
-  test.each([10, 30])('передняя обложка: фиксированная ставка на границе тиража %s', (qty) => {
-    expect(quote('a5', qty)).toMatchObject({ unit: 200, total: 200 * qty });
-    expect(quote('a6', qty)).toMatchObject({ unit: 170, total: 170 * qty });
+  test('малый тираж зависит от формата и стороны печати, остальные числа индивидуально', () => {
+    for (const [format, oneSide, bothSides] of [['a3', 1, 1], ['a4', 2, 2], ['a5', 4, 4], ['euro', 6, 6], ['a6', 8, 6]] as const) {
+      for (const [sides, first] of [['s', oneSide], ['d', bothSides]] as const) {
+        const sel = selection({ format, sides }, first);
+        expect(digital.qtyFor!(sel).presets).toEqual([first, 20, 50, 100, 200]);
+        expect(digital.quote(sel).error).toBeUndefined();
+        for (const qty of [first + 1, 199, 201, 250, 2000]) {
+          expect(digital.quote({ ...sel, qty })).toMatchObject({ unit: 0, total: 0, error: expect.any(String) });
+        }
+      }
+    }
+    expect(digital.table!.rows.map(row => row.label)).toContain('А5, 115–200 г/м², 2 стороны');
   });
 
-  test('обе обложки: надбавка 15%, включая копейки А6', () => {
-    expect(quote('a5', 30, 'both')).toMatchObject({ unit: 230, total: 6900 });
-    expect(quote('a6', 30, 'both')).toMatchObject({ unit: 195.5, total: 5865 });
-    expect(quote('a6', 11, 'both').total).toBe(2150.5);
-    expect(quote('a6', 30, 'both').breakdown.reduce((sum, line) => sum + line.amount, 0)).toBe(195.5);
+  test('визитки с фольгой включают обе округлённые услуги, только по трём тиражам', () => {
+    expect(cards.quote(selection({ sides: 'd', foil: 'none' }, 48))).toMatchObject({ unit: 13, total: 624 });
+    expect(cards.fromPrice).toBe(5);
+    for (const foil of ['gold', 'silver', 'blue']) {
+      const sel = selection({ sides: 's', foil }, 96);
+      expect(cards.qtyFor!(sel).presets).toEqual([96, 192, 288]);
+      expect(cards.quote(sel)).toMatchObject({ unit: 14, total: 1344 }); // 6,50 + 6,50 → 7 + 7
+      expect(cards.quote({ ...sel, qty: 48 }).error).toBeDefined();
+    }
+    expect(cards.quote(selection({ foil: 'unknown' }, 96)).error).toBeDefined();
   });
 
-  test('старая сохранённая позиция без cover считается с передней обложкой', () => {
-    expect(quote('a5', 20).unit).toBe(200);
-    expect(quote('a6', 20).unit).toBe(170);
-    expect(defaultSelection(notebook).options.cover).toBe('front');
+  test('прайс, минимальная цена и расчёт совпадают во всех вариантах и тиражах', () => {
+    for (const product of [digital, cards, notebook]) {
+      let selections = [defaultSelection(product)];
+      for (const group of product.options!) {
+        selections = selections.flatMap(sel => group.choices.map(choice => ({ ...sel, options: { ...sel.options, [group.id]: choice.id } })));
+      }
+      const variants = new Set<string>();
+      const prices: number[] = [];
+      for (const sel of selections) {
+        const ladder = product.ladder!(sel);
+        const counts = ladder.map(t => t.from);
+        const config = product.qtyFor!(sel);
+        expect(config.presets).toEqual(counts);
+        expect(qtyLabels(counts, config)).toEqual(counts.map(count => `${count} шт`));
+        for (const rate of ladder) {
+          const quote = product.quote({ ...sel, qty: rate.from });
+          expect(quote.error).toBeUndefined();
+          expect(quote.unit).toBe(rate.price);
+          expect(Number.isInteger(quote.unit)).toBe(true);
+          expect(quote.total).toBe(quote.unit * rate.from);
+          const label = quote.breakdown[0].label;
+          variants.add(label);
+          const row = product.table!.rows.find(item => item.label === label)!;
+          expect(row.cells[product.table!.columns.indexOf(`${rate.from} шт`)]).toBe(rub(quote.unit));
+          prices.push(quote.unit);
+        }
+      }
+      expect(product.table!.rows.map(row => row.label).sort()).toEqual([...variants].sort());
+      expect(product.fromPrice).toBe(Math.min(...prices));
+    }
+  });
+});
+
+describe('блокноты на металлической пружине', () => {
+  test('40 листов и точные цены по формату и количеству', () => {
+    expect(NOTEBOOK_SHEETS).toBe(40);
+    expect(notebook.short).toContain('40 листов');
+    const runs = [20, 50, 100, 200, 300];
+    expect(notebook.qty.presets).toEqual(runs);
+    for (const [variant, expected] of Object.entries({ a5: [150, 110, 100, 95, 80], a6: [85, 75, 70, 65, 60] })) {
+      expect(runs.map(qty => notebook.quote(selection({ variant }, qty)).unit)).toEqual(expected);
+    }
+    expect(notebook.fromPrice).toBe(60);
   });
 
-  test('таблица, минимальная цена и ступени отражают тот же расчёт', () => {
-    expect(notebook.fromPrice).toBe(170);
-    expect(notebook.table?.columns).toEqual(['10–30 шт']);
-    const cells = notebook.table!.rows.flatMap((row) => row.cells);
-    for (const price of [200, 170, 230, 195.5]) expect(cells).toContain(rub(price));
-    const selection = defaultSelection(notebook);
-    selection.options.variant = 'a6';
-    selection.options.cover = 'both';
-    expect(notebook.ladder?.(selection)).toEqual([{ from: 10, price: 195.5 }]);
-  });
-
-  test('30 чистых листов; печать внутри не получает выдуманную автоматическую цену', () => {
-    expect(notebook.short).toContain('30');
-    expect(quote('a5', 10).notes.join(' ')).toMatch(/30.*чист/);
-    expect(quote('a5', 10).notes.join(' ')).toMatch(/Печать внутри.*индивидуально/);
-    expect(notebook.options?.map((group) => group.id)).toEqual(['variant', 'cover']);
+  test('ни прежняя комплектация, ни неопубликованный тираж не получают цену нового блокнота', () => {
+    for (const cover of ['front', 'both']) {
+      const sel = selection({ variant: 'a5', cover }, 20);
+      expect(notebook.quote(sel)).toMatchObject({ unit: 0, total: 0, error: expect.stringContaining('30 листов') });
+      expect(notebook.ladder!(sel)).toEqual([]);
+    }
+    for (const qty of [0, 10, 20.5, 30, 301, NaN]) expect(notebook.quote(selection({ variant: 'a5' }, qty)).error).toBeTruthy();
+    expect(notebook.quote(selection({ variant: 'a4' }, 20)).error).toBeDefined();
   });
 });

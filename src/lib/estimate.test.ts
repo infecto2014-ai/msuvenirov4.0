@@ -244,3 +244,43 @@ test('setEstimateQty: ручной ввод для карманных кален
   setEstimateQty('pocket', 101);
   expect(getEstimate()[0]).toMatchObject({ qty: 200, total: 1170, calc: { sel: { qty: 200 } } });
 });
+
+test('смета сохраняет точное количество для полиграфии и запрашивает цену нестандартного тиража', async () => {
+  const base = {
+    title: 'Блокнот', details: 'А5', qty: 20, unitPrice: 150, total: 3000,
+    calc: { cat: 'flyers', product: 'notebook', sel: { qty: 20, options: { variant: 'a5' }, dims: {} } },
+  };
+  const store = await load(null);
+  const id = store.addToEstimate(base);
+  const restored = await load(JSON.stringify(store.getEstimate()));
+  expect(restored.getEstimate()[0]).toMatchObject({ qty: 20, total: 3000, note: undefined });
+  for (const qty of [1, 21, 301]) {
+    expect(restored.setEstimateQty(id, qty)).toBe(qty);
+    expect(restored.getEstimate()[0]).toMatchObject({ qty, unitPrice: 0, total: 0 });
+    expect(restored.getEstimate()[0].note).toBeTruthy();
+  }
+  restored.setEstimateQty(id, 50);
+  expect(restored.getEstimate()[0]).toMatchObject({ qty: 50, total: 5500, note: undefined });
+});
+
+test('смета обновляет цены листовок и сохраняет прежние спецификации для индивидуального запроса', async () => {
+  const item = (id: string, product: string, options: Record<string, string>, details: string) => ({
+    id, title: product, details, qty: 20, unitPrice: 15, total: 300,
+    calc: { cat: 'flyers', product, sel: { qty: 20, options, dims: {} } },
+  });
+  const old = [
+    item('flyer', 'flyers', { format: 'a4', paper: 'thin', sides: 's' }, 'А4, 80 г, одна сторона'),
+    item('heavy', 'flyers', { format: 'a5', paper: 'thick', sides: 'd' }, 'А5, 115–300 г, две стороны'),
+    item('block', 'notebook', { variant: 'a5', cover: 'both' }, 'А5, обе обложки'),
+    item('plain', 'notebook', { variant: 'a6' }, 'А6, 30 чистых листов'),
+  ];
+  const store = await load(JSON.stringify(old));
+  const [flyer, ...individual] = store.getEstimate();
+  expect(flyer).toMatchObject({ qty: 20, unitPrice: 41, total: 820, note: undefined });
+  for (const [i, row] of individual.entries()) {
+    expect(row).toMatchObject({ qty: 20, details: old[i + 1].details, unitPrice: 0, total: 0 });
+    expect(row.note).toBeTruthy();
+    store.setEstimateQty(row.id, 50);
+    expect(store.getEstimate().find(saved => saved.id === row.id)?.note).toBeTruthy();
+  }
+});

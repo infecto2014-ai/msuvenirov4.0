@@ -65,7 +65,7 @@ export const catalog: CatalogCard[] = [
     id: 'print',
     title: 'Полиграфия',
     text: 'Визитки, листовки, календари',
-    href: '/vizitki',
+    href: '/poligrafiya',
     categories: ['cards', 'flyers', 'calendars'],
     pic: 'catalog-print',
     fallback: '/img/products/business-cards-640.webp',

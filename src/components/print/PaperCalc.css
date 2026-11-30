@@ -1,0 +1,103 @@
+.oc--flyers .oc-run {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: .5rem;
+}
+
+.paper-runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.paper-runs button {
+  min-height: 2.75rem;
+  padding: .4rem .65rem;
+  border: 1px solid var(--oc-line);
+  background: white;
+  color: var(--oc-ink);
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+.paper-runs button[aria-pressed='true'] {
+  border-color: var(--oc-ink);
+  background: var(--oc-lime);
+  font-weight: 700;
+}
+
+.paper-stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: clamp(15.5rem, 29vw, 24rem);
+  padding: 2rem;
+  background-color: #e9e9e7;
+  background-image: radial-gradient(#c8c8c5 .85px, transparent .85px);
+  background-size: .75rem .75rem;
+}
+
+.paper-sample {
+  --paper-ink: #161616;
+  position: relative;
+  aspect-ratio: 210 / 297;
+  height: clamp(11rem, 20vw, 17rem);
+  transform: rotate(-6deg);
+}
+
+.paper-sample[data-format='a3'] { transform: rotate(-6deg) scale(1.12); }
+.paper-sample[data-format='a5'] { transform: rotate(-6deg) scale(.86); }
+.paper-sample[data-format='a6'] { transform: rotate(-6deg) scale(.72); }
+.paper-sample[data-format='euro'] { aspect-ratio: 99 / 210; }
+.paper-sample[data-format='card'] { width: min(85%, 14rem); height: auto; aspect-ratio: 1.8; }
+
+.paper-face,
+.paper-back {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  box-shadow: 1px 3px 7px #18181824;
+}
+
+.paper-back {
+  background: linear-gradient(145deg, #fff 48%, #dededb 48.5%);
+  transform: translate(2%, 2%);
+  transform-origin: bottom left;
+}
+
+.paper-sample[data-double='true'] .paper-back { transform: rotate(12deg) translate(14%, -2%); }
+.paper-back i { display: block; width: 65%; height: 22%; margin: 9%; border-top: .22rem solid #141414; border-bottom: 2px solid #686868; }
+
+.paper-face {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 7%;
+  padding: 10%;
+  overflow: hidden;
+}
+
+.paper-face img { display: block; width: 85%; height: auto; }
+.paper-face b { color: #161616; font: 700 clamp(1.35rem, 3vw, 2.4rem)/1 'Merch Oswald', var(--font); }
+.paper-motif {
+  background-color: var(--merch-lime);
+  background-image: repeating-radial-gradient(ellipse at 105% 100%, transparent 0 11%, var(--paper-ink) 11.5% 19%, transparent 19.5% 23%);
+}
+
+.paper-sample[data-notebook='true'] .paper-face { padding-top: 18%; box-shadow: 1px 2px #c3c3bf, 2px 3px #fff, 3px 4px #b1b1ab, 4px 5px #fff, 6px 8px 8px #0002; }
+.paper-wire {
+  position: absolute;
+  inset: 0 7% auto;
+  height: 6%;
+  background: repeating-linear-gradient(90deg, transparent 0 6%, #252525 6.1% 7.2%, #838383 7.4% 8.4%, transparent 8.6% 10%);
+}
+
+.paper-sample[data-format='card'] .paper-face { grid-template-rows: auto minmax(0, 1fr); gap: 13%; padding: 8%; }
+.paper-sample[data-format='card'] .paper-face img { width: 65%; }
+.paper-sample[data-foil='gold'] { --paper-ink: #a88835; }
+.paper-sample[data-foil='silver'] { --paper-ink: #949799; }
+.paper-sample[data-foil='blue'] { --paper-ink: #224faf; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .paper-sample, .paper-back { transition: transform 200ms var(--ease-out); }
+}

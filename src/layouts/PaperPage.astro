@@ -1,0 +1,157 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import PaperCalc from '@/components/print/PaperCalc';
+import PaperSamples from '@/components/print/PaperSamples.astro';
+import { defaultSelection, findProduct, rub } from '@/data/pricing';
+import { site } from '@/data/site';
+import type { Faq } from '@/data/types';
+import { breadcrumbs, faqPage } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/object-pages.css';
+
+interface Props {
+  section: 'print' | 'notebooks';
+  heading: string;
+  title: string;
+  description: string;
+  lead: string;
+  productIds: string[];
+  materialsTitle: string;
+  materials: [string, string][];
+  image: string;
+  imageAlt: string;
+  caption: string;
+  faq: Faq[];
+}
+const { section, heading, title, description, lead, productIds, materialsTitle, materials, image, imageAlt, caption, faq } = Astro.props;
+const notebooks = section === 'notebooks';
+const path = notebooks ? '/bloknoty' : '/poligrafiya';
+const products = productIds.map(id => findProduct('flyers', id)!);
+const examples: { id: string; label: string; options: Record<string,string>; qty: number; detail: string }[] = notebooks
+  ? [
+      { id: 'notebook', label: 'Блокнот А5', options: { variant: 'a5' }, qty: 20, detail: 'Цветная обложка' },
+      { id: 'notebook', label: 'Блокнот А6', options: { variant: 'a6' }, qty: 20, detail: 'Цветная обложка' },
+    ]
+  : [
+      { id: 'flyers', label: 'Листовка А5', options: { format: 'a5', paper: 'thin', sides: 's' }, qty: 50, detail: '80 г/м², одна сторона' },
+      { id: 'gloss-cards', label: 'Глянцевая визитка', options: { sides: 's', foil: 'none' }, qty: 96, detail: '300 г/м², одна сторона' },
+    ];
+const rates = examples.map(({ id, options, qty, ...text }) => {
+  const product = findProduct('flyers', id)!;
+  const selection = defaultSelection(product);
+  const { unit } = product.quote({ ...selection, qty, options: { ...selection.options, ...options } });
+  return { ...text, qty, unit };
+});
+const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: heading, href: path }]), faqPage(faq)];
+---
+<BaseLayout title={title + ' | Мастерская сувениров'} {description} {path} {schema} homeConcept>
+  <ConceptHeader slot="header" />
+  <div class="object-page paper-page">
+    <header>
+      <div class="ob-shell">
+        <nav class="ob-crumbs" aria-label="Хлебные крошки">
+          <a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">{heading}</span>
+        </nav>
+        <h1 class="paper-title"><span data-shirt-arrival="headline">{heading}</span> <small data-shirt-arrival="line">в Калининграде</small></h1>
+      </div>
+      <div class="paper-hero-band">
+        <div class="ob-shell paper-hero">
+          <div class="paper-copy">
+            <p data-shirt-arrival="line">{lead}</p>
+            <a class="ob-button" data-shirt-arrival="action" href="#paper-calc-title">Рассчитать тираж <span aria-hidden="true">↓</span></a>
+            <a class="ob-link" href="#materialy">{materialsTitle}</a>
+          </div>
+          <PaperSamples {notebooks} />
+        </div>
+      </div>
+      <dl class="ob-shell paper-prices">
+        {rates.map(rate => <div data-shirt-arrival="row"><dt>{rate.label}<span>{rate.detail} · {rate.qty} шт.</span></dt><dd>{rub(rate.unit)}<small> / шт.</small></dd></div>)}
+      </dl>
+    </header>
+
+    <section class="ob-shell ob-section" aria-labelledby="paper-calc-title">
+      <h2 class="ob-title" data-shirt-arrival="headline" id="paper-calc-title" tabindex="-1">Рассчитайте тираж</h2>
+      <div class="paper-controls"><PaperCalc {section} client:load /></div>
+      <noscript>
+        <style is:inline>.paper-controls{display:none}</style>
+        <p>Цены указаны в таблице ниже. Заказать можно по телефону <a href={site.phoneHref}>{site.phone}</a>.</p>
+      </noscript>
+      <details class="ob-prices" id="ceny">
+        <summary>Цены по тиражам</summary>
+        <p>Стоимость за один экземпляр, в рублях.</p>
+        {products.map(({name, table}) => table && <div class="ob-price-table">
+          <h3>{name}</h3>
+          <div role="region" aria-label={name} tabindex="0">
+            <table aria-label={name}><thead><tr><th scope="col">Вариант</th>{table.columns.map(label => <th scope="col">{label}</th>)}</tr></thead>
+              <tbody>{table.rows.map(row => <tr><th scope="row">{row.label}</th>{row.cells.map(cell => <td>{cell}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+          {table.note && <p>{table.note}</p>}
+        </div>)}
+      </details>
+    </section>
+
+    <section class="ob-lookbook" id="materialy" aria-labelledby="paper-materials-title">
+      <div class="ob-shell ob-section">
+        <h2 class="ob-title" data-shirt-arrival="headline" id="paper-materials-title">{materialsTitle}</h2>
+        <div class="paper-materials">
+          <figure><div class="paper-photo"><img src={image} alt={imageAlt} width="1000" height={notebooks ? 599 : 1000} loading="lazy" decoding="async" data-shirt-arrival="proof" /></div><figcaption>{caption}</figcaption></figure>
+          <dl>{materials.map(([label, detail]) => <div data-shirt-arrival="line"><dt>{label}</dt><dd>{detail}</dd></div>)}</dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="ob-shell ob-section ob-help">
+      <div>
+        <h2 class="ob-title" data-shirt-arrival="headline">О заказе</h2>
+        <a class="ob-link" href={notebooks ? '/poligrafiya' : '/bloknoty'}>{notebooks ? 'Листовки, флаеры и визитки' : 'Блокноты с вашей обложкой'}</a>
+      </div>
+      <div class="ob-faq">{faq.map(item => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+    </section>
+    <section class="ob-end"><div class="ob-shell">
+      <div><h2 class="ob-title" data-shirt-arrival="headline">Обсудить макет</h2>
+        <p>Приложите файл и укажите, какой тираж нужен и к какой дате.</p>
+        <a class="ob-button" href={site.phoneHref} data-order="" data-order-product={heading}>Отправить макет <span aria-hidden="true">↗</span></a>
+      </div>
+      <address><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span></address>
+    </div></section>
+  </div>
+  <MerchFooter slot="footer" />
+</BaseLayout>
+<script>
+  import '@/scripts/tshirt-motion';
+</script>
+<style>
+  .paper-title { padding-block: .2rem 1.3rem; }
+  .paper-title span { display: block; font: italic 700 clamp(3.15rem, 8.9vw, 8.6rem)/1.04 'Merch Oswald', var(--font); font-synthesis: style; text-transform: uppercase; letter-spacing: -.045em; }
+  .paper-title small { display: block; margin-top: .32em; font-size: clamp(1rem, 2.05vw, 2rem); font-weight: 650; }
+  .paper-hero-band { background: #e5e6e2; overflow: clip; }
+  .paper-hero { display: grid; grid-template-columns: minmax(0,.77fr) minmax(0,1.23fr); align-items: center; gap: 2rem; }
+  .paper-copy { display: grid; justify-items: start; align-content: center; gap: clamp(.9rem, 1.8vw, 1.65rem); padding-block: 2rem; }
+  .paper-copy p { max-width: 24ch; font-size: clamp(1.25rem, 2.25vw, 2.05rem); line-height: 1.16; font-weight: 600; letter-spacing: -.03em; }
+  .paper-copy .ob-button { background: var(--merch-lime); color: var(--merch-ink); }
+  .paper-copy .ob-button:hover { background: var(--merch-ink); color: #fff; }
+  .paper-prices { display: flex; gap: 2rem; border-bottom: 1px solid var(--ob-line); }
+  .paper-prices > div { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding-block: .9rem; }
+  .paper-prices dt { font-weight: 600; }
+  .paper-prices dt span { display: block; margin-top: .15rem; color: var(--ob-muted); font-size: .82rem; font-weight: 450; }
+  .paper-prices dd { font: 600 clamp(1.25rem, 1.9vw, 1.8rem)/1.2 var(--ob-display); white-space: nowrap; }
+  .paper-prices small { font: 500 .85rem var(--font); }
+  .paper-materials { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.95fr); align-items: start; gap: clamp(2rem, 7vw, 7rem); }
+  .paper-photo { overflow: hidden; background: #dadad7; }
+  .paper-photo img { width: 100%; aspect-ratio: 1.45; object-fit: cover; }
+  .paper-materials figcaption { margin-top: .7rem; color: var(--ob-line); font-size: .9rem; }
+  .paper-materials dl > div { border-top: 1px solid #555; padding-block: clamp(.9rem, 1.5vw, 1.5rem); }
+  .paper-materials dt { font: 600 clamp(1.4rem, 2.5vw, 2.3rem)/1.18 var(--ob-display); }
+  .paper-materials dd { margin-top: .55rem; color: #d6d7d1; max-width: 49ch; }
+  @media(max-width: 44rem) {
+    .paper-hero,.paper-materials { grid-template-columns: minmax(0,1fr); gap: 0; }
+    .paper-copy { grid-row: 2; padding-block: .45rem 1.4rem; }
+    .paper-copy p { max-width: 33ch; }
+    .paper-prices { display: block; }
+    .paper-prices > div + div { border-top: 1px solid var(--ob-line); }
+    .paper-materials { gap: 1.6rem; }
+  }
+</style>

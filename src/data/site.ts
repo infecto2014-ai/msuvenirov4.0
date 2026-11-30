@@ -94,7 +94,7 @@ export const serviceNav: { group: string; links: NavLink[] }[] = [
     group: 'Полиграфия',
     links: [
       { href: '/vizitki', label: 'Визитки' },
-      { href: '/poligrafiya', label: 'Листовки' },
+      { href: '/poligrafiya', label: 'Листовки и визитки' },
       { href: '/bloknoty', label: 'Блокноты' },
       { href: '/kalendari', label: 'Календари' },
       { href: '/shirokoformatnaya-pechat', label: 'Широкоформатная печать' },

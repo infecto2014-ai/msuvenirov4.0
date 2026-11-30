@@ -1,0 +1,76 @@
+---
+interface Props { notebooks: boolean }
+const { notebooks } = Astro.props;
+---
+<figure class:list={['samples', { notebooks }]} aria-label={notebooks ? 'Пример обложек для блокнотов А5 и А6 на пружине' : 'Пример оформления афиши, флаера и визитки'}>
+  <div class="sample-stage" aria-hidden="true" data-shirt-arrival="preview">
+    <div class="sheet sheet-back">
+      {notebooks && <div class="binding"></div>}
+      <div class="ink"><small>{notebooks ? 'Калининград' : 'Побережье Балтики'}</small>
+        <b>{notebooks ? 'Заметки' : 'Балтийский'}<br />{notebooks ? 'у моря' : 'берег'}</b>
+        <div class="ripple"></div>
+      </div>
+    </div>
+    <div class="sheet sheet-front">
+      {notebooks && <div class="binding"></div>}
+      <div class="ink"><small>{notebooks ? 'Калининград' : 'Калининградская область'}</small>
+        <b>{notebooks ? 'Мой' : 'Море'}<br />{notebooks ? 'блокнот' : 'рядом'}</b>
+        <div class="ripple"></div>
+      </div>
+    </div>
+    {!notebooks && <div class="card"><span>Балтийский берег</span><i></i></div>}
+  </div>
+</figure>
+<style>
+  .samples { width: 100%; margin: 0; container-type: inline-size; }
+  .sample-stage { width: min(100%, 47rem); margin-inline: auto; aspect-ratio: 1.78; position: relative; isolation: isolate; }
+  .sheet, .card {
+    position: absolute;
+    background: var(--stock);
+    color: var(--print);
+    box-shadow: 0 1px 1px #0005, .16em .3em .24em #31372a26, .4em .8em 1.45em #31372a32;
+  }
+  .sheet-back {
+    --stock: #272921; --print: #e2ff6b;
+    width: 38%; height: 85%; top: 7%; left: 13%;
+    transform: rotate(-10deg) skewY(1deg);
+  }
+  .sheet-front {
+    --stock: #fbf9ef; --print: #24271c;
+    width: 25%; height: 74%; top: 12%; left: 55%;
+    transform: rotate(11deg) skewY(-1deg);
+  }
+  .ink { position: absolute; inset: 0; overflow: hidden; }
+  .ink b { position: relative; z-index: 1; display: block; margin: 10% 9% 0; font: 650 clamp(1.6rem, 7.15cqw, 3.8rem)/.94 'Merch Oswald', var(--font); letter-spacing: -.058em; }
+  .ink small { position: relative; z-index: 1; display: block; margin: 8% 9% 0; text-transform: uppercase; font-size: clamp(.32rem,.88cqw,.56rem); line-height: 1; font-weight: 700; letter-spacing: .075em; }
+  .sheet-front .ink b { font-size: clamp(1.3rem, 5.5cqw, 2.9rem); }
+  .ripple {
+    position: absolute; height: 88%; width: 165%; bottom: -32%; left: -35%;
+    border-radius: 50%; transform: rotate(-23deg);
+    background: repeating-radial-gradient(ellipse at center, var(--print) 0 .52cqw, transparent .62cqw 1.23cqw);
+  }
+  .sheet-front .ripple { width: 250%; height: 86%; bottom: -33%; left: -54%; }
+  .card {
+    --stock: var(--merch-lime); --print: #20221c;
+    width: 26%; aspect-ratio: 1.8; top: 68%; left: 38%; transform: rotate(-8deg);
+    overflow: hidden; padding: 2% 2.3%; font: 620 clamp(.68rem, 1.95cqw,1.1rem)/1.05 'Merch Oswald',var(--font); letter-spacing: -.03em;
+  }
+  .card i { position: absolute; inset: 45% -20% -60% 13%; border-radius: 50%; background: repeating-radial-gradient(ellipse at center, var(--print) 0 .36cqw, transparent .46cqw .93cqw); }
+  .notebooks .sheet { box-shadow: 0 .28cqw #f2f0e7, 0 .45cqw #b1b2a8, 0 .66cqw #ebe9e0, 0 .95cqw #aaa99f, .22em .6em .4em #31372a38, .6em 1.15em 1.6em #31372a30; }
+  .notebooks .sheet-back { height: 81%; width: 34%; top: 9%; left: 18%; }
+  .notebooks .sheet-front { --stock: var(--merch-lime); height: 61%; width: 26%; top: 30%; left: 52%; }
+  .notebooks .ripple { height: 68%; bottom: -34%; }
+  .notebooks .ink small { margin-top: 14%; }
+  .binding {
+    position: absolute; z-index: 2; inset: -2.1% 5% auto; height: 6%;
+    background: repeating-linear-gradient(90deg, transparent 0 4%, #484a43 4% 4.7%, #c4c6bb 4.7% 5.45%, #55574d 5.45% 6.5%, transparent 6.5% 8.33%);
+    filter: drop-shadow(.12cqw .14cqw .1cqw #191b17a0);
+  }
+  @media (max-width: 44rem) {
+    .sample-stage { aspect-ratio: 1.58; width: min(100%, 29rem); }
+    .sheet-back { width: 41%; left: 10%; }
+    .sheet-front { width: 28%; }
+    .notebooks .sheet-back { width: 37%; left: 14%; }
+    .notebooks .sheet-front { width: 27%; left: 55%; }
+  }
+</style>
