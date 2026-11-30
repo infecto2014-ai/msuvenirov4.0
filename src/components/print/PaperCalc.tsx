@@ -6,19 +6,20 @@ import './PaperCalc.css';
 const catalog = findCategory('flyers')!.products;
 const products = {
   notebooks: catalog.filter(product => product.id === 'notebook'),
-  print: catalog.filter(product => product.id === 'flyers' || product.id === 'gloss-cards'),
+  print: catalog.filter(product => product.id === 'flyers'),
+  cards: findCategory('cards')!.products,
 };
 
 function PaperPreview(product: Product, selection: Selection) {
   const notebook = product.id === 'notebook';
-  const card = product.id === 'gloss-cards';
+  const card = product.id === 'business-cards';
   const formatGroup = product.options?.find(group => group.id === (notebook ? 'variant' : 'format'));
   const format = formatGroup?.choices.find(choice => choice.id === selection.options[formatGroup.id]);
   const caption = objectDetails(product, selection);
   return <figure class="oc-figure paper-preview">
     <div class="paper-stage" aria-hidden="true">
       <div class="paper-sample" data-format={card ? 'card' : format?.id} data-notebook={notebook}
-        data-double={selection.options.sides === 'd'} data-foil={selection.options.foil}>
+        data-double={card ? selection.options.variant === 's2' : selection.options.sides === 'd'}>
         <div class="paper-back"><i /></div>
         <div class="paper-face">
           {notebook && <div class="paper-wire" />}
@@ -30,12 +31,12 @@ function PaperPreview(product: Product, selection: Selection) {
     </div>
     <figcaption>
       <div><strong>{caption || product.name}</strong>
-        <span>{[format?.hint, card ? product.short : 'Пример оформления'].filter(Boolean).join(' · ')}</span>
+        <span>{card ? '90 × 50 мм' : [format?.hint, 'Пример оформления'].filter(Boolean).join(' · ')}</span>
       </div>
     </figcaption>
   </figure>;
 }
 
 export default function PaperCalc({ section }: { section: keyof typeof products }) {
-  return <ObjectCalculator kind="flyers" products={products[section]} preview={PaperPreview} />;
+  return <ObjectCalculator kind={section === 'cards' ? 'cards' : 'flyers'} products={products[section]} preview={PaperPreview} />;
 }

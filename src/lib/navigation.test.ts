@@ -7,7 +7,11 @@ test('готовое портфолио доступно в меню по соб
   expect(pageNav.some(link => link.href === '/#portfolio')).toBe(false);
 });
 
-test('обе страницы полиграфии открываются из каталога', () => {
+test('визитки, листовки и блокноты открываются из каталога по своим адресам', () => {
   const links = catalogNav.find(group => group.group === 'Полиграфия')?.links;
-  expect(links?.map(link => link.href)).toEqual(expect.arrayContaining(['/poligrafiya', '/bloknoty']));
+  expect(links).toEqual(expect.arrayContaining([
+    { href: '/vizitki', label: 'Визитки' },
+    { href: '/poligrafiya', label: 'Листовки и флаеры' },
+    { href: '/bloknoty', label: 'Блокноты' },
+  ]));
 });

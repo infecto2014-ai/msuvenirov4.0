@@ -81,10 +81,10 @@ export function objectQuote(product: Product, selection: Selection, quantity: st
 export function objectDetails(product: Product, selection: Selection) {
   const options = objectGroups(product, selection).flatMap(group => {
     const value = selection.options[group.id];
-    return group.choices.filter(choice => (choice.id !== 'none' || group.id === 'foil') &&
+    return group.choices.filter(choice => choice.id !== 'none' &&
       (Array.isArray(value) ? value.includes(choice.id) : value === choice.id)).map(choice => choice.label);
   });
-  if (product.id === 'notebook' && product.short) options.push(product.short);
+  if ((product.id === 'notebook' || product.id === 'business-cards') && product.short) options.push(product.short);
   if (product.dims?.length && !selection.options.layout?.includes('custom')) {
     options.unshift(product.dims.map(dim => selection.dims[dim.id].toLocaleString('ru-RU', { maximumFractionDigits: 3 })).join(' × ') + ' см');
   }

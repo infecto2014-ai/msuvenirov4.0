@@ -12,34 +12,45 @@ import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 interface Props {
-  section: 'print' | 'notebooks';
+  section: 'print' | 'notebooks' | 'cards';
   heading: string;
   title: string;
   description: string;
   lead: string;
-  productIds: string[];
   materialsTitle: string;
   materials: [string, string][];
   image: string;
   imageAlt: string;
+  imageSize: [number, number];
   caption: string;
   faq: Faq[];
 }
-const { section, heading, title, description, lead, productIds, materialsTitle, materials, image, imageAlt, caption, faq } = Astro.props;
-const notebooks = section === 'notebooks';
-const path = notebooks ? '/bloknoty' : '/poligrafiya';
-const products = productIds.map(id => findProduct('flyers', id)!);
-const examples: { id: string; label: string; options: Record<string,string>; qty: number; detail: string }[] = notebooks
-  ? [
-      { id: 'notebook', label: 'Блокнот А5', options: { variant: 'a5' }, qty: 20, detail: 'Цветная обложка' },
-      { id: 'notebook', label: 'Блокнот А6', options: { variant: 'a6' }, qty: 20, detail: 'Цветная обложка' },
-    ]
-  : [
-      { id: 'flyers', label: 'Листовка А5', options: { format: 'a5', paper: 'thin', sides: 's' }, qty: 50, detail: '80 г/м², одна сторона' },
-      { id: 'gloss-cards', label: 'Глянцевая визитка', options: { sides: 's', foil: 'none' }, qty: 96, detail: '300 г/м², одна сторона' },
-    ];
-const rates = examples.map(({ id, options, qty, ...text }) => {
-  const product = findProduct('flyers', id)!;
+const { section, heading, title, description, lead, materialsTitle, materials, image, imageAlt, imageSize, caption, faq } = Astro.props;
+const sections = {
+  notebooks: { path: '/bloknoty', name: 'Блокноты с вашей обложкой', category: 'flyers', product: 'notebook' },
+  print: { path: '/poligrafiya', name: 'Листовки, афиши и флаеры', category: 'flyers', product: 'flyers' },
+  cards: { path: '/vizitki', name: 'Матовые визитки', category: 'cards', product: 'business-cards' },
+};
+const { path, category, product: productId } = sections[section];
+const related = Object.values(sections).filter(link => link.path !== path);
+const product = findProduct(category, productId)!;
+type Example = { label: string; options: Record<string, string>; qty: number; detail: string };
+const examples: Record<Props['section'], Example[]> = {
+  notebooks: [
+    { label: 'Блокнот А5', options: { variant: 'a5' }, qty: 20, detail: 'Цветная обложка' },
+    { label: 'Блокнот А6', options: { variant: 'a6' }, qty: 20, detail: 'Цветная обложка' },
+  ],
+  print: [
+    { label: 'Листовка А5', options: { format: 'a5', paper: 'thin', sides: 's' }, qty: 50, detail: '80 г/м², одна сторона' },
+    { label: 'Еврофлаер', options: { format: 'euro', paper: 'thick', sides: 'd' }, qty: 100, detail: 'Плотная бумага, две стороны' },
+  ],
+  cards: [
+    { label: 'Односторонняя визитка', options: { variant: 's1' }, qty: 96, detail: 'Матовая, 300 г/м²' },
+    { label: 'Двусторонняя визитка', options: { variant: 's2' }, qty: 96, detail: 'Матовая, 300 г/м²' },
+  ],
+};
+const { table, name } = product;
+const rates = examples[section].map(({ options, qty, ...text }) => {
   const selection = defaultSelection(product);
   const { unit } = product.quote({ ...selection, qty, options: { ...selection.options, ...options } });
   return { ...text, qty, unit };
@@ -63,7 +74,7 @@ const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: head
             <a class="ob-button" data-shirt-arrival="action" href="#paper-calc-title">Рассчитать тираж <span aria-hidden="true">↓</span></a>
             <a class="ob-link" href="#materialy">{materialsTitle}</a>
           </div>
-          <PaperSamples {notebooks} />
+          <PaperSamples {section} />
         </div>
       </div>
       <dl class="ob-shell paper-prices">
@@ -81,7 +92,7 @@ const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: head
       <details class="ob-prices" id="ceny">
         <summary>Цены по тиражам</summary>
         <p>Стоимость за один экземпляр, в рублях.</p>
-        {products.map(({name, table}) => table && <div class="ob-price-table">
+        {table && <div class="ob-price-table">
           <h3>{name}</h3>
           <div role="region" aria-label={name} tabindex="0">
             <table aria-label={name}><thead><tr><th scope="col">Вариант</th>{table.columns.map(label => <th scope="col">{label}</th>)}</tr></thead>
@@ -89,7 +100,7 @@ const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: head
             </table>
           </div>
           {table.note && <p>{table.note}</p>}
-        </div>)}
+        </div>}
       </details>
     </section>
 
@@ -97,7 +108,7 @@ const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: head
       <div class="ob-shell ob-section">
         <h2 class="ob-title" data-shirt-arrival="headline" id="paper-materials-title">{materialsTitle}</h2>
         <div class="paper-materials">
-          <figure><div class="paper-photo"><img src={image} alt={imageAlt} width="1000" height={notebooks ? 599 : 1000} loading="lazy" decoding="async" data-shirt-arrival="proof" /></div><figcaption>{caption}</figcaption></figure>
+          <figure><div class="paper-photo"><img src={image} alt={imageAlt} width={imageSize[0]} height={imageSize[1]} loading="lazy" decoding="async" data-shirt-arrival="proof" /></div><figcaption>{caption}</figcaption></figure>
           <dl>{materials.map(([label, detail]) => <div data-shirt-arrival="line"><dt>{label}</dt><dd>{detail}</dd></div>)}</dl>
         </div>
       </div>
@@ -106,7 +117,7 @@ const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: head
     <section class="ob-shell ob-section ob-help">
       <div>
         <h2 class="ob-title" data-shirt-arrival="headline">О заказе</h2>
-        <a class="ob-link" href={notebooks ? '/poligrafiya' : '/bloknoty'}>{notebooks ? 'Листовки, флаеры и визитки' : 'Блокноты с вашей обложкой'}</a>
+        <div class="ob-related">{related.map(link => <a class="ob-link" href={link.path}>{link.name}</a>)}</div>
       </div>
       <div class="ob-faq">{faq.map(item => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
     </section>

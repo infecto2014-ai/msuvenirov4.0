@@ -1180,7 +1180,7 @@ const stickers: Category = {
 // Each listed service is rounded to whole rubles before multiplying by the ordered quantity.
 interface PrintRow {
   label: string;
-  choices: Record<string, string | string[]>;
+  choices: Record<string, string>;
   rates: Tier[];
 }
 
@@ -1198,7 +1198,7 @@ function fixedPrintProduct(
   const defaults = Object.fromEntries(options.map(group => [group.id, group.default]));
   const rowOf = (values: Selection['options']) => rows.find(row => Object.entries(row.choices).every(([group, choice]) => {
     const value = values[group] ?? defaults[group];
-    return Array.isArray(choice) ? typeof value === 'string' && choice.includes(value) : value === choice;
+    return value === choice;
   }));
   const qty = fixedPrintQty(rowOf({})!.rates);
   const columns = [...new Set(rows.flatMap(row => row.rates.map(rate => rate.from)))].sort((a, b) => a - b);
@@ -1252,37 +1252,25 @@ const notebookPrint = fixedPrintProduct(
     ? 'Блокнот из прежнего прайса с блоком на 30 листов рассчитываем индивидуально.' : undefined,
 );
 
+const cardRuns = [48, 96, 192, 288];
 const cards: Category = {
   id: 'cards',
   name: 'Визитки',
   page: '/vizitki',
   products: [
-    tiered({
-      id: 'business-cards',
-      name: 'Визитки 90×50 мм',
-      short: 'цифровая печать, бумага 300 г, глянец или мат',
-      image: '/img/showcase/business-cards.webp',
-      // Owner, 01.11.2026: fixed runs 96 / 200 / 300, from 500 any quantity
-      qty: { min: 96, max: 20000, default: 96, presets: [96, 200, 300], freeFrom: 500 },
-      variantLabel: 'Печать',
-      variants: [
-        { id: 's1', label: 'Односторонняя', hint: '4+0', tiers: tiers([96, 200, 300, 500, 1000, 6000], [6.2, 4.9, 4, 3.5, 3.2, 2.4]) },
-        { id: 's2', label: 'Двусторонняя', hint: '4+4', tiers: tiers([96, 200, 300, 500, 1000, 6000], [9.6, 7.1, 5.9, 5, 4.7, 3.2]) },
+    fixedPrintProduct(
+      { id: 'business-cards', name: 'Визитки 90×50 мм', short: 'Цветная печать на матовой бумаге 300 г/м²', image: '/img/products/business-cards-640.webp' },
+      [{ id: 'variant', label: 'Печать', type: 'one', default: 's1', choices: [
+        { id: 's1', label: 'Односторонняя', hint: '4+0' }, { id: 's2', label: 'Двусторонняя', hint: '4+4' },
+      ] }],
+      [
+        { label: 'Односторонняя печать', choices: { variant: 's1' }, rates: printRates(cardRuns, [7.50, 6.50, 5.90, 5.20]) },
+        { label: 'Двусторонняя печать', choices: { variant: 's2' }, rates: printRates(cardRuns, [12.60, 10.50, 9.45, 8.40]) },
       ],
-      choices: [
-        {
-          id: 'paper',
-          label: 'Бумага 300 г',
-          type: 'one',
-          choices: [
-            { id: 'gloss', label: 'Глянцевая' },
-            { id: 'matte', label: 'Матовая' },
-          ],
-          default: 'gloss',
-        },
-      ],
-      notes: ['До 500 шт визитки печатаются тиражами 96, 200 или 300 шт, от 500 шт — любое количество. Срок — от 1 дня. Глянцевая и матовая бумага — по одной цене.'],
-    }),
+      ['Цена за визитку 90×50 мм на матовой бумаге 300 г/м². Другие тиражи рассчитываем индивидуально.'],
+      sel => (sel.options.paper !== undefined && sel.options.paper !== 'matte') || sel.options.foil !== undefined
+        ? 'Сохранённая конфигурация визиток отличается от текущего предложения.' : undefined,
+    ),
   ],
 };
 
@@ -1332,37 +1320,12 @@ const digitalPrint = fixedPrintProduct(
     ? 'Двустороннюю печать А5 на ранее выбранной бумаге 115–300 г/м² рассчитываем индивидуально.' : undefined,
 );
 
-const glossCardRuns = [48, 96, 192, 288];
-const foilRates = printRates([96, 192, 288], [6.50, 6.30, 6.00]);
-const foilChoices = [{ id: 'gold', label: 'Золото' }, { id: 'silver', label: 'Серебро' }, { id: 'blue', label: 'Синяя фольга' }];
-const glossCardRows: PrintRow[] = [];
-for (const [sides, prices] of Object.entries({ s: [7.50, 6.50, 5.90, 5.20], d: [12.60, 10.50, 9.45, 8.40] })) {
-  const rates = printRates(glossCardRuns, prices);
-  const label = sides === 's' ? 'Односторонняя' : 'Двусторонняя';
-  glossCardRows.push(
-    { label: `${label}, без фольги`, choices: { sides, foil: 'none' }, rates },
-    {
-      label: `${label}, с фольгой`,
-      choices: { sides, foil: foilChoices.map(choice => choice.id) },
-      rates: foilRates.map(extra => ({ from: extra.from, price: rates.find(rate => rate.from === extra.from)!.price + extra.price })),
-    },
-  );
-}
-
-const glossCards = fixedPrintProduct(
-  { id: 'gloss-cards', name: 'Глянцевые визитки', short: 'Цветная печать на бумаге 300 г/м², с фольгой или без', image: '/img/products/business-cards-640.webp' },
-  [printSides, { id: 'foil', label: 'Фольгирование', type: 'one', default: 'none', choices: [{ id: 'none', label: 'Без фольги' }, ...foilChoices] }],
-  glossCardRows,
-  ['Цена за визитку на глянцевой бумаге 300 г/м². В строках «с фольгой» фольгирование включено в стоимость.'],
-);
-
 const flyers: Category = {
   id: 'flyers',
   name: 'Листовки и полиграфия',
   page: '/poligrafiya',
   products: [
     digitalPrint,
-    glossCards,
     notebookPrint,
     tiered({
       id: 'office',
@@ -1626,7 +1589,10 @@ export const categories: Category[] = [textile, transfers, mugs, badges, keychai
 export const findCategory = (id: string) => categories.find((c) => c.id === id);
 export const findProduct = (categoryId: string, productId?: string) => {
   const c = findCategory(categoryId);
-  return c?.products.find((p) => p.id === productId) ?? c?.products[0];
+  const match = c?.products.find((p) => p.id === productId);
+  // Retired print products must never fall back to the price of a leaflet.
+  if (categoryId === 'flyers' && productId) return match;
+  return match ?? c?.products[0];
 };
 
 /** Lowest "от" price of a category, for cards and JSON-LD. */
@@ -1642,6 +1608,8 @@ export const categoryFrom = (id: string): { price: number; unit: string } => {
 export const defaultSelection = (p: Product): Selection => {
   const options: Selection['options'] = {};
   for (const g of p.options ?? []) options[g.id] = g.default ?? (g.type === 'many' ? [] : g.choices[0].id);
+  // Persist the fixed stock so old orders with unspecified paper remain distinguishable.
+  if (p.id === 'business-cards') options.paper = 'matte';
   const dims: Selection['dims'] = {};
   for (const d of p.dims ?? []) dims[d.id] = d.default;
   return { options, dims, qty: p.qty.default };

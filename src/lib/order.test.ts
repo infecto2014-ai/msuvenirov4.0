@@ -29,6 +29,18 @@ const p: OrderPayload = {
   compact: false,
 };
 
+test('снятые визитки из устаревшей сметы не отправляются как листовки или индивидуальная заявка', async () => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const row: EstimateItem = {
+    ...item(500), title: 'Визитки', note: 'Цена по запросу',
+    calc: { cat: 'flyers', product: 'gloss-cards', sel: { qty: 96, dims: {}, options: { foil: 'blue' } } },
+  };
+  expect((await sendOrder({ ...p, items: [row] })).ok).toBe(false);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 test('отправляет согласие и позиции сметы на тот же сайт', async () => {
   vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
   const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async () => ({ success: true }) }));

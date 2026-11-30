@@ -284,3 +284,42 @@ test('смета обновляет цены листовок и сохраня�
     expect(store.getEstimate().find(saved => saved.id === row.id)?.note).toBeTruthy();
   }
 });
+
+test('смета отделяет снятые визитки от матовых и остальных товаров до оформления заказа', async () => {
+  const card = (id: string, options: Record<string, string>, cat = 'cards', product = 'business-cards') => ({
+    id, title: 'Визитки 90×50 мм', details: '', qty: 96, unitPrice: 99, total: 9504,
+    calc: { cat, product, sel: { qty: 96, dims: {}, options } },
+  });
+  const labelOnly = { id: 'text', title: 'Визитки 90×50 мм', details: 'Матовая · Односторонняя', qty: 48, unitPrice: 20, total: 960 };
+  const other = { id: 'other', title: 'Кружка', details: '', qty: 1, unitPrice: 700, total: 700 };
+  const rows = [
+    card('matte', { paper: 'matte', variant: 's2' }), labelOnly, other,
+    card('old-finish', { sides: 's', foil: 'blue' }, 'flyers', 'gloss-cards'),
+    card('old-plain', { sides: 's', foil: 'none' }, 'flyers', 'gloss-cards'),
+    card('old-paper', { paper: 'gloss', variant: 's2' }),
+    card('mixed', { paper: 'matte', foil: 'gold', variant: 's1' }),
+    card('ambiguous', { variant: 's2' }),
+    { ...labelOnly, id: 'text-gloss', details: 'Глянцевая · Односторонняя' },
+    { ...card('wrong-product', {}, 'flyers', 'flyers'), title: 'Глянцевые визитки' },
+  ];
+  const { countStored } = await import('./estimate-count');
+  const raw = JSON.stringify(rows);
+  const store = await load(raw);
+  expect(countStored(raw)).toBe(3);
+  expect(store.getEstimate().map(row => row.id)).toEqual(['matte', 'text', 'other']);
+  expect(store.getEstimate()[0]).toMatchObject({ unitPrice: 11, total: 1056 });
+  expect(store.getEstimate()[1]).toMatchObject({ total: 384, calc: { cat: 'cards', sel: { options: { variant: 's1', paper: 'matte' } } } });
+  expect(store.getEstimate()[2]).toEqual(other);
+  expect(store.hasRetiredCards()).toBe(true);
+  expect(store.setEstimateQty('old-finish', 192)).toBeUndefined();
+  const write = vi.spyOn(localStorage, 'setItem');
+  store.setEstimateQty('matte', 192);
+  expect(store.getEstimate()[0]).toMatchObject({ unitPrice: 9, total: 1728 });
+  const reopened = await load(write.mock.calls.at(-1)![1]);
+  expect(reopened.getEstimate()).toHaveLength(3);
+  expect(reopened.hasRetiredCards()).toBe(true);
+  const dismissed = vi.spyOn(localStorage, 'setItem');
+  reopened.dismissRetiredCards();
+  expect(reopened.hasRetiredCards()).toBe(false);
+  expect(JSON.parse(dismissed.mock.calls.at(-1)![1]).map((row: { id: string }) => row.id)).toEqual(['matte', 'text', 'other']);
+});

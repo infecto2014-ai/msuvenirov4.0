@@ -52,14 +52,14 @@ function OptionField({ group, value, name, select, label = group.label, onChange
 }
 
 type CalculatorProps = { kind: ObjectKind } | {
-  kind: 'flyers';
+  kind: 'flyers' | 'cards';
   products: Product[];
   preview: (product: Product, selection: Selection) => ComponentChildren;
 };
 
 export default function ObjectCalculator(props: CalculatorProps) {
   const { kind } = props;
-  const products = props.kind === 'flyers' ? props.products : findCategory(kind)!.products;
+  const products = 'products' in props ? props.products : findCategory(kind)!.products;
   const [productId, setProductId] = useState(products[0].id);
   const product = products.find(item => item.id === productId) ?? products[0];
   const [selection, setSelection] = useState(() => objectSelection(product));
@@ -121,6 +121,9 @@ export default function ObjectCalculator(props: CalculatorProps) {
     const restore = (preset?: RestoreDetail) => {
       const target = products.find(item => item.id === preset?.product);
       if (!preset || !target) return false;
+      if (preset.itemId && !getEstimate().some(item => item.id === preset.itemId)) return false;
+      if (target.id === 'business-cards' && (preset.options?.foil !== undefined ||
+          (preset.options?.paper !== undefined && preset.options.paper !== 'matte'))) return false;
       show(target, objectSelection(target, preset), preset.itemId);
       setEditingId(preset.itemId ?? '');
       return true;
@@ -206,7 +209,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
     </fieldset>}
 
     <div class="oc-main">
-      {props.kind === 'flyers' ? props.preview(product, selection) :
+      {'preview' in props ? props.preview(product, selection) :
         <ObjectPreview key={productId} kind={props.kind} product={product} selection={selection} />}
       <div class="oc-controls">
         <div class="oc-options">
@@ -309,7 +312,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
       </div>
     </div>
 
-    {(kind === 'stickers' || kind === 'calendars' || kind === 'flyers') && <div class="oc-price-note">
+    {(kind === 'stickers' || kind === 'calendars' || 'preview' in props) && <div class="oc-price-note">
       {quote && orderable && <details>
         <summary>Детали расчёта</summary>
         <ul>{quote.breakdown.map(line => <li key={line.label}>

@@ -3,8 +3,10 @@ import {
   ESTIMATE_EVENT,
   ORDER_OPEN_EVENT,
   clearEstimate,
+  dismissRetiredCards,
   estimateTotal,
   getEstimate,
+  hasRetiredCards,
   removeFromEstimate,
   FILES_EVENT,
   getOrderFiles,
@@ -267,6 +269,13 @@ export default function OrderDialog() {
           </div>
         ) : (
           <form method="post" action="/api/orders" onSubmit={submit} noValidate>
+            {hasRetiredCards() && <aside class="order-card-notice" aria-label="Изменение в смете">
+              <p>Прежний вариант визиток снят с заказа. Теперь визитки печатаем на матовой бумаге 300 г/м².</p>
+              <div>
+                <a href="/vizitki#calc" onClick={() => { dismissRetiredCards(); close(); }}>Выбрать матовые визитки</a>
+                <button type="button" onClick={dismissRetiredCards}>Понятно</button>
+              </div>
+            </aside>}
             {hasEstimate && (
               <details class="order-items">
                 <summary>

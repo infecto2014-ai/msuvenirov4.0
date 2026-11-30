@@ -52,13 +52,13 @@ describe('object calculator pricing', () => {
     expect(objectQuote(product, selection, '10')).toMatchObject({ status: 'request', qty: 10 });
   });
 
-  it('keeps the requested run when foil changes the available card quantities', () => {
-    const cards = findProduct('flyers', 'gloss-cards')!;
-    const selection = objectSelection(cards, { qty: 48, options: { sides: 's', foil: 'gold' } });
-    expect(selection.qty).toBe(48);
-    expect(objectQuote(cards, selection, '48')).toMatchObject({ status: 'request', qty: 48 });
-    expect(objectQuote(cards, selection, '96')).toMatchObject({ status: 'priced', quote: { total: 1344 } });
-    expect(objectDetails(cards, selection)).toContain('Золото');
+  it('keeps the selected print sides and matte stock in the card estimate', () => {
+    const cards = findProduct('cards', 'business-cards')!;
+    const selection = objectSelection(cards, { qty: 48, options: { variant: 's2' } });
+    expect(objectQuote(cards, selection, '48')).toMatchObject({ status: 'priced', quote: { total: 624 } });
+    expect(objectQuote(cards, selection, '49')).toMatchObject({ status: 'request', qty: 49 });
+    expect(selection.options.paper).toBe('matte');
+    expect(objectDetails(cards, selection)).toMatch(/Двусторонняя.*матовой бумаге 300/);
   });
 
   it('shows the stock for the selected flyer in the estimate description', () => {

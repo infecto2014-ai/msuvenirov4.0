@@ -403,16 +403,37 @@ describe('pricing', () => {
     expect(p.quote(s).total).toBe(1795);
   });
 
-  it('business cards: fixed runs below 500, any amount from 500', () => {
-    const one = (qty: number) => { const { p, s } = sel('cards', 'business-cards', { qty }); return p.quote(s); };
-    expect(one(96).total).toBe(595);
-    expect(one(300).unit).toBe(4);
-    expect(one(750).unit).toBe(3.5);
-    expect(one(1000).unit).toBe(3.2);
-    expect(one(6000).unit).toBe(2.4);
-    const { p, s } = sel('cards', 'business-cards', { qty: 6000, options: { variant: 's2' } });
-    expect(p.quote(s).unit).toBe(3.2);
-    expect(p.table?.columns).toEqual(['96 шт', '200 шт', '300 шт', '500–999 шт', '1000–5999 шт', 'от 6000 шт']);
+  it('business cards: matte paper, rounded unit prices and exact runs', () => {
+    const p = findProduct('cards', 'business-cards')!;
+    const runs = [48, 96, 192, 288];
+    expect(p.options?.map(group => group.id)).toEqual(['variant']);
+    expect(defaultSelection(p).options).toEqual({ variant: 's1', paper: 'matte' });
+    expect(p.qty.presets).toEqual(runs);
+    expect(p.fromPrice).toBe(5);
+    for (const [variant, prices] of Object.entries({ s1: [8, 7, 6, 5], s2: [13, 11, 9, 8] })) {
+      for (const [index, qty] of runs.entries()) {
+        const q = p.quote({ ...defaultSelection(p), options: { variant }, qty });
+        expect(q).toMatchObject({ unit: prices[index], total: qty * prices[index] });
+        expect(q.error).toBeUndefined();
+      }
+    }
+    for (const qty of [47, 49, 200, 300, 500, 6000]) {
+      expect(p.quote({ ...defaultSelection(p), qty })).toMatchObject({ total: 0, error: expect.any(String) });
+    }
+    expect(p.table?.columns).toEqual(['48 шт', '96 шт', '192 шт', '288 шт']);
+  });
+
+  it('unsupported saved card selections cannot be quoted as current matte cards', () => {
+    const p = findProduct('cards', 'business-cards')!;
+    const current = { ...defaultSelection(p), qty: 96 };
+    const retired: Selection['options'][] = [{ paper: 'gloss' }, { foil: 'gold' }, { foil: 'none' }];
+    for (const options of retired) {
+      const old = { ...current, options: { ...current.options, ...options } };
+      expect(p.quote(old)).toMatchObject({ total: 0, error: expect.any(String) });
+      expect(p.ladder!(old)).toEqual([]);
+    }
+    expect(p.quote({ ...current, options: { variant: 's2', paper: 'matte' } })).toMatchObject({ unit: 11, total: 1056 });
+    expect(findProduct('flyers', 'gloss-cards')).toBeUndefined();
   });
 
   it('quarterly calendars: supplier price +20%, planks and fold extra', () => {

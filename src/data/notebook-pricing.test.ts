@@ -3,7 +3,7 @@ import { defaultSelection, findProduct, NOTEBOOK_SHEETS, qtyLabels, rub, type Se
 
 const notebook = findProduct('flyers', 'notebook')!;
 const digital = findProduct('flyers', 'flyers')!;
-const cards = findProduct('flyers', 'gloss-cards')!;
+const cards = findProduct('cards', 'business-cards')!;
 const selection = (options: Selection['options'], qty: number): Selection => ({ options, qty, dims: {} });
 
 describe('полиграфия по прайсу «Руны»', () => {
@@ -26,18 +26,6 @@ describe('полиграфия по прайсу «Руны»', () => {
       }
     }
     expect(digital.table!.rows.map(row => row.label)).toContain('А5, 115–200 г/м², 2 стороны');
-  });
-
-  test('визитки с фольгой включают обе округлённые услуги, только по трём тиражам', () => {
-    expect(cards.quote(selection({ sides: 'd', foil: 'none' }, 48))).toMatchObject({ unit: 13, total: 624 });
-    expect(cards.fromPrice).toBe(5);
-    for (const foil of ['gold', 'silver', 'blue']) {
-      const sel = selection({ sides: 's', foil }, 96);
-      expect(cards.qtyFor!(sel).presets).toEqual([96, 192, 288]);
-      expect(cards.quote(sel)).toMatchObject({ unit: 14, total: 1344 }); // 6,50 + 6,50 → 7 + 7
-      expect(cards.quote({ ...sel, qty: 48 }).error).toBeDefined();
-    }
-    expect(cards.quote(selection({ foil: 'unknown' }, 96)).error).toBeDefined();
   });
 
   test('прайс, минимальная цена и расчёт совпадают во всех вариантах и тиражах', () => {

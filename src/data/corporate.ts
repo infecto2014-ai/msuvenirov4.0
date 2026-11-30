@@ -130,7 +130,7 @@ export const corporate: CorporatePage = {
       links: [
         { href: '/pechat-na-shopperah', label: 'Шопперы' },
         { href: '/bloknoty', label: 'Блокноты' },
-        { href: '/poligrafiya', label: 'Листовки и визитки' },
+        { href: '/vizitki', label: 'Визитки' },
       ],
     },
     {
@@ -207,7 +207,8 @@ export const corporate: CorporatePage = {
       image: '/portfolio/portfolio-29.webp',
       imageAlt: 'Сувенирные магниты-календари — пример корпоративной полиграфии',
       links: [
-        { href: '/poligrafiya', label: 'Листовки и визитки' },
+        { href: '/vizitki', label: 'Визитки' },
+        { href: '/poligrafiya', label: 'Листовки и флаеры' },
         { href: '/bloknoty', label: 'Блокноты' },
         { href: '/kalendari', label: 'Календари' },
       ],

@@ -82,6 +82,27 @@ dialog.order:not([open])::backdrop {
   padding: 1.5rem max(var(--order-gutter), 3.25rem) 1.25rem var(--order-gutter);
 }
 
+.order-card-notice {
+  padding: .8rem 1rem;
+  border-inline-start: 3px solid var(--ink);
+  background: var(--sky);
+}
+.order-card-notice p { margin: 0; }
+.order-card-notice div { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1rem; }
+.order-card-notice :is(a,button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .order-head h2 {
   margin: 0;
   font: 700 clamp(2.3rem, 5.2vw, 4.25rem)/1.06 'Merch Oswald', var(--font);

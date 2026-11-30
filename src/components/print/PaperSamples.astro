@@ -1,9 +1,28 @@
 ---
-interface Props { notebooks: boolean }
-const { notebooks } = Astro.props;
+import { site } from '@/data/site';
+interface Props { section: 'print' | 'notebooks' | 'cards' }
+const { section } = Astro.props;
+const notebooks = section === 'notebooks';
+const labels = {
+  notebooks: 'Пример обложек для блокнотов А5 и А6 на пружине',
+  print: 'Пример оформления афиши и флаера',
+  cards: 'Пример лицевой и оборотной сторон матовой визитки',
+};
 ---
-<figure class:list={['samples', { notebooks }]} aria-label={notebooks ? 'Пример обложек для блокнотов А5 и А6 на пружине' : 'Пример оформления афиши, флаера и визитки'}>
+<figure class:list={['samples', { notebooks }]} aria-label={labels[section]}>
   <div class="sample-stage" aria-hidden="true" data-shirt-arrival="preview">
+    {section === 'cards' ? <>
+      <div class="business-face">
+        <small>Калининград</small>
+        <b>Печать<br />сувениров</b>
+        <i></i>
+      </div>
+      <div class="business-back">
+        <img src="/img/logo.svg" alt="" width="186" height="49" />
+        <small>{site.phone}<br />{site.url.replace('https://', '')}</small>
+        <i></i>
+      </div>
+    </> : <>
     <div class="sheet sheet-back">
       {notebooks && <div class="binding"></div>}
       <div class="ink"><small>{notebooks ? 'Калининград' : 'Побережье Балтики'}</small>
@@ -18,13 +37,13 @@ const { notebooks } = Astro.props;
         <div class="ripple"></div>
       </div>
     </div>
-    {!notebooks && <div class="card"><span>Балтийский берег</span><i></i></div>}
+    </>}
   </div>
 </figure>
 <style>
   .samples { width: 100%; margin: 0; container-type: inline-size; }
   .sample-stage { width: min(100%, 47rem); margin-inline: auto; aspect-ratio: 1.78; position: relative; isolation: isolate; }
-  .sheet, .card {
+  .sheet, .business-face, .business-back {
     position: absolute;
     background: var(--stock);
     color: var(--print);
@@ -50,12 +69,21 @@ const { notebooks } = Astro.props;
     background: repeating-radial-gradient(ellipse at center, var(--print) 0 .52cqw, transparent .62cqw 1.23cqw);
   }
   .sheet-front .ripple { width: 250%; height: 86%; bottom: -33%; left: -54%; }
-  .card {
-    --stock: var(--merch-lime); --print: #20221c;
-    width: 26%; aspect-ratio: 1.8; top: 68%; left: 38%; transform: rotate(-8deg);
-    overflow: hidden; padding: 2% 2.3%; font: 620 clamp(.68rem, 1.95cqw,1.1rem)/1.05 'Merch Oswald',var(--font); letter-spacing: -.03em;
+  .business-face, .business-back {
+    width: 54%; aspect-ratio: 90/50; overflow: hidden; padding: 3.2%;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
   }
-  .card i { position: absolute; inset: 45% -20% -60% 13%; border-radius: 50%; background: repeating-radial-gradient(ellipse at center, var(--print) 0 .36cqw, transparent .46cqw .93cqw); }
+  .business-face { --stock: #272921; --print: var(--merch-lime); top: 10%; left: 7%; transform: rotate(-9deg); }
+  .business-back { --stock: #fbf9ef; --print: #23271c; top: 35%; left: 39%; transform: rotate(8deg); }
+  .business-face b { font: 650 clamp(1.4rem, 5.3cqw, 2.8rem)/.93 'Merch Oswald', var(--font); letter-spacing: -.045em; }
+  .business-face small, .business-back small { font-size: clamp(.36rem, 1.2cqw, .7rem); font-weight: 640; }
+  .business-face small { text-transform: uppercase; letter-spacing: .16em; }
+  .business-back img { width: 51%; }
+  .business-face i, .business-back i {
+    position: absolute; inset: 20% -78% -44% 57%; border-radius: 50%; transform: rotate(-28deg);
+    background: repeating-radial-gradient(ellipse at center, var(--print) 0 .48cqw, transparent .54cqw 1.27cqw);
+  }
+  .business-back i { inset: -105% -63% -22% 67%; }
   .notebooks .sheet { box-shadow: 0 .28cqw #f2f0e7, 0 .45cqw #b1b2a8, 0 .66cqw #ebe9e0, 0 .95cqw #aaa99f, .22em .6em .4em #31372a38, .6em 1.15em 1.6em #31372a30; }
   .notebooks .sheet-back { height: 81%; width: 34%; top: 9%; left: 18%; }
   .notebooks .sheet-front { --stock: var(--merch-lime); height: 61%; width: 26%; top: 30%; left: 52%; }

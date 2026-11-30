@@ -1,4 +1,5 @@
 import type { EstimateItem } from './estimate';
+import { savedCard } from './estimate-count';
 import { legalVersion } from '../data/legal-version.mjs';
 import { validateContact, type ContactMethod } from './order-contact';
 export { ACCEPT, IMAGE_ACCEPT, MAX_FILES, validateFiles } from './order-files';
@@ -26,6 +27,9 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
     return { ok: false, message: 'Онлайн-заявки пока недоступны. Позвоните нам.' };
   }
   if (!p.consent) return { ok: false, message: 'Подтвердите согласие на обработку персональных данных.' };
+  if (p.items.some(item => savedCard(item) === 'retired')) {
+    return { ok: false, message: 'Откройте смету заново. Сохранённый вариант визиток снят с заказа.' };
+  }
   if (!validateContact(p.contactMethod, p.contact)) {
     return { ok: false, message: 'Проверьте контакт для связи.' };
   }

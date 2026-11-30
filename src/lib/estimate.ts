@@ -1,6 +1,6 @@
 // Client-side estimate ("смета"): several calculator lines sent as one order.
 // Stored in localStorage; every change is broadcast with a window event.
-import { ESTIMATE_EVENT, ESTIMATE_KEY } from './estimate-count';
+import { ESTIMATE_EVENT, ESTIMATE_KEY, ESTIMATE_MAX_LINES, savedCard } from './estimate-count';
 import { editorPriceFields } from './editor-price';
 import type { EstimateDesign } from './estimate-design';
 import { readExtras, removeDesign, writeExtras } from './editor-storage';
@@ -40,10 +40,14 @@ const sane = (i: EstimateItem): EstimateItem => {
 // Paper prices changed to exact runs. Retain the specifications of a saved notebook
 // when its old 30-sheet block has no matching item in the current price list.
 function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
-  const calc = item.calc;
-  if (calc?.cat !== 'flyers' || !['flyers', 'notebook', 'gloss-cards'].includes(calc.product)) return item;
+  let calc = item.calc;
+  const card = savedCard(item);
+  if (card === 'retired') return item;
+  if (card) {
+    calc = { cat: 'cards', product: 'business-cards', sel: { qty: item.qty, dims: {}, options: { variant: card.variant, paper: 'matte' } } };
+  } else if (calc?.cat !== 'flyers' || !['flyers', 'notebook'].includes(calc.product)) return item;
   const product = findProduct(calc.cat, calc.product);
-  if (!product) return item;
+  if (product?.id !== calc.product) return item;
   let sel = { ...calc.sel, qty: item.qty };
   if (stored && calc.product === 'flyers' && sel.options.format === 'a5' && sel.options.sides === 'd' &&
       sel.options.paper === 'thick' && /115\s*[–—-]\s*300/.test(item.details)) {
@@ -65,31 +69,36 @@ function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
   };
 }
 
+let retiredCards: EstimateItem[] = [];
+export const hasRetiredCards = () => retiredCards.length > 0;
+
 const read = (): EstimateItem[] => {
+  retiredCards = [];
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed)
-      ? parsed
-          .filter((i): i is EstimateItem => !!i && typeof i === 'object' && typeof i.id === 'string')
-          .map(sane)
-          .slice(0, 30)
-          .map(item => refreshPaperPrice(item, true))
-      : [];
+    if (!Array.isArray(parsed)) return [];
+    const rows = parsed.filter((i): i is EstimateItem => !!i && typeof i === 'object' && typeof i.id === 'string');
+    retiredCards = rows.filter(i => savedCard(i) === 'retired').slice(0, ESTIMATE_MAX_LINES);
+    return rows.filter(i => savedCard(i) !== 'retired').slice(0, ESTIMATE_MAX_LINES)
+      .map(item => refreshPaperPrice(savedCard(item) ? item : sane(item), true));
   } catch {
     return [];
   }
 };
 
 const write = (items: EstimateItem[], persistent = false) => {
+  const active = items.filter(item => savedCard(item) !== 'retired');
+  const withdrawn = [...retiredCards, ...items.filter(item => savedCard(item) === 'retired')].slice(-ESTIMATE_MAX_LINES);
   try {
-    localStorage.setItem(KEY, JSON.stringify(items));
+    localStorage.setItem(KEY, JSON.stringify([...active, ...withdrawn]));
   } catch {
     if (persistent) throw new Error('Не удалось сохранить смету в браузере. Скачайте проект и освободите место.');
     /* private mode or storage full — the estimate still lives in memory for this page */
   }
-  memory = items;
-  window.dispatchEvent(new CustomEvent(ESTIMATE_EVENT, { detail: items }));
+  retiredCards = withdrawn;
+  memory = active;
+  window.dispatchEvent(new CustomEvent(ESTIMATE_EVENT, { detail: active }));
 };
 
 let memory: EstimateItem[] | null = null;
@@ -107,6 +116,12 @@ export const getEstimate = (refresh = false): EstimateItem[] => {
   if (!memory || refresh) memory = read();
   return memory;
 };
+
+export function dismissRetiredCards() {
+  const active = getEstimate();
+  retiredCards = [];
+  write(active);
+}
 
 export const addToEstimate = (item: Omit<EstimateItem, 'id'>, persistent = false) => {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -152,7 +167,7 @@ export const setEstimateQty = (id: string, qty: number) => {
   }
   if (!it?.calc) return;
   const p: Product | undefined = findProduct(it.calc.cat, it.calc.product);
-  if (!p) return;
+  if (p?.id !== it.calc.product) return;
   if (!Number.isSafeInteger(Math.round(qty))) return;
   const rules = p.qtyFor?.(it.calc.sel) ?? p.qty;
   const minimum = rules.individualOther ? 1 : Math.max(rules.min, p.minQty?.(it.calc.sel) ?? 0);

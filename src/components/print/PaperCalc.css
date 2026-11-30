@@ -1,4 +1,4 @@
-.oc--flyers .oc-run {
+:is(.oc--flyers, .oc--cards) .oc-run {
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: .5rem;
@@ -94,9 +94,6 @@
 
 .paper-sample[data-format='card'] .paper-face { grid-template-rows: auto minmax(0, 1fr); gap: 13%; padding: 8%; }
 .paper-sample[data-format='card'] .paper-face img { width: 65%; }
-.paper-sample[data-foil='gold'] { --paper-ink: #a88835; }
-.paper-sample[data-foil='silver'] { --paper-ink: #949799; }
-.paper-sample[data-foil='blue'] { --paper-ink: #224faf; }
 
 @media (prefers-reduced-motion: no-preference) {
   .paper-sample, .paper-back { transition: transform 200ms var(--ease-out); }

@@ -8,7 +8,7 @@ export interface StubPage {
 }
 
 /** menu addresses that already have a real page in the new design (src/pages/<slug>.astro) */
-export const REAL_PAGES: string[] = ['portfolio', 'konstruktor', 'pechat-na-odezhde', 'pechat-na-futbolkah', 'pechat-na-hudi', 'pechat-na-shopperah', 'pechat-na-kepkah', 'pechat-na-specodezhde', 'pechat-na-sportivnoy-forme', 'sublimacionnaya-pechat', 'dtf-pechat', 'pechat-na-kruzhkah', 'znachki', 'nakleyki', 'kalendari', 'otzyvy', 'o-nas', 'korporativnym-klientam', 'bloknoty', 'poligrafiya', 'public-offer', 'requisites'];
+export const REAL_PAGES: string[] = ['portfolio', 'konstruktor', 'pechat-na-odezhde', 'pechat-na-futbolkah', 'pechat-na-hudi', 'pechat-na-shopperah', 'pechat-na-kepkah', 'pechat-na-specodezhde', 'pechat-na-sportivnoy-forme', 'sublimacionnaya-pechat', 'dtf-pechat', 'pechat-na-kruzhkah', 'znachki', 'nakleyki', 'kalendari', 'otzyvy', 'o-nas', 'korporativnym-klientam', 'bloknoty', 'poligrafiya', 'vizitki', 'public-offer', 'requisites'];
 
 export function stubPages(): StubPage[] {
   const links: NavLink[] = [
