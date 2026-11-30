@@ -5,10 +5,12 @@
 import { site, type NavLink } from '@/data/site';
 import { catalogNav, pageNav } from '@/lib/navigation';
 import Logo from './Logo.astro';
+import ConstructorLink from './ConstructorLink.astro';
 import Icon, { type IconName } from './ui/Icon.astro';
 import Button from './ui/Button.astro';
 
 const current = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const links = pageNav.filter(link => link.href !== site.constructorUrl);
 const isExternal = (l: NavLink) => /^https?:/.test(l.href);
 const isCurrent = (l: NavLink) => l.href === current;
 const groupIcon: Record<string, IconName> = {
@@ -24,6 +26,8 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
     <a class="hdr-logo" href="/" aria-label="Мастерская сувениров — на главную">
       <Logo size={44} headerMotion />
     </a>
+
+    <ConstructorLink />
 
     <nav class="hdr-nav" aria-label="Главное меню">
       <ul class="hdr-links" role="list">
@@ -77,7 +81,7 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
           </details>
         </li>
         {
-          pageNav.map((l) => (
+          links.map((l) => (
             <li>
               <a class="hdr-link" href={l.href} aria-current={isCurrent(l) ? 'page' : undefined} {...ext(l)}>
                 {l.label}
@@ -146,7 +150,7 @@ const ext = (l: NavLink) => (isExternal(l) ? { target: '_blank', rel: 'noopener'
             </ul>
             <ul role="list" class="mnav-main">
               {
-                pageNav.map((l) => (
+                links.map((l) => (
                   <li>
                     <a href={l.href} aria-current={isCurrent(l) ? 'page' : undefined} {...ext(l)}>
                       {l.label}

@@ -1,12 +1,12 @@
 ---
 import Logo from '../Logo.astro';
+import ConstructorLink from '../ConstructorLink.astro';
 import Icon from '../ui/Icon.astro';
 import ConceptCatalogLinks from './ConceptCatalogLinks.astro';
 import { site } from '@/data/site';
 import { catalogNav } from '@/lib/navigation';
 
 const links = [
-  { href: site.constructorUrl, label: 'Конструктор' },
   { href: '/korporativnym-klientam', label: 'Компаниям' },
   { href: '/portfolio', label: 'Наши работы' },
   { href: '/o-nas', label: 'О нас' },
@@ -19,6 +19,8 @@ const links = [
     <a class="brand" href="/" aria-label="Мастерская сувениров — на главную">
       <Logo size={46} headerMotion />
     </a>
+
+    <ConstructorLink />
 
     <nav class="desktop-nav" aria-label="Главное меню">
       <details class="dropdown desktop-catalog" data-main-disclosure data-nav-disclosure>
@@ -147,6 +149,12 @@ const links = [
 
   .brand :global(.logo svg) {
     height: clamp(1.9rem, 3.35vw, 3.25rem);
+  }
+
+  @media (max-width: 26rem) {
+    .header-line { gap: .3rem; padding-inline: .65rem; }
+    .brand :global(.logo svg) { height: clamp(1.4rem, 6.8vw, 1.8rem); }
+    .header-line .order { padding-inline: .55rem; }
   }
 
   .desktop-nav,

@@ -82,7 +82,6 @@ export const serviceNav: { group: string; links: NavLink[] }[] = [
     group: 'Подарки и сувениры',
     links: [
       { href: '/pechat-na-kruzhkah', label: 'Печать на кружках' },
-      { href: site.constructorUrl, label: 'Конструктор' },
       { href: '/znachki', label: 'Значки' },
       { href: '/breloki', label: 'Брелоки' },
       { href: '/magnity', label: 'Магниты' },
