@@ -1,0 +1,136 @@
+{
+  "mode": "forms",
+  "base": "http://127.0.0.1:4399",
+  "started": "2026-11-30T15:06:37.154Z",
+  "checks": [
+    {
+      "name": "form telegram",
+      "ok": false,
+      "error": "TimeoutError: locator.waitFor: Timeout 5500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('dialog.order') to be visible\u001b[22m\n\u001b[2m    15 × locator resolved to hidden <dialog class=\"order\" aria-labelledby=\"order-title\">…</dialog>\u001b[22m\n"
+    },
+    {
+      "name": "form max",
+      "ok": true,
+      "data": {
+        "invalid": [
+          "comment",
+          "contact",
+          "consent"
+        ],
+        "initialFocus": "comment",
+        "success": "- dialog \"Заявка отправлена\":\n  - banner:\n    - button \"Закрыть\"\n  - heading \"Заявка отправлена\" [level=2]\n  - paragraph: Ответим в MAX в рабочее время (ежедневно 10:00–20:00).\n  - button \"Хорошо\""
+      }
+    },
+    {
+      "name": "form email",
+      "ok": true,
+      "data": {
+        "invalid": [
+          "comment",
+          "contact",
+          "consent"
+        ],
+        "initialFocus": "",
+        "success": "- dialog \"Заявка отправлена\":\n  - banner:\n    - button \"Закрыть\"\n  - heading \"Заявка отправлена\" [level=2]\n  - paragraph: Ответим по почте в рабочее время (ежедневно 10:00–20:00).\n  - button \"Хорошо\""
+      }
+    },
+    {
+      "name": "form phone",
+      "ok": true,
+      "data": {
+        "invalid": [
+          "comment",
+          "contact",
+          "consent"
+        ],
+        "initialFocus": "",
+        "success": "- dialog \"Заявка отправлена\":\n  - banner:\n    - button \"Закрыть\"\n  - heading \"Заявка отправлена\" [level=2]\n  - paragraph: Позвоним вам в рабочее время (ежедневно 10:00–20:00).\n  - button \"Хорошо\""
+      }
+    }
+  ],
+  "console": [
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] failed to connect to websocket.\nyour current setup:\n  (browser) 127.0.0.1:4399/ <--[HTTP]--> 127.0.0.1:5173/ (server)\n  (browser) 127.0.0.1:4399/ <--[WebSocket (failing)]--> 127.0.0.1:5173/ (server)\nCheck out your Vite / network configuration and https://vite.dev/config/server-options.html#server-hmr .",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "Failed to launch 'tel:+79521142350' because the scheme does not have a registered handler.",
+      "at": "http://127.0.0.1:4399/"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.setAppStatus (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:430:22)\n    at http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:292:18\n    at Array.forEach (<anonymous>)\n    at AstroDevToolbar.connectedCallback (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:291:15)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.setAppStatus (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:430:22)\n    at http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:292:18\n    at Array.forEach (<anonymous>)\n    at AstroDevToolbar.connectedCallback (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:291:15)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.setAppStatus (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:430:22)\n    at http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:292:18\n    at Array.forEach (<anonymous>)\n    at AstroDevToolbar.connectedCallback (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:291:15)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.setAppStatus (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:430:22)\n    at http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:292:18\n    at Array.forEach (<anonymous>)\n    at AstroDevToolbar.connectedCallback (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:291:15)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.setAppStatus (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:430:22)\n    at http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:292:18\n    at Array.forEach (<anonymous>)\n    at AstroDevToolbar.connectedCallback (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:291:15)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.initApp (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:345:25)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.initApp (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:345:25)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.initApp (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:345:25)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.initApp (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:345:25)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    },
+    {
+      "page": "http://127.0.0.1:4399/",
+      "message": "[vite] TypeError: Cannot read properties of undefined (reading 'send')\n    at Object.send (http://127.0.0.1:4399/@vite/client:483:10)\n    at Object.send (http://127.0.0.1:4399/@vite/client:1581:21)\n    at Object.send (http://127.0.0.1:4399/@vite/client:326:24)\n    at Object.send (http://127.0.0.1:4399/@vite/client:417:33)\n    at HMRClient.send (http://127.0.0.1:4399/@vite/client:136:20)\n    at HMRContext.send (http://127.0.0.1:4399/@vite/client:100:20)\n    at AstroDevToolbar.initApp (http://127.0.0.1:4399/node_modules/astro/dist/runtime/client/dev-toolbar/toolbar.js?v=1c356982:345:25)",
+      "at": "http://127.0.0.1:4399/@vite/client"
+    }
+  ],
+  "failed": [],
+  "external": [],
+  "http": [],
+  "mock": [
+    {
+      "status": 200,
+      "method": "POST",
+      "bytes": 798
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "bytes": 794
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "bytes": 792
+    }
+  ],
+  "scans": [],
+  "axe": [],
+  "browser": "158.0.8127.38"
+}

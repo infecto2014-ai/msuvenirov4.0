@@ -1,0 +1,55 @@
+{
+  "browser": "158.0.8127.38",
+  "network": "All HTTP(S) intercepted. Site read from test dist. Analytics tag returned empty JS.",
+  "steps": [
+    {
+      "label": "first visit",
+      "tagRequests": 0,
+      "frames": 0,
+      "banner": true
+    },
+    {
+      "label": "refusal",
+      "tagRequests": 0,
+      "frames": 0,
+      "banner": false
+    },
+    {
+      "label": "other open tab after refusal",
+      "tagRequests": 0,
+      "frames": 0,
+      "banner": true
+    },
+    {
+      "label": "opt-in tab one",
+      "tagRequests": 0,
+      "frames": 0,
+      "banner": false
+    },
+    {
+      "label": "opt-in tab two",
+      "tagRequests": 0,
+      "frames": 0,
+      "banner": true
+    },
+    {
+      "label": "revoked",
+      "tagRequests": 0,
+      "frames": 0,
+      "banner": false
+    },
+    {
+      "label": "other tab after revocation",
+      "tagRequests": 0,
+      "frames": 0,
+      "banner": true
+    },
+    {
+      "label": "new visit after revocation",
+      "tagRequests": 0,
+      "frames": 0,
+      "banner": false
+    }
+  ],
+  "unexpected": []
+}

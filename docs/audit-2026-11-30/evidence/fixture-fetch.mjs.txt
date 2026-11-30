@@ -1,0 +1,9 @@
+const fetchOverNetwork = globalThis.fetch;
+globalThis.fetch = (input, init) => {
+  const url = new URL(input instanceof Request ? input.url : input);
+  if (url.href === 'https://msuvenirov.ru/api/orders/health') {
+    return fetchOverNetwork('http://127.0.0.1:4401/api/orders/health', init);
+  }
+  if (url.hostname === '127.0.0.1' || url.protocol === 'data:') return fetchOverNetwork(input, init);
+  throw new Error('Audit fixture blocked external fetch to ' + url.hostname);
+};

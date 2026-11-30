@@ -1,0 +1,1067 @@
+{
+  "mode": "scan",
+  "base": "http://127.0.0.1:4400",
+  "started": "2026-11-30T15:14:01.660Z",
+  "checks": [
+    {
+      "name": "360 /",
+      "ok": true
+    },
+    {
+      "name": "360 /pechat-na-futbolkah",
+      "ok": true
+    },
+    {
+      "name": "360 /pechat-na-hudi",
+      "ok": true
+    },
+    {
+      "name": "360 /pechat-na-kruzhkah",
+      "ok": true
+    },
+    {
+      "name": "360 /dtf-pechat",
+      "ok": true
+    },
+    {
+      "name": "360 /vizitki",
+      "ok": true
+    },
+    {
+      "name": "360 /korporativnym-klientam",
+      "ok": true
+    },
+    {
+      "name": "360 /portfolio",
+      "ok": true
+    },
+    {
+      "name": "360 /otzyvy",
+      "ok": true
+    },
+    {
+      "name": "360 /o-nas",
+      "ok": true
+    },
+    {
+      "name": "360 /konstruktor",
+      "ok": true
+    },
+    {
+      "name": "360 /privacy",
+      "ok": true
+    },
+    {
+      "name": "768 /",
+      "ok": true
+    },
+    {
+      "name": "768 /pechat-na-futbolkah",
+      "ok": true
+    },
+    {
+      "name": "768 /pechat-na-hudi",
+      "ok": true
+    },
+    {
+      "name": "768 /pechat-na-kruzhkah",
+      "ok": true
+    },
+    {
+      "name": "768 /dtf-pechat",
+      "ok": true
+    },
+    {
+      "name": "768 /vizitki",
+      "ok": true
+    },
+    {
+      "name": "768 /korporativnym-klientam",
+      "ok": true
+    },
+    {
+      "name": "768 /portfolio",
+      "ok": true
+    },
+    {
+      "name": "768 /otzyvy",
+      "ok": true
+    },
+    {
+      "name": "768 /o-nas",
+      "ok": true
+    },
+    {
+      "name": "768 /konstruktor",
+      "ok": true
+    },
+    {
+      "name": "768 /privacy",
+      "ok": true
+    },
+    {
+      "name": "1024 /",
+      "ok": true
+    },
+    {
+      "name": "1024 /pechat-na-futbolkah",
+      "ok": true
+    },
+    {
+      "name": "1024 /pechat-na-hudi",
+      "ok": true
+    },
+    {
+      "name": "1024 /pechat-na-kruzhkah",
+      "ok": true
+    },
+    {
+      "name": "1024 /dtf-pechat",
+      "ok": true
+    },
+    {
+      "name": "1024 /vizitki",
+      "ok": true
+    },
+    {
+      "name": "1024 /korporativnym-klientam",
+      "ok": true
+    },
+    {
+      "name": "1024 /portfolio",
+      "ok": true
+    },
+    {
+      "name": "1024 /otzyvy",
+      "ok": true
+    },
+    {
+      "name": "1024 /o-nas",
+      "ok": true
+    },
+    {
+      "name": "1024 /konstruktor",
+      "ok": true
+    },
+    {
+      "name": "1024 /privacy",
+      "ok": true
+    },
+    {
+      "name": "1440 /",
+      "ok": true
+    },
+    {
+      "name": "1440 /pechat-na-futbolkah",
+      "ok": true
+    },
+    {
+      "name": "1440 /pechat-na-hudi",
+      "ok": true
+    },
+    {
+      "name": "1440 /pechat-na-kruzhkah",
+      "ok": true
+    },
+    {
+      "name": "1440 /dtf-pechat",
+      "ok": true
+    },
+    {
+      "name": "1440 /vizitki",
+      "ok": true
+    },
+    {
+      "name": "1440 /korporativnym-klientam",
+      "ok": true
+    },
+    {
+      "name": "1440 /portfolio",
+      "ok": true
+    },
+    {
+      "name": "1440 /otzyvy",
+      "ok": true
+    },
+    {
+      "name": "1440 /o-nas",
+      "ok": true
+    },
+    {
+      "name": "1440 /konstruktor",
+      "ok": true
+    },
+    {
+      "name": "1440 /privacy",
+      "ok": true
+    }
+  ],
+  "console": [
+    {
+      "page": "http://127.0.0.1:4400/konstruktor",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "at": "http://127.0.0.1:4400/photo-template.css"
+    },
+    {
+      "page": "http://127.0.0.1:4400/konstruktor",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "at": "http://127.0.0.1:4400/photo-template.css"
+    }
+  ],
+  "failed": [],
+  "external": [],
+  "http": [
+    {
+      "page": "http://127.0.0.1:4400/konstruktor",
+      "url": "http://127.0.0.1:4400/photo-template.css",
+      "status": 404
+    },
+    {
+      "page": "http://127.0.0.1:4400/konstruktor",
+      "url": "http://127.0.0.1:4400/photo-template.css",
+      "status": 404
+    }
+  ],
+  "mock": [],
+  "scans": [
+    {
+      "route": "/",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "МЕРЧ\nМЕРЧ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 113
+    },
+    {
+      "route": "/pechat-na-futbolkah",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "ПЕЧАТЬ НА ФУТБОЛКАХ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 77
+    },
+    {
+      "route": "/pechat-na-hudi",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "ПЕЧАТЬ НА ХУДИ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 74
+    },
+    {
+      "route": "/pechat-na-kruzhkah",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "Печать на кружках"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 80
+    },
+    {
+      "route": "/dtf-pechat",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "ПЕЧАТЬ БЕЗ НАНЕСЕНИЯ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 81
+    },
+    {
+      "route": "/vizitki",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "ВИЗИТКИ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 67
+    },
+    {
+      "route": "/korporativnym-klientam",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "МЕРЧ ДЛЯ КОМАНДЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 76
+    },
+    {
+      "route": "/portfolio",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "НАШИ\nРАБОТЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 170
+    },
+    {
+      "route": "/otzyvy",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "ОТЗЫВЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 97
+    },
+    {
+      "route": "/o-nas",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "О МАСТЕРСКОЙ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 75
+    },
+    {
+      "route": "/konstruktor",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [],
+      "lang": "ru",
+      "main": 1,
+      "links": 7
+    },
+    {
+      "route": "/privacy",
+      "width": 360,
+      "status": 200,
+      "scrollWidth": 360,
+      "h1": [
+        "ПОЛИТИКА ОБРАБОТКИ ПЕРСОНАЛЬНЫХ ДАННЫХ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 74
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "МЕРЧ\nМЕРЧ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 113
+    },
+    {
+      "route": "/pechat-na-futbolkah",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "ПЕЧАТЬ НА ФУТБОЛКАХ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 77
+    },
+    {
+      "route": "/pechat-na-hudi",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "ПЕЧАТЬ НА ХУДИ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 74
+    },
+    {
+      "route": "/pechat-na-kruzhkah",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "Печать на кружках"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 80
+    },
+    {
+      "route": "/dtf-pechat",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "ПЕЧАТЬ БЕЗ НАНЕСЕНИЯ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 81
+    },
+    {
+      "route": "/vizitki",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "ВИЗИТКИ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 67
+    },
+    {
+      "route": "/korporativnym-klientam",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "МЕРЧ ДЛЯ КОМАНДЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 76
+    },
+    {
+      "route": "/portfolio",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "НАШИ\nРАБОТЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 170
+    },
+    {
+      "route": "/otzyvy",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "ОТЗЫВЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 97
+    },
+    {
+      "route": "/o-nas",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "О МАСТЕРСКОЙ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 75
+    },
+    {
+      "route": "/konstruktor",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [],
+      "lang": "ru",
+      "main": 1,
+      "links": 7
+    },
+    {
+      "route": "/privacy",
+      "width": 768,
+      "status": 200,
+      "scrollWidth": 768,
+      "h1": [
+        "ПОЛИТИКА ОБРАБОТКИ ПЕРСОНАЛЬНЫХ ДАННЫХ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 74
+    },
+    {
+      "route": "/",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "МЕРЧ\nМЕРЧ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 113
+    },
+    {
+      "route": "/pechat-na-futbolkah",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "ПЕЧАТЬ НА ФУТБОЛКАХ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 77
+    },
+    {
+      "route": "/pechat-na-hudi",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "ПЕЧАТЬ НА ХУДИ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 74
+    },
+    {
+      "route": "/pechat-na-kruzhkah",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "Печать на кружках"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 80
+    },
+    {
+      "route": "/dtf-pechat",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "ПЕЧАТЬ БЕЗ НАНЕСЕНИЯ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 81
+    },
+    {
+      "route": "/vizitki",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "ВИЗИТКИ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 67
+    },
+    {
+      "route": "/korporativnym-klientam",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "МЕРЧ ДЛЯ КОМАНДЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 76
+    },
+    {
+      "route": "/portfolio",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "НАШИ\nРАБОТЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 170
+    },
+    {
+      "route": "/otzyvy",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "ОТЗЫВЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 97
+    },
+    {
+      "route": "/o-nas",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "О МАСТЕРСКОЙ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 75
+    },
+    {
+      "route": "/konstruktor",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [],
+      "lang": "ru",
+      "main": 1,
+      "links": 7
+    },
+    {
+      "route": "/privacy",
+      "width": 1024,
+      "status": 200,
+      "scrollWidth": 1024,
+      "h1": [
+        "ПОЛИТИКА ОБРАБОТКИ ПЕРСОНАЛЬНЫХ ДАННЫХ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 74
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "МЕРЧ\nМЕРЧ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 113
+    },
+    {
+      "route": "/pechat-na-futbolkah",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "ПЕЧАТЬ НА ФУТБОЛКАХ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 77
+    },
+    {
+      "route": "/pechat-na-hudi",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "ПЕЧАТЬ НА ХУДИ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 74
+    },
+    {
+      "route": "/pechat-na-kruzhkah",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "Печать на кружках"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 80
+    },
+    {
+      "route": "/dtf-pechat",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "ПЕЧАТЬ БЕЗ НАНЕСЕНИЯ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 81
+    },
+    {
+      "route": "/vizitki",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "ВИЗИТКИ\nв Калининграде"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 67
+    },
+    {
+      "route": "/korporativnym-klientam",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "МЕРЧ ДЛЯ КОМАНДЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 76
+    },
+    {
+      "route": "/portfolio",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "НАШИ\nРАБОТЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 170
+    },
+    {
+      "route": "/otzyvy",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "ОТЗЫВЫ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 97
+    },
+    {
+      "route": "/o-nas",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "О МАСТЕРСКОЙ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 75
+    },
+    {
+      "route": "/konstruktor",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [],
+      "lang": "ru",
+      "main": 1,
+      "links": 7
+    },
+    {
+      "route": "/privacy",
+      "width": 1440,
+      "status": 200,
+      "scrollWidth": 1440,
+      "h1": [
+        "ПОЛИТИКА ОБРАБОТКИ ПЕРСОНАЛЬНЫХ ДАННЫХ"
+      ],
+      "lang": "ru",
+      "main": 1,
+      "links": 74
+    }
+  ],
+  "axe": [
+    {
+      "url": "http://127.0.0.1:4400/",
+      "width": 360,
+      "state": "page",
+      "passes": 28,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": [
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "tags": [
+            "cat.sensory-and-visual-cues",
+            "wcag22aa",
+            "wcag258"
+          ],
+          "total": 1,
+          "nodes": [
+            {
+              "selector": [
+                ".map-credit > a[target=\"_blank\"][rel=\"noopener noreferrer\"][data-astro-cid-6gdkn6ga=\"\"]"
+              ],
+              "html": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\" data-astro-cid-6gdkn6ga=\"\">© OpenStreetMap</a>",
+              "details": [
+                {
+                  "id": "target-size",
+                  "data": {
+                    "minSize": 24,
+                    "width": 89.9,
+                    "height": 13
+                  }
+                },
+                {
+                  "id": "target-offset",
+                  "data": {
+                    "closestOffset": 18.2,
+                    "minOffset": 24
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:4400/pechat-na-futbolkah",
+      "width": 360,
+      "state": "page",
+      "passes": 34,
+      "incomplete": [
+        "color-contrast",
+        "link-in-text-block"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/pechat-na-hudi",
+      "width": 360,
+      "state": "page",
+      "passes": 33,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/pechat-na-kruzhkah",
+      "width": 360,
+      "state": "page",
+      "passes": 34,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/dtf-pechat",
+      "width": 360,
+      "state": "page",
+      "passes": 32,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/vizitki",
+      "width": 360,
+      "state": "page",
+      "passes": 31,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/korporativnym-klientam",
+      "width": 360,
+      "state": "page",
+      "passes": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/portfolio",
+      "width": 360,
+      "state": "page",
+      "passes": 26,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/otzyvy",
+      "width": 360,
+      "state": "page",
+      "passes": 26,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/o-nas",
+      "width": 360,
+      "state": "page",
+      "passes": 27,
+      "incomplete": [],
+      "violations": [
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "tags": [
+            "cat.sensory-and-visual-cues",
+            "wcag22aa",
+            "wcag258"
+          ],
+          "total": 1,
+          "nodes": [
+            {
+              "selector": [
+                "figcaption > a[target=\"_blank\"][rel=\"noopener noreferrer\"][data-astro-cid-6gdkn6ga=\"\"]"
+              ],
+              "html": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\" data-astro-cid-6gdkn6ga=\"\">© OpenStreetMap</a>",
+              "details": [
+                {
+                  "id": "target-size",
+                  "data": {
+                    "minSize": 24,
+                    "width": 89.9,
+                    "height": 13
+                  }
+                },
+                {
+                  "id": "target-offset",
+                  "data": {
+                    "closestOffset": 18.2,
+                    "minOffset": 24
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:4400/konstruktor",
+      "width": 360,
+      "state": "page",
+      "passes": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/privacy",
+      "width": 360,
+      "state": "page",
+      "passes": 27,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/",
+      "width": 1440,
+      "state": "page",
+      "passes": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT"
+          ],
+          "total": 1,
+          "nodes": [
+            {
+              "selector": [
+                ".merch-shadow"
+              ],
+              "html": "<span class=\"merch-shadow\" aria-hidden=\"true\" data-astro-cid-7vanrkvq=\"\">МЕРЧ</span>",
+              "details": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#c2c2c1",
+                    "bgColor": "#fafaf9",
+                    "contrastRatio": 1.7,
+                    "fontSize": "271.0pt (361.296px)",
+                    "fontWeight": "bold",
+                    "messageKey": null,
+                    "expectedContrastRatio": "3:1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:4400/pechat-na-futbolkah",
+      "width": 1440,
+      "state": "page",
+      "passes": 34,
+      "incomplete": [
+        "color-contrast",
+        "link-in-text-block"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/korporativnym-klientam",
+      "width": 1440,
+      "state": "page",
+      "passes": 29,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "url": "http://127.0.0.1:4400/konstruktor",
+      "width": 1440,
+      "state": "page",
+      "passes": 25,
+      "incomplete": [
+        "aria-prohibited-attr"
+      ],
+      "violations": []
+    }
+  ],
+  "browser": "158.0.8127.38"
+}

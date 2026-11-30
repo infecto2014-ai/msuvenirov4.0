@@ -1,0 +1,603 @@
+{
+  "files": 967,
+  "bytes": 181104049,
+  "byFolder": {
+    "img": {
+      "files": 256,
+      "bytes": 87970190
+    },
+    "portfolio": {
+      "files": 232,
+      "bytes": 55209016
+    },
+    "_astro": {
+      "files": 183,
+      "bytes": 26584939
+    },
+    "editor-module": {
+      "files": 236,
+      "bytes": 6548926
+    },
+    "[root]": {
+      "files": 49,
+      "bytes": 3927752
+    },
+    "images": {
+      "files": 5,
+      "bytes": 584244
+    },
+    "fonts": {
+      "files": 5,
+      "bytes": 277463
+    },
+    "analytics-frame": {
+      "files": 1,
+      "bytes": 1519
+    }
+  },
+  "byExt": {
+    "png": {
+      "files": 53,
+      "bytes": 94414255
+    },
+    "webp": {
+      "files": 589,
+      "bytes": 76760078
+    },
+    "woff2": {
+      "files": 145,
+      "bytes": 4500200
+    },
+    "html": {
+      "files": 42,
+      "bytes": 3806453
+    },
+    "js": {
+      "files": 90,
+      "bytes": 772302
+    },
+    "ttf": {
+      "files": 2,
+      "bytes": 344176
+    },
+    "css": {
+      "files": 23,
+      "bytes": 321958
+    },
+    "jpg": {
+      "files": 1,
+      "bytes": 58309
+    },
+    "svg": {
+      "files": 5,
+      "bytes": 49866
+    },
+    "txt": {
+      "files": 13,
+      "bytes": 47951
+    },
+    "xml": {
+      "files": 1,
+      "bytes": 12698
+    },
+    "md": {
+      "files": 1,
+      "bytes": 7803
+    },
+    "ico": {
+      "files": 1,
+      "bytes": 7482
+    },
+    "webmanifest": {
+      "files": 1,
+      "bytes": 518
+    }
+  },
+  "largest": [
+    {
+      "path": "img/v3/mug-hero-mobile.png",
+      "raw": 2732997,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/mug-hero.png",
+      "raw": 2732997,
+      "ext": "png"
+    },
+    {
+      "path": "img/merch-concept/sea-sweatshirt.png",
+      "raw": 2523606,
+      "ext": "png"
+    },
+    {
+      "path": "_astro/tshirt.DLP5FqZa.png",
+      "raw": 2425420,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/shopper-hero-mobile.png",
+      "raw": 2404770,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/shopper-hero.png",
+      "raw": 2404770,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/corporate-hero-mobile.png",
+      "raw": 2376571,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/corporate-hero.png",
+      "raw": 2376571,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/workwear-hero-mobile.png",
+      "raw": 2138227,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/workwear-hero.png",
+      "raw": 2138227,
+      "ext": "png"
+    },
+    {
+      "path": "_astro/stickers.CnuI9T4P.png",
+      "raw": 2125580,
+      "ext": "png"
+    },
+    {
+      "path": "_astro/hero.aFxdgxfk.png",
+      "raw": 2081667,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/sport-hero-mobile.png",
+      "raw": 2033906,
+      "ext": "png"
+    },
+    {
+      "path": "img/v3/sport-hero.png",
+      "raw": 2033906,
+      "ext": "png"
+    },
+    {
+      "path": "_astro/hoodie.C22QGmrp.png",
+      "raw": 1994733,
+      "ext": "png"
+    }
+  ],
+  "html": [
+    {
+      "path": "kalendari.html",
+      "raw": 229413,
+      "gzip": 37459
+    },
+    {
+      "path": "portfolio.html",
+      "raw": 177901,
+      "gzip": 33017
+    },
+    {
+      "path": "index.html",
+      "raw": 133750,
+      "gzip": 32226
+    },
+    {
+      "path": "dlya-svoih.html",
+      "raw": 129176,
+      "gzip": 30814
+    },
+    {
+      "path": "sublimacionnaya-pechat.html",
+      "raw": 119649,
+      "gzip": 32082
+    },
+    {
+      "path": "pechat-na-sportivnoy-forme.html",
+      "raw": 118712,
+      "gzip": 31186
+    },
+    {
+      "path": "dtf-pechat.html",
+      "raw": 116915,
+      "gzip": 29767
+    },
+    {
+      "path": "pechat-na-shopperah.html",
+      "raw": 115340,
+      "gzip": 30815
+    },
+    {
+      "path": "pechat-na-futbolkah.html",
+      "raw": 113432,
+      "gzip": 28868
+    },
+    {
+      "path": "pechat-na-specodezhde.html",
+      "raw": 111218,
+      "gzip": 30339
+    },
+    {
+      "path": "pechat-na-kepkah.html",
+      "raw": 109668,
+      "gzip": 29863
+    },
+    {
+      "path": "pechat-na-kruzhkah.html",
+      "raw": 109644,
+      "gzip": 29914
+    },
+    {
+      "path": "pechat-na-hudi.html",
+      "raw": 108951,
+      "gzip": 29435
+    },
+    {
+      "path": "nakleyki.html",
+      "raw": 102865,
+      "gzip": 28942
+    },
+    {
+      "path": "otzyvy.html",
+      "raw": 102433,
+      "gzip": 24666
+    }
+  ],
+  "largestJs": [
+    {
+      "path": "_astro/index.DdEiTQuA.js",
+      "raw": 70895,
+      "ext": "js"
+    },
+    {
+      "path": "editor-module/src/fonts/photo-glyphs.js",
+      "raw": 70572,
+      "ext": "js"
+    },
+    {
+      "path": "editor-module/src/vendor/qrcodegen.js",
+      "raw": 46238,
+      "ext": "js"
+    },
+    {
+      "path": "_astro/ScrollTrigger.C8vQSDbh.js",
+      "raw": 44066,
+      "ext": "js"
+    },
+    {
+      "path": "_astro/pricing.Dp59FtHl.js",
+      "raw": 43438,
+      "ext": "js"
+    },
+    {
+      "path": "editor-module/src/ui/app.js",
+      "raw": 34689,
+      "ext": "js"
+    },
+    {
+      "path": "editor-module/src/ui/props.js",
+      "raw": 25957,
+      "ext": "js"
+    },
+    {
+      "path": "editor-module/src/elements/library.js",
+      "raw": 24019,
+      "ext": "js"
+    },
+    {
+      "path": "_astro/ObjectCalculator.CBPTs6a9.js",
+      "raw": 23975,
+      "ext": "js"
+    },
+    {
+      "path": "editor-module/src/ui/panels.js",
+      "raw": 22768,
+      "ext": "js"
+    },
+    {
+      "path": "_astro/OrderDialog.Cd0J8xKH.js",
+      "raw": 20021,
+      "ext": "js"
+    },
+    {
+      "path": "_astro/GarmentCalculator.D9MdYFgy.js",
+      "raw": 19844,
+      "ext": "js"
+    },
+    {
+      "path": "editor-module/src/ui/photo-template.js",
+      "raw": 19537,
+      "ext": "js"
+    },
+    {
+      "path": "_astro/TshirtCalc.DgVRqyQK.js",
+      "raw": 18412,
+      "ext": "js"
+    },
+    {
+      "path": "editor-module/src/editor/canvas.js",
+      "raw": 16343,
+      "ext": "js"
+    }
+  ],
+  "largestCss": [
+    {
+      "path": "_astro/dlya-svoih.BrYBXbUe.css",
+      "raw": 44142,
+      "ext": "css"
+    },
+    {
+      "path": "editor-module/styles/konstruktor.css",
+      "raw": 43932,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/dtf-pechat.BarluMSs.css",
+      "raw": 40478,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/dtf-pechat.PeyhSm6o.css",
+      "raw": 23508,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/pechat-na-futbolkah.CRLcxkri.css",
+      "raw": 18974,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/dtf-pechat.Bc8vTuPf.css",
+      "raw": 16777,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/pechat-na-hudi.B1hHTR9N.css",
+      "raw": 13923,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/bloknoty.D5bfiyfS.css",
+      "raw": 10766,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/dtf-pechat.DCYo_LJQ.css",
+      "raw": 10618,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/otzyvy.CqC5kKXP.css",
+      "raw": 10075,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/pechat-na-odezhde.BGvNZexL.css",
+      "raw": 9397,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/bloknoty.CS1MhEJg.css",
+      "raw": 8948,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/korporativnym-klientam.BgFgoaBB.css",
+      "raw": 8547,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/portfolio.D10GreHY.css",
+      "raw": 8469,
+      "ext": "css"
+    },
+    {
+      "path": "_astro/kalendari.DBMj7KPK.css",
+      "raw": 8053,
+      "ext": "css"
+    }
+  ],
+  "duplicates": [
+    {
+      "files": [
+        "img/v3/mug-hero-mobile.png",
+        "img/v3/mug-hero.png"
+      ],
+      "raw": 2732997,
+      "duplicateBytes": 2732997
+    },
+    {
+      "files": [
+        "img/v3/shopper-hero-mobile.png",
+        "img/v3/shopper-hero.png"
+      ],
+      "raw": 2404770,
+      "duplicateBytes": 2404770
+    },
+    {
+      "files": [
+        "img/v3/corporate-hero-mobile.png",
+        "img/v3/corporate-hero.png"
+      ],
+      "raw": 2376571,
+      "duplicateBytes": 2376571
+    },
+    {
+      "files": [
+        "img/v3/workwear-hero-mobile.png",
+        "img/v3/workwear-hero.png"
+      ],
+      "raw": 2138227,
+      "duplicateBytes": 2138227
+    },
+    {
+      "files": [
+        "img/v3/sport-hero-mobile.png",
+        "img/v3/sport-hero.png"
+      ],
+      "raw": 2033906,
+      "duplicateBytes": 2033906
+    },
+    {
+      "files": [
+        "img/v3/tee-hero-mobile.png",
+        "img/v3/tee-hero.png"
+      ],
+      "raw": 1985322,
+      "duplicateBytes": 1985322
+    },
+    {
+      "files": [
+        "img/v3/hoodie-hero-mobile.png",
+        "img/v3/hoodie-hero.png"
+      ],
+      "raw": 1959107,
+      "duplicateBytes": 1959107
+    },
+    {
+      "files": [
+        "img/v3/badge-hero-mobile.png",
+        "img/v3/badge-hero.png"
+      ],
+      "raw": 1914892,
+      "duplicateBytes": 1914892
+    },
+    {
+      "files": [
+        "img/v3/sticker-hero-mobile.png",
+        "img/v3/sticker-hero.png"
+      ],
+      "raw": 1909130,
+      "duplicateBytes": 1909130
+    },
+    {
+      "files": [
+        "img/v3/calendar-hero-mobile.png",
+        "img/v3/calendar-hero.png"
+      ],
+      "raw": 1898178,
+      "duplicateBytes": 1898178
+    },
+    {
+      "files": [
+        "img/v3/about-hero-mobile.png",
+        "img/v3/about-hero.png"
+      ],
+      "raw": 1866917,
+      "duplicateBytes": 1866917
+    },
+    {
+      "files": [
+        "img/v3/cap-hero-mobile.png",
+        "img/v3/cap-hero.png"
+      ],
+      "raw": 1753145,
+      "duplicateBytes": 1753145
+    },
+    {
+      "files": [
+        "img/v3/sub-hero-mobile.png",
+        "img/v3/sub-hero.png"
+      ],
+      "raw": 1726585,
+      "duplicateBytes": 1726585
+    },
+    {
+      "files": [
+        "img/v3/hero-mobile.png",
+        "img/v3/hero.png"
+      ],
+      "raw": 1721675,
+      "duplicateBytes": 1721675
+    },
+    {
+      "files": [
+        "img/v3/notebooks-hero-mobile.png",
+        "img/v3/notebooks-hero.png"
+      ],
+      "raw": 1685458,
+      "duplicateBytes": 1685458
+    },
+    {
+      "files": [
+        "img/v3/dtf-hero-mobile.png",
+        "img/v3/dtf-hero.png"
+      ],
+      "raw": 1624050,
+      "duplicateBytes": 1624050
+    },
+    {
+      "files": [
+        "img/v3/reviews-hero-mobile.png",
+        "img/v3/reviews-hero.png"
+      ],
+      "raw": 1524377,
+      "duplicateBytes": 1524377
+    },
+    {
+      "files": [
+        "editor-module/src/fonts/merch-oswald.ttf",
+        "fonts/merch/oswald-variable.ttf"
+      ],
+      "raw": 172088,
+      "duplicateBytes": 172088
+    },
+    {
+      "files": [
+        "editor-module/src/fonts/onest-latin.woff2",
+        "_astro/onest-latin-wght-normal.Dun_Rd-l.woff2"
+      ],
+      "raw": 33760,
+      "duplicateBytes": 33760
+    },
+    {
+      "files": [
+        "editor-module/src/fonts/onest-cyrillic.woff2",
+        "_astro/onest-cyrillic-wght-normal.DayYxulF.woff2"
+      ],
+      "raw": 15860,
+      "duplicateBytes": 15860
+    }
+  ],
+  "pngRefs": {
+    "img/v3/about-hero-mobile.png": [],
+    "img/v3/about-hero.png": [],
+    "img/v3/badge-hero-mobile.png": [],
+    "img/v3/badge-hero.png": [],
+    "img/v3/calendar-hero-mobile.png": [],
+    "img/v3/calendar-hero.png": [],
+    "img/v3/calendar-print.png": [],
+    "img/v3/cap-hero-mobile.png": [],
+    "img/v3/cap-hero.png": [],
+    "img/v3/corporate-hero-mobile.png": [],
+    "img/v3/corporate-hero.png": [],
+    "img/v3/dtf-hero-mobile.png": [],
+    "img/v3/dtf-hero.png": [],
+    "img/v3/hero-mobile.png": [],
+    "img/v3/hero.png": [],
+    "img/v3/hoodie-hero-mobile.png": [],
+    "img/v3/hoodie-hero.png": [],
+    "img/v3/mug-hero-mobile.png": [],
+    "img/v3/mug-hero.png": [],
+    "img/v3/notebooks-hero-mobile.png": [],
+    "img/v3/notebooks-hero.png": [],
+    "img/v3/reviews-hero-mobile.png": [],
+    "img/v3/reviews-hero.png": [],
+    "img/v3/shopper-hero-mobile.png": [],
+    "img/v3/shopper-hero.png": [],
+    "img/v3/sport-hero-mobile.png": [],
+    "img/v3/sport-hero.png": [],
+    "img/v3/sticker-hero-mobile.png": [],
+    "img/v3/sticker-hero.png": [],
+    "img/v3/sub-hero-mobile.png": [],
+    "img/v3/sub-hero.png": [],
+    "img/v3/tee-hero-mobile.png": [],
+    "img/v3/tee-hero.png": [],
+    "img/v3/workwear-hero-mobile.png": [],
+    "img/v3/workwear-hero.png": []
+  }
+}

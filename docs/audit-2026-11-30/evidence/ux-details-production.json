@@ -1,0 +1,262 @@
+{
+  "mode": "details",
+  "base": "http://127.0.0.1:4400",
+  "started": "2026-11-30T15:14:03.997Z",
+  "checks": [
+    {
+      "name": "stable mobile editor and normal network",
+      "ok": true,
+      "data": {
+        "img": [
+          {
+            "href": "http://127.0.0.1:4400/editor-module/assets/products/tshirt-front.webp",
+            "width": 315.384521484375
+          }
+        ],
+        "sheets": [
+          "http://127.0.0.1:4400/editor-module/styles/konstruktor.css",
+          "http://127.0.0.1:4400/_astro/dtf-pechat.BarluMSs.css"
+        ],
+        "resources": [
+          {
+            "url": "http://127.0.0.1:4400/editor-module/styles/photo-template.css",
+            "response": 200
+          },
+          {
+            "url": "http://127.0.0.1:4400/editor-module/assets/products/tshirt-front.webp",
+            "response": 200
+          }
+        ]
+      }
+    },
+    {
+      "name": "keyboard swatches and focus",
+      "ok": true,
+      "data": {
+        "before": {
+          "tag": "BUTTON",
+          "cls": "kz-swatch",
+          "label": "чёрный",
+          "text": ""
+        },
+        "after": {
+          "tag": "BODY",
+          "cls": "merch-home",
+          "label": null,
+          "text": " Перейти к содержимому  Настройки cookie Смета сохраняе"
+        },
+        "current": {
+          "color": "чёрный",
+          "pressed": null,
+          "checked": null,
+          "role": null
+        },
+        "nextTab": {
+          "tag": "BUTTON",
+          "cls": "kz-swatch",
+          "label": "белый",
+          "text": ""
+        },
+        "snapshot": "- button \"белый\"\n- button \"чёрный\"\n- button \"жёлтый\"\n- button \"зелёный\"\n- button \"коричневый\"\n- button \"красный\"\n- button \"оранжевый\"\n- button \"розовый\"\n- button \"серый\"\n- button \"синий\"\n- button \"сиреневый\""
+      }
+    },
+    {
+      "name": "attribution hit size",
+      "ok": true,
+      "data": {
+        "bounds": {
+          "x": 29.1875,
+          "y": 389.125,
+          "width": 89.890625,
+          "height": 13,
+          "top": 389.125,
+          "right": 119.078125,
+          "bottom": 402.125,
+          "left": 29.1875
+        },
+        "pseudoHeight": "24px",
+        "hitHeight": 25,
+        "from": {
+          "y": 381,
+          "hit": true
+        },
+        "to": {
+          "y": 405,
+          "hit": true
+        }
+      }
+    },
+    {
+      "name": "solid foreground contrast",
+      "ok": true,
+      "data": [
+        {
+          "sel": ".hero-order",
+          "fg": "rgb(16, 16, 16)",
+          "bg": "rgb(200, 255, 0)",
+          "ratio": 16.09
+        },
+        {
+          "sel": "header .order",
+          "fg": "rgb(16, 16, 16)",
+          "bg": "rgb(200, 255, 0)",
+          "ratio": 16.09
+        },
+        {
+          "sel": ".map-credit a",
+          "fg": "rgb(96, 96, 90)",
+          "bg": "rgb(255, 255, 255)",
+          "ratio": 6.33
+        },
+        {
+          "sel": ".location-route",
+          "fg": "rgb(16, 16, 16)",
+          "bg": "rgb(200, 255, 0)",
+          "ratio": 16.09
+        },
+        {
+          "sel": ".hero-copy p",
+          "fg": "rgb(16, 16, 16)",
+          "bg": "rgb(250, 250, 249)",
+          "ratio": 18.22
+        }
+      ]
+    },
+    {
+      "name": "generic dialog real tab sequence",
+      "ok": true,
+      "data": [
+        {
+          "tag": "BUTTON",
+          "cls": "order-close",
+          "label": "Закрыть",
+          "text": ""
+        },
+        {
+          "tag": "BODY",
+          "cls": "merch-home",
+          "label": null,
+          "text": " Перейти к содержимому  Настройки cookie Смета сохраняе"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "order-btn",
+          "label": null,
+          "text": "Отправить заявку ↗"
+        },
+        {
+          "tag": "A",
+          "cls": "",
+          "label": null,
+          "text": "Политика обработки персональных данных"
+        }
+      ]
+    },
+    {
+      "name": "corporate order and invalid file",
+      "ok": true,
+      "data": {
+        "title": "Запросить КП",
+        "err": "Выберите файл одного из указанных форматов.",
+        "snapshot": "- dialog \"Запросить КП\":\n  - banner:\n    - heading \"Запросить КП\" [level=2]\n    - button \"Закрыть\"\n  - text: Примерный тираж (необязательно)\n  - textbox \"Примерный тираж (необязательно)\"\n  - text: Дата готовности (необязательно)\n  - textbox \"Дата готовности (необязательно)\"\n  - text: Описание задачи (необязательно)\n  - textbox \"Описание задачи (необязательно)\":\n    - /placeholder: Например, футболки с логотипом для команды\n  - button \"Прикрепить файл или фото\"\n  - text: Прикрепить файл или фото\n  - alert: Выберите файл одного из указанных форматов.\n  - group \"Как с вами связаться?\":\n    - text: Как с вами связаться?\n    - radio \"Телефон\" [checked]\n    - text: Телефон\n    - radio \"Telegram\"\n    - text: Telegram\n    - radio \"Почта\"\n    - text: Почта\n    - radio \"MAX\"\n    - text: MAX\n    - textbox \"Телефон\":\n      - /placeholder: +7 (___) ___-__-__\n  - checkbox \"Даю согласие на обработку персональных данных\"\n  - text: Даю\n  - link \"согласие на обработку персональных данных\":\n    - /url: /consent\n  - paragraph:\n    - link \"Политика обработки персональных данных\":\n      - /url: /privacy\n  - button \"Отправить заявку\""
+      }
+    },
+    {
+      "name": "320px reflow and forced colors",
+      "ok": true,
+      "data": [
+        {
+          "page": "/",
+          "scroll": 320,
+          "viewport": 320,
+          "highContrast": true
+        },
+        {
+          "page": "/pechat-na-futbolkah",
+          "scroll": 320,
+          "viewport": 320,
+          "highContrast": true
+        },
+        {
+          "page": "/konstruktor",
+          "scroll": 320,
+          "viewport": 320,
+          "highContrast": true
+        },
+        {
+          "page": "/portfolio",
+          "scroll": 320,
+          "viewport": 320,
+          "highContrast": true
+        }
+      ]
+    },
+    {
+      "name": "keyboard visibility at 360",
+      "ok": true,
+      "data": [
+        {
+          "route": "/",
+          "count": 66,
+          "candidates": [
+            {
+              "i": 37,
+              "tag": "A",
+              "cls": "skip-link",
+              "label": "Перейти к содержимому",
+              "hasView": false,
+              "hits": 0,
+              "x": 16,
+              "y": -100,
+              "w": 244,
+              "h": 49
+            },
+            {
+              "i": 305,
+              "tag": "A",
+              "cls": "piece-link",
+              "label": "Печать на спецодежде",
+              "hasView": false,
+              "hits": 0,
+              "x": 195,
+              "y": 388,
+              "w": 0,
+              "h": 0
+            }
+          ]
+        },
+        {
+          "route": "/pechat-na-futbolkah",
+          "count": 66,
+          "candidates": [
+            {
+              "i": 34,
+              "tag": "A",
+              "cls": "skip-link",
+              "label": "Перейти к содержимому",
+              "hasView": false,
+              "hits": 0,
+              "x": 16,
+              "y": -100,
+              "w": 244,
+              "h": 49
+            }
+          ]
+        },
+        {
+          "route": "/konstruktor",
+          "count": 19,
+          "candidates": []
+        }
+      ]
+    }
+  ],
+  "console": [],
+  "failed": [],
+  "external": [],
+  "http": [],
+  "mock": [],
+  "scans": [],
+  "axe": [],
+  "browser": "158.0.8127.38"
+}

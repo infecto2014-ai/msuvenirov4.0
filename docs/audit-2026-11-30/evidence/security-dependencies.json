@@ -1,0 +1,236 @@
+{
+  "registry": "https://registry.npmjs.org",
+  "head": "a99cbb957cf5cec57e7c748711ccd8eebf07a7a2",
+  "fullExit": 1,
+  "omitDevExit": 1,
+  "full": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 4,
+      "critical": 3,
+      "total": 8
+    },
+    "dependencies": {
+      "prod": 407,
+      "dev": 34,
+      "optional": 81,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 521
+    }
+  },
+  "omitDev": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 4,
+      "critical": 1,
+      "total": 5
+    },
+    "dependencies": {
+      "prod": 407,
+      "dev": 34,
+      "optional": 81,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 521
+    }
+  },
+  "packages": [
+    {
+      "name": "@vitest/mocker",
+      "version": "3.2.4",
+      "severity": "moderate",
+      "direct": false,
+      "via": [
+        {
+          "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+          "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+          "range": ">=2.1.0 <4.1.11"
+        },
+        {
+          "title": "Vitest: Code injection via unauthenticated manual mock registration",
+          "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8",
+          "range": ">=2.1.0-beta.7 <4.1.12"
+        }
+      ]
+    },
+    {
+      "name": "astro",
+      "version": "5.16.16",
+      "severity": "critical",
+      "direct": true,
+      "via": [
+        {
+          "title": "Astro: Remote allowlist bypass via unanchored matchPathname wildcard",
+          "url": "https://github.com/advisories/GHSA-g735-7g2w-hh3f",
+          "range": ">=2.10.10 <5.18.1"
+        },
+        {
+          "title": "Astro: XSS in define:vars via incomplete </script> tag sanitization",
+          "url": "https://github.com/advisories/GHSA-j687-52p2-xcff",
+          "range": "<6.1.6"
+        },
+        {
+          "title": "Astro: Server island encrypted parameters vulnerable to cross-component replay",
+          "url": "https://github.com/advisories/GHSA-xr5h-phrj-8vxv",
+          "range": "<6.1.10"
+        },
+        {
+          "title": "Astro: XSS via Unescaped Attribute Names in Spread Props",
+          "url": "https://github.com/advisories/GHSA-jrpj-wcv7-9fh9",
+          "range": "<6.4.6"
+        },
+        {
+          "title": "Astro: XSS via unescaped spread attribute names in renderHTMLElement (incomplete fix for CVE-2026-54298)",
+          "url": "https://github.com/advisories/GHSA-f48w-9m4c-m7f5",
+          "range": "<7.0.6"
+        },
+        {
+          "title": "Astro: Cross-site scripting via unescaped transition:* directive values on hydrated islands",
+          "url": "https://github.com/advisories/GHSA-7pw4-f3q4-r2p2",
+          "range": ">=3.10.0 <7.0.4"
+        },
+        {
+          "title": "Astro: Reflected XSS via unescaped View Transition animation properties",
+          "url": "https://github.com/advisories/GHSA-4g3v-8h47-v7g6",
+          "range": ">=2.9.0 <=7.0.9"
+        },
+        {
+          "title": "Astro: Host header SSRF in prerendered error page fetch",
+          "url": "https://github.com/advisories/GHSA-2pvr-wf23-7pc7",
+          "range": "<6.4.6"
+        },
+        {
+          "title": "Astro: Reflected XSS via unescaped slot name",
+          "url": "https://github.com/advisories/GHSA-8hv8-536x-4wqp",
+          "range": "<6.3.3"
+        },
+        {
+          "title": "Astro: Remote code execution through AVIF image optimization",
+          "url": "https://github.com/advisories/GHSA-26w7-cxv4-gfx2",
+          "range": "<7.2.8"
+        },
+        {
+          "title": "Astro: Authorization bypass from missing path-segment boundary check when stripping the configured base",
+          "url": "https://github.com/advisories/GHSA-376h-93r7-7g6f",
+          "range": "<=7.2.3"
+        },
+        {
+          "title": "Astro: Reflected/Stored XSS via unescaped <script>/<style> tag content in JSX/MDX rendering",
+          "url": "https://github.com/advisories/GHSA-98hj-9722-w3j8",
+          "range": "<7.3.2"
+        },
+        {
+          "title": "Astro: XSS via attribute injection in dynamic tag names",
+          "url": "https://github.com/advisories/GHSA-mh32-jxcr-mh9f",
+          "range": "<=7.4.4"
+        },
+        {
+          "title": "Astro: Image endpoint in @astrojs/node can read files from a case-variant sibling of the output directory on case-sensitive filesystems",
+          "url": "https://github.com/advisories/GHSA-r3h5-4585-7x3w",
+          "range": ">=5.14.3 <=7.4.6"
+        },
+        "sharp",
+        "zod",
+        "zod-to-json-schema",
+        "zod-to-ts"
+      ]
+    },
+    {
+      "name": "sharp",
+      "version": "0.34.5",
+      "severity": "high",
+      "direct": false,
+      "via": [
+        {
+          "title": "sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591",
+          "url": "https://github.com/advisories/GHSA-f88m-g3jw-g9cj",
+          "range": "<0.35.0"
+        },
+        {
+          "title": "sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545",
+          "url": "https://github.com/advisories/GHSA-rgj7-g3m4-5g8c",
+          "range": "<0.35.4"
+        },
+        {
+          "title": "sharp : Vulnerability in librsvg dependency CVE-2026-96889",
+          "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w",
+          "range": "<0.35.5"
+        }
+      ]
+    },
+    {
+      "name": "tinypool",
+      "version": "1.1.1",
+      "severity": "critical",
+      "direct": false,
+      "via": [
+        {
+          "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution",
+          "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
+          "range": "<=2.1.0"
+        },
+        {
+          "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options",
+          "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr",
+          "range": "<2.1.2"
+        }
+      ]
+    },
+    {
+      "name": "vitest",
+      "version": "3.2.4",
+      "severity": "critical",
+      "direct": true,
+      "via": [
+        "@vitest/mocker",
+        {
+          "title": "When Vitest UI server is listening, arbitrary file can be read and executed",
+          "url": "https://github.com/advisories/GHSA-5xrq-8626-4rwp",
+          "range": "<3.2.6"
+        },
+        {
+          "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+          "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+          "range": ">=2.1.0 <4.1.11"
+        },
+        "tinypool"
+      ]
+    },
+    {
+      "name": "zod",
+      "version": "3.25.76",
+      "severity": "high",
+      "direct": false,
+      "via": [
+        {
+          "title": "Zod can exhaust memory while validating oversized constrained collections",
+          "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+          "range": "<4.6.6"
+        }
+      ]
+    },
+    {
+      "name": "zod-to-json-schema",
+      "version": "3.25.2",
+      "severity": "high",
+      "direct": false,
+      "via": [
+        "zod"
+      ]
+    },
+    {
+      "name": "zod-to-ts",
+      "version": "1.2.0",
+      "severity": "high",
+      "direct": false,
+      "via": [
+        "zod"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+17:05:56 ✓ Completed in 72ms.
+
+17:05:56 [build] 41 page(s) built in 8.63s
+17:05:56 [build] Complete!
+Проверено страниц: 42. Битых ссылок и файлов нет.
+17:05:45 ✓ Completed in 6.09s.
+
+17:05:45 [build] 41 page(s) built in 14.10s
+17:05:45 [build] Complete!

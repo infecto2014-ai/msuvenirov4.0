@@ -1,0 +1,74 @@
+{
+  "mode": "confirm",
+  "base": "http://127.0.0.1:4400",
+  "started": "2026-11-30T15:16:27.572Z",
+  "checks": [
+    {
+      "name": "stable keyboard targets",
+      "ok": true,
+      "data": {
+        "skip": {
+          "label": "Перейти к содержимому",
+          "hasFocus": true,
+          "focus": true,
+          "visible": true,
+          "top": "12px",
+          "rect": {
+            "x": 16,
+            "y": 12,
+            "width": 243.796875,
+            "height": 48.796875,
+            "top": 12,
+            "right": 259.796875,
+            "bottom": 60.796875,
+            "left": 16
+          },
+          "scrollY": 0,
+          "opt": ""
+        },
+        "workwear": {
+          "label": "Печать на спецодежде",
+          "hasFocus": true,
+          "focus": true,
+          "visible": true,
+          "top": "0px",
+          "rect": {
+            "x": 43.59375,
+            "y": 307.53125,
+            "width": 302.390625,
+            "height": 275.609375,
+            "top": 307.53125,
+            "right": 345.984375,
+            "bottom": 583.140625,
+            "left": 43.59375
+          },
+          "scrollY": 510,
+          "opt": ""
+        },
+        "title": "Печать на спецодежде"
+      }
+    },
+    {
+      "name": "review links and FAQ",
+      "ok": true,
+      "data": {
+        "names": [
+          "Оставить отзыв в Яндекс Картах↗ (новая вкладка)",
+          "Оставить отзыв в 2ГИС↗ (новая вкладка)"
+        ],
+        "disclosure": {
+          "text": "Какие фотоподарки можно заказать?",
+          "expanded": true
+        }
+      }
+    }
+  ],
+  "console": [],
+  "failed": [],
+  "external": [],
+  "http": [],
+  "mock": [],
+  "scans": [],
+  "axe": [],
+  "browser": "158.0.8127.38"
+}

@@ -1,0 +1,28 @@
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { spawn } from 'node:child_process';
+import { createWriteStream } from 'node:fs';
+import { once } from 'node:events';
+const sandbox = resolve(import.meta.dirname);
+const copy = resolve(sandbox, 'install');
+const {createOrderServer} = await import(pathToFileURL(resolve(copy,'server/orders.mjs')));
+const service = await createOrderServer({origin:'http://127.0.0.1:4401', dataDir:resolve(sandbox, 'orders-test-only'), retentionDays:7, mailer:{isReady:()=>true,send:()=>{throw new Error('Audit forbids dispatch')}}});
+service.listen(4401,'127.0.0.1');
+await once(service,'listening');
+const env = {...process.env, OPERATOR_POSTAL_ADDRESS:'Синтетический адрес QA', OPERATOR_HOSTING:'Тестовый хост QA', OPERATOR_PROCESSORS:'Локальная заглушка QA', ORDER_RETENTION_DAYS:'7', LEGAL_ARCHIVE_DIR:resolve(sandbox,'fixture-archive'), PRIVACY_RELEASE_REVIEWED:'true', PUBLIC_ORDER_INTAKE_ENABLED:'true', PRIVACY_PREVIEW:'0', ASTRO_TELEMETRY_DISABLED:'1'};
+async function run(label, args, extra={}) {
+  const log = createWriteStream(resolve(sandbox,label+'.log'));
+  const proc=spawn(process.execPath,args,{cwd:copy,env:{...env,...extra},stdio:['ignore','pipe','pipe']});
+  proc.stdout.pipe(log,{end:false}); proc.stderr.pipe(log,{end:false});
+  const [status]=await once(proc,'exit'); log.end();
+  console.log(label,status);
+  if(status!==0) throw new Error(label+' failed');
+}
+try {
+  console.log('Fixture health', await (await fetch('http://127.0.0.1:4401/api/orders/health')).text());
+  await run('fixture-preview',['node_modules/astro/astro.js','build'],{PRIVACY_PREVIEW:'1', PUBLIC_ORDER_INTAKE_ENABLED:'false'});
+  await run('fixture-archive',['scripts/privacy-release.mjs','--archive']);
+  const preload=pathToFileURL(resolve(sandbox,'fixture-fetch.mjs')).href;
+  await run('fixture-production',['--import', preload,'node_modules/astro/astro.js','build']);
+  await run('fixture-links',['scripts/check-links.mjs']);
+} finally { service.close(); }

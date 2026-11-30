@@ -1,0 +1,2478 @@
+[
+  {
+    "key": "mobile /",
+    "lcpMs": {
+      "n": 3,
+      "med": 2820,
+      "min": 2516,
+      "max": 2820
+    },
+    "cls": {
+      "n": 3,
+      "med": 0.0003,
+      "min": 0.0003,
+      "max": 0.0003
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 556,
+      "min": 532,
+      "max": 556
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 105,
+      "min": 104,
+      "max": 107
+    },
+    "nReq": {
+      "n": 3,
+      "med": 58,
+      "min": 58,
+      "max": 58
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 55,
+      "min": 55,
+      "max": 55
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 2000,
+      "min": 2000,
+      "max": 2000
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 89,
+      "min": 89,
+      "max": 89
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 24,
+      "min": 24,
+      "max": 24
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 1527,
+      "min": 1527,
+      "max": 1527
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 328,
+      "min": 328,
+      "max": 328
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 21,
+      "min": 21,
+      "max": 21
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 25,
+      "min": 25,
+      "max": 25
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 260,
+      "min": 231,
+      "max": 270
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 5,
+      "min": 5,
+      "max": 6
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 48,
+      "min": 48,
+      "max": 48
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 352,
+      "min": 208,
+      "max": 360
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Заказать",
+          "executed": true,
+          "ms": 360
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Заказать",
+          "executed": true,
+          "ms": 208
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Заказать",
+          "executed": true,
+          "ms": 352
+        }
+      ]
+    ],
+    "non2xx": [
+      "0 /portfolio/gallery/constructivism-hoodie-960.webp",
+      "0 /portfolio/gallery/black-cap-with-crest-960.webp"
+    ],
+    "external": [],
+    "lcpElements": [
+      [
+        "IMG",
+        "astro-7vanrkvq",
+        "http://127.0.0.1:4400/_astro/hero-man.DHdHLrvT_Z2vWQoF.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "astro-7vanrkvq",
+        "http://127.0.0.1:4400/_astro/hero-man.DHdHLrvT_Z2vWQoF.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "astro-7vanrkvq",
+        "http://127.0.0.1:4400/_astro/hero-man.DHdHLrvT_Z2vWQoF.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/portfolio/gallery/constructivism-hoodie-960.webp",
+        "kib": 264,
+        "start": 1460,
+        "end": 3430
+      },
+      {
+        "url": "/portfolio/gallery/constructivism-hoodie-960.webp",
+        "kib": 264,
+        "start": 3430,
+        "end": 4760
+      },
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 565,
+        "end": 2196
+      },
+      {
+        "url": "/portfolio/gallery/black-cap-with-crest-960.webp",
+        "kib": 144,
+        "start": 1462,
+        "end": 3218
+      },
+      {
+        "url": "/portfolio/gallery/black-cap-with-crest-960.webp",
+        "kib": 144,
+        "start": 3462,
+        "end": 4541
+      },
+      {
+        "url": "/_astro/tshirt.DLP5FqZa_Z1trDkJ.webp",
+        "kib": 71,
+        "start": 962,
+        "end": 1778
+      }
+    ]
+  },
+  {
+    "key": "desktop /",
+    "lcpMs": {
+      "n": 3,
+      "med": 1252,
+      "min": 1172,
+      "max": 1300
+    },
+    "cls": {
+      "n": 3,
+      "med": 0.0005,
+      "min": 0.0005,
+      "max": 0.0008
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 220,
+      "min": 216,
+      "max": 224
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 26,
+      "min": 25,
+      "max": 26
+    },
+    "nReq": {
+      "n": 3,
+      "med": 43,
+      "min": 43,
+      "max": 43
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 42,
+      "min": 42,
+      "max": 42
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 992,
+      "min": 992,
+      "max": 992
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 88,
+      "min": 88,
+      "max": 88
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 24,
+      "min": 24,
+      "max": 24
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 351,
+      "min": 351,
+      "max": 351
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 496,
+      "min": 496,
+      "max": 496
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 20,
+      "min": 20,
+      "max": 20
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 10,
+      "min": 10,
+      "max": 10
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 517,
+      "min": 135,
+      "max": 533
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 1,
+      "min": 1,
+      "max": 1
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 24,
+      "min": 16,
+      "max": 24
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 176,
+      "min": 168,
+      "max": 176
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "Заказать\n↗",
+          "executed": true,
+          "ms": 176
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 16
+        },
+        {
+          "label": "Заказать\n↗",
+          "executed": true,
+          "ms": 168
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "Заказать\n↗",
+          "executed": true,
+          "ms": 176
+        }
+      ]
+    ],
+    "non2xx": [
+      "0 /_astro/hero-man.DHdHLrvT_Z1qCmq3.webp"
+    ],
+    "external": [],
+    "lcpElements": [
+      [
+        "IMG",
+        "astro-7vanrkvq",
+        "http://127.0.0.1:4400/_astro/hero-man.DHdHLrvT_Z1qCmq3.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "astro-7vanrkvq",
+        "http://127.0.0.1:4400/_astro/hero-man.DHdHLrvT_Z1qCmq3.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "astro-7vanrkvq",
+        "http://127.0.0.1:4400/_astro/hero-man.DHdHLrvT_Z1qCmq3.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 216,
+        "end": 413
+      },
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 898,
+        "end": 1064
+      },
+      {
+        "url": "/_astro/hero-man.DHdHLrvT_Z1qCmq3.webp",
+        "kib": 76,
+        "start": 63,
+        "end": 154
+      },
+      {
+        "url": "/_astro/hero-man.DHdHLrvT_Z1qCmq3.webp",
+        "kib": 76,
+        "start": 196,
+        "end": 321
+      },
+      {
+        "url": "/_astro/tshirt.DLP5FqZa_Z1trDkJ.webp",
+        "kib": 71,
+        "start": 726,
+        "end": 848
+      },
+      {
+        "url": "/fonts/merch/caveat-700-latin.woff2",
+        "kib": 50,
+        "start": 265,
+        "end": 368
+      }
+    ]
+  },
+  {
+    "key": "mobile /pechat-na-odezhde",
+    "lcpMs": {
+      "n": 3,
+      "med": 2152,
+      "min": 1628,
+      "max": 2276
+    },
+    "cls": {
+      "n": 3,
+      "med": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 2084,
+      "min": 1580,
+      "max": 2192
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 104,
+      "min": 104,
+      "max": 105
+    },
+    "nReq": {
+      "n": 3,
+      "med": 29,
+      "min": 29,
+      "max": 29
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 29,
+      "min": 29,
+      "max": 29
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 618,
+      "min": 618,
+      "max": 618
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 38,
+      "min": 38,
+      "max": 38
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 15,
+      "min": 15,
+      "max": 15
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 311,
+      "min": 311,
+      "max": 311
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 234,
+      "min": 234,
+      "max": 234
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 14,
+      "min": 14,
+      "max": 14
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 7,
+      "min": 7,
+      "max": 7
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 234,
+      "min": 227,
+      "max": 239
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 1,
+      "min": 1,
+      "max": 2
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 48,
+      "min": 48,
+      "max": 48
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 168,
+      "min": 168,
+      "max": 216
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Заказать",
+          "executed": true,
+          "ms": 216
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Заказать",
+          "executed": true,
+          "ms": 168
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Заказать",
+          "executed": true,
+          "ms": 168
+        }
+      ]
+    ],
+    "non2xx": [],
+    "external": [],
+    "lcpElements": [
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/clothing-rail/tshirt.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/clothing-rail/tshirt.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/clothing-rail/tshirt.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 377,
+        "end": 1458
+      },
+      {
+        "url": "/img/clothing-rail/tshirt.webp",
+        "kib": 91,
+        "start": 174,
+        "end": 1054
+      },
+      {
+        "url": "/img/clothing-rail/shopper.webp",
+        "kib": 56,
+        "start": 175,
+        "end": 962
+      },
+      {
+        "url": "/img/clothing-rail/hoodie.webp",
+        "kib": 52,
+        "start": 175,
+        "end": 715
+      },
+      {
+        "url": "/img/clothing-rail/jersey.webp",
+        "kib": 46,
+        "start": 177,
+        "end": 1257
+      },
+      {
+        "url": "/img/clothing-rail/workwear.webp",
+        "kib": 44,
+        "start": 176,
+        "end": 901
+      }
+    ]
+  },
+  {
+    "key": "desktop /pechat-na-odezhde",
+    "lcpMs": {
+      "n": 3,
+      "med": 524,
+      "min": 468,
+      "max": 560
+    },
+    "cls": {
+      "n": 3,
+      "med": 0.6559,
+      "min": 0.6559,
+      "max": 0.6559
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 524,
+      "min": 468,
+      "max": 560
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 24,
+      "min": 24,
+      "max": 25
+    },
+    "nReq": {
+      "n": 3,
+      "med": 29,
+      "min": 29,
+      "max": 29
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 29,
+      "min": 29,
+      "max": 29
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 618,
+      "min": 618,
+      "max": 618
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 38,
+      "min": 38,
+      "max": 38
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 15,
+      "min": 15,
+      "max": 15
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 311,
+      "min": 311,
+      "max": 311
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 234,
+      "min": 234,
+      "max": 234
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 14,
+      "min": 14,
+      "max": 14
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 7,
+      "min": 7,
+      "max": 7
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 59,
+      "min": 59,
+      "max": 72
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 1,
+      "min": 1,
+      "max": 2
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 24,
+      "min": 24,
+      "max": 24
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 72,
+      "min": 64,
+      "max": 72
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "Заказать\n↗",
+          "executed": true,
+          "ms": 64
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "Заказать\n↗",
+          "executed": true,
+          "ms": 72
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "Заказать\n↗",
+          "executed": true,
+          "ms": 72
+        }
+      ]
+    ],
+    "non2xx": [],
+    "external": [],
+    "lcpElements": [
+      [
+        "H1",
+        "display",
+        "",
+        "Печать на одежде"
+      ],
+      [
+        "H1",
+        "display",
+        "",
+        "Печать на одежде"
+      ],
+      [
+        "H1",
+        "display",
+        "",
+        "Печать на одежде"
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 127,
+        "end": 375
+      },
+      {
+        "url": "/img/clothing-rail/tshirt.webp",
+        "kib": 91,
+        "start": 59,
+        "end": 190
+      },
+      {
+        "url": "/img/clothing-rail/shopper.webp",
+        "kib": 56,
+        "start": 60,
+        "end": 266
+      },
+      {
+        "url": "/img/clothing-rail/hoodie.webp",
+        "kib": 52,
+        "start": 60,
+        "end": 266
+      },
+      {
+        "url": "/img/clothing-rail/jersey.webp",
+        "kib": 46,
+        "start": 60,
+        "end": 251
+      },
+      {
+        "url": "/img/clothing-rail/workwear.webp",
+        "kib": 44,
+        "start": 60,
+        "end": 251
+      }
+    ]
+  },
+  {
+    "key": "mobile /pechat-na-futbolkah",
+    "lcpMs": {
+      "n": 3,
+      "med": 868,
+      "min": 844,
+      "max": 868
+    },
+    "cls": {
+      "n": 3,
+      "med": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 852,
+      "min": 828,
+      "max": 852
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 106,
+      "min": 103,
+      "max": 107
+    },
+    "nReq": {
+      "n": 3,
+      "med": 35,
+      "min": 35,
+      "max": 35
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 34,
+      "min": 34,
+      "max": 34
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 491,
+      "min": 491,
+      "max": 491
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 46,
+      "min": 46,
+      "max": 46
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 20,
+      "min": 20,
+      "max": 20
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 135,
+      "min": 135,
+      "max": 135
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 262,
+      "min": 262,
+      "max": 262
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 18,
+      "min": 18,
+      "max": 18
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 7,
+      "min": 7,
+      "max": 7
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 274,
+      "min": 270,
+      "max": 323
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 2,
+      "min": 2,
+      "max": 2
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 48,
+      "min": 48,
+      "max": 48
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 96,
+      "min": 80,
+      "max": 96
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 96
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 80
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 96
+        }
+      ]
+    ],
+    "non2xx": [
+      "0 /_astro/hero.aFxdgxfk_ZkkFNA.webp"
+    ],
+    "external": [],
+    "lcpElements": [
+      [
+        "IMG",
+        "astro-lxu3lr6p",
+        "http://127.0.0.1:4400/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "astro-lxu3lr6p",
+        "http://127.0.0.1:4400/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "astro-lxu3lr6p",
+        "http://127.0.0.1:4400/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 484,
+        "end": 955
+      },
+      {
+        "url": "/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        "kib": 41,
+        "start": 160,
+        "end": 405
+      },
+      {
+        "url": "/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        "kib": 41,
+        "start": 195,
+        "end": 530
+      },
+      {
+        "url": "/_astro/onest-latin-wght-normal.Dun_Rd-l.woff2",
+        "kib": 33,
+        "start": 404,
+        "end": 624
+      },
+      {
+        "url": "/pechat-na-futbolkah",
+        "kib": 28,
+        "start": 0,
+        "end": 173
+      },
+      {
+        "url": "/_astro/onest-latin-ext-wght-normal.QAhDxQuo.woff2",
+        "kib": 28,
+        "start": 1678,
+        "end": 1852
+      }
+    ]
+  },
+  {
+    "key": "desktop /pechat-na-futbolkah",
+    "lcpMs": {
+      "n": 3,
+      "med": 308,
+      "min": 292,
+      "max": 316
+    },
+    "cls": {
+      "n": 3,
+      "med": 0.0853,
+      "min": 0.0852,
+      "max": 0.0853
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 288,
+      "min": 276,
+      "max": 300
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 23,
+      "min": 23,
+      "max": 25
+    },
+    "nReq": {
+      "n": 3,
+      "med": 35,
+      "min": 35,
+      "max": 35
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 34,
+      "min": 34,
+      "max": 34
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 491,
+      "min": 491,
+      "max": 491
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 46,
+      "min": 46,
+      "max": 46
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 20,
+      "min": 20,
+      "max": 20
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 135,
+      "min": 135,
+      "max": 135
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 262,
+      "min": 262,
+      "max": 262
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 18,
+      "min": 18,
+      "max": 18
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 7,
+      "min": 7,
+      "max": 7
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 122,
+      "min": 0,
+      "max": 329
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 1,
+      "min": 0,
+      "max": 2
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 32,
+      "min": 24,
+      "max": 32
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 32,
+      "min": 32,
+      "max": 32
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 32
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 32
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 32
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 32
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 32
+        }
+      ]
+    ],
+    "non2xx": [
+      "0 /_astro/hero.aFxdgxfk_ZkkFNA.webp"
+    ],
+    "external": [],
+    "lcpElements": [
+      [
+        "IMG",
+        "astro-lxu3lr6p",
+        "http://127.0.0.1:4400/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "astro-lxu3lr6p",
+        "http://127.0.0.1:4400/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "astro-lxu3lr6p",
+        "http://127.0.0.1:4400/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 185,
+        "end": 289
+      },
+      {
+        "url": "/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        "kib": 41,
+        "start": 62,
+        "end": 147
+      },
+      {
+        "url": "/_astro/hero.aFxdgxfk_ZkkFNA.webp",
+        "kib": 41,
+        "start": 70,
+        "end": 210
+      },
+      {
+        "url": "/_astro/onest-latin-wght-normal.Dun_Rd-l.woff2",
+        "kib": 33,
+        "start": 127,
+        "end": 195
+      },
+      {
+        "url": "/pechat-na-futbolkah",
+        "kib": 28,
+        "start": 0,
+        "end": 54
+      },
+      {
+        "url": "/_astro/onest-latin-ext-wght-normal.QAhDxQuo.woff2",
+        "kib": 28,
+        "start": 407,
+        "end": 447
+      }
+    ]
+  },
+  {
+    "key": "mobile /pechat-na-kruzhkah",
+    "lcpMs": {
+      "n": 3,
+      "med": 1024,
+      "min": 984,
+      "max": 1060
+    },
+    "cls": {
+      "n": 3,
+      "med": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 1008,
+      "min": 968,
+      "max": 1044
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 104,
+      "min": 104,
+      "max": 106
+    },
+    "nReq": {
+      "n": 3,
+      "med": 46,
+      "min": 46,
+      "max": 46
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 44,
+      "min": 44,
+      "max": 44
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 570,
+      "min": 570,
+      "max": 570
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 80,
+      "min": 80,
+      "max": 80
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 19,
+      "min": 19,
+      "max": 19
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 180,
+      "min": 180,
+      "max": 180
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 262,
+      "min": 262,
+      "max": 262
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 22,
+      "min": 22,
+      "max": 22
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 13,
+      "min": 13,
+      "max": 13
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 221,
+      "min": 219,
+      "max": 233
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 2,
+      "min": 2,
+      "max": 2
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 48,
+      "min": 48,
+      "max": 48
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 40,
+      "min": 40,
+      "max": 48
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 40
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 40
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 48
+        }
+      ]
+    ],
+    "non2xx": [
+      "0 /img/objects/mugs-hero-1440.webp"
+    ],
+    "external": [],
+    "lcpElements": [
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/objects/mugs-hero-1440.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/objects/mugs-hero-1440.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/objects/mugs-hero-1440.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 395,
+        "end": 1287
+      },
+      {
+        "url": "/img/objects/mugs-hero-1440.webp",
+        "kib": 108,
+        "start": 201,
+        "end": 928
+      },
+      {
+        "url": "/_astro/onest-latin-wght-normal.Dun_Rd-l.woff2",
+        "kib": 33,
+        "start": 375,
+        "end": 707
+      },
+      {
+        "url": "/pechat-na-kruzhkah",
+        "kib": 29,
+        "start": 0,
+        "end": 184
+      },
+      {
+        "url": "/_astro/onest-latin-ext-wght-normal.QAhDxQuo.woff2",
+        "kib": 28,
+        "start": 1268,
+        "end": 1445
+      },
+      {
+        "url": "/_astro/index.DdEiTQuA.js",
+        "kib": 27,
+        "start": 1670,
+        "end": 1882
+      }
+    ]
+  },
+  {
+    "key": "desktop /pechat-na-kruzhkah",
+    "lcpMs": {
+      "n": 3,
+      "med": 368,
+      "min": 356,
+      "max": 492
+    },
+    "cls": {
+      "n": 3,
+      "med": 0.0658,
+      "min": 0.0643,
+      "max": 0.0658
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 340,
+      "min": 316,
+      "max": 428
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 24,
+      "min": 23,
+      "max": 26
+    },
+    "nReq": {
+      "n": 3,
+      "med": 49,
+      "min": 49,
+      "max": 49
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 47,
+      "min": 47,
+      "max": 47
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 578,
+      "min": 578,
+      "max": 578
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 80,
+      "min": 80,
+      "max": 80
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 19,
+      "min": 19,
+      "max": 19
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 188,
+      "min": 188,
+      "max": 188
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 262,
+      "min": 262,
+      "max": 262
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 22,
+      "min": 22,
+      "max": 22
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 16,
+      "min": 16,
+      "max": 16
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 91,
+      "min": 76,
+      "max": 239
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 1,
+      "min": 1,
+      "max": 1
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 24,
+      "min": 24,
+      "max": 32
+    },
+    "actionMs": null,
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": null
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 32
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": null
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": null
+        }
+      ]
+    ],
+    "non2xx": [
+      "0 /img/objects/mugs-hero-1440.webp"
+    ],
+    "external": [],
+    "lcpElements": [
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/objects/mugs-hero-1440.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/objects/mugs-hero-1440.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/img/objects/mugs-hero-1440.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 140,
+        "end": 301
+      },
+      {
+        "url": "/img/objects/mugs-hero-1440.webp",
+        "kib": 108,
+        "start": 61,
+        "end": 260
+      },
+      {
+        "url": "/_astro/onest-latin-wght-normal.Dun_Rd-l.woff2",
+        "kib": 33,
+        "start": 135,
+        "end": 228
+      },
+      {
+        "url": "/pechat-na-kruzhkah",
+        "kib": 29,
+        "start": 0,
+        "end": 43
+      },
+      {
+        "url": "/_astro/onest-latin-ext-wght-normal.QAhDxQuo.woff2",
+        "kib": 28,
+        "start": 395,
+        "end": 461
+      },
+      {
+        "url": "/_astro/index.DdEiTQuA.js",
+        "kib": 27,
+        "start": 548,
+        "end": 618
+      }
+    ]
+  },
+  {
+    "key": "mobile /portfolio",
+    "lcpMs": {
+      "n": 3,
+      "med": 3172,
+      "min": 3160,
+      "max": 3260
+    },
+    "cls": {
+      "n": 3,
+      "med": 0,
+      "min": 0,
+      "max": 0
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 1512,
+      "min": 1504,
+      "max": 1576
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 104,
+      "min": 103,
+      "max": 105
+    },
+    "nReq": {
+      "n": 3,
+      "med": 50,
+      "min": 50,
+      "max": 50
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 42,
+      "min": 42,
+      "max": 42
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 1448,
+      "min": 1448,
+      "max": 1448
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 85,
+      "min": 85,
+      "max": 85
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 15,
+      "min": 15,
+      "max": 15
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 1057,
+      "min": 1057,
+      "max": 1057
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 259,
+      "min": 259,
+      "max": 259
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 17,
+      "min": 17,
+      "max": 17
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 24,
+      "min": 24,
+      "max": 24
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 258,
+      "min": 246,
+      "max": 267
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 3,
+      "min": 2,
+      "max": 3
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 48,
+      "min": 48,
+      "max": 48
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 168,
+      "min": 152,
+      "max": 168
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Рассмотреть: Тираж футболок с пейзажем",
+          "executed": true,
+          "ms": 168
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Рассмотреть: Тираж футболок с пейзажем",
+          "executed": true,
+          "ms": 152
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 48
+        },
+        {
+          "label": "Рассмотреть: Тираж футболок с пейзажем",
+          "executed": true,
+          "ms": 168
+        }
+      ]
+    ],
+    "non2xx": [
+      "0 /portfolio/scroll/landscape-tshirt-batch.webp",
+      "0 /portfolio/scroll/v-pole-mug-batch.webp",
+      "0 /portfolio/scroll/constructivism-hoodie.webp",
+      "0 /portfolio/scroll/black-cap-with-crest.webp"
+    ],
+    "external": [],
+    "lcpElements": [
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/portfolio/scroll/landscape-tshirt-batch.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/portfolio/scroll/landscape-tshirt-batch.webp",
+        ""
+      ],
+      [
+        "IMG",
+        "",
+        "http://127.0.0.1:4400/portfolio/scroll/landscape-tshirt-batch.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 359,
+        "end": 1351
+      },
+      {
+        "url": "/portfolio/scroll/bmw-konigsberg-club-emblems.webp",
+        "kib": 111,
+        "start": 1474,
+        "end": 2753
+      },
+      {
+        "url": "/portfolio/scroll/kaliningrad-kran-calendar.webp",
+        "kib": 109,
+        "start": 1473,
+        "end": 2738
+      },
+      {
+        "url": "/portfolio/scroll/baltic-fleet-pennants.webp",
+        "kib": 104,
+        "start": 1473,
+        "end": 2707
+      },
+      {
+        "url": "/portfolio/scroll/constructivism-hoodie.webp",
+        "kib": 96,
+        "start": 203,
+        "end": 1100
+      },
+      {
+        "url": "/portfolio/scroll/spiral-lettering-tshirt.webp",
+        "kib": 84,
+        "start": 1476,
+        "end": 3390
+      }
+    ]
+  },
+  {
+    "key": "desktop /portfolio",
+    "lcpMs": {
+      "n": 3,
+      "med": 476,
+      "min": 468,
+      "max": 480
+    },
+    "cls": {
+      "n": 3,
+      "med": 0.0019,
+      "min": 0.0019,
+      "max": 0.0019
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 476,
+      "min": 468,
+      "max": 480
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 25,
+      "min": 23,
+      "max": 25
+    },
+    "nReq": {
+      "n": 3,
+      "med": 55,
+      "min": 55,
+      "max": 55
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 47,
+      "min": 47,
+      "max": 47
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 1794,
+      "min": 1794,
+      "max": 1794
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 85,
+      "min": 85,
+      "max": 85
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 15,
+      "min": 15,
+      "max": 15
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 1402,
+      "min": 1402,
+      "max": 1402
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 259,
+      "min": 259,
+      "max": 259
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 17,
+      "min": 17,
+      "max": 17
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 29,
+      "min": 29,
+      "max": 29
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 61,
+      "min": 61,
+      "max": 69
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 3,
+      "min": 3,
+      "max": 3
+    },
+    "readyEditorMs": null,
+    "consentMs": {
+      "n": 3,
+      "med": 24,
+      "min": 16,
+      "max": 32
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 48,
+      "min": 48,
+      "max": 56
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 16
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 48
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 32
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 56
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 24
+        },
+        {
+          "label": "+",
+          "executed": true,
+          "ms": 48
+        }
+      ]
+    ],
+    "non2xx": [
+      "0 /portfolio/scroll/landscape-tshirt-batch.webp",
+      "0 /portfolio/scroll/v-pole-mug-batch.webp",
+      "0 /portfolio/scroll/constructivism-hoodie.webp",
+      "0 /portfolio/scroll/black-cap-with-crest.webp"
+    ],
+    "external": [],
+    "lcpElements": [
+      [
+        "SPAN",
+        "",
+        "",
+        "работы"
+      ],
+      [
+        "SPAN",
+        "",
+        "",
+        "работы"
+      ],
+      [
+        "SPAN",
+        "",
+        "",
+        "работы"
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 137,
+        "end": 363
+      },
+      {
+        "url": "/portfolio/scroll/bmw-konigsberg-club-emblems.webp",
+        "kib": 111,
+        "start": 432,
+        "end": 707
+      },
+      {
+        "url": "/portfolio/scroll/kaliningrad-kran-calendar.webp",
+        "kib": 109,
+        "start": 432,
+        "end": 706
+      },
+      {
+        "url": "/portfolio/scroll/baltic-fleet-pennants.webp",
+        "kib": 104,
+        "start": 431,
+        "end": 705
+      },
+      {
+        "url": "/portfolio/scroll/couple-name-tshirts-front.webp",
+        "kib": 104,
+        "start": 432,
+        "end": 952
+      },
+      {
+        "url": "/portfolio/scroll/constructivism-hoodie.webp",
+        "kib": 96,
+        "start": 73,
+        "end": 315
+      }
+    ]
+  },
+  {
+    "key": "mobile /konstruktor",
+    "lcpMs": {
+      "n": 3,
+      "med": 2728,
+      "min": 2652,
+      "max": 3004
+    },
+    "cls": {
+      "n": 3,
+      "med": 0.0268,
+      "min": 0.0268,
+      "max": 0.0268
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 636,
+      "min": 604,
+      "max": 644
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 104,
+      "min": 103,
+      "max": 106
+    },
+    "nReq": {
+      "n": 3,
+      "med": 56,
+      "min": 56,
+      "max": 56
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 56,
+      "min": 56,
+      "max": 56
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 315,
+      "min": 315,
+      "max": 315
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 163,
+      "min": 163,
+      "max": 163
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 20,
+      "min": 20,
+      "max": 20
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 34,
+      "min": 34,
+      "max": 34
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 86,
+      "min": 86,
+      "max": 86
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 46,
+      "min": 46,
+      "max": 46
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 2,
+      "min": 2,
+      "max": 2
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 219,
+      "min": 207,
+      "max": 220
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 5,
+      "min": 5,
+      "max": 5
+    },
+    "readyEditorMs": {
+      "n": 3,
+      "med": 2470,
+      "min": 2447,
+      "max": 2481
+    },
+    "consentMs": {
+      "n": 3,
+      "med": 40,
+      "min": 32,
+      "max": 40
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 232,
+      "min": 112,
+      "max": 360
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 40
+        },
+        {
+          "label": "Изделие",
+          "executed": true,
+          "ms": 232
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 32
+        },
+        {
+          "label": "Изделие",
+          "executed": true,
+          "ms": 360
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 40
+        },
+        {
+          "label": "Изделие",
+          "executed": true,
+          "ms": 112
+        }
+      ]
+    ],
+    "non2xx": [],
+    "external": [],
+    "lcpElements": [
+      [
+        "image",
+        {},
+        "http://127.0.0.1:4400/editor-module/assets/products/tshirt-front.webp",
+        ""
+      ],
+      [
+        "image",
+        {},
+        "http://127.0.0.1:4400/editor-module/assets/products/tshirt-front.webp",
+        ""
+      ],
+      [
+        "image",
+        {},
+        "http://127.0.0.1:4400/editor-module/assets/products/tshirt-front.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/_astro/onest-latin-wght-normal.Dun_Rd-l.woff2",
+        "kib": 33,
+        "start": 536,
+        "end": 729
+      },
+      {
+        "url": "/editor-module/assets/products/tshirt-front.webp",
+        "kib": 33,
+        "start": 2447,
+        "end": 2635
+      },
+      {
+        "url": "/editor-module/src/fonts/onest-ui-latin.woff2",
+        "kib": 22,
+        "start": 1968,
+        "end": 2172
+      },
+      {
+        "url": "/editor-module/src/fonts/photo-glyphs.js",
+        "kib": 21,
+        "start": 1727,
+        "end": 1878
+      },
+      {
+        "url": "/_astro/onest-cyrillic-wght-normal.DayYxulF.woff2",
+        "kib": 15,
+        "start": 465,
+        "end": 613
+      },
+      {
+        "url": "/editor-module/src/fonts/onest-cyrillic.woff2",
+        "kib": 15,
+        "start": 1960,
+        "end": 2142
+      }
+    ]
+  },
+  {
+    "key": "desktop /konstruktor",
+    "lcpMs": {
+      "n": 3,
+      "med": 976,
+      "min": 800,
+      "max": 1124
+    },
+    "cls": {
+      "n": 3,
+      "med": 0.0588,
+      "min": 0.0588,
+      "max": 0.0588
+    },
+    "fcpMs": {
+      "n": 3,
+      "med": 224,
+      "min": 216,
+      "max": 244
+    },
+    "ttfbMs": {
+      "n": 3,
+      "med": 26,
+      "min": 24,
+      "max": 26
+    },
+    "nReq": {
+      "n": 3,
+      "med": 57,
+      "min": 57,
+      "max": 57
+    },
+    "nonempty": {
+      "n": 3,
+      "med": 57,
+      "min": 57,
+      "max": 57
+    },
+    "bodyKiB": {
+      "n": 3,
+      "med": 483,
+      "min": 483,
+      "max": 483
+    },
+    "jsKiB": {
+      "n": 3,
+      "med": 163,
+      "min": 163,
+      "max": 163
+    },
+    "cssKiB": {
+      "n": 3,
+      "med": 20,
+      "min": 20,
+      "max": 20
+    },
+    "imgKiB": {
+      "n": 3,
+      "med": 34,
+      "min": 34,
+      "max": 34
+    },
+    "fontKiB": {
+      "n": 3,
+      "med": 254,
+      "min": 254,
+      "max": 254
+    },
+    "jsRequests": {
+      "n": 3,
+      "med": 46,
+      "min": 46,
+      "max": 46
+    },
+    "imgRequests": {
+      "n": 3,
+      "med": 2,
+      "min": 2,
+      "max": 2
+    },
+    "longTaskMax": {
+      "n": 3,
+      "med": 0,
+      "min": 0,
+      "max": 0
+    },
+    "tasksOver50ms": {
+      "n": 3,
+      "med": 0,
+      "min": 0,
+      "max": 0
+    },
+    "readyEditorMs": {
+      "n": 3,
+      "med": 748,
+      "min": 709,
+      "max": 768
+    },
+    "consentMs": {
+      "n": 3,
+      "med": 32,
+      "min": 16,
+      "max": 32
+    },
+    "actionMs": {
+      "n": 3,
+      "med": 40,
+      "min": 40,
+      "max": 72
+    },
+    "interactions": [
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 32
+        },
+        {
+          "label": "Изделие",
+          "executed": true,
+          "ms": 40
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 32
+        },
+        {
+          "label": "Изделие",
+          "executed": true,
+          "ms": 72
+        }
+      ],
+      [
+        {
+          "label": "Только необходимые",
+          "executed": true,
+          "ms": 16
+        },
+        {
+          "label": "Изделие",
+          "executed": true,
+          "ms": 40
+        }
+      ]
+    ],
+    "non2xx": [],
+    "external": [],
+    "lcpElements": [
+      [
+        "image",
+        {},
+        "http://127.0.0.1:4400/editor-module/assets/products/tshirt-front.webp",
+        ""
+      ],
+      [
+        "image",
+        {},
+        "http://127.0.0.1:4400/editor-module/assets/products/tshirt-front.webp",
+        ""
+      ],
+      [
+        "image",
+        {},
+        "http://127.0.0.1:4400/editor-module/assets/products/tshirt-front.webp",
+        ""
+      ]
+    ],
+    "largest": [
+      {
+        "url": "/fonts/merch/oswald-variable.ttf",
+        "kib": 168,
+        "start": 713,
+        "end": 838
+      },
+      {
+        "url": "/_astro/onest-latin-wght-normal.Dun_Rd-l.woff2",
+        "kib": 33,
+        "start": 180,
+        "end": 220
+      },
+      {
+        "url": "/editor-module/assets/products/tshirt-front.webp",
+        "kib": 33,
+        "start": 709,
+        "end": 776
+      },
+      {
+        "url": "/editor-module/src/fonts/onest-ui-latin.woff2",
+        "kib": 22,
+        "start": 568,
+        "end": 613
+      },
+      {
+        "url": "/editor-module/src/fonts/photo-glyphs.js",
+        "kib": 21,
+        "start": 489,
+        "end": 545
+      },
+      {
+        "url": "/_astro/onest-cyrillic-wght-normal.DayYxulF.woff2",
+        "kib": 15,
+        "start": 163,
+        "end": 197
+      }
+    ]
+  }
+]

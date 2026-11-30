@@ -1,0 +1,105 @@
+{
+  "mode": "forms",
+  "base": "http://127.0.0.1:4400",
+  "started": "2026-11-30T15:14:02.193Z",
+  "checks": [
+    {
+      "name": "form telegram",
+      "ok": true,
+      "data": {
+        "invalid": [
+          "comment",
+          "contact",
+          "consent"
+        ],
+        "initialFocus": "comment",
+        "success": "- dialog \"Заявка отправлена\":\n  - banner:\n    - button \"Закрыть\"\n  - heading \"Заявка отправлена\" [level=2]\n  - paragraph: Ответим в Telegram в рабочее время (ежедневно 10:00–20:00).\n  - button \"Хорошо\""
+      }
+    },
+    {
+      "name": "form max",
+      "ok": true,
+      "data": {
+        "invalid": [
+          "comment",
+          "contact",
+          "consent"
+        ],
+        "initialFocus": "comment",
+        "success": "- dialog \"Заявка отправлена\":\n  - banner:\n    - button \"Закрыть\"\n  - heading \"Заявка отправлена\" [level=2]\n  - paragraph: Ответим в MAX в рабочее время (ежедневно 10:00–20:00).\n  - button \"Хорошо\""
+      }
+    },
+    {
+      "name": "form email",
+      "ok": true,
+      "data": {
+        "invalid": [
+          "comment",
+          "contact",
+          "consent"
+        ],
+        "initialFocus": "comment",
+        "success": "- dialog \"Заявка отправлена\":\n  - banner:\n    - button \"Закрыть\"\n  - heading \"Заявка отправлена\" [level=2]\n  - paragraph: Ответим по почте в рабочее время (ежедневно 10:00–20:00).\n  - button \"Хорошо\""
+      }
+    },
+    {
+      "name": "form phone",
+      "ok": true,
+      "data": {
+        "invalid": [
+          "comment",
+          "contact",
+          "consent"
+        ],
+        "initialFocus": "comment",
+        "success": "- dialog \"Заявка отправлена\":\n  - banner:\n    - button \"Закрыть\"\n  - heading \"Заявка отправлена\" [level=2]\n  - paragraph: Позвоним вам в рабочее время (ежедневно 10:00–20:00).\n  - button \"Хорошо\""
+      }
+    }
+  ],
+  "console": [
+    {
+      "page": "http://127.0.0.1:4400/",
+      "message": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "at": "http://127.0.0.1:4400/api/orders"
+    }
+  ],
+  "failed": [],
+  "external": [],
+  "http": [
+    {
+      "page": "http://127.0.0.1:4400/",
+      "url": "http://127.0.0.1:4400/api/orders",
+      "status": 503
+    }
+  ],
+  "mock": [
+    {
+      "status": 503,
+      "method": "POST",
+      "bytes": 945
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "bytes": 945
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "bytes": 798
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "bytes": 794
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "bytes": 792
+    }
+  ],
+  "scans": [],
+  "axe": [],
+  "browser": "158.0.8127.38"
+}

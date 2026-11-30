@@ -1,0 +1,4724 @@
+{
+  "origin": "https://msuvenirov.ru",
+  "fixture": "http://127.0.0.1:4400",
+  "browser": "158.0.8127.38",
+  "sitemap": {
+    "valid": true,
+    "urls": [
+      "https://msuvenirov.ru/",
+      "https://msuvenirov.ru/bloknoty",
+      "https://msuvenirov.ru/dtf-pechat",
+      "https://msuvenirov.ru/kalendari",
+      "https://msuvenirov.ru/korporativnym-klientam",
+      "https://msuvenirov.ru/nakleyki",
+      "https://msuvenirov.ru/o-nas",
+      "https://msuvenirov.ru/otzyvy",
+      "https://msuvenirov.ru/pechat-na-futbolkah",
+      "https://msuvenirov.ru/pechat-na-hudi",
+      "https://msuvenirov.ru/pechat-na-kepkah",
+      "https://msuvenirov.ru/pechat-na-kruzhkah",
+      "https://msuvenirov.ru/pechat-na-odezhde",
+      "https://msuvenirov.ru/pechat-na-shopperah",
+      "https://msuvenirov.ru/pechat-na-specodezhde",
+      "https://msuvenirov.ru/pechat-na-sportivnoy-forme",
+      "https://msuvenirov.ru/poligrafiya",
+      "https://msuvenirov.ru/portfolio",
+      "https://msuvenirov.ru/sublimacionnaya-pechat",
+      "https://msuvenirov.ru/vizitki",
+      "https://msuvenirov.ru/znachki"
+    ],
+    "images": [
+      "https://msuvenirov.ru/portfolio/landscape-tshirt-batch.webp",
+      "https://msuvenirov.ru/portfolio/v-pole-mug-batch.webp",
+      "https://msuvenirov.ru/portfolio/constructivism-hoodie.webp",
+      "https://msuvenirov.ru/portfolio/black-cap-with-crest.webp",
+      "https://msuvenirov.ru/portfolio/illustrated-tote.webp",
+      "https://msuvenirov.ru/portfolio/baltic-fleet-pennants.webp",
+      "https://msuvenirov.ru/portfolio/kaliningrad-kran-calendar.webp",
+      "https://msuvenirov.ru/portfolio/bmw-konigsberg-club-emblems.webp",
+      "https://msuvenirov.ru/portfolio/only-you-my-love-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/kyokushin-karate-bag-set.webp",
+      "https://msuvenirov.ru/portfolio/spiral-lettering-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/couple-name-tshirts-back.webp",
+      "https://msuvenirov.ru/portfolio/couple-name-tshirts-front.webp",
+      "https://msuvenirov.ru/portfolio/melbet-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/glasses-with-funny-quotes.webp",
+      "https://msuvenirov.ru/portfolio/kyokushin-karate-bag.webp",
+      "https://msuvenirov.ru/portfolio/betcity-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/sergeevna-photo-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/club-keychain-and-medal.webp",
+      "https://msuvenirov.ru/portfolio/salon-logo-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/red-lettered-wine-glass.webp",
+      "https://msuvenirov.ru/portfolio/grandma-pillow-and-mug.webp",
+      "https://msuvenirov.ru/portfolio/coffee-spot-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/kindergarten-teacher-mugs.webp",
+      "https://msuvenirov.ru/portfolio/doma-u-sada-name-badges.webp",
+      "https://msuvenirov.ru/portfolio/i-love-you-photo-mug.webp",
+      "https://msuvenirov.ru/portfolio/sad-pamyati-cap-batch.webp",
+      "https://msuvenirov.ru/portfolio/sad-pamyati-tshirts-box.webp",
+      "https://msuvenirov.ru/portfolio/full-works-tshirts.webp",
+      "https://msuvenirov.ru/portfolio/full-works-notebooks.webp",
+      "https://msuvenirov.ru/portfolio/black-hoodie-batch.webp",
+      "https://msuvenirov.ru/portfolio/illustrated-tote-on-table.webp",
+      "https://msuvenirov.ru/portfolio/mug-and-heart-sticker-sets.webp",
+      "https://msuvenirov.ru/portfolio/white-pen-batch.webp",
+      "https://msuvenirov.ru/portfolio/alfa-bank-pillows.webp",
+      "https://msuvenirov.ru/portfolio/blue-logo-sticker.webp",
+      "https://msuvenirov.ru/portfolio/sports-family-tshirt-batch.webp",
+      "https://msuvenirov.ru/portfolio/elementary-graduation-tshirts.webp",
+      "https://msuvenirov.ru/portfolio/supreme-wolf-cap-batch.webp",
+      "https://msuvenirov.ru/portfolio/kindergarten-graduation-tshirts.webp",
+      "https://msuvenirov.ru/portfolio/fries-logo-apron.webp",
+      "https://msuvenirov.ru/portfolio/guest-place-cards.webp",
+      "https://msuvenirov.ru/portfolio/anniversary-photobook-cover.webp",
+      "https://msuvenirov.ru/portfolio/anniversary-photobook-family-spread.webp",
+      "https://msuvenirov.ru/portfolio/anniversary-photobook-wedding-spread.webp",
+      "https://msuvenirov.ru/portfolio/fight-club-trainer-backpack.webp",
+      "https://msuvenirov.ru/portfolio/neuderzhimye-sponsor-logos.webp",
+      "https://msuvenirov.ru/portfolio/lunev-team-print.webp",
+      "https://msuvenirov.ru/portfolio/asc-workwear-pocket.webp",
+      "https://msuvenirov.ru/portfolio/asc-logo-closeup.webp",
+      "https://msuvenirov.ru/portfolio/helper-formula-st-print.webp",
+      "https://msuvenirov.ru/portfolio/childhood-photo-heart-print.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-23.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-24.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-25.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-26.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-27.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-28.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-29.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-30.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-11.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-13.webp",
+      "https://msuvenirov.ru/portfolio/catdog-tshirt-pair.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-14.webp",
+      "https://msuvenirov.ru/portfolio/black-anime-tshirt-assortment.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-15.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-17.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-18.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-19.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-20.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-1.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-2.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-3.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-4.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-5.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-6.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-7.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-8.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-9.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-10.webp",
+      "https://msuvenirov.ru/portfolio/best-dad-cat-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/nf-motors-workwear.webp",
+      "https://msuvenirov.ru/portfolio/terpi-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/immanuel-kant-portrait-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/konigsberg-knight-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/tochka-rosta-robotics-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/tochka-rosta-hero-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/kiss-print-mugs.webp",
+      "https://msuvenirov.ru/portfolio/salem-drawing-mugs.webp",
+      "https://msuvenirov.ru/portfolio/kiss-print-mugs-outdoors.webp",
+      "https://msuvenirov.ru/portfolio/photo-mosaic-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/march-8-mugs.webp",
+      "https://msuvenirov.ru/portfolio/sad-pamyati-bandana.webp",
+      "https://msuvenirov.ru/portfolio/sad-pamyati-cap-veranda.webp",
+      "https://msuvenirov.ru/portfolio/sad-pamyati-tshirt-window.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-12.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-21.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-22.webp",
+      "https://msuvenirov.ru/portfolio/portfolio-16.webp",
+      "https://msuvenirov.ru/portfolio/kpop-tshirt.webp",
+      "https://msuvenirov.ru/portfolio/sport-jersey.webp",
+      "https://msuvenirov.ru/portfolio/corporate-polo.webp",
+      "https://msuvenirov.ru/portfolio/wedding-tshirts.webp",
+      "https://msuvenirov.ru/portfolio/branded-caps.webp",
+      "https://msuvenirov.ru/portfolio/shopper-bags.webp",
+      "https://msuvenirov.ru/portfolio/dtf-bestdad.webp",
+      "https://msuvenirov.ru/portfolio/sublimation-anime.webp"
+    ]
+  },
+  "indexable": [
+    "/bloknoty",
+    "/dtf-pechat",
+    "/",
+    "/kalendari",
+    "/korporativnym-klientam",
+    "/nakleyki",
+    "/o-nas",
+    "/otzyvy",
+    "/pechat-na-futbolkah",
+    "/pechat-na-hudi",
+    "/pechat-na-kepkah",
+    "/pechat-na-kruzhkah",
+    "/pechat-na-odezhde",
+    "/pechat-na-shopperah",
+    "/pechat-na-specodezhde",
+    "/pechat-na-sportivnoy-forme",
+    "/poligrafiya",
+    "/portfolio",
+    "/sublimacionnaya-pechat",
+    "/vizitki",
+    "/znachki"
+  ],
+  "status": {
+    "/404": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/bloknoty": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/breloki": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/consent": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/cookies": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/dlya-svoih": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/dtf-pechat": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/faq": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/fotopodarki": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/kalendari": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/konstruktor": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/kontakty": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/korporativnym-klientam": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/magnity": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/nakleyki": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/o-nas": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/otzyvy": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/pechat-na-futbolkah": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/pechat-na-hudi": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/pechat-na-kepkah": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/pechat-na-kruzhkah": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/pechat-na-odezhde": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/pechat-na-shopperah": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/pechat-na-specodezhde": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/pechat-na-sportivnoy-forme": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/poligrafiya": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/portfolio": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/price": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/privacy-policy": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/privacy": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/public-offer": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/requisites": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/shirokoformatnaya-pechat": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/stati": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/sublimacionnaya-pechat": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/trebovaniya-k-maketam": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/uslugi": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/vizitki": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/vympely": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/znachki": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null
+    },
+    "/bloknoty/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/bloknoty.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/dtf-pechat/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/dtf-pechat.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/index.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/kalendari/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/kalendari.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/korporativnym-klientam/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/korporativnym-klientam.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/nakleyki/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/nakleyki.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/o-nas/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/o-nas.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/otzyvy/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/otzyvy.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/pechat-na-futbolkah/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/pechat-na-futbolkah.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/pechat-na-hudi/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/pechat-na-hudi.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/pechat-na-kepkah/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/pechat-na-kepkah.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/pechat-na-kruzhkah/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/pechat-na-kruzhkah.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/pechat-na-odezhde/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/pechat-na-odezhde.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/pechat-na-shopperah/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/pechat-na-shopperah.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/pechat-na-specodezhde/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/pechat-na-specodezhde.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/pechat-na-sportivnoy-forme/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/pechat-na-sportivnoy-forme.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/poligrafiya/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/poligrafiya.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/portfolio/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/portfolio.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/sublimacionnaya-pechat/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/sublimacionnaya-pechat.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/vizitki/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/vizitki.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/znachki/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/znachki.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/audit-prelaunch-missing": {
+      "status": 404,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null,
+      "usesCustom404": true
+    },
+    "/portfolio?utm_source=qa": {
+      "status": 200,
+      "location": null,
+      "type": "text/html",
+      "xRobotsTag": null,
+      "canonical": "https://msuvenirov.ru/portfolio"
+    },
+    "/analytics-frame/": {
+      "status": 404,
+      "location": null,
+      "type": null,
+      "xRobotsTag": null
+    },
+    "/analytics-frame/index.html": {
+      "status": 200,
+      "location": null,
+      "type": "text/html;charset=utf-8",
+      "xRobotsTag": null
+    },
+    "/favicon-512.png": {
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "xRobotsTag": null
+    },
+    "/robots.txt": {
+      "status": 200,
+      "location": null,
+      "type": "text/plain",
+      "xRobotsTag": null
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "location": null,
+      "type": "text/xml",
+      "xRobotsTag": null
+    },
+    "/site.webmanifest": {
+      "status": 200,
+      "location": null,
+      "type": "application/manifest+json",
+      "xRobotsTag": null
+    },
+    "/favicon.ico": {
+      "status": 200,
+      "location": null,
+      "type": "image/x-icon",
+      "xRobotsTag": null
+    },
+    "/favicon.svg": {
+      "status": 200,
+      "location": null,
+      "type": "image/svg+xml",
+      "xRobotsTag": null
+    },
+    "/favicon-192.png": {
+      "status": 200,
+      "location": null,
+      "type": "image/png",
+      "xRobotsTag": null
+    },
+    "/og-image.jpg": {
+      "status": 200,
+      "location": null,
+      "type": "image/jpeg",
+      "xRobotsTag": null
+    },
+    "/images/corporate-team/hero-1600.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/landscape-tshirt-batch.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/v-pole-mug-batch.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/constructivism-hoodie.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/black-cap-with-crest.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/illustrated-tote.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/baltic-fleet-pennants.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/kaliningrad-kran-calendar.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/bmw-konigsberg-club-emblems.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/only-you-my-love-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/kyokushin-karate-bag-set.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/spiral-lettering-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/couple-name-tshirts-back.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/couple-name-tshirts-front.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/melbet-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/glasses-with-funny-quotes.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/kyokushin-karate-bag.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/betcity-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sergeevna-photo-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/club-keychain-and-medal.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/salon-logo-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/red-lettered-wine-glass.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/grandma-pillow-and-mug.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/coffee-spot-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/kindergarten-teacher-mugs.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/doma-u-sada-name-badges.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/i-love-you-photo-mug.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sad-pamyati-cap-batch.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sad-pamyati-tshirts-box.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/full-works-tshirts.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/full-works-notebooks.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/black-hoodie-batch.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/illustrated-tote-on-table.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/mug-and-heart-sticker-sets.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/white-pen-batch.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/alfa-bank-pillows.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/blue-logo-sticker.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sports-family-tshirt-batch.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/elementary-graduation-tshirts.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/supreme-wolf-cap-batch.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/kindergarten-graduation-tshirts.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/fries-logo-apron.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/guest-place-cards.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/anniversary-photobook-cover.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/anniversary-photobook-family-spread.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/anniversary-photobook-wedding-spread.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/fight-club-trainer-backpack.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/neuderzhimye-sponsor-logos.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/lunev-team-print.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/asc-workwear-pocket.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/asc-logo-closeup.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/helper-formula-st-print.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/childhood-photo-heart-print.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-23.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-24.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-25.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-26.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-27.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-28.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-29.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-30.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-11.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-13.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/catdog-tshirt-pair.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-14.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/black-anime-tshirt-assortment.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-15.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-17.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-18.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-19.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-20.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-1.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-2.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-3.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-4.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-5.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-6.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-7.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-8.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-9.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-10.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/best-dad-cat-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/nf-motors-workwear.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/terpi-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/immanuel-kant-portrait-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/konigsberg-knight-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/tochka-rosta-robotics-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/tochka-rosta-hero-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/kiss-print-mugs.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/salem-drawing-mugs.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/kiss-print-mugs-outdoors.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/photo-mosaic-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/march-8-mugs.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sad-pamyati-bandana.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sad-pamyati-cap-veranda.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sad-pamyati-tshirt-window.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-12.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-21.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-22.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/portfolio-16.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/kpop-tshirt.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sport-jersey.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/corporate-polo.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/wedding-tshirts.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/branded-caps.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/shopper-bags.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/dtf-bestdad.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    },
+    "/portfolio/sublimation-anime.webp": {
+      "status": 200,
+      "location": null,
+      "type": "image/webp",
+      "xRobotsTag": null
+    }
+  },
+  "inventory": {
+    "/404": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Страница не найдена"
+      ],
+      "lang": "ru",
+      "title": [
+        "Страница не найдена — Мастерская сувениров"
+      ],
+      "description": [
+        "Такой страницы нет. Перейдите на главную или оставьте заявку."
+      ],
+      "h1": [
+        "Страница не найдена"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/404"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Страница не найдена — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Такой страницы нет. Перейдите на главную или оставьте заявку."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/404"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 39,
+      "stub": false,
+      "linkCount": 74,
+      "depth": null
+    },
+    "/bloknoty": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Блокноты в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Блокноты на пружине с логотипом в Калининграде | Мастерская сувениров"
+      ],
+      "description": [
+        "Блокноты А5 и А6 с цветной обложкой, 40 листов на металлической пружине. Выберите формат и рассчитайте стоимость тиража."
+      ],
+      "h1": [
+        "Блокноты в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/bloknoty"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Блокноты на пружине с логотипом в Калининграде | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Блокноты А5 и А6 с цветной обложкой, 40 листов на металлической пружине. Выберите формат и рассчитайте стоимость тиража."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/bloknoty"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 3,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/bloknoty",
+          "label": "Блокноты"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Блокноты",
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 347,
+      "stub": false,
+      "linkCount": 57,
+      "depth": 1
+    },
+    "/breloki": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Брелоки — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Брелоки» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/breloki"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Брелоки — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Брелоки» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/breloki"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 31,
+      "stub": true,
+      "linkCount": 74,
+      "depth": null
+    },
+    "/consent": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Согласие на обработку персональных данных"
+      ],
+      "lang": "ru",
+      "title": [
+        "Согласие на обработку персональных данных"
+      ],
+      "description": [
+        "Отдельное согласие на обработку персональных данных при отправке заявки в Мастерскую сувениров."
+      ],
+      "h1": [
+        "Согласие на обработку персональных данных"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/consent"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Согласие на обработку персональных данных"
+        ],
+        "og:description": [
+          "Отдельное согласие на обработку персональных данных при отправке заявки в Мастерскую сувениров."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/consent"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 284,
+      "stub": false,
+      "linkCount": 62,
+      "depth": 1
+    },
+    "/cookies": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Политика использования cookie"
+      ],
+      "lang": "ru",
+      "title": [
+        "Политика использования cookie"
+      ],
+      "description": [
+        "Как сайт использует локальное хранилище и Яндекс Метрику и как изменить настройки аналитики."
+      ],
+      "h1": [
+        "Политика использования cookie"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/cookies"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Политика использования cookie"
+        ],
+        "og:description": [
+          "Как сайт использует локальное хранилище и Яндекс Метрику и как изменить настройки аналитики."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/cookies"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 296,
+      "stub": false,
+      "linkCount": 61,
+      "depth": 1
+    },
+    "/dlya-svoih": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Для своих"
+      ],
+      "lang": "ru",
+      "title": [
+        "Для своих — кружка с вашим фото | Мастерская сувениров"
+      ],
+      "description": [
+        "Примерьте свою фотографию на кружке и обсудите печать в Калининграде."
+      ],
+      "h1": [
+        "Для своих"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/dlya-svoih"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Для своих — кружка с вашим фото | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Примерьте свою фотографию на кружке и обсудите печать в Калининграде."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/dlya-svoih"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 828,
+      "stub": false,
+      "linkCount": 83,
+      "depth": null
+    },
+    "/dtf-pechat": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать без нанесения в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "DTF-печать на заказ в Калининграде — трансферы листами А3 | Мастерская сувениров"
+      ],
+      "description": [
+        "DTF-печать без нанесения в Калининграде: готовые трансферы листами 28×38 см для переноса на одежду. Сублимационная печать листами А3 и А4. Цена за лист, от 1 листа."
+      ],
+      "h1": [
+        "Печать без нанесения в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/dtf-pechat"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "DTF-печать на заказ в Калининграде — трансферы листами А3 | Мастерская сувениров"
+        ],
+        "og:description": [
+          "DTF-печать без нанесения в Калининграде: готовые трансферы листами 28×38 см для переноса на одежду. Сублимационная печать листами А3 и А4. Цена за лист, от 1 листа."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/dtf-pechat"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 8,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        },
+        {
+          "path": "/dtf-pechat",
+          "label": "DTF и сублимация без нанесения"
+        }
+      ],
+      "visibleBreadcrumb": "ГлавнаяПечать на одеждеDTF и сублимация без нанесения",
+      "servicePrice": 60,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 986,
+      "stub": false,
+      "linkCount": 70,
+      "depth": 1
+    },
+    "/faq": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Вопросы и ответы — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Вопросы и ответы» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/faq"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Вопросы и ответы — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Вопросы и ответы» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/faq"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 33,
+      "stub": true,
+      "linkCount": 74,
+      "depth": null
+    },
+    "/fotopodarki": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Фотоподарки — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Фотоподарки» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/fotopodarki"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Фотоподарки — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Фотоподарки» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/fotopodarki"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 31,
+      "stub": true,
+      "linkCount": 74,
+      "depth": 2
+    },
+    "/": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "МЕРЧ"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на одежде и сувенирах в Калининграде — Мастерская сувениров"
+      ],
+      "description": [
+        "Печать на футболках, кружках и шопперах в Калининграде. В ТЦ «Экватор» печатаем подарки по одному и мерч для компаний. Узнайте, как подготовить макет и забрать заказ."
+      ],
+      "h1": [
+        "МЕРЧ МЕРЧ"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на одежде и сувенирах в Калининграде — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Печать на футболках, кружках и шопперах в Калининграде. В ТЦ «Экватор» печатаем подарки по одному и мерч для компаний. Узнайте, как подготовить макет и забрать заказ."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 9,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 825,
+      "stub": false,
+      "linkCount": 83,
+      "depth": 0
+    },
+    "/kalendari": {
+      "calendarPack": [
+        "Карманные календариВид / расчётЦена за тираж100 шт625 ₽200 шт1 170 ₽300 шт1 795 ₽500 шт2 185 ₽1 000 шт4 055 ₽10 000 шт17 160 ₽"
+      ],
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать календарей"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать календарей в Калининграде — квартальные с логотипом 2027"
+      ],
+      "description": [
+        "Печать календарей на 2027 год в Калининграде. Квартальные МИДИ, МИНИ и «3 в 1», настенные, настольные и карманные. Рассчитайте тираж с вашим логотипом."
+      ],
+      "h1": [
+        "Печать календарей"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/kalendari"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать календарей в Калининграде — квартальные с логотипом 2027"
+        ],
+        "og:description": [
+          "Печать календарей на 2027 год в Калининграде. Квартальные МИДИ, МИНИ и «3 в 1», настенные, настольные и карманные. Рассчитайте тираж с вашим логотипом."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/kalendari"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 13,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/kalendari",
+          "label": "Календари"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Печать календарей",
+      "servicePrice": 1.72,
+      "servicePriceNumberPresent": false,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 1007,
+      "stub": false,
+      "linkCount": 64,
+      "depth": 1
+    },
+    "/konstruktor": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [],
+      "lang": "ru",
+      "title": [
+        "Конструктор сувениров — Мастерская сувениров"
+      ],
+      "description": [
+        "Создайте макет, проверьте размер печати и добавьте изделие в смету."
+      ],
+      "h1": [],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/konstruktor"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Конструктор сувениров — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Создайте макет, проверьте размер печати и добавьте изделие в смету."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/konstruktor"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": false,
+      "mainWords": 2,
+      "stub": false,
+      "linkCount": 5,
+      "depth": 1
+    },
+    "/kontakty": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Контакты — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Контакты» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/kontakty"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Контакты — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Контакты» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/kontakty"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 31,
+      "stub": true,
+      "linkCount": 74,
+      "depth": null
+    },
+    "/korporativnym-klientam": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Мерч для команды"
+      ],
+      "lang": "ru",
+      "title": [
+        "Корпоративный мерч и сувениры с логотипом в Калининграде"
+      ],
+      "description": [
+        "Корпоративный мерч в Калининграде: одежда с логотипом, подарочные наборы и печать для мероприятий. Образец до тиража, счёт без НДС."
+      ],
+      "h1": [
+        "Мерч для команды"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/korporativnym-klientam"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Корпоративный мерч и сувениры с логотипом в Калининграде"
+        ],
+        "og:description": [
+          "Корпоративный мерч в Калининграде: одежда с логотипом, подарочные наборы и печать для мероприятий. Образец до тиража, счёт без НДС."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/korporativnym-klientam"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/images/corporate-team/hero-1600.webp"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "FAQPage",
+        "Service"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 5,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/korporativnym-klientam",
+          "label": "Компаниям"
+        }
+      ],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 333,
+      "stub": false,
+      "linkCount": 63,
+      "depth": 1
+    },
+    "/magnity": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Магниты — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Магниты» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/magnity"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Магниты — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Магниты» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/magnity"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 31,
+      "stub": true,
+      "linkCount": 74,
+      "depth": 2
+    },
+    "/nakleyki": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Стикеры на заказ"
+      ],
+      "lang": "ru",
+      "title": [
+        "Стикеры на заказ в Калининграде — 3D-стикеры из смолы и виниловые"
+      ],
+      "description": [
+        "Стикеры на заказ в Калининграде. Объёмные эпоксидные наклейки, винил с контурной резкой, стикерпаки А6 и А5 и наборы по фото. Онлайн-расчёт."
+      ],
+      "h1": [
+        "Стикеры на заказ"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/nakleyki"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Стикеры на заказ в Калининграде — 3D-стикеры из смолы и виниловые"
+        ],
+        "og:description": [
+          "Стикеры на заказ в Калининграде. Объёмные эпоксидные наклейки, винил с контурной резкой, стикерпаки А6 и А5 и наборы по фото. Онлайн-расчёт."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/nakleyki"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 10,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/nakleyki",
+          "label": "Стикеры"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Стикеры на заказ",
+      "servicePrice": 0.2,
+      "servicePriceUnit": "см²",
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 993,
+      "stub": false,
+      "linkCount": 59,
+      "depth": 1
+    },
+    "/o-nas": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "О мастерской"
+      ],
+      "lang": "ru",
+      "title": [
+        "О нас — Мастерская сувениров, Калининград"
+      ],
+      "description": [
+        "Печать на одежде и сувенирах в Калининграде. Адрес мастерской в ТЦ «Экватор», часы работы, контакты и маршрут."
+      ],
+      "h1": [
+        "О мастерской"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/o-nas"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "О нас — Мастерская сувениров, Калининград"
+        ],
+        "og:description": [
+          "Печать на одежде и сувенирах в Калининграде. Адрес мастерской в ТЦ «Экватор», часы работы, контакты и маршрут."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/o-nas"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "FAQPage",
+        "AboutPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 4,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/o-nas",
+          "label": "О нас"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/О нас",
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 191,
+      "stub": false,
+      "linkCount": 59,
+      "depth": 1
+    },
+    "/otzyvy": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Отзывы"
+      ],
+      "lang": "ru",
+      "title": [
+        "Отзывы клиентов — Мастерская сувениров, Калининград"
+      ],
+      "description": [
+        "Настоящие отзывы о печати на одежде и сувенирах в Калининграде. Истории клиентов с Авито, Яндекс Карт и 2ГИС с именами, датами и ссылками на площадки."
+      ],
+      "h1": [
+        "Отзывы"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/otzyvy"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Отзывы клиентов — Мастерская сувениров, Калининград"
+        ],
+        "og:description": [
+          "Настоящие отзывы о печати на одежде и сувенирах в Калининграде. Истории клиентов с Авито, Яндекс Карт и 2ГИС с именами, датами и ссылками на площадки."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/otzyvy"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/otzyvy",
+          "label": "Отзывы"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Отзывы",
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 832,
+      "stub": false,
+      "linkCount": 55,
+      "depth": 1
+    },
+    "/pechat-na-futbolkah": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать на футболках в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на футболках в Калининграде — от 1 штуки | Мастерская сувениров"
+      ],
+      "description": [
+        "Печать на футболках в Калининграде от одной штуки. Печатаем фото, надписи и логотипы на наших футболках и на вашей вещи. Онлайн-расчёт, самовывоз из ТЦ «Экватор»."
+      ],
+      "h1": [
+        "Печать на футболках в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/pechat-na-futbolkah"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на футболках в Калининграде — от 1 штуки | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Печать на футболках в Калининграде от одной штуки. Печатаем фото, надписи и логотипы на наших футболках и на вашей вещи. Онлайн-расчёт, самовывоз из ТЦ «Экватор»."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/pechat-na-futbolkah"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 3,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        },
+        {
+          "path": "/pechat-na-futbolkah",
+          "label": "Футболки"
+        }
+      ],
+      "visibleBreadcrumb": "ГлавнаяПечать на одежде Футболки",
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 789,
+      "stub": false,
+      "linkCount": 62,
+      "depth": 1
+    },
+    "/pechat-na-hudi": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать на худи в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на худи в Калининграде от 1 шт | Мастерская сувениров"
+      ],
+      "description": [
+        "Печать на худи в Калининграде от 1 шт: большой принт на спине, логотип на груди, надпись на рукаве. DTF на белых, чёрных и цветных худи и на вашем. ТЦ «Экватор», +7 (952) 114-23-50."
+      ],
+      "h1": [
+        "Печать на худи в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/pechat-na-hudi"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на худи в Калининграде от 1 шт | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Печать на худи в Калининграде от 1 шт: большой принт на спине, логотип на груди, надпись на рукаве. DTF на белых, чёрных и цветных худи и на вашем. ТЦ «Экватор», +7 (952) 114-23-50."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/pechat-na-hudi"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 6,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        },
+        {
+          "path": "/pechat-na-hudi",
+          "label": "Худи"
+        }
+      ],
+      "visibleBreadcrumb": "ГлавнаяПечать на одеждеХуди",
+      "servicePrice": 2880,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 792,
+      "stub": false,
+      "linkCount": 63,
+      "depth": 1
+    },
+    "/pechat-na-kepkah": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать на бейсболках в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на бейсболках в Калининграде — кепка с логотипом | Мастерская сувениров"
+      ],
+      "description": [
+        "Печать на кепках и бейсболках в Калининграде от 1 шт: логотип, имя или надпись DTF. Хлопковые бейсболки 11 цветов, кепки с логотипом оптом, счёт без НДС."
+      ],
+      "h1": [
+        "Печать на бейсболках в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/pechat-na-kepkah"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на бейсболках в Калининграде — кепка с логотипом | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Печать на кепках и бейсболках в Калининграде от 1 шт: логотип, имя или надпись DTF. Хлопковые бейсболки 11 цветов, кепки с логотипом оптом, счёт без НДС."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/pechat-na-kepkah"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 6,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        },
+        {
+          "path": "/pechat-na-kepkah",
+          "label": "Бейсболки"
+        }
+      ],
+      "visibleBreadcrumb": "ГлавнаяПечать на одеждеБейсболки",
+      "servicePrice": 730,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 904,
+      "stub": false,
+      "linkCount": 62,
+      "depth": 1
+    },
+    "/pechat-na-kruzhkah": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать на кружках"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на кружках в Калининграде — кружки с фото и логотипом"
+      ],
+      "description": [
+        "Печать на кружках в Калининграде от одной штуки. Сублимация на белых, двухцветных и пивных кружках, хамелеонах, покрытиях с глиттером и металликом. Рассчитайте тираж онлайн."
+      ],
+      "h1": [
+        "Печать на кружках"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/pechat-na-kruzhkah"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на кружках в Калининграде — кружки с фото и логотипом"
+        ],
+        "og:description": [
+          "Печать на кружках в Калининграде от одной штуки. Сублимация на белых, двухцветных и пивных кружках, хамелеонах, покрытиях с глиттером и металликом. Рассчитайте тираж онлайн."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/pechat-na-kruzhkah"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 12,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-kruzhkah",
+          "label": "Кружки"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Печать на кружках",
+      "servicePrice": 250,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 1026,
+      "stub": false,
+      "linkCount": 70,
+      "depth": 1
+    },
+    "/pechat-na-odezhde": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать на одежде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на одежде в Калининграде — Мастерская сувениров"
+      ],
+      "description": [
+        "Печать на одежде в Калининграде. Выберите футболку, худи, шоппер, бейсболку, рабочую или спортивную форму и рассчитайте стоимость нанесения."
+      ],
+      "h1": [
+        "Печать на одежде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/pechat-na-odezhde"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на одежде в Калининграде — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Печать на одежде в Калининграде. Выберите футболку, худи, шоппер, бейсболку, рабочую или спортивную форму и рассчитайте стоимость нанесения."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/pechat-na-odezhde"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        }
+      ],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 225,
+      "stub": false,
+      "linkCount": 64,
+      "depth": 1
+    },
+    "/pechat-na-shopperah": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать на шопперах в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на шопперах в Калининграде — шоппер с логотипом | Мастерская сувениров"
+      ],
+      "description": [
+        "Печать на шопперах в Калининграде: шоппер с принтом от 1 шт (DTF) и светлые шопперы с сублимацией от 10 шт. Эко-сумки с логотипом оптом, счёт без НДС."
+      ],
+      "h1": [
+        "Печать на шопперах в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/pechat-na-shopperah"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на шопперах в Калининграде — шоппер с логотипом | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Печать на шопперах в Калининграде: шоппер с принтом от 1 шт (DTF) и светлые шопперы с сублимацией от 10 шт. Эко-сумки с логотипом оптом, счёт без НДС."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/pechat-na-shopperah"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 6,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        },
+        {
+          "path": "/pechat-na-shopperah",
+          "label": "Шопперы"
+        }
+      ],
+      "visibleBreadcrumb": "ГлавнаяПечать на одеждеШопперы",
+      "servicePrice": 290,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 1124,
+      "stub": false,
+      "linkCount": 63,
+      "depth": 1
+    },
+    "/pechat-na-specodezhde": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Брендирование спецодежды в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на спецодежде в Калининграде — логотип на униформу | Мастерская сувениров"
+      ],
+      "description": [
+        "Нанесение логотипа на спецодежду и униформу в Калининграде: куртки, жилеты, сигнальные жилеты, комбинезоны, фартуки, поло. На вашей одежде или подберём от 10 шт. Счёт без НДС."
+      ],
+      "h1": [
+        "Брендирование спецодежды в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/pechat-na-specodezhde"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на спецодежде в Калининграде — логотип на униформу | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Нанесение логотипа на спецодежду и униформу в Калининграде: куртки, жилеты, сигнальные жилеты, комбинезоны, фартуки, поло. На вашей одежде или подберём от 10 шт. Счёт без НДС."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/pechat-na-specodezhde"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 7,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        },
+        {
+          "path": "/pechat-na-specodezhde",
+          "label": "Спецодежда"
+        }
+      ],
+      "visibleBreadcrumb": "ГлавнаяПечать на одеждеСпецодежда",
+      "servicePrice": 280,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 1112,
+      "stub": false,
+      "linkCount": 62,
+      "depth": 1
+    },
+    "/pechat-na-sportivnoy-forme": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Печать на спортивной форме в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на спортивной форме в Калининграде — номера и фамилии | Мастерская сувениров"
+      ],
+      "description": [
+        "Номера, фамилии и эмблемы на спортивную форму в Калининграде: футбол, баскетбол, волейбол, хоккей, школьные и корпоративные команды. На вашей форме, на наших футболках или подберём форму. От 1 шт."
+      ],
+      "h1": [
+        "Печать на спортивной форме в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/pechat-na-sportivnoy-forme"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на спортивной форме в Калининграде — номера и фамилии | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Номера, фамилии и эмблемы на спортивную форму в Калининграде: футбол, баскетбол, волейбол, хоккей, школьные и корпоративные команды. На вашей форме, на наших футболках или подберём форму. От 1 шт."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/pechat-na-sportivnoy-forme"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 9,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        },
+        {
+          "path": "/pechat-na-sportivnoy-forme",
+          "label": "Спортивная форма"
+        }
+      ],
+      "visibleBreadcrumb": "ГлавнаяПечать на одеждеСпортивная форма",
+      "servicePrice": 280,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 1403,
+      "stub": false,
+      "linkCount": 62,
+      "depth": 1
+    },
+    "/poligrafiya": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Полиграфия в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать листовок, флаеров и афиш в Калининграде | Мастерская сувениров"
+      ],
+      "description": [
+        "Цифровая печать листовок, флаеров и афиш в Калининграде. Выберите формат, бумагу и тираж в онлайн-калькуляторе."
+      ],
+      "h1": [
+        "Полиграфия в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/poligrafiya"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать листовок, флаеров и афиш в Калининграде | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Цифровая печать листовок, флаеров и афиш в Калининграде. Выберите формат, бумагу и тираж в онлайн-калькуляторе."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/poligrafiya"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 3,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/poligrafiya",
+          "label": "Полиграфия"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Полиграфия",
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 563,
+      "stub": false,
+      "linkCount": 57,
+      "depth": 1
+    },
+    "/portfolio": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Наши работы"
+      ],
+      "lang": "ru",
+      "title": [
+        "Наши работы — печать на одежде и сувенирах | Мастерская сувениров"
+      ],
+      "description": [
+        "Настоящие работы Мастерской сувениров в Калининграде: футболки, худи, кружки, шопперы и мерч для компаний. Рассмотрите фотографии готовых заказов."
+      ],
+      "h1": [
+        "Наши работы"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/portfolio"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Наши работы — печать на одежде и сувенирах | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Настоящие работы Мастерской сувениров в Калининграде: футболки, худи, кружки, шопперы и мерч для компаний. Рассмотрите фотографии готовых заказов."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/portfolio"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/portfolio",
+          "label": "Наши работы"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Наши работы",
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 752,
+      "stub": false,
+      "linkCount": 161,
+      "depth": 1
+    },
+    "/price": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Цены — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Цены» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/price"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Цены — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Цены» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/price"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 31,
+      "stub": true,
+      "linkCount": 74,
+      "depth": 2
+    },
+    "/privacy-policy": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Политика обработки персональных данных"
+      ],
+      "lang": "ru",
+      "title": [
+        "Политика обработки персональных данных"
+      ],
+      "description": [
+        "Какие персональные данные обрабатывает Мастерская сувениров, зачем они нужны и как воспользоваться своими правами."
+      ],
+      "h1": [
+        "Политика обработки персональных данных"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/privacy-policy"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Политика обработки персональных данных"
+        ],
+        "og:description": [
+          "Какие персональные данные обрабатывает Мастерская сувениров, зачем они нужны и как воспользоваться своими правами."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/privacy-policy"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 959,
+      "stub": false,
+      "linkCount": 63,
+      "depth": null
+    },
+    "/privacy": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Политика обработки персональных данных"
+      ],
+      "lang": "ru",
+      "title": [
+        "Политика обработки персональных данных"
+      ],
+      "description": [
+        "Какие персональные данные обрабатывает Мастерская сувениров, зачем они нужны и как воспользоваться своими правами."
+      ],
+      "h1": [
+        "Политика обработки персональных данных"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/privacy"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Политика обработки персональных данных"
+        ],
+        "og:description": [
+          "Какие персональные данные обрабатывает Мастерская сувениров, зачем они нужны и как воспользоваться своими правами."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/privacy"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 959,
+      "stub": false,
+      "linkCount": 63,
+      "depth": 1
+    },
+    "/public-offer": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Публичная оферта"
+      ],
+      "lang": "ru",
+      "title": [
+        "Публичная оферта"
+      ],
+      "description": [
+        "Условия оформления, оплаты, изготовления и получения индивидуальных заказов Мастерской сувениров."
+      ],
+      "h1": [
+        "Публичная оферта"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/public-offer"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Публичная оферта"
+        ],
+        "og:description": [
+          "Условия оформления, оплаты, изготовления и получения индивидуальных заказов Мастерской сувениров."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/public-offer"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 549,
+      "stub": false,
+      "linkCount": 61,
+      "depth": 1
+    },
+    "/requisites": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Реквизиты"
+      ],
+      "lang": "ru",
+      "title": [
+        "Реквизиты"
+      ],
+      "description": [
+        "Данные индивидуального предпринимателя и контакты Мастерской сувениров."
+      ],
+      "h1": [
+        "Реквизиты"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/requisites"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Реквизиты"
+        ],
+        "og:description": [
+          "Данные индивидуального предпринимателя и контакты Мастерской сувениров."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/requisites"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 57,
+      "stub": false,
+      "linkCount": 60,
+      "depth": 1
+    },
+    "/shirokoformatnaya-pechat": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Широкоформатная печать — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Широкоформатная печать» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/shirokoformatnaya-pechat"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Широкоформатная печать — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Широкоформатная печать» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/shirokoformatnaya-pechat"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 32,
+      "stub": true,
+      "linkCount": 74,
+      "depth": 2
+    },
+    "/stati": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Статьи — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Статьи» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/stati"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Статьи — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Статьи» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/stati"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 31,
+      "stub": true,
+      "linkCount": 74,
+      "depth": null
+    },
+    "/sublimacionnaya-pechat": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Сублимационная печать в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Сублимационная печать в Калининграде на заказ — цены А6–А3 | Мастерская сувениров"
+      ],
+      "description": [
+        "Сублимационная печать в Калининграде от 1 шт: на светлой синтетике, спортивной форме, светлых шопперах, кружках и фотоподарках. Цены А6–А3, калькулятор."
+      ],
+      "h1": [
+        "Сублимационная печать в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/sublimacionnaya-pechat"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Сублимационная печать в Калининграде на заказ — цены А6–А3 | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Сублимационная печать в Калининграде от 1 шт: на светлой синтетике, спортивной форме, светлых шопперах, кружках и фотоподарках. Цены А6–А3, калькулятор."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/sublimacionnaya-pechat"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 11,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/pechat-na-odezhde",
+          "label": "Печать на одежде"
+        },
+        {
+          "path": "/sublimacionnaya-pechat",
+          "label": "Сублимационная печать"
+        }
+      ],
+      "visibleBreadcrumb": "ГлавнаяПечать на одеждеСублимационная печать",
+      "servicePrice": 60,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 1375,
+      "stub": false,
+      "linkCount": 62,
+      "depth": 1
+    },
+    "/trebovaniya-k-maketam": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Требования к макетам — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Требования к макетам» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/trebovaniya-k-maketam"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Требования к макетам — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Требования к макетам» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/trebovaniya-k-maketam"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 33,
+      "stub": true,
+      "linkCount": 74,
+      "depth": null
+    },
+    "/uslugi": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Все услуги — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Все услуги» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/uslugi"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Все услуги — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Все услуги» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/uslugi"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 32,
+      "stub": true,
+      "linkCount": 74,
+      "depth": null
+    },
+    "/vizitki": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Визитки в Калининграде"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать матовых визиток в Калининграде | Мастерская сувениров"
+      ],
+      "description": [
+        "Печать визиток 90 × 50 мм на матовой бумаге 300 г/м² в Калининграде. Рассчитайте односторонний или двусторонний тираж онлайн."
+      ],
+      "h1": [
+        "Визитки в Калининграде"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/vizitki"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать матовых визиток в Калининграде | Мастерская сувениров"
+        ],
+        "og:description": [
+          "Печать визиток 90 × 50 мм на матовой бумаге 300 г/м² в Калининграде. Рассчитайте односторонний или двусторонний тираж онлайн."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/vizitki"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 3,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/vizitki",
+          "label": "Визитки"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Визитки",
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 343,
+      "stub": false,
+      "linkCount": 57,
+      "depth": 1
+    },
+    "/vympely": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "lang": "ru",
+      "title": [
+        "Печать на вымпелах — Мастерская сувениров"
+      ],
+      "description": [
+        "Раздел «Печать на вымпелах» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+      ],
+      "h1": [
+        "Эта страница переезжает в новый дизайн"
+      ],
+      "robots": [
+        "noindex, follow"
+      ],
+      "canonical": [
+        "https://msuvenirov.ru/vympely"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Печать на вымпелах — Мастерская сувениров"
+        ],
+        "og:description": [
+          "Раздел «Печать на вымпелах» переезжает в новый дизайн. Пока можно позвонить или оставить заявку — мастерская в ТЦ «Экватор», Калининград."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/vympely"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 0,
+      "faqExceptions": [],
+      "breadcrumb": [],
+      "visibleBreadcrumb": null,
+      "servicePriceNumberPresent": null,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 33,
+      "stub": true,
+      "linkCount": 74,
+      "depth": null
+    },
+    "/znachki": {
+      "altMissing": 0,
+      "h1WithoutAriaHidden": [
+        "Значки на заказ"
+      ],
+      "lang": "ru",
+      "title": [
+        "Значки на заказ в Калининграде — закатные и на цанге"
+      ],
+      "description": [
+        "Изготовление значков на заказ в Калининграде. Закатные 38 и 56 мм от 10 штук, металлические на цанге 15–35 мм. Рассчитайте стоимость тиража."
+      ],
+      "h1": [
+        "Значки на заказ"
+      ],
+      "robots": [],
+      "canonical": [
+        "https://msuvenirov.ru/znachki"
+      ],
+      "viewport": [
+        "width=device-width, initial-scale=1, viewport-fit=cover"
+      ],
+      "og": {
+        "og:type": [
+          "website"
+        ],
+        "og:locale": [
+          "ru_RU"
+        ],
+        "og:title": [
+          "Значки на заказ в Калининграде — закатные и на цанге"
+        ],
+        "og:description": [
+          "Изготовление значков на заказ в Калининграде. Закатные 38 и 56 мм от 10 штук, металлические на цанге 15–35 мм. Рассчитайте стоимость тиража."
+        ],
+        "og:url": [
+          "https://msuvenirov.ru/znachki"
+        ],
+        "og:image": [
+          "https://msuvenirov.ru/og-image.jpg"
+        ],
+        "twitter:card": [
+          "summary_large_image"
+        ]
+      },
+      "icons": [
+        "/favicon.ico",
+        "/favicon.svg",
+        "/favicon-192.png",
+        "/site.webmanifest"
+      ],
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "schemaInvalid": [],
+      "faqCount": 8,
+      "faqExceptions": [],
+      "breadcrumb": [
+        {
+          "path": "/",
+          "label": "Главная"
+        },
+        {
+          "path": "/znachki",
+          "label": "Значки"
+        }
+      ],
+      "visibleBreadcrumb": "Главная/Значки на заказ",
+      "servicePrice": 30,
+      "servicePriceNumberPresent": true,
+      "businessTelephoneLinked": true,
+      "businessCityInPage": true,
+      "mainWords": 690,
+      "stub": false,
+      "linkCount": 59,
+      "depth": 1
+    }
+  },
+  "live": {
+    "/": {
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "FAQPage"
+      ],
+      "faqCount": 9,
+      "h1": [
+        "МЕРЧ МЕРЧ"
+      ],
+      "faqExceptions": []
+    },
+    "/pechat-na-futbolkah": {
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "FAQPage"
+      ],
+      "faqCount": 3,
+      "h1": [
+        "Печать на футболках в Калининграде"
+      ],
+      "faqExceptions": []
+    },
+    "/pechat-na-kruzhkah": {
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "Service",
+        "FAQPage"
+      ],
+      "faqCount": 12,
+      "h1": [
+        "Печать на кружках"
+      ],
+      "faqExceptions": []
+    },
+    "/korporativnym-klientam": {
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList",
+        "FAQPage",
+        "Service"
+      ],
+      "faqCount": 5,
+      "h1": [
+        "Мерч для команды"
+      ],
+      "faqExceptions": []
+    },
+    "/portfolio": {
+      "schemaTypes": [
+        "LocalBusiness",
+        "Store",
+        "WebSite",
+        "BreadcrumbList"
+      ],
+      "faqCount": 0,
+      "h1": [
+        "Наши работы"
+      ],
+      "faqExceptions": []
+    }
+  },
+  "closestMainText": [
+    {
+      "first": "/pechat-na-specodezhde",
+      "second": "/pechat-na-sportivnoy-forme",
+      "jaccard": 0.1774436090225564
+    },
+    {
+      "first": "/pechat-na-kepkah",
+      "second": "/pechat-na-shopperah",
+      "jaccard": 0.11804008908685969
+    },
+    {
+      "first": "/pechat-na-hudi",
+      "second": "/pechat-na-specodezhde",
+      "jaccard": 0.08136180034622043
+    },
+    {
+      "first": "/pechat-na-shopperah",
+      "second": "/sublimacionnaya-pechat",
+      "jaccard": 0.0796617712505563
+    },
+    {
+      "first": "/pechat-na-hudi",
+      "second": "/pechat-na-sportivnoy-forme",
+      "jaccard": 0.06930184804928131
+    }
+  ],
+  "robots": "User-agent: *\r\nAllow: /\r\nDisallow: /admin\r\nDisallow: /api/\r\n\r\nUser-agent: Yandex\r\nAllow: /\r\nDisallow: /admin\r\nDisallow: /api/\r\nClean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&ysclid&gclid&fbclid&_openstat&calc\r\n\r\nSitemap: https://msuvenirov.ru/sitemap.xml\r\n",
+  "manifest": {
+    "name": "Мастерская сувениров — печать в Калининграде",
+    "short_name": "М.Сувениров",
+    "start_url": "/",
+    "scope": "/",
+    "display": "browser",
+    "theme_color": "#fffcf5",
+    "background_color": "#fffcf5",
+    "icons": [
+      {
+        "src": "/favicon-192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "src": "/favicon-512.png",
+        "sizes": "512x512",
+        "type": "image/png"
+      },
+      {
+        "src": "/favicon.svg",
+        "sizes": "any",
+        "type": "image/svg+xml"
+      }
+    ]
+  },
+  "duplicates": {
+    "title": [],
+    "description": [],
+    "h1": []
+  },
+  "graph": {
+    "unreachableIndexable": [],
+    "broken": [],
+    "anchors": [],
+    "stubLinks": [
+      {
+        "from": "/dtf-pechat",
+        "path": "/price",
+        "fragment": "",
+        "label": "Все цены"
+      },
+      {
+        "from": "/nakleyki",
+        "path": "/shirokoformatnaya-pechat",
+        "fragment": "",
+        "label": "Крупные наклейки и плёнка"
+      },
+      {
+        "from": "/pechat-na-hudi",
+        "path": "/price",
+        "fragment": "",
+        "label": "Все цены"
+      },
+      {
+        "from": "/pechat-na-kepkah",
+        "path": "/price",
+        "fragment": "",
+        "label": "Все цены"
+      },
+      {
+        "from": "/pechat-na-shopperah",
+        "path": "/price",
+        "fragment": "",
+        "label": "Все цены"
+      },
+      {
+        "from": "/pechat-na-specodezhde",
+        "path": "/price",
+        "fragment": "",
+        "label": "Все цены"
+      },
+      {
+        "from": "/pechat-na-sportivnoy-forme",
+        "path": "/price",
+        "fragment": "",
+        "label": "Все цены"
+      },
+      {
+        "from": "/sublimacionnaya-pechat",
+        "path": "/price",
+        "fragment": "",
+        "label": "Все цены"
+      },
+      {
+        "from": "/sublimacionnaya-pechat",
+        "path": "/fotopodarki",
+        "fragment": "",
+        "label": "Фотоподарки"
+      },
+      {
+        "from": "/sublimacionnaya-pechat",
+        "path": "/magnity",
+        "fragment": "",
+        "label": "Магниты"
+      }
+    ],
+    "distinctTargets": 148,
+    "distinctFragments": 93
+  }
+}

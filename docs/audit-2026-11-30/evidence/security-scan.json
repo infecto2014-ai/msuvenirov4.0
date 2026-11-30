@@ -1,0 +1,38 @@
+{
+  "commits": 223,
+  "historical_paths": 1714,
+  "text_blobs": 1770,
+  "commit_messages_with_credentials_by_rule": {},
+  "missing_text_paths": [],
+  "credentials": {},
+  "private_paths": [],
+  "PII_record_paths": [],
+  "operator_address_assignment_paths": [],
+  "artifact": {
+    "files": 967,
+    "text": 176,
+    "credential_hits": [],
+    "private_paths": [],
+    "contact_like_record_file_count": 41,
+    "files_with_emails": 49,
+    "unrecognized_distinct_html_email_count": 0
+  },
+  "preview": {
+    "files": 966,
+    "text": 174,
+    "credential_hits": [],
+    "private_paths": [],
+    "contact_like_record_file_count": 41,
+    "files_with_emails": 49,
+    "unrecognized_distinct_html_email_count": 0
+  },
+  "output_qa": {
+    "files": 25,
+    "text": 2,
+    "credential_hits": [],
+    "private_paths": [],
+    "contact_like_record_file_count": 0,
+    "files_with_emails": 0,
+    "unrecognized_distinct_html_email_count": 0
+  }
+}

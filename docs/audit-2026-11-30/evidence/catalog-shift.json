@@ -1,0 +1,22 @@
+{
+  "version": "158.0.8127.38",
+  "url": "http://127.0.0.1:4400/pechat-na-odezhde",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "cold": true,
+  "shifts": [
+    {
+      "ms": 2443,
+      "value": 0.007119274701404964,
+      "nodes": [
+        "NAV.rail",
+        "undefined.undefined",
+        "undefined.undefined",
+        "ASIDE.own",
+        "IMG."
+      ]
+    }
+  ]
+}

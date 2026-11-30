@@ -1,0 +1,224 @@
+{
+  "mode": "flows",
+  "base": "http://127.0.0.1:4400",
+  "started": "2026-11-30T15:14:02.900Z",
+  "checks": [
+    {
+      "name": "keyboard menu and route 360",
+      "ok": true,
+      "data": {
+        "compact": true,
+        "first": "Перейти к содержимому",
+        "skip": "main"
+      }
+    },
+    {
+      "name": "order dialog 360",
+      "ok": true,
+      "data": {
+        "box": {
+          "x": 0,
+          "y": 72,
+          "width": 360,
+          "height": 828
+        },
+        "first": "order-close",
+        "trap": {
+          "focused": "<body class=\"merch-home\"> <a class=\"skip-link\" href=\"#main\">Перейти к содержимому</a> <aside id=\"cookie-settings\" class=",
+          "inside": false
+        },
+        "returnFocus": true,
+        "phone": null
+      }
+    },
+    {
+      "name": "gallery keyboard 360",
+      "ok": true,
+      "data": {
+        "before": "Тираж футболок с пейзажем",
+        "after": "Партия кружек «В поле»",
+        "returnFocus": true
+      }
+    },
+    {
+      "name": "estimate add edit remove 360",
+      "ok": true,
+      "data": {
+        "from": 3400,
+        "to": 3700,
+        "positionPreserved": true,
+        "removed": true
+      }
+    },
+    {
+      "name": "editor template to estimate 360",
+      "ok": true,
+      "data": {
+        "rows": [
+          {
+            "title": "Футболка унисекс",
+            "qty": 1,
+            "total": 1550,
+            "design": true
+          }
+        ],
+        "snapshot": "- dialog \"Готово\":\n  - heading \"Готово к печати\" [level=3]\n  - button \"Закрыть\"\n  - heading \"Печатные макеты\" [level=4]\n  - paragraph: Только дизайн, в натуральную величину. Прозрачный фон — для печати на ткани и сувенирах.\n  - list:\n    - listitem:\n      - text: \"Спереди · Грудь 300 × 400 мм · 300 dpi · элементов: 1\"\n      - button \"PNG\"\n      - button \"SVG\"\n  - heading \"Изображение изделия\" [level=4]\n  - button \"Спереди\"\n  - heading \"Проект\" [level=4]\n  - paragraph: Файл можно открыть в конструкторе и продолжить редактирование.\n  - button \"Скачать проект\"\n  - heading \"Позиция сметы\" [level=4]\n  - text: Размер\n  - combobox \"Размер\":\n    - option \"XS\"\n    - option \"S\"\n    - option \"M\" [selected]\n    - option \"L\"\n    - option \"XL\"\n    - option \"2XL\"\n    - option \"3XL\"\n  - text: Количество\n  - spinbutton \"Количество\": \"1\"\n  - list:\n    - listitem: Футболка унисекс 750 ₽\n    - listitem: Печать DTF А4 800 ₽\n  - text: Предварительно, 1 шт 1 550 ₽ Точную цену подтвердит мастерская после проверки макета\n  - button \"Сохранить в смету\"\n  - status"
+      }
+    },
+    {
+      "name": "keyboard menu and route 768",
+      "ok": true,
+      "data": {
+        "compact": true,
+        "first": "Перейти к содержимому",
+        "skip": "main"
+      }
+    },
+    {
+      "name": "order dialog 768",
+      "ok": true,
+      "data": {
+        "box": {
+          "x": 100,
+          "y": 160.890625,
+          "width": 568,
+          "height": 578.21875
+        },
+        "first": "order-close",
+        "trap": {
+          "focused": "<body class=\"merch-home\"> <a class=\"skip-link\" href=\"#main\">Перейти к содержимому</a> <aside id=\"cookie-settings\" class=",
+          "inside": false
+        },
+        "returnFocus": true,
+        "phone": null
+      }
+    },
+    {
+      "name": "gallery keyboard 768",
+      "ok": true,
+      "data": {
+        "before": "Тираж футболок с пейзажем",
+        "after": "Партия кружек «В поле»",
+        "returnFocus": true
+      }
+    },
+    {
+      "name": "keyboard menu and route 1024",
+      "ok": true,
+      "data": {
+        "compact": false,
+        "first": "Перейти к содержимому",
+        "skip": "main"
+      }
+    },
+    {
+      "name": "order dialog 1024",
+      "ok": true,
+      "data": {
+        "box": {
+          "x": 228,
+          "y": 149.5859375,
+          "width": 568,
+          "height": 600.828125
+        },
+        "first": "order-close",
+        "trap": {
+          "focused": "<body class=\"merch-home\"> <a class=\"skip-link\" href=\"#main\">Перейти к содержимому</a> <aside id=\"cookie-settings\" class=",
+          "inside": false
+        },
+        "returnFocus": true,
+        "phone": null
+      }
+    },
+    {
+      "name": "gallery keyboard 1024",
+      "ok": true,
+      "data": {
+        "before": "Тираж футболок с пейзажем",
+        "after": "Партия кружек «В поле»",
+        "returnFocus": true
+      }
+    },
+    {
+      "name": "keyboard menu and route 1440",
+      "ok": true,
+      "data": {
+        "compact": false,
+        "first": "Перейти к содержимому",
+        "skip": "main"
+      }
+    },
+    {
+      "name": "order dialog 1440",
+      "ok": true,
+      "data": {
+        "box": {
+          "x": 436,
+          "y": 141.765625,
+          "width": 568,
+          "height": 616.46875
+        },
+        "first": "order-close",
+        "trap": {
+          "focused": "<body class=\"merch-home\"> <a class=\"skip-link\" href=\"#main\">Перейти к содержимому</a> <aside id=\"cookie-settings\" class=",
+          "inside": false
+        },
+        "returnFocus": true,
+        "phone": null
+      }
+    },
+    {
+      "name": "gallery keyboard 1440",
+      "ok": true,
+      "data": {
+        "before": "Тираж футболок с пейзажем",
+        "after": "Партия кружек «В поле»",
+        "returnFocus": true
+      }
+    },
+    {
+      "name": "estimate add edit remove 1440",
+      "ok": true,
+      "data": {
+        "from": 3400,
+        "to": 3700,
+        "positionPreserved": true,
+        "removed": true
+      }
+    },
+    {
+      "name": "editor template to estimate 1440",
+      "ok": true,
+      "data": {
+        "rows": [
+          {
+            "title": "Футболка унисекс",
+            "qty": 1,
+            "total": 1550,
+            "design": true
+          }
+        ],
+        "snapshot": "- dialog \"Готово\":\n  - heading \"Готово к печати\" [level=3]\n  - button \"Закрыть\"\n  - heading \"Печатные макеты\" [level=4]\n  - paragraph: Только дизайн, в натуральную величину. Прозрачный фон — для печати на ткани и сувенирах.\n  - list:\n    - listitem:\n      - text: \"Спереди · Грудь 300 × 400 мм · 300 dpi · элементов: 1\"\n      - button \"PNG\"\n      - button \"SVG\"\n  - heading \"Изображение изделия\" [level=4]\n  - button \"Спереди\"\n  - heading \"Проект\" [level=4]\n  - paragraph: Файл можно открыть в конструкторе и продолжить редактирование.\n  - button \"Скачать проект\"\n  - heading \"Позиция сметы\" [level=4]\n  - text: Размер\n  - combobox \"Размер\":\n    - option \"XS\"\n    - option \"S\"\n    - option \"M\" [selected]\n    - option \"L\"\n    - option \"XL\"\n    - option \"2XL\"\n    - option \"3XL\"\n  - text: Количество\n  - spinbutton \"Количество\": \"1\"\n  - list:\n    - listitem: Футболка унисекс 750 ₽\n    - listitem: Печать DTF А4 800 ₽\n  - text: Предварительно, 1 шт 1 550 ₽ Точную цену подтвердит мастерская после проверки макета\n  - button \"Сохранить в смету\"\n  - status"
+      }
+    }
+  ],
+  "console": [],
+  "failed": [],
+  "external": [],
+  "http": [],
+  "mock": [],
+  "scans": [],
+  "axe": [
+    {
+      "url": "http://127.0.0.1:4400/",
+      "width": 360,
+      "state": "order-dialog",
+      "passes": 19,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  ],
+  "browser": "158.0.8127.38"
+}
