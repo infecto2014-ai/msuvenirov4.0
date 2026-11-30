@@ -5,6 +5,8 @@ import {
   clearEstimate,
   dismissRetiredCards,
   estimateTotal,
+  flyerOrderMinimum,
+  flyerRunError,
   getEstimate,
   hasRetiredCards,
   removeFromEstimate,
@@ -65,6 +67,7 @@ type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; method: C
 export default function OrderDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [items, setItems] = useState<EstimateItem[]>([]);
+  const [flyerDrafts, setFlyerDrafts] = useState<Record<string, string>>({});
   const [method, setMethod] = useState<ContactMethod>('phone');
   const [contacts, setContacts] = useState<Partial<Record<ContactMethod, string>>>({});
   const [comment, setComment] = useState('');
@@ -135,6 +138,7 @@ export default function OrderDialog() {
       returnTo.current = sheet ? sheet.querySelector<HTMLElement>('summary') : from;
       setProduct(selectedProduct);
       setDirection(corporateDirection);
+      setFlyerDrafts({});
       setItems(getEstimate());
       // the mobile menu sheet lies under the dialog: close it so it does not hang behind
       document.querySelectorAll<HTMLDetailsElement>('details.mnav[open]').forEach((d) => (d.open = false));
@@ -190,16 +194,30 @@ export default function OrderDialog() {
   const channel = methods[method];
   const contactOk = validateContact(method, contact.trim());
   const hasEstimate = items.length > 0;
+  const fixRun = items.some(item => flyerDrafts[item.id] !== undefined || flyerRunError(item));
+  useEffect(() => {
+    const summary = dialog.current?.querySelector<HTMLDetailsElement>('.order-items');
+    if (fixRun && summary) summary.open = true;
+  }, [fixRun]);
+  function editFlyerQty(item: EstimateItem, raw: string) {
+    const updated = /^\d+$/.test(raw) ? setEstimateQty(item.id, Number(raw)) : undefined;
+    setFlyerDrafts(previous => {
+      const next = { ...previous };
+      if (updated === undefined) next[item.id] = raw;
+      else delete next[item.id];
+      return next;
+    });
+  }
   const corporate = direction === undefined ? undefined : { direction, quantity, date };
   const description = corporate ? corporateComment : [product, comment.trim()].filter(Boolean).join('\n').slice(0, 2000);
   const contentOk = Boolean(corporate || comment.trim() || files.length || hasEstimate);
-  const estimateAmount = items.every((item) => item.note)
+  const estimateAmount = fixRun ? 'Проверьте тираж' : items.every((item) => item.note)
     ? 'Индивидуально'
     : `${items.some((item) => item.from) ? 'от ' : ''}${rub(estimateTotal(items))}`;
 
   const submit = async (e: Event) => {
     e.preventDefault();
-    if (status.kind === 'sending' || !orderIntakeEnabled) return;
+    if (status.kind === 'sending' || !orderIntakeEnabled || fixRun) return;
     setTouched(true);
     if (!contentOk || !contactOk || !consent) {
       setInvalidTry((n) => n + 1);
@@ -291,11 +309,16 @@ export default function OrderDialog() {
                       </span>
                     ))}
                   </span>
+                  {fixRun && <span class="order-item-note">Исправьте тираж листовок или удалите позицию перед отправкой.</span>}
                 </summary>
                 {items.map((i) => {
                   const p = i.calc ? findProduct(i.calc.cat, i.calc.product) : undefined;
                   const rules = i.design ? { min: 1, max: 1_000_000, default: 1 } : p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
-                  const minQty = rules?.individualOther ? 1 : rules && i.calc ? Math.max(rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
+                  const minQty = rules && i.calc ? Math.max(rules.orderMin ?? rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
+                  const flyerMin = flyerOrderMinimum(i);
+                  const draft = flyerDrafts[i.id];
+                  const shortRun = flyerRunError(i);
+                  const changeQty = (qty: number) => flyerMin !== undefined ? editFlyerQty(i, String(qty)) : setEstimateQty(i.id, qty);
                   const less = rules ? stepQty(rules, i.qty, -1, minQty) : i.qty;
                   const more = rules ? stepQty(rules, i.qty, 1, minQty) : i.qty;
                   const sheets = i.calc?.cat === 'transfers' || i.calc?.product === 'vinyl-pack';
@@ -313,6 +336,11 @@ export default function OrderDialog() {
                           {!i.note && (fixedRun ? ' · Цена за тираж' : ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : packs ? 'набор' : 'шт'}`)}
                         </span>
                         {i.note && <span class="order-item-note">{i.note}</span>}
+                        {draft !== undefined && <span class="order-item-note">Введите целый тираж от {flyerMin} шт.</span>}
+                        {(shortRun || draft !== undefined) && flyerMin !== undefined && (
+                          rules ? <button class="order-run-fix" type="button" onClick={() => changeQty(flyerMin)}>Установить {flyerMin} шт.</button> :
+                            <a class="order-run-fix" href="/poligrafiya#calc" onClick={close}>Рассчитать листовки заново</a>
+                        )}
                         {i.design && <>
                           {i.design.placements.map(p => <span key={p.fileName}>
                             {p.sideTitle} · {p.areaTitle}
@@ -325,7 +353,7 @@ export default function OrderDialog() {
                         </>}
                         {rules && (
                           <span class="order-qty" role="group" aria-label={`${qtyLabel}: ${i.title}`}>
-                            <button type="button" aria-label="Меньше" disabled={less >= i.qty} onClick={() => setEstimateQty(i.id, less)}>
+                            <button type="button" aria-label="Меньше" disabled={less >= i.qty} onClick={() => changeQty(less)}>
                               −
                             </button>
                             <input
@@ -333,15 +361,17 @@ export default function OrderDialog() {
                               inputMode="numeric"
                               min={minQty}
                               max={rules.individualAbove ? undefined : rules.max}
-                              value={i.qty}
+                              value={draft ?? i.qty}
+                              aria-invalid={draft !== undefined || !!shortRun || undefined}
                               aria-label={sheets || packs ? qtyLabel : 'Количество, шт'}
-                              onChange={(e) => {
+                              onInput={flyerMin === undefined ? undefined : (e) => editFlyerQty(i, e.currentTarget.value)}
+                              onChange={flyerMin !== undefined ? undefined : (e) => {
                                 const input = e.currentTarget;
                                 input.value = String(setEstimateQty(i.id, Number(input.value)) ?? i.qty);
                               }}
                             />
                             <span>{unit}</span>
-                            <button type="button" aria-label="Больше" disabled={more <= i.qty || !Number.isSafeInteger(more)} onClick={() => setEstimateQty(i.id, more)}>
+                            <button type="button" aria-label="Больше" disabled={more <= i.qty || !Number.isSafeInteger(more)} onClick={() => changeQty(more)}>
                               +
                             </button>
                           </span>
@@ -498,7 +528,7 @@ export default function OrderDialog() {
 
             <ConsentField id="order-consent" checked={consent} invalid={touched && !consent} onChange={setConsent} />
             {!orderIntakeEnabled && <p class="order-legal">Онлайн-заявки пока недоступны. <a href={site.phoneHref}>Позвоните нам</a>.</p>}
-            <button type="submit" class="order-btn" disabled={!orderIntakeEnabled || status.kind === 'sending'}>
+            <button type="submit" class="order-btn" disabled={!orderIntakeEnabled || status.kind === 'sending' || fixRun}>
               {status.kind === 'sending' ? 'Отправляем…' : <>Отправить заявку <span aria-hidden="true">↗</span></>}
             </button>
           </form>

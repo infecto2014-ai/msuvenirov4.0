@@ -41,7 +41,7 @@ export function objectSelection(product: Product, preset: CalcPreset = {}): Sele
   const selection = applyPreset(product, { ...preset, options, qty: usable });
   if (product.id === 'notebook') selection.options.sheets = String(NOTEBOOK_SHEETS);
   const rules = objectRules(product, selection);
-  if (rules.individualOther && usable !== undefined && usable > 0) selection.qty = usable;
+  if (rules.individualOther && usable !== undefined && usable > 0) selection.qty = Math.max(rules.orderMin ?? rules.min, usable);
   if (rules.individualAbove && usable !== undefined && usable > rules.max) selection.qty = usable;
   selection.qty = roundUpFixedRun(rules, selection.qty);
   return selection;
@@ -63,10 +63,10 @@ export function objectQuote(product: Product, selection: Selection, quantity: st
   const requested = Number(quantity);
   if (!/^\d+$/.test(quantity.trim()) || !Number.isSafeInteger(requested)) return { status: 'invalid' };
   const rules = objectRules(product, selection);
-  if (rules.individualOther && requested > 0 && !rules.presets?.includes(requested)) {
+  if (requested < (rules.orderMin ?? rules.min)) return { status: 'below' };
+  if (rules.individualOther && !rules.presets?.includes(requested)) {
     return { status: 'request', qty: requested, note: 'Индивидуальный расчёт тиража' };
   }
-  if (requested < rules.min) return { status: 'below' };
   if (requested > rules.max) return rules.individualAbove
     ? { status: 'request', qty: requested, note: 'Индивидуальный расчёт тиража' }
     : { status: 'above' };

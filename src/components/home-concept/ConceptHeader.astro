@@ -151,10 +151,11 @@ const links = [
     height: clamp(1.9rem, 3.35vw, 3.25rem);
   }
 
-  @media (max-width: 26rem) {
+  @media (max-width: 28rem) {
     .header-line { gap: .3rem; padding-inline: .65rem; }
     .brand :global(.logo svg) { height: clamp(1.4rem, 6.8vw, 1.8rem); }
     .header-line .order { padding-inline: .55rem; }
+    .order span { display: none; }
   }
 
   .desktop-nav,

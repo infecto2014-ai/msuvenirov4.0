@@ -41,6 +41,17 @@ test('снятые визитки из устаревшей сметы не от
   expect(fetch).not.toHaveBeenCalled();
 });
 
+test('заявка с тиражом листовок ниже минимума не отправляется, включая старую текстовую смету', async () => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const old: EstimateItem = { ...item(50), title: 'Листовки', qty: 6, details: 'А6 · 80 г/м²', note: 'Индивидуально' };
+  for (const row of [old, { ...old, calc: { cat: 'flyers', product: 'flyers', sel: { qty: 6, dims: {}, options: { format: 'a6', sides: 'd' } } } }]) {
+    expect(await sendOrder({ ...p, items: [item(500), row] })).toMatchObject({ ok: false, message: expect.stringMatching(/6 шт.*8 шт/) });
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 test('отправляет согласие и позиции сметы на тот же сайт', async () => {
   vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
   const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async () => ({ success: true }) }));

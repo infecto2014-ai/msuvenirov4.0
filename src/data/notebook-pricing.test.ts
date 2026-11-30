@@ -11,21 +11,55 @@ describe('полиграфия по прайсу «Руны»', () => {
     expect(digital.quote(selection({ format: 'a4', sides: 's', paper: 'thin' }, 50))).toMatchObject({ unit: 38, total: 1900 });
     expect(digital.quote(selection({ format: 'a3', sides: 's', paper: 'thin' }, 20))).toMatchObject({ unit: 69, total: 1380 });
     expect(digital.quote(selection({ format: 'euro', sides: 's', paper: 'thin' }, 200))).toMatchObject({ unit: 13, total: 2600 });
-    expect(digital.fromPrice).toBe(13);
+    expect(digital.fromPrice).toBe(9);
   });
 
-  test('малый тираж зависит от формата и стороны печати, остальные числа индивидуально', () => {
-    for (const [format, oneSide, bothSides] of [['a3', 1, 1], ['a4', 2, 2], ['a5', 4, 4], ['euro', 6, 6], ['a6', 8, 6]] as const) {
-      for (const [sides, first] of [['s', oneSide], ['d', bothSides]] as const) {
+  test('первый тираж — строгий минимум для каждого формата, промежуточный возможен по запросу', () => {
+    for (const [format, first] of [['a3', 1], ['a4', 1], ['a5', 4], ['euro', 6], ['a6', 8]] as const) {
+      for (const sides of ['s', 'd']) {
         const sel = selection({ format, sides }, first);
-        expect(digital.qtyFor!(sel).presets).toEqual([first, 20, 50, 100, 200]);
+        const runs = format === 'a4' ? [1, 2, 20, 50, 100, 200] : [first, 20, 50, 100, 200];
+        expect(digital.qtyFor!(sel)).toMatchObject({ presets: runs, min: first, orderMin: first });
         expect(digital.quote(sel).error).toBeUndefined();
-        for (const qty of [first + 1, 199, 201, 250, 2000]) {
-          expect(digital.quote({ ...sel, qty })).toMatchObject({ unit: 0, total: 0, error: expect.any(String) });
+        expect(digital.quote({ ...sel, qty: first - 1 })).toMatchObject({ unit: 0, total: 0, error: `Минимальный тираж — ${first} шт.` });
+        for (const qty of [first + 2, 199, 201, 250, 2000]) {
+          expect(digital.quote({ ...sel, qty })).toMatchObject({ unit: 0, total: 0, error: expect.stringContaining('индивидуальный') });
         }
       }
     }
     expect(digital.table!.rows.map(row => row.label)).toContain('А5, 115–200 г/м², 2 стороны');
+    expect(notebook.qty.orderMin).toBe(1);
+    expect(cards.qty.orderMin).toBe(1);
+  });
+
+  test('один лист А4 стоит ровно половину заказа из двух листов для каждой конфигурации', () => {
+    for (const paper of ['thin', 'thick']) {
+      for (const sides of ['s', 'd']) {
+        const sel = selection({ format: 'a4', sides, paper }, 2);
+        const two = digital.quote(sel);
+        const one = digital.quote({ ...sel, qty: 1 });
+        expect(one.error).toBeUndefined();
+        expect(one.unit).toBe(two.unit);
+        expect(one.total).toBe(two.total / 2);
+      }
+    }
+  });
+
+  test.each([
+    ['thin', 's', [14, 13, 12, 10, 9]],
+    ['thin', 'd', [21, 19, 17, 15, 14]],
+    ['thick', 's', [24, 22, 20, 18, 16]],
+    ['thick', 'd', [38, 35, 32, 28, 25]],
+  ] as const)('А6 — половина округлённой цены А5: %s, %s', (paper, sides, expected) => {
+    const runs = [8, 20, 50, 100, 200];
+    const options = { format: 'a6', paper, sides };
+    expect(digital.ladder!(selection(options, 8)).map(item => item.price)).toEqual(expected);
+    for (const [index, qty] of runs.entries()) {
+      const a5 = digital.quote(selection({ format: 'a5', paper, sides }, qty === 8 ? 4 : qty));
+      const a6 = digital.quote(selection(options, qty));
+      expect(a6.unit).toBe(Math.round(a5.unit / 2));
+      expect(a6.total).toBe(expected[index] * qty);
+    }
   });
 
   test('прайс, минимальная цена и расчёт совпадают во всех вариантах и тиражах', () => {

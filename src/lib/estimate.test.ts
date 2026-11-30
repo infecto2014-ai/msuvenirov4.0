@@ -285,6 +285,29 @@ test('смета обновляет цены листовок и сохраня�
   }
 });
 
+test('сохранённый малый тираж А6 остаётся заблокированным до явного исправления', async () => {
+  const flyers = {
+    id: 'flyers', title: 'Листовки', details: 'А6, 80 г/м², двусторонняя', qty: 6, unitPrice: 27, total: 162,
+    calc: { cat: 'flyers', product: 'flyers', sel: { qty: 6, dims: {}, options: { format: 'a6', paper: 'thin', sides: 'd' } } },
+  };
+  const store = await load(JSON.stringify([flyers]));
+  const row = () => store.getEstimate()[0];
+  expect(row()).toMatchObject({ qty: 6, total: 0, note: expect.stringMatching(/6 шт.*8 шт/) });
+  expect(store.flyerRunError(row())).toBeTruthy();
+  expect(store.setEstimateQty('flyers', 7)).toBeUndefined();
+  expect(store.setEstimateQty('flyers', 8.5)).toBeUndefined();
+  expect(row().qty).toBe(6);
+  const { findProduct } = await import('@/data/pricing');
+  const rules = findProduct('flyers', 'flyers')!.qtyFor!(flyers.calc.sel);
+  expect(store.stepQty(rules, 8, -1)).toBe(8);
+  expect(store.stepQty(rules, 6, 1)).toBe(8);
+  expect(store.setEstimateQty('flyers', 8)).toBe(8);
+  expect(row()).toMatchObject({ qty: 8, total: 168, note: undefined });
+  expect(store.setEstimateQty('flyers', 9)).toBe(9);
+  expect(row().note).toBeTruthy();
+  expect(store.flyerRunError(row())).toBeUndefined();
+});
+
 test('смета отделяет снятые визитки от матовых и остальных товаров до оформления заказа', async () => {
   const card = (id: string, options: Record<string, string>, cat = 'cards', product = 'business-cards') => ({
     id, title: 'Визитки 90×50 мм', details: '', qty: 96, unitPrice: 99, total: 9504,

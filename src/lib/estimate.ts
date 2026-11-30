@@ -37,15 +37,40 @@ const sane = (i: EstimateItem): EstimateItem => {
   return rest;
 };
 
+/** Historical text-only lines may have a printed format but no calculator state. */
+export function flyerOrderMinimum(item: EstimateItem): number | undefined {
+  const calc = item.calc;
+  const product = findProduct('flyers', 'flyers')!;
+  if (calc) {
+    if (calc.cat !== 'flyers' || calc.product !== 'flyers') return;
+    return product.qtyFor!(calc.sel).orderMin;
+  }
+  if (!/листов(?:к|ок)|флай?ер/i.test(item.title)) return;
+  const text = [item.title, item.details].join(' ');
+  const format = /евро|1\s*\/\s*3\s*[аa]4/i.test(text) ? 'euro' : text.match(/[аa]\s*([3-6])(?:\D|$)/i)?.[1];
+  if (!format) return;
+  return product.qtyFor!({ options: { format: format === 'euro' ? format : 'a' + format }, qty: item.qty, dims: {} }).orderMin;
+}
+
+export function flyerRunError(item: EstimateItem) {
+  const minimum = flyerOrderMinimum(item);
+  if (minimum !== undefined && (!Number.isSafeInteger(item.qty) || item.qty < minimum)) {
+    return `В смете ${item.qty} шт. Минимальный тираж этого формата — ${minimum} шт.`;
+  }
+}
+
 // Paper prices changed to exact runs. Retain the specifications of a saved notebook
 // when its old 30-sheet block has no matching item in the current price list.
 function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
+  const shortRun = flyerRunError(item);
   let calc = item.calc;
   const card = savedCard(item);
   if (card === 'retired') return item;
   if (card) {
     calc = { cat: 'cards', product: 'business-cards', sel: { qty: item.qty, dims: {}, options: { variant: card.variant, paper: 'matte' } } };
-  } else if (calc?.cat !== 'flyers' || !['flyers', 'notebook'].includes(calc.product)) return item;
+  } else if (calc?.cat !== 'flyers' || !['flyers', 'notebook'].includes(calc.product)) {
+    return shortRun ? { ...item, note: shortRun, unitPrice: 0, total: 0 } : item;
+  }
   const product = findProduct(calc.cat, calc.product);
   if (product?.id !== calc.product) return item;
   let sel = { ...calc.sel, qty: item.qty };
@@ -63,9 +88,10 @@ function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
     sel = { ...sel, options };
   }
   const quote = product.quote(sel);
+  const note = shortRun ?? quote.error;
   return {
-    ...item, calc: { ...calc, sel }, note: quote.error, from: quote.from,
-    unitPrice: quote.error ? 0 : quote.unit, total: quote.error ? 0 : quote.total,
+    ...item, calc: { ...calc, sel }, note, from: quote.from,
+    unitPrice: note ? 0 : quote.unit, total: note ? 0 : quote.total,
   };
 }
 
@@ -143,8 +169,8 @@ export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>, p
 
 /** next allowed quantity up (dir = 1) or down (dir = -1), following presets where the product has them;
  * `min` — smallest run for the current selection (Product.minQty), default q.min */
-export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.min): number => {
-  if (q.individualOther) return Math.max(1, cur + dir);
+export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.orderMin ?? q.min): number => {
+  if (q.individualOther) return Math.max(min, cur + dir);
   if (q.presets && (!q.freeFrom || cur + dir < q.freeFrom)) {
     const list = q.freeFrom ? [...q.presets.filter((x) => x < q.freeFrom!), q.freeFrom] : q.presets;
     if (dir > 0) return list.find((x) => x > cur) ?? (q.freeFrom ? cur + 1 : cur);
@@ -170,7 +196,8 @@ export const setEstimateQty = (id: string, qty: number) => {
   if (p?.id !== it.calc.product) return;
   if (!Number.isSafeInteger(Math.round(qty))) return;
   const rules = p.qtyFor?.(it.calc.sel) ?? p.qty;
-  const minimum = rules.individualOther ? 1 : Math.max(rules.min, p.minQty?.(it.calc.sel) ?? 0);
+  const minimum = Math.max(rules.orderMin ?? rules.min, p.minQty?.(it.calc.sel) ?? 0);
+  if (p.id === 'flyers' && (!Number.isSafeInteger(qty) || qty < minimum)) return;
   const requested = Math.max(Math.round(qty), minimum);
   const q = roundUpFixedRun(rules, rules.individualAbove ? requested : Math.min(requested, rules.max));
   const sel = { ...it.calc.sel, qty: q };

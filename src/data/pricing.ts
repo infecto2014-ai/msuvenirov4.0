@@ -51,8 +51,10 @@ export interface QtyConfig {
   freeFrom?: number;
   /** above `max` the price is set individually (clothing: more than 50 pcs) — the last tier reads «20–50 шт» */
   individualAbove?: boolean;
-  /** Any positive whole run outside the published presets can be requested at an individual price. */
+  /** Unlisted whole runs at or above orderMin can be requested at an individual price. */
   individualOther?: boolean;
+  /** Absolute minimum order. For an exact-run product, min describes its first priced run. */
+  orderMin?: number;
   /** above `max` the order is counted as another product of the same category (set of 3×3 stickers → epoxy stickers) */
   moreIn?: { product: string; label: string; dims?: Record<string, number> };
 }
@@ -1182,13 +1184,14 @@ interface PrintRow {
   label: string;
   choices: Record<string, string>;
   rates: Tier[];
+  orderMin?: number;
 }
 
 const printRates = (runs: number[], source: number[]) => tiers(runs, source.map(Math.round));
 
-const fixedPrintQty = (rates: Tier[]): QtyConfig => {
+const fixedPrintQty = ({ rates, orderMin = 1 }: PrintRow): QtyConfig => {
   const presets = rates.map(rate => rate.from);
-  return { min: presets[0], default: presets[0], max: presets[presets.length - 1], presets, individualAbove: true, individualOther: true };
+  return { min: presets[0], default: presets[0], max: presets[presets.length - 1], presets, individualAbove: true, individualOther: true, orderMin };
 };
 
 function fixedPrintProduct(
@@ -1200,13 +1203,13 @@ function fixedPrintProduct(
     const value = values[group] ?? defaults[group];
     return value === choice;
   }));
-  const qty = fixedPrintQty(rowOf({})!.rates);
+  const qty = fixedPrintQty(rowOf({})!);
   const columns = [...new Set(rows.flatMap(row => row.rates.map(rate => rate.from)))].sort((a, b) => a - b);
   return {
     ...info, options, qty,
     qtyFor: sel => {
       const row = rowOf(sel.options);
-      return row ? fixedPrintQty(row.rates) : qty;
+      return row ? fixedPrintQty(row) : qty;
     },
     fromPrice: Math.min(...rows.map(row => minPrice(row.rates))),
     table: {
@@ -1224,7 +1227,8 @@ function fixedPrintProduct(
     quote: sel => {
       const row = rowOf(sel.options);
       const rate = row?.rates.find(item => item.from === sel.qty);
-      const error = legacyError?.(sel);
+      const min = row?.orderMin ?? 1;
+      const error = legacyError?.(sel) ?? (sel.qty < min ? `Минимальный тираж — ${min} шт.` : undefined);
       if (error || !row || !rate) {
         return { unit: 0, total: 0, breakdown: [], notes, error: error ?? 'Для этого тиража или варианта нужен индивидуальный расчёт.' };
       }
@@ -1275,13 +1279,17 @@ const cards: Category = {
 };
 
 type FlyerRow = { s: number[]; d: number[] };
+const a5Paper = {
+  thin: { s: [27, 24.75, 22.50, 20.25, 18], d: [40.50, 37.15, 33.75, 30.40, 27] },
+  thick: { s: [47, 43, 39, 35, 31], d: [75, 69, 63, 56, 50] },
+};
 const flyerPrices = {
-  a3: { label: 'А3', hint: '297 × 420 мм', first: { s: 1, d: 1 }, thin: { s: [75, 68.75, 62.50, 56.25, 45], d: [129, 118.25, 107.50, 96.75, 86] }, thick: { s: [150, 132, 120, 108, 96], d: [235, 215, 195, 175, 155] } },
-  a4: { label: 'А4', hint: '210 × 297 мм', first: { s: 2, d: 2 }, thin: { s: [45, 41.30, 37.50, 33.80, 30], d: [72, 66, 60, 54, 48] }, thick: { s: [95, 85, 78, 70, 62], d: [150, 138, 125, 113, 100] } },
-  a5: { label: 'А5', hint: '148 × 210 мм', first: { s: 4, d: 4 }, thin: { s: [27, 24.75, 22.50, 20.25, 18], d: [40.50, 37.15, 33.75, 30.40, 27] }, thick: { s: [47, 43, 39, 35, 31], d: [75, 69, 63, 56, 50] } },
-  euro: { label: 'Еврофлаер', hint: '99 × 210 мм', first: { s: 6, d: 6 }, thin: { s: [18.90, 17.30, 15.75, 14.20, 12.60], d: [27, 24.75, 22.50, 20.25, 18] }, thick: { s: [31, 29, 26, 23, 21], d: [51, 47, 43, 38, 34] } },
-  a6: { label: 'А6', hint: '105 × 148 мм', first: { s: 8, d: 6 }, thin: { s: [27, 24.75, 22.50, 20.25, 18], d: [27, 24.75, 22.50, 20.25, 18] }, thick: { s: [23, 21, 20, 18, 16], d: [38, 35, 32, 29, 25] } },
-} satisfies Record<string, { label: string; hint: string; first: { s: number; d: number }; thin: FlyerRow; thick: FlyerRow }>;
+  a3: { label: 'А3', hint: '297 × 420 мм', first: 1, thin: { s: [75, 68.75, 62.50, 56.25, 45], d: [129, 118.25, 107.50, 96.75, 86] }, thick: { s: [150, 132, 120, 108, 96], d: [235, 215, 195, 175, 155] } },
+  a4: { label: 'А4', hint: '210 × 297 мм', first: 2, thin: { s: [45, 41.30, 37.50, 33.80, 30], d: [72, 66, 60, 54, 48] }, thick: { s: [95, 85, 78, 70, 62], d: [150, 138, 125, 113, 100] } },
+  a5: { label: 'А5', hint: '148 × 210 мм', first: 4, ...a5Paper },
+  euro: { label: 'Еврофлаер', hint: '99 × 210 мм', first: 6, thin: { s: [18.90, 17.30, 15.75, 14.20, 12.60], d: [27, 24.75, 22.50, 20.25, 18] }, thick: { s: [31, 29, 26, 23, 21], d: [51, 47, 43, 38, 34] } },
+  a6: { label: 'А6', hint: '105 × 148 мм', first: 8, ...a5Paper },
+} satisfies Record<string, { label: string; hint: string; first: number; thin: FlyerRow; thick: FlyerRow }>;
 
 const printSides: OptionGroup = {
   id: 'sides', label: 'Печать', type: 'one', default: 's',
@@ -1296,17 +1304,23 @@ export const flyerDensity = (format: string, paper: string, sides: string): stri
 for (const [format, sheet] of Object.entries(flyerPrices)) {
   for (const paper of ['thin', 'thick'] as const) {
     for (const sides of ['s', 'd'] as const) {
+      // А6 costs half the published whole-ruble А5 rate. For А4 the two-sheet rate also applies to one sheet.
+      const rates = printRates([sheet.first, 20, 50, 100, 200], sheet[paper][sides]);
+      if (format === 'a6') {
+        for (const rate of rates) rate.price = Math.round(rate.price / 2);
+      }
+      if (format === 'a4') rates.unshift({ from: 1, price: rates[0].price });
       flyerRows.push({
         label: `${sheet.label}, ${flyerDensity(format, paper, sides)}, ${sides === 's' ? '1 сторона' : '2 стороны'}`,
         choices: { format, paper, sides },
-        rates: printRates([sheet.first[sides], 20, 50, 100, 200], sheet[paper][sides]),
+        rates, orderMin: rates[0].from,
       });
     }
   }
 }
 
 const digitalPrint = fixedPrintProduct(
-  { id: 'flyers', name: 'Листовки и флаеры', short: 'Цветная цифровая печать на одной или двух сторонах', image: '/img/v3/catalog-print.webp' },
+  { id: 'flyers', name: 'Листовки и флаеры', short: 'Цветная цифровая печать на одной или двух сторонах', image: '/img/print/baltic-flyers.webp' },
   [
     { id: 'format', label: 'Формат', type: 'one', default: 'a4', choices: Object.entries(flyerPrices).map(([id, { label, hint }]) => ({ id, label, hint })) },
     { id: 'paper', label: 'Бумага', type: 'one', default: 'thin', choices: [

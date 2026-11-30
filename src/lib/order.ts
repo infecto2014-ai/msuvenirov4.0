@@ -1,4 +1,4 @@
-import type { EstimateItem } from './estimate';
+import { flyerRunError, type EstimateItem } from './estimate';
 import { savedCard } from './estimate-count';
 import { legalVersion } from '../data/legal-version.mjs';
 import { validateContact, type ContactMethod } from './order-contact';
@@ -30,6 +30,8 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
   if (p.items.some(item => savedCard(item) === 'retired')) {
     return { ok: false, message: 'Откройте смету заново. Сохранённый вариант визиток снят с заказа.' };
   }
+  const invalidRun = p.items.map(flyerRunError).find(Boolean);
+  if (invalidRun) return { ok: false, message: invalidRun };
   if (!validateContact(p.contactMethod, p.contact)) {
     return { ok: false, message: 'Проверьте контакт для связи.' };
   }

@@ -5,7 +5,7 @@ import DesignLink from '../islands/DesignLink';
 import { calculatorReturnState, editorForSelection } from '@/lib/editor-links';
 import { findCategory, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
-import { ESTIMATE_EVENT, addToEstimate, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
+import { ESTIMATE_EVENT, addToEstimate, flyerRunError, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
 import { objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
@@ -86,7 +86,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
   const dimText = (dim: DimInput) => dimensionText[dim.id] ?? String(selection.dims[dim.id]).replace('.', ',');
   const invalidDims = !customLayout && dims.some(dim => parseObjectDimension(dimText(dim), dim) === undefined);
   const qtyError = result.status === 'invalid' ? 'Укажите тираж целым числом.' :
-    result.status === 'below' ? 'Минимальный тираж — ' + formatNumber(rules.individualOther ? 1 : rules.min) + ' ' + unit.short :
+    result.status === 'below' ? 'Минимальный тираж — ' + formatNumber(rules.orderMin ?? rules.min) + ' ' + unit.short :
     result.status === 'above' ? 'Максимальный тираж в калькуляторе — ' + formatNumber(rules.max) + ' ' + unit.short : '';
   const orderable = qty !== undefined && !invalidDims;
   const editor = kind === 'mugs' && orderable && editorForSelection(productId, selection.options, qty!);
@@ -332,7 +332,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
         const rowUnit = calc?.cat === 'transfers' ? 'л.' : objectUnit(calc?.product ?? '').short;
         return <li key={item.id}>
           <div><strong>{item.title}</strong>{item.details && <small>{item.details}</small>}</div>
-          <span>{formatNumber(item.qty)} {rowUnit} · {item.note ? 'По запросу' : (item.from ? 'от ' : '') + rub(item.total)}</span>
+          <span>{formatNumber(item.qty)} {rowUnit} · {item.note ? flyerRunError(item) ?? 'По запросу' : (item.from ? 'от ' : '') + rub(item.total)}</span>
           <DesignLink item={item} />
           {canRestore && calc && <button type="button" aria-label={'Восстановить расчёт: ' + item.title}
             onClick={() => window.dispatchEvent(new CustomEvent<RestoreDetail>(CALC_APPLY_EVENT, {

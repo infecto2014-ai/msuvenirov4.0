@@ -170,6 +170,17 @@ dialog.order:not([open])::backdrop {
   color: var(--ink);
   font-weight: 600;
 }
+.order-run-fix {
+  justify-self: start;
+  min-height: 44px;
+  padding: .3rem .6rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--order-paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
 .order-item-sum {
   padding-top: 2px;
   font-weight: 700;

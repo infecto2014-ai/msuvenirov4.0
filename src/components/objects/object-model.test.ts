@@ -67,4 +67,15 @@ describe('object calculator pricing', () => {
     expect(objectDetails(product, selection)).toContain('115–200 г/м²');
     expect(objectQuote(product, selection, '21')).toMatchObject({ status: 'request', qty: 21 });
   });
+
+  it.each([
+    ['a4', 's', 1], ['a5', 's', 4], ['euro', 's', 6], ['a6', 's', 8], ['a6', 'd', 8],
+  ] as const)('raises a changed flyer format to its minimum and blocks a smaller manual run: %s/%s', (format, sides, minimum) => {
+    const flyers = findProduct('flyers', 'flyers')!;
+    const selection = objectSelection(flyers, { qty: 1, options: { format, sides } });
+    expect(selection.qty).toBe(minimum);
+    expect(objectQuote(flyers, selection, String(minimum - 1))).toEqual({ status: 'below' });
+    expect(objectQuote(flyers, selection, String(minimum))).toMatchObject({ status: 'priced', qty: minimum });
+    expect(objectQuote(flyers, selection, '9')).toMatchObject({ status: 'request', qty: 9 });
+  });
 });
