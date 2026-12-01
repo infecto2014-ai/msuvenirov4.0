@@ -6,7 +6,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { legalVersion } from '../src/data/legal-version.mjs';
 import { fileExtension, MAX_TOTAL_MB, validateFiles } from '../src/lib/order-files.ts';
-import { validateContact } from '../src/lib/order-contact.ts';
+import { normalizePhone, validateContact } from '../src/lib/order-contact.ts';
 
 const day = 24 * 60 * 60 * 1000;
 const maxBody = (MAX_TOTAL_MB * 1024 + 128) * 1024;
@@ -102,7 +102,8 @@ function validateOrder(form) {
   const kind = textField(form, 'kind', 10, true);
   if (kind !== 'compact' && kind !== 'estimate') throw invalid();
   const contactMethod = textField(form, 'contact_method', 10, true);
-  const contact = textField(form, 'contact', 254, true);
+  const rawContact = textField(form, 'contact', 254, true);
+  const contact = contactMethod === 'phone' ? normalizePhone(rawContact) : rawContact;
   const comment = textField(form, 'comment', 2200);
   const estimate = estimateRows(textField(form, 'estimate', 64 * 1024));
   if (!validateContact(contactMethod, contact)) throw new RequestError(400, 'Проверьте контакт для связи.');
@@ -114,9 +115,6 @@ function validateOrder(form) {
   const linked = estimate.flatMap(row => (row.prints ?? []).map(p => p.file));
   if (new Set(linked).size !== linked.length || linked.some(name => files.filter(f => f.name === name).length !== 1)) {
     throw new RequestError(400, 'Для каждой зоны печати нужен соответствующий файл PNG.');
-  }
-  if (!comment && !files.length && !estimate.length) {
-    throw new RequestError(400, 'Опишите задачу, прикрепите файл или добавьте смету.');
   }
   const estimateTotal = estimate.reduce((sum, row) => sum + row.total, 0);
   return { order: { kind, contactMethod, contact, comment, estimate, estimateTotal }, files };
@@ -309,14 +307,16 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
     pruneAttempts(now);
     const proxyIP = String(request.headers['x-real-ip'] ?? '');
     const key = isIP(proxyIP) ? proxyIP : request.socket.remoteAddress;
-    const attempt = attempts.get(key) ?? { count: 0, until: now + rateWindow };
-    if (attempt.count >= 6 || attempts.size >= 10_000) {
+    const attempt = attempts.get(key) ?? { count: 0, requests: 0, until: now + rateWindow };
+    // Bound multipart work separately from the six new submissions, allowing corrections and retries.
+    if (attempt.requests >= 30 || (!attempts.has(key) && attempts.size >= 10_000)) {
       return respond(response, 429, { error: 'Слишком много попыток. Попробуйте позже.' });
     }
-    attempt.count++;
+    attempt.requests++;
     attempts.set(key, attempt);
     if (!ready || !mailer || active >= 2) return respond(response, 503, { error: 'Приём заявок временно недоступен.' });
     active++;
+    let counted = false;
     try {
       const { order, files } = validateOrder(await readForm(request));
       const hash = createHash('sha256').update(JSON.stringify([legalVersion, order, key]));
@@ -332,6 +332,9 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
       const fingerprint = hash.digest('hex');
       let submission = submissions.get(fingerprint);
       if (!submission) {
+        if (attempt.count >= 6) throw new RequestError(429, 'Слишком много заявок. Попробуйте позже или позвоните нам.');
+        attempt.count++;
+        counted = true;
         const result = deliver(order, attachments, fingerprint).catch((error) => {
           submissions.delete(fingerprint);
           throw error;
@@ -342,6 +345,7 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
       const id = await submission.result;
       respond(response, 201, { success: true, id });
     } catch (error) {
+      if (counted) attempt.count--;
       if (error instanceof RequestError) {
         respond(response, error.status, { error: error.message });
       } else {

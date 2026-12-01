@@ -1,7 +1,7 @@
 import { flyerRunError, type EstimateItem } from './estimate';
 import { savedCard } from './estimate-count';
 import { legalVersion } from '../data/legal-version.mjs';
-import { validateContact, type ContactMethod } from './order-contact';
+import { normalizePhone, validateContact, type ContactMethod } from './order-contact';
 import { trackGoal } from './analytics';
 export { ACCEPT, IMAGE_ACCEPT, MAX_FILES, validateFiles } from './order-files';
 export type { ContactMethod } from './order-contact';
@@ -43,13 +43,9 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
     p.corporate.date && `Дата готовности: ${p.corporate.date}`,
     p.comment?.trim().slice(0, 2000),
   ].filter(Boolean).join('\n').slice(0, 2200) : p.comment?.trim();
-  if (!comment && !p.files.length && !p.items.length) {
-    return { ok: false, message: 'Опишите задачу, прикрепите файл или добавьте смету.' };
-  }
-
   const fd = new FormData();
   fd.append('contact_method', p.contactMethod);
-  fd.append('contact', p.contact.trim());
+  fd.append('contact', p.contactMethod === 'phone' ? normalizePhone(p.contact) : p.contact.trim());
   fd.append('kind', p.compact ? 'compact' : 'estimate');
   if (comment) fd.append('comment', comment);
   if (p.items.length) {
@@ -74,7 +70,7 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
         })),
     );
     if (estimate.length > 64 * 1024) {
-      return { ok: false, message: 'Для одной заявки слишком много данных о нанесениях. Скачайте проекты и разделите смету или обсудите макеты с мастерской.' };
+      return { ok: false, message: 'Для одной заявки слишком много данных о нанесениях. Разделите смету на несколько заявок или позвоните в мастерскую.' };
     }
     fd.append('estimate', estimate);
   }

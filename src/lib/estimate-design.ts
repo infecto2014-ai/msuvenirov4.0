@@ -64,7 +64,7 @@ export async function saveEstimateDesign(payload: EditorPayload, itemId: string 
     if (!itemId && items.length >= 30) throw new Error('В смете уже 30 позиций. Удалите лишнюю позицию или оформите заказ.');
     const others = await getDesignFiles(items.filter(i => i.id !== itemId));
     const error = validateFiles([...await savedOrderFiles(), ...others, ...storedFiles]);
-    if (error) throw new Error(error + ' Скачайте проект и измените состав сметы или обсудите его с мастерской.');
+    if (error) throw new Error(error + ' Разделите смету на несколько заявок или позвоните в мастерскую.');
     await writeDesign(key, { doc, placements: mapped, files: storedFiles });
     try {
       const latest = getEstimate(true);

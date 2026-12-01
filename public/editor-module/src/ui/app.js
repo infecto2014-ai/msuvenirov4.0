@@ -2,10 +2,10 @@
 // инструменты слева, настройки справа, области печати и масштаб снизу.
 // На телефоне инструменты уезжают вниз, панели — в шторки.
 
-import { h, uid, download, isDarkColor } from '../core/util.js';
+import { h, uid, isDarkColor } from '../core/util.js';
 import { icon } from './icons.js';
 import { createStore, createDoc } from '../core/store.js';
-import { saveProject, loadProject, rememberLast, lastProjectId, projectFromFile, projectToBlob, projectSnapshot } from '../core/storage.js';
+import { saveProject, loadProject, rememberLast, lastProjectId, projectFromFile, projectSnapshot } from '../core/storage.js';
 import { createCanvas, productColor } from '../editor/canvas.js';
 import { attachInteraction } from '../editor/interaction.js';
 import { createActions } from '../editor/actions.js';
@@ -40,7 +40,7 @@ export async function createApp(root, options = {}) {
   const redoB = h('button', { class: 'kz-ib', title: 'Повторить (Ctrl+Shift+Z)', 'aria-label': 'Повторить', html: icon('redo'), onclick: () => store.redo() });
   const previewB = h('button', { class: 'kz-ib', title: 'Просмотр без рамок', 'aria-label': 'Просмотр без рамок', 'aria-pressed': 'false', html: icon('eye'), onclick: () => setPreview(!root.classList.contains('is-preview')) });
   const saved = h('span', { class: 'kz-saved', role: 'status', 'aria-live': 'polite' });
-  const finishLabel = options.onEstimate ? 'В смету' : 'Файлы';
+  const finishLabel = 'Оформить заявку';
   const doneB = h('button', { class: 'kz-btn kz-btn-primary kz-done', 'aria-label': finishLabel, onclick: () => openFinish() }, h('span', { html: icon('check', 18), 'aria-hidden': 'true' }), h('span', null, finishLabel));
 
   const top = h('header', { class: 'kz-top' },
@@ -396,13 +396,13 @@ export async function createApp(root, options = {}) {
     pendingSave.catch(() => {
       if (current === scheduledDoc && version === scheduledRevision && side === scheduledSide) scheduledDoc = null;
       if (current !== S.doc || revision !== version) return;
-      saved.textContent = 'Скачать проект';
-      saved.title = 'Автосохранение недоступно. Скачайте редактируемый файл';
-      saved.setAttribute('role', 'button');
-      saved.tabIndex = 0;
-      saved.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); saved.click(); } };
-      saved.onclick = () => download(projectToBlob(current), 'proekt.msuv.json');
-      notify('Не удалось сохранить проект в браузере. Скачайте файл проекта.', 'error');
+      saved.textContent = 'Не сохранено';
+      saved.title = 'Не удалось сохранить макет. Не закрывайте вкладку и повторите попытку.';
+      saved.setAttribute('role', 'status');
+      saved.removeAttribute('tabindex');
+      saved.onkeydown = null;
+      saved.onclick = null;
+      notify('Не удалось сохранить макет в браузере. Не закрывайте вкладку и повторите попытку.', 'error');
     });
     return pendingSave;
   }
