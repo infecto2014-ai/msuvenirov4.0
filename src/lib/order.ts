@@ -2,6 +2,7 @@ import { flyerRunError, type EstimateItem } from './estimate';
 import { savedCard } from './estimate-count';
 import { legalVersion } from '../data/legal-version.mjs';
 import { validateContact, type ContactMethod } from './order-contact';
+import { trackGoal } from './analytics';
 export { ACCEPT, IMAGE_ACCEPT, MAX_FILES, validateFiles } from './order-files';
 export type { ContactMethod } from './order-contact';
 
@@ -90,7 +91,10 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
       body: fd,
     });
     const data = (await res.json().catch(() => ({}))) as { success?: boolean; error?: string };
-    if (res.ok && data.success) return { ok: true };
+    if (res.ok && data.success === true) {
+      trackGoal('order_success');
+      return { ok: true };
+    }
     return { ok: false, message: data.error || 'Не удалось отправить заявку. Позвоните нам.' };
   } catch {
     return { ok: false, message: 'Нет связи с сервером. Проверьте интернет или позвоните нам.' };

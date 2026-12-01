@@ -8,13 +8,20 @@
 </head>
 <body>
   <script>
-    function init(event) {
+    let activeCounter;
+    const goals = new Set(['order_success', 'phone_click', 'telegram_click', 'max_click']);
+    function receive(event) {
       if (window.parent === window || event.source !== window.parent || event.origin !== location.origin) return;
       const { type, page, counter } = event.data ?? {};
+      if (type === 'analytics:goal') {
+        if (activeCounter && goals.has(event.data.goal)) window.ym(activeCounter, 'reachGoal', event.data.goal);
+        return;
+      }
+      if (activeCounter) return;
       if (type !== 'analytics:view' || typeof page !== 'string' || !Number.isSafeInteger(counter)) return;
       const url = new URL(page, location.origin);
       if (url.origin !== location.origin || url.search || url.hash) return;
-      window.removeEventListener('message', init);
+      activeCounter = counter;
 
       window.ym = function () { (window.ym.a ||= []).push(arguments); };
       window.ym.l = Date.now();
@@ -37,7 +44,7 @@
       document.head.append(tag);
     }
 
-    window.addEventListener('message', init);
+    window.addEventListener('message', receive);
   </script>
 </body>
 </html>

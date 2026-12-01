@@ -72,6 +72,37 @@ test('отправляет согласие и позиции сметы на т
   expect(rows[1]).toMatchObject({ details: 'индивидуально · А4', total: 0, unitPrice: 0 });
 });
 
+test.each([
+  [true, { success: true }, 1],
+  [true, { success: false }, 0],
+  [true, { success: 'true' }, 0],
+  [true, {}, 0],
+  [false, { success: true }, 0],
+] as const)('цель заявки требует HTTP ok и строго success:true (%s, %j)', async (ok, data, count) => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const dispatchEvent = vi.fn();
+  vi.stubGlobal('window', { dispatchEvent });
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok, json: async () => data })));
+  const result = await sendOrder(p);
+  expect(result.ok).toBe(count === 1);
+  expect(dispatchEvent).toHaveBeenCalledTimes(count);
+  if (count) expect(dispatchEvent.mock.calls[0][0]).toMatchObject({ type: 'msuvenirov:analytics-goal', detail: 'order_success' });
+});
+
+test('сетевая ошибка и некорректный JSON не отправляют цель заявки', async () => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const dispatchEvent = vi.fn();
+  vi.stubGlobal('window', { dispatchEvent });
+  for (const fetch of [
+    vi.fn(async () => { throw new Error('offline'); }),
+    vi.fn(async () => ({ ok: true, json: async () => { throw new Error('invalid json'); } })),
+  ]) {
+    vi.stubGlobal('fetch', fetch);
+    expect((await sendOrder(p)).ok).toBe(false);
+  }
+  expect(dispatchEvent).not.toHaveBeenCalled();
+});
+
 test('быстрая форма отправляет выбранный контакт и файл без комментария', async () => {
   vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
   const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async () => ({ success: true }) }));

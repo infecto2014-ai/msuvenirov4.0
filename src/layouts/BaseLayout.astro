@@ -17,6 +17,7 @@ interface Props {
   /** path for canonical; defaults to the current URL */
   path?: string;
   noindex?: boolean;
+  analytics?: boolean;
   /** extra JSON-LD objects */
   schema?: object[];
   shareImage?: string;
@@ -29,7 +30,7 @@ interface Props {
   homeConcept?: boolean;
 }
 
-const { title, description, path, noindex = false, schema = [], homeConcept = false, shareImage = '/og-image.jpg' } = Astro.props;
+const { title, description, path, noindex = false, analytics = !noindex, schema = [], homeConcept = false, shareImage = '/og-image.jpg' } = Astro.props;
 const { shareTitle = title, shareDescription = description, shareImageWidth, shareImageHeight, shareImageAlt } = Astro.props;
 const pathname = (path ?? Astro.url.pathname).replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const canonical = `${site.url}${pathname === '/' ? '/' : pathname}`;
@@ -75,7 +76,7 @@ const ld = [localBusiness(), website(), ...schema];
   </head>
   <body class:list={{ 'merch-home': homeConcept }}>
     <a class="skip-link" href="#main">Перейти к содержимому</a>
-    <CookieSettings analyticsPage={noindex ? undefined : canonical} productionOrigin={site.url} counter={site.metrikaId} />
+    <CookieSettings analyticsPage={analytics ? canonical : undefined} productionOrigin={site.url} counter={site.metrikaId} />
     {homeConcept ? <slot name="header" /> : <Header />}
     <main id="main" tabindex="-1">
       <slot />

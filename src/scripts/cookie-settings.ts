@@ -1,4 +1,6 @@
-const KEY = 'msuvenirov:analytics-consent:v1';
+import { ANALYTICS_EVENT, ANALYTICS_GOALS, goalForLink, type AnalyticsGoal } from '../lib/analytics';
+
+const KEY = 'msuvenirov:analytics-consent:v2';
 const MAX_AGE = 180 * 24 * 60 * 60 * 1000;
 type Choice = 'on' | 'off';
 type Decision = { choice: Choice; at: number };
@@ -13,6 +15,8 @@ const publicPage = analyticsPage ? new URL(analyticsPage) : null;
 const isProduction = productionOrigin === location.origin;
 const triggers = document.querySelectorAll<HTMLButtonElement>('[data-cookie-settings]');
 let frame: HTMLIFrameElement | null = null;
+let frameReady = false;
+let pendingGoals: AnalyticsGoal[] = [];
 let settingsTrigger: HTMLButtonElement | null = null;
 let fallback: Decision | null = null;
 let expiryTimer: number | undefined;
@@ -64,6 +68,8 @@ function reconcile() {
   if (decision?.choice !== 'on') {
     frame?.remove();
     frame = null;
+    frameReady = false;
+    pendingGoals = [];
     if (isProduction) clearLegacyMetrika();
     return;
   }
@@ -83,10 +89,27 @@ function reconcile() {
       page: publicPage.href,
       counter: Number(analyticsCounter),
     }, '*');
+    frameReady = true;
+    for (const goal of pendingGoals) isolated.contentWindow?.postMessage({ type: 'analytics:goal', goal }, '*');
+    pendingGoals = [];
   }, { once: true });
   frame = isolated;
   document.body.append(isolated);
 }
+
+function sendGoal(goal: unknown) {
+  if (!ANALYTICS_GOALS.includes(goal as AnalyticsGoal) || !frame || readDecision()?.choice !== 'on') return;
+  if (frameReady) frame.contentWindow?.postMessage({ type: 'analytics:goal', goal }, '*');
+  else pendingGoals.push(goal as AnalyticsGoal);
+}
+
+window.addEventListener(ANALYTICS_EVENT, event => sendGoal((event as CustomEvent).detail));
+// Document handlers open the order dialog and prevent the fallback tel: navigation first.
+window.addEventListener('click', event => {
+  if (event.defaultPrevented || !(event.target instanceof Element)) return;
+  const link = event.target.closest('a[href]');
+  if (link) sendGoal(goalForLink(link.getAttribute('href')!));
+});
 
 function closeSettings() {
   banner.hidden = true;
