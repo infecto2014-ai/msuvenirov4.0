@@ -20,7 +20,7 @@ import {
   type EstimateItem,
 } from '@/lib/estimate';
 import { ACCEPT, MAX_FILES, orderIntakeEnabled, sendOrder, validateFiles } from '@/lib/order';
-import { orderContact, validateContact } from '@/lib/order-contact';
+import { editContactInput, formatPhone, orderContact, validateContact } from '@/lib/order-contact';
 import { findProduct, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { getDesignFiles } from '@/lib/estimate-design';
@@ -421,11 +421,18 @@ export default function OrderDialog() {
                 maxLength={254}
                 value={contactInput}
                 aria-invalid={touched && !contactOk}
-                aria-describedby={touched && !contactOk ? 'order-contact-hint order-contact-err' : 'order-contact-hint'}
-                onInput={(e) => setContactInput(e.currentTarget.value)}
-                onBlur={() => { if (contactOk) setContactInput(contact); }}
+                aria-describedby={touched && !contactOk ? 'order-contact-err' : undefined}
+                onInput={(e) => {
+                  const input = e.currentTarget;
+                  const next = editContactInput(input.value, contactInput, input.selectionStart ?? input.value.length, e.inputType);
+                  setContactInput(next.value);
+                  if (input.value !== next.value) {
+                    input.value = next.value;
+                    input.setSelectionRange(next.caret, next.caret);
+                  }
+                }}
+                onBlur={() => { if (contactOk) setContactInput(method === 'phone' ? formatPhone(contact) : contact); }}
               />
-              <span class="order-hint" id="order-contact-hint">Можно без +7 или с 8 — исправим автоматически.</span>
               {touched && !contactOk && <span class="order-err" id="order-contact-err" role="alert"><Warn />Укажите телефон из 10 цифр или email, например name@example.ru.</span>}
             </label>
 
