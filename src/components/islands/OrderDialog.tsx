@@ -437,7 +437,7 @@ export default function OrderDialog() {
             </label>
 
             <details class="order-extra">
-              <summary>Добавить комментарий или файл</summary>
+              <summary><Clip /><span>Добавить комментарий или файл</span></summary>
               <label class="order-field">
                 <span class="order-label">{corporate ? 'Описание задачи (необязательно)' : hasEstimate ? 'Комментарий к заказу (необязательно)' : 'Что хотите напечатать? (необязательно)'}</span>
                 {product && <span class="order-product">{product}</span>}

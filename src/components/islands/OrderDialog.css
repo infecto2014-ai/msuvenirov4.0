@@ -425,7 +425,37 @@ textarea.order-input {
 }
 
 .order-extra { margin-top: .75rem; }
-.order-extra > summary { min-height: 44px; padding-block: .6rem; cursor: pointer; font-size: .9375rem; font-weight: 600; }
+.order-extra > summary {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 52px;
+  padding: .875rem 1rem;
+  border: 1px solid var(--ink);
+  border-radius: .75rem;
+  background: var(--sky);
+  background: color-mix(in srgb, var(--order-accent) 18%, var(--order-paper));
+  cursor: pointer;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.order-extra > summary::-webkit-details-marker { display: none; }
+.order-extra > summary svg { flex: none; }
+.order-extra > summary span { flex: 1; text-wrap: balance; }
+.order-extra > summary::after {
+  content: '';
+  flex: none;
+  width: .5rem;
+  height: .5rem;
+  margin-left: .25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.order-extra[open] > summary::after { transform: rotate(225deg); }
+.order-extra > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .order-extra[open] > summary { margin-bottom: .5rem; }
 
 .order-drop {
