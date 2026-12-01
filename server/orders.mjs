@@ -357,6 +357,21 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
   return server;
 }
 
+export function installOrderShutdown(server, signals = process) {
+  let closing = false;
+  const shutdown = () => {
+    if (closing) return;
+    closing = true;
+    server.close();
+  };
+  signals.on('SIGTERM', shutdown);
+  signals.on('SIGINT', shutdown);
+  server.once('close', () => {
+    signals.off('SIGTERM', shutdown);
+    signals.off('SIGINT', shutdown);
+  });
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { createOrderMailer } = await import('./order-mail.mjs');
   const server = await createOrderServer({
@@ -366,4 +381,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     mailer: createOrderMailer(process.env),
   });
   server.listen(Number(process.env.ORDER_PORT ?? 4310), '127.0.0.1');
+  installOrderShutdown(server);
 }

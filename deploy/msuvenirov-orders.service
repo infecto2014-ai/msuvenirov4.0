@@ -1,0 +1,34 @@
+[Unit]
+Description=Master workshop order intake 4.0
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=msuvenirov-orders
+Group=msuvenirov-orders
+WorkingDirectory=/srv/msuvenirov4/current
+EnvironmentFile=/etc/msuvenirov4/orders.env
+ExecStart=/usr/local/bin/node server/orders.mjs
+Restart=on-failure
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=75
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/msuvenirov4/orders
+RestrictSUIDSGID=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryHigh=384M
+MemoryMax=768M
+MemorySwapMax=768M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

@@ -1,9 +1,9 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { once } from 'node:events';
+import { EventEmitter, once } from 'node:events';
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createOrderServer } from './orders.mjs';
+import { createOrderServer, installOrderShutdown } from './orders.mjs';
 import { legalVersion } from '../src/data/legal-version.mjs';
 
 const origin = 'https://example.test';
@@ -181,6 +181,33 @@ test('одновременная повторная отправка ждёт п
   expect(responses.map(({ status }) => status)).toEqual([201, 201]);
   expect(await responses[0].json()).toEqual(await responses[1].json());
   expect(sendMail).toHaveBeenCalledTimes(1);
+});
+
+test('при остановке завершает отправку активной заявки и сохраняет подтверждение', async () => {
+  const { promise: sending, resolve: startSending } = Promise.withResolvers();
+  const { promise: confirmation, resolve: confirm } = Promise.withResolvers();
+  const url = await start(undefined, {
+    send: async () => {
+      startSending();
+      await confirmation;
+    },
+    isReady: async () => true,
+  });
+  const signals = new EventEmitter();
+  installOrderShutdown(server, signals);
+  const closed = once(server, 'close');
+  const pending = fetch(url, { method: 'POST', headers: { Origin: origin, Connection: 'close' }, body: order() });
+  await sending;
+  signals.emit('SIGTERM');
+  signals.emit('SIGINT');
+  confirm();
+  expect(server.listening).toBe(false);
+  const response = await pending;
+  expect(response.status).toBe(201);
+  expect(await response.json()).toMatchObject({ success: true });
+  await closed;
+  const [saved] = await readdir(dir);
+  expect(await readFile(join(dir, saved, '.sent'), 'utf8')).toMatch(/^[a-f\d]{64}$/);
 });
 
 test('при запуске убирает истёкшую и незавершённую запись', async () => {

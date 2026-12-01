@@ -8,3 +8,5 @@ __pycache__/
 .superpowers/
 
 preview-dist/
+
+.playwright-cli/
