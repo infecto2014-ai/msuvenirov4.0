@@ -20,11 +20,17 @@ interface Props {
   /** extra JSON-LD objects */
   schema?: object[];
   shareImage?: string;
+  shareTitle?: string;
+  shareDescription?: string;
+  shareImageWidth?: number;
+  shareImageHeight?: number;
+  shareImageAlt?: string;
   /** Home concept with its own header and footer. */
   homeConcept?: boolean;
 }
 
 const { title, description, path, noindex = false, schema = [], homeConcept = false, shareImage = '/og-image.jpg' } = Astro.props;
+const { shareTitle = title, shareDescription = description, shareImageWidth, shareImageHeight, shareImageAlt } = Astro.props;
 const pathname = (path ?? Astro.url.pathname).replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const canonical = `${site.url}${pathname === '/' ? '/' : pathname}`;
 const ogImage = new URL(shareImage, site.url).href;
@@ -43,19 +49,27 @@ const ld = [localBusiness(), website(), ...schema];
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#ffffff" />
     <meta name="format-detection" content="telephone=no" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/favicon-192.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#141414" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    {shareImageWidth && <meta property="og:image:width" content={String(shareImageWidth)} />}
+    {shareImageHeight && <meta property="og:image:height" content={String(shareImageHeight)} />}
+    {shareImageAlt && <meta property="og:image:alt" content={shareImageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
 
     {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
   </head>

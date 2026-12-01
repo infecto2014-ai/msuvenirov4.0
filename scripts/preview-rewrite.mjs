@@ -42,6 +42,7 @@ for (const f of files) {
   if (f.endsWith('.html')) {
     if (pagesRoot) {
       s = s.replace(/(<meta property="og:image" content=")https:\/\/msuvenirov\.ru\//g, `$1${pagesRoot}/`);
+      s = s.replace(/(<meta name="twitter:image" content=")https:\/\/msuvenirov\.ru\//g, `$1${pagesRoot}/`);
     }
     s = s.replace(/<meta name="robots"[^>]*>/g, '');
     s = s.replace('<head>', '<head><meta name="robots" content="noindex, nofollow">');
