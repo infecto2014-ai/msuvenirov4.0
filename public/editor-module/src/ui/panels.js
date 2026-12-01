@@ -381,7 +381,7 @@ export function createPanels(app) {
     try {
       list = await listProjects();
     } catch {
-      body.replaceChildren(open, h('p', { class: 'kz-note' }, 'Браузер не разрешает сохранять проекты (приватный режим?). Скачайте файл проекта через кнопку в правом верхнем углу.'));
+      body.replaceChildren(open, h('p', { class: 'kz-note' }, 'Браузер не разрешает сохранять проекты. Разрешите хранилище сайта или откройте конструктор в обычной вкладке.'));
       return;
     }
     const items = list.map((p) =>

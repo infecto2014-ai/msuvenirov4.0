@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { EventEmitter, once } from 'node:events';
+import { request as httpRequest } from 'node:http';
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -62,7 +63,7 @@ test('сохраняет согласие и закрытый файл и пер
   const [saved] = await readdir(dir);
   const record = JSON.parse(await readFile(join(dir, saved, 'order.json'), 'utf8'));
   expect(record).toMatchObject({
-    id, kind: 'compact', contactMethod: 'phone', contact: '+7 (900) 000-00-00',
+    id, kind: 'compact', contactMethod: 'phone', contact: '+79000000000',
     consent: {
       confirmed: true, method: 'checkbox', version: legalVersion, document: '/consent',
       purpose: 'Рассмотрение заявки и связь с заявителем', form: 'compact',
@@ -97,7 +98,7 @@ test('отвергает активные форматы и подмену ра�
   expect(await readdir(dir)).toEqual([]);
 });
 
-test('сохраняет смету и контакты, после шести запросов ограничивает частоту', async () => {
+test('ошибки в форме не расходуют лимит заявок, но массовые ошибки ограничены', async () => {
   const url = await start();
   const estimate = JSON.stringify([{ title: 'Футболка', details: 'А4', qty: 2, unitPrice: 250, total: 500 }]);
   const form = order({ kind: 'estimate', contact_method: 'telegram', contact: '@example_user', comment: null, estimate });
@@ -105,10 +106,77 @@ test('сохраняет смету и контакты, после шести �
   const [saved] = await readdir(dir);
   const record = JSON.parse(await readFile(join(dir, saved, 'order.json'), 'utf8'));
   expect(record).toMatchObject({ contactMethod: 'telegram', contact: '@example_user', estimateTotal: 500, estimate: JSON.parse(estimate) });
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    expect((await send(url, order({ consent: null }))).status).toBe(400);
+  }
+  expect((await send(url, form)).status).toBe(201);
+  for (let attempt = 6; attempt < 28; attempt++) {
     expect((await send(url, order({ consent: null }))).status).toBe(400);
   }
   expect((await send(url, form)).status).toBe(429);
+});
+
+test('ограничивает шесть новых заявок, сохраняя защиту от повторной доставки', async () => {
+  const url = await start();
+  for (let index = 0; index < 6; index++) {
+    expect((await send(url, order({ comment: `Заявка ${index}` }))).status).toBe(201);
+  }
+  const response = await send(url, order({ comment: 'Седьмая заявка' }));
+  expect(response.status).toBe(429);
+  expect(Number(response.headers.get('retry-after'))).toBeGreaterThan(0);
+});
+
+test('после шестой заявки повтор получает тот же id без нового письма', async () => {
+  const sendMail = vi.fn(async () => {});
+  const url = await start(undefined, { send: sendMail, isReady: async () => true });
+  for (let index = 0; index < 5; index++) await send(url, order({ comment: `Заявка ${index}` }));
+  const result = await (await send(url, order())).json();
+  const retry = await send(url, order());
+  expect(retry.status).toBe(201);
+  expect(await retry.json()).toEqual(result);
+  expect(sendMail).toHaveBeenCalledTimes(6);
+});
+
+test('повторы тоже ограничены общим бюджетом запросов', async () => {
+  const url = await start();
+  for (let index = 0; index < 30; index++) expect((await send(url, order())).status).toBe(201);
+  expect((await send(url, order())).status).toBe(429);
+  expect(await readdir(dir)).toHaveLength(1);
+});
+
+test('две параллельные новые заявки не превышают квоту шести', async () => {
+  const url = await start();
+  for (let index = 0; index < 5; index++) await send(url, order({ comment: `Заявка ${index}` }));
+  async function partial(comment) {
+    const encoded = new Request(url, { method: 'POST', body: order({ comment }) });
+    const bytes = Buffer.from(await encoded.arrayBuffer());
+    const entered = once(server, 'request');
+    let outgoing;
+    const result = new Promise((resolve, reject) => {
+      outgoing = httpRequest(url, { method: 'POST', headers: {
+        Origin: origin, 'Content-Type': encoded.headers.get('content-type'), 'Content-Length': bytes.length,
+      } }, response => { response.resume(); response.on('end', () => resolve(response.statusCode)); });
+      outgoing.on('error', reject);
+      outgoing.write(bytes.subarray(0, 1));
+    });
+    await entered;
+    return () => { outgoing.end(bytes.subarray(1)); return result; };
+  }
+  const first = await partial('Шестая');
+  const second = await partial('Седьмая');
+  expect((await Promise.all([first(), second()])).sort()).toEqual([201, 429]);
+});
+
+test.each(['9216137620', '89216137620', '79216137620'])('принимает только телефон и нормализует его на сервере: %s', async contact => {
+  const sendMail = vi.fn(async () => {});
+  const url = await start(undefined, { send: sendMail, isReady: async () => true });
+  expect((await send(url, order({ contact, comment: null }))).status).toBe(201);
+  expect(sendMail.mock.calls[0][0]).toMatchObject({ contactMethod: 'phone', contact: '+79216137620', comment: '' });
+});
+
+test('принимает только email без описания или файла', async () => {
+  const url = await start();
+  expect((await send(url, order({ contact_method: 'email', contact: 'user@example.ru', comment: null }))).status).toBe(201);
 });
 
 test('связывает каждый печатный PNG с нанесением в заявке', async () => {
@@ -129,9 +197,8 @@ test('связывает каждый печатный PNG с нанесение
   expect((await send(url, fd)).status).toBe(400);
 });
 
-test('требует содержимое заявки и ровно один контакт', async () => {
+test('требует ровно один корректный контакт и согласие', async () => {
   const url = await start();
-  expect((await send(url, order({ comment: '   ', estimate: '[]' }))).status).toBe(400);
   expect((await send(url, order({ contact_method: null }))).status).toBe(400);
   expect((await send(url, order({ email: 'old@example.test' }))).status).toBe(400);
   expect((await send(url, order({ contact_method: 'max', contact: 'https://max.ru.example.test/u/user' }))).status).toBe(400);

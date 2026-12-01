@@ -1,154 +1,110 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { site } from '@/data/site';
-import Button from '@/components/ui/Button.astro';
-import Icon from '@/components/ui/Icon.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import '@/styles/merch-home.css';
 ---
 
-<BaseLayout title="Страница не найдена — Мастерская сувениров" description="Такой страницы нет. Перейдите на главную или оставьте заявку." path="/404" noindex>
-  <section class="section not-found">
-    <div class="wrap">
-      <div class="not-found-panel bg-wash">
-        <div class="not-found-text">
-          <p class="not-found-eyebrow">Ошибка 404</p>
-          <h1>Страница не найдена</h1>
-          <p class="not-found-lead">Возможно, адрес изменился или в нём опечатка. Загляните на главную или оставьте заявку — поможем.</p>
-          <div class="not-found-actions">
-            <Button href="/" variant="ghost" icon="chevron-left">На главную</Button>
-            <Button href={site.phoneHref} data-order="" arrow>Заявка</Button>
-          </div>
-        </div>
-        <aside class="not-found-card" aria-label="Связаться с мастерской">
-          <p class="not-found-card-title">Мастерская на связи</p>
-          <ul role="list">
-            <li>
-              <span class="not-found-ic"><Icon name="phone" size={20} /></span>
-              <a href={site.phoneHref}>{site.phone}</a>
-            </li>
-            <li>
-              <span class="not-found-ic"><Icon name="clock" size={20} /></span>
-              <span>{site.hours}</span>
-            </li>
-            <li>
-              <span class="not-found-ic"><Icon name="map-pin" size={20} /></span>
-              <span>{site.address.street}, <span class="not-found-nowrap">{site.address.place}</span></span>
-            </li>
-          </ul>
-        </aside>
+<BaseLayout title="Страница не найдена — Мастерская сувениров" description="Проверьте адрес или вернитесь к выбору изделия в Мастерской сувениров." path="/404" noindex homeConcept>
+  <ConceptHeader slot="header" />
+  <section class="lost" aria-labelledby="lost-title">
+    <div class="lost-print" aria-hidden="true" data-arrive>
+      <span class="lost-plate"><span class="lost-ink">404</span></span>
+      <span class="lost-strike"></span>
+    </div>
+    <div class="lost-copy" data-arrive>
+      <p class="lost-label">Ошибка в адресе</p>
+      <h1 id="lost-title">Страница<br />не найдена</h1>
+      <p class="lost-description">Проверьте адрес или вернитесь к выбору изделия.</p>
+      <div class="lost-actions">
+        <a class="lost-button" href="/#print-series">Выбрать изделие</a>
+        <a class="lost-button lost-button--outline" href="/">На главную</a>
       </div>
     </div>
   </section>
+  <MerchFooter slot="footer" />
 </BaseLayout>
 
 <style>
-  .not-found-panel {
+  .lost {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     align-items: center;
-    gap: var(--s-7);
-    padding: var(--s-8) var(--s-8);
-    border-radius: var(--radius-panel);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    max-width: var(--layout-max);
+    min-height: min(44rem, 80svh);
+    margin-inline: auto;
+    padding: clamp(2.5rem, 7vw, 7rem) clamp(1.125rem, 4.2vw, 4.75rem);
+    overflow: clip;
+    container-type: inline-size;
   }
-  .not-found-eyebrow {
+  .lost-print { position: relative; width: max-content; max-width: 100%; }
+  .lost-plate {
+    position: relative;
+    display: block;
+    color: var(--merch-ink);
+    font: 700 clamp(8rem, 30cqi, 35rem)/.95 'Merch Oswald', var(--font);
+    letter-spacing: -.055em;
+    transform: skew(-13deg, -7deg);
+    transform-origin: center;
+  }
+  .lost-ink { display: block; }
+  .lost-plate::before {
+    position: absolute;
+    inset: 0;
+    content: '404';
+    color: transparent;
+    -webkit-text-stroke: max(1px, .006em) var(--merch-ink);
+    opacity: 0;
+  }
+  .lost-strike {
+    display: block;
+    width: 65%;
+    height: clamp(.5rem, 1.6cqi, 1.5rem);
+    margin: 1.5rem auto 0;
+    background: var(--merch-lime);
+    transform: rotate(-7deg);
+    transform-origin: left center;
+  }
+  .lost-label { margin-bottom: 1rem; color: var(--merch-muted); font-size: .9rem; }
+  .lost-copy h1 {
+    font: 700 clamp(2.8rem, 6cqi, 5.5rem)/1.02 'Merch Oswald', var(--font);
+    letter-spacing: -.035em;
+  }
+  .lost-description { max-width: 30ch; margin-top: 1.25rem; font-size: clamp(1rem, 1.7cqi, 1.2rem); color: var(--merch-muted); }
+  .lost-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+  .lost-button {
     display: inline-flex;
     align-items: center;
-    min-height: 32px;
-    margin-bottom: var(--s-5);
-    padding: 4px 14px;
-    border-radius: var(--radius-pill);
-    background: var(--white);
-    color: var(--blue-hover);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-  }
-  .not-found-text h1 {
-    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
-    max-width: 16ch;
-  }
-  .not-found-lead {
-    margin-top: var(--s-5);
-    color: var(--muted);
-    font-size: var(--fs-lg);
-    max-width: 34rem;
-  }
-  .not-found-lead :global(strong) {
-    color: var(--ink);
-    font-weight: 700;
-  }
-  .not-found-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    margin-top: var(--s-6);
-  }
-  .not-found-card {
-    padding: var(--s-5) var(--s-6);
-    border-radius: var(--radius-card);
-    background: var(--white);
-    box-shadow: var(--shadow-card);
-  }
-  .not-found-card-title {
-    margin-bottom: var(--s-3);
-    font-weight: 700;
-  }
-  .not-found-card ul {
-    display: grid;
-    gap: var(--s-1);
-    margin: 0;
-  }
-  .not-found-card li {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    min-height: 48px;
-    color: var(--muted);
-    line-height: 1.35;
-  }
-  .not-found-card a {
-    color: var(--ink);
-    font-weight: 700;
+    justify-content: center;
+    min-height: 3rem;
+    padding: .75rem 1.35rem;
+    border: 1px solid var(--merch-ink);
+    border-radius: 999px;
+    color: var(--merch-ink);
+    background: var(--merch-lime);
+    font-weight: 650;
     text-decoration: none;
+    transition: background 180ms var(--ease-out);
   }
-  .not-found-card a:hover {
-    color: var(--blue-hover);
+  .lost-button--outline { background: transparent; }
+  @media (hover: hover) and (pointer: fine) { .lost-button:hover { background: var(--merch-paper); } .lost-button--outline:hover { background: var(--merch-lime); } }
+  @media (min-width: 48rem) { .lost { grid-template-columns: 1.1fr 1fr; } }
+  @media (max-width: 47.99rem) {
+    .lost { min-height: auto; gap: 2rem; }
+    .lost-print { justify-self: center; }
+    .lost-plate { font-size: clamp(8rem, 60cqi, 25rem); }
+    .lost-copy { padding-bottom: 1rem; }
   }
-  .not-found-nowrap {
-    white-space: nowrap;
-  }
-  .not-found-ic {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--sky);
-    color: var(--blue);
-  }
-
-  @media (max-width: 900px) {
-    .not-found-panel {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-6);
-      padding: var(--s-7) var(--s-6);
-    }
-  }
-  @media (max-width: 560px) {
-    .not-found {
-      padding-top: var(--s-5);
-    }
-    .not-found-panel {
-      padding: var(--s-6) var(--s-5);
-      border-radius: var(--radius-card);
-    }
-    .not-found-lead {
-      font-size: var(--fs-base);
-    }
-    .not-found-actions :global(.btn) {
-      flex: 1 1 100%;
-    }
-    .not-found-card {
-      padding: var(--s-4) var(--s-5);
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    .lost-print[data-arrive='waiting'] .lost-plate::before { opacity: .95; transform: translateX(-.16em); }
+    .lost-print[data-arrive='waiting'] .lost-ink { clip-path: polygon(-16% -20%, -15% -20%, 0% 120%, -16% 120%); }
+    .lost-print[data-entered] .lost-plate::before { animation: register-print 1.45s var(--ease-drawer) both; }
+    .lost-print[data-entered] .lost-ink { animation: fill-print 1.45s var(--ease-drawer) both; }
+    .lost-print[data-entered] .lost-strike { animation: mark-print .85s var(--ease-out) backwards; }
+    .lost-copy[data-entered] { animation: align-copy .85s var(--ease-out) backwards; }
+    @keyframes register-print { 0% { opacity: .95; transform: translateX(-.16em); } 64% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+    @keyframes fill-print { 0%, 12% { clip-path: polygon(-16% -20%, -15% -20%, 0% 120%, -16% 120%); } 100% { clip-path: polygon(-16% -20%, 100% -20%, 116% 120%, -16% 120%); } }
+    @keyframes mark-print { from { opacity: 0; transform: rotate(-7deg) scaleX(.9); } }
+    @keyframes align-copy { from { opacity: .68; transform: translateY(.8rem); } }
   }
 </style>

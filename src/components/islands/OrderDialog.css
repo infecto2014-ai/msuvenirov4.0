@@ -401,27 +401,6 @@ textarea.order-input {
   border: 0;
 }
 
-.order-contact legend {
-  margin-bottom: .5rem;
-  padding: 0;
-}
-
-.order-chips {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.order-chip {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  border-bottom: 3px solid transparent;
-  cursor: pointer;
-  font-size: clamp(.875rem, 2.4vw, 1.125rem);
-}
-
-.order-chip input,
 .order-file {
   position: absolute;
   width: 1px;
@@ -429,12 +408,6 @@ textarea.order-input {
   opacity: 0;
 }
 
-.order-chip:has(input:checked) {
-  border-color: var(--order-accent);
-  font-weight: 750;
-}
-
-.order-chip:has(input:focus-visible),
 .order-drop-label:has(input:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -444,6 +417,16 @@ textarea.order-input {
   border-width: 0 0 1px;
   border-radius: 0;
 }
+
+.order-hint {
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+
+.order-extra { margin-top: .75rem; }
+.order-extra > summary { min-height: 44px; padding-block: .6rem; cursor: pointer; font-size: .9375rem; font-weight: 600; }
+.order-extra[open] > summary { margin-bottom: .5rem; }
 
 .order-drop {
   margin-top: .25rem;
@@ -621,10 +604,6 @@ textarea.order-input {
     transition-duration: 280ms;
   }
 
-  dialog.order:has(form) {
-    min-height: calc(var(--order-height, 100dvh) * .92);
-  }
-
   dialog.order:not([open]) {
     transform: translateY(100%);
   }
@@ -662,7 +641,7 @@ textarea.order-input {
   }
 
   .order-box form > * { flex-shrink: 0; }
-  .order-box form .order-btn { margin-top: auto; }
+  .order-box form .order-btn { margin-top: 1.125rem; }
   .order-box form > .order-legal { margin-bottom: 1rem; }
   .order-box textarea { min-height: clamp(6rem, 16dvh, 9rem); }
   .order-close:focus-visible {

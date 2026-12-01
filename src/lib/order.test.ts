@@ -64,7 +64,7 @@ test('отправляет согласие и позиции сметы на т
   expect(body.get('consent')).toBe('yes');
   expect(body.get('consent_version')).toBe(legalVersion);
   expect(body.get('contact_method')).toBe('phone');
-  expect(body.get('contact')).toBe(p.contact);
+  expect(body.get('contact')).toBe('+79000000000');
   expect(body.has('name')).toBe(false);
   expect(body.has('phone')).toBe(false);
   const rows = JSON.parse(String(body.get('estimate')));
@@ -109,14 +109,24 @@ test('быстрая форма отправляет выбранный конт
   vi.stubGlobal('fetch', fetch);
   const file = new File(['Макет'], 'макет.txt');
   const compact: OrderPayload = { ...p, compact: true, contactMethod: 'email', contact: ' user@example.test ', items: [] };
-  expect((await sendOrder(compact)).ok).toBe(false);
+  expect((await sendOrder(compact)).ok).toBe(true);
   expect((await sendOrder({ ...compact, files: [file] })).ok).toBe(true);
-  expect(fetch).toHaveBeenCalledTimes(1);
-  const body = fetch.mock.calls[0][1].body as FormData;
+  expect(fetch).toHaveBeenCalledTimes(2);
+  const body = fetch.mock.calls[1][1].body as FormData;
   expect(body.get('kind')).toBe('compact');
   expect(body.get('contact_method')).toBe('email');
   expect(body.get('contact')).toBe('user@example.test');
   expect((body.get('files') as File).name).toBe(file.name);
+});
+
+test('отправляет только телефон из десяти цифр без комментария и файлов', async () => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async () => ({ success: true }) }));
+  vi.stubGlobal('fetch', fetch);
+  expect(await sendOrder({ ...p, contact: '9216137620', items: [], compact: true })).toEqual({ ok: true });
+  const body = fetch.mock.calls[0][1].body as FormData;
+  expect(body.get('contact')).toBe('+79216137620');
+  expect(body.has('comment')).toBe(false);
 });
 
 test.each([
