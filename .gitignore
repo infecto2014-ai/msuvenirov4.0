@@ -10,3 +10,19 @@ __pycache__/
 preview-dist/
 
 .playwright-cli/
+
+# Локальные материалы сопровождения, клиентские данные и секреты.
+/work/
+/output/
+/backups/
+/orders/
+.ssh/
+*.key
+*.pem
+*.p12
+*.pfx
+msmtprc
+.msmtprc
+orders.env
+msuvenirov_4.0
+msuvenirov_4.0.pub

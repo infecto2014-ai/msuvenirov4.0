@@ -4,7 +4,7 @@
 
 ## Обычные проверки
 
-`npm test` —261 тест; `npm run build` —Astro/TypeScript и35статических страниц; `npm run check:links` —внутренние ссылки и файлы. Тесты прайса, сметы, пресетов и ограничений входят в общий запуск.
+`npm test` проверяет логику; `npm run build` — Astro/TypeScript и production-сборку; `npm run check:links` — внутренние ссылки и файлы. Число тестов и страниц меняется вместе с проектом. Тесты прайса, сметы, пресетов и ограничений входят в общий запуск. Для локальной проверки без production-конфигурации: `npm run build:preview`, затем `npm run check:links -- preview-dist`.
 
 ## Playwright
 
