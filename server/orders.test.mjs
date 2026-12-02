@@ -1,10 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest';
+import { spawn } from 'node:child_process';
 import { EventEmitter, once } from 'node:events';
 import { request as httpRequest } from 'node:http';
-import { mkdir, mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createOrderServer, installOrderShutdown } from './orders.mjs';
+import { createOrderMailer } from './order-mail.mjs';
 import { legalVersion } from '../src/data/legal-version.mjs';
 
 const origin = 'https://example.test';
@@ -52,6 +54,7 @@ function order(extra = {}) {
 const send = (url, body, source = origin) => fetch(url, { method: 'POST', headers: { Origin: source }, body });
 
 test('сохраняет согласие и закрытый файл и передаёт их почтовому транспорту', async () => {
+  const log = vi.spyOn(console, 'error');
   const sendMail = vi.fn(async (_, [file]) => readFile(file.path));
   const url = await start(undefined, { send: sendMail, isReady: async () => true });
   const content = Buffer.from('%PDF-test', 'utf8');
@@ -75,6 +78,7 @@ test('сохраняет согласие и закрытый файл и пер
   expect(await sendMail.mock.results[0].value).toEqual(content);
   expect((await fetch(`${url}/${id}`)).status).toBe(404);
   expect(await (await fetch(`${url}/health`)).json()).toEqual({ ready: true, legalVersion, retentionDays: 7 });
+  expect(log).not.toHaveBeenCalled();
 });
 
 test('отклоняет чужой сайт, пропуск согласия, старую версию, спам и неверный телефон', async () => {
@@ -205,6 +209,43 @@ test('требует ровно один корректный контакт и 
   const duplicate = order();
   duplicate.append('contact', '+79990000000');
   expect((await send(url, duplicate)).status).toBe(400);
+  expect(await readdir(dir)).toEqual([]);
+});
+
+test('при отказе хранилища журнал указывает на запись, после восстановления возможен повтор', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const sendMail = vi.fn(async () => {});
+  const url = await start(undefined, { send: sendMail, isReady: async () => true });
+  await rmdir(dir);
+  const failed = await send(url, order());
+  expect(failed.status).toBe(503);
+  expect(await failed.json()).toEqual({ error: 'Приём заявок временно недоступен. Позвоните нам.' });
+  expect(log.mock.calls).toEqual([['stage=storage reason=write_failed']]);
+  expect(sendMail).not.toHaveBeenCalled();
+  await mkdir(dir, { mode: 0o700 });
+  expect((await send(url, order())).status).toBe(201);
+});
+
+test.each([
+  ['rejected', "process.stdin.resume(); process.stdin.on('end', () => { console.error('private stderr'); process.exitCode = 75 })"],
+  ['timeout', 'process.stdin.resume(); setInterval(() => {}, 1000)'],
+  ['unavailable', null],
+])('при сбое транспорта %s форма получает безопасный ответ, а журнал только причину', async (reason, script) => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const mailer = createOrderMailer({
+    ORDER_SENDMAIL_PATH: script ? process.execPath : '',
+    ORDER_MAIL_FROM: 'workshop@example.org',
+  }, {
+    spawnProcess: (exe, _args, options) => spawn(exe, ['-e', script], options),
+    timeout: reason === 'timeout' ? 200 : 10_000,
+  });
+  const url = await start(undefined, mailer);
+  const form = order();
+  form.append('files', new File(['private content'], 'private-name.txt'));
+  const response = await send(url, form);
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({ error: 'Приём заявок временно недоступен. Позвоните нам.' });
+  expect(log.mock.calls).toEqual([[`stage=transport reason=${reason}`]]);
   expect(await readdir(dir)).toEqual([]);
 });
 

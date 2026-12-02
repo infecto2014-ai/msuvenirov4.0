@@ -174,7 +174,9 @@ export function createOrderMailer(env, { spawnProcess = spawn, timeout = 10_000 
   }
 
   async function send(order, attachments) {
-    if (!await isReady()) throw new Error('Почтовый транспорт недоступен.');
+    if (!await isReady()) {
+      throw Object.assign(new Error('Почтовый транспорт недоступен.'), { code: 'MAIL_UNAVAILABLE' });
+    }
     if (attachments.some((file) => !isAbsolute(file.path) ||
       !/^attachment-\d+\.[a-z\d]+$/.test(file.storedAs) || file.storedAs !== basename(file.path) ||
       file.storedAs !== file.storedAs.trim() ||
@@ -197,6 +199,10 @@ export function createOrderMailer(env, { spawnProcess = spawn, timeout = 10_000 
     try {
       await Promise.all([accepted, pipeline(messageParts(from, message, attachFiles), child.stdin)]);
     } catch {
+      // Before our cleanup below, only the spawn timeout can have killed this child.
+      if (child.killed) {
+        throw Object.assign(new Error('Истёк таймаут почтового транспорта.'), { code: 'MAIL_TIMEOUT' });
+      }
       child.kill('SIGKILL');
       throw new Error('Почтовый транспорт не принял заявку.');
     }

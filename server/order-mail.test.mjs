@@ -33,6 +33,7 @@ function captureTransport(executable, args, options) {
   expect(executable).toBe(env.ORDER_SENDMAIL_PATH);
   expect(args).toEqual(['-i', '-f', env.ORDER_MAIL_FROM, '--', 'msuvenirov39@yandex.ru']);
   expect(options.shell).toBe(false);
+  expect(options.stdio).toEqual(['pipe', 'ignore', 'ignore']);
   return spawn(executable, ['-e', `
     const output = require('node:fs').createWriteStream(process.argv[1]);
     process.stdin.pipe(output);
@@ -133,6 +134,6 @@ describe('order mail', () => {
       spawnProcess: launch('process.stdin.resume(); setInterval(() => {}, 1000)'),
       timeout: 200,
     });
-    await expect(hanging.send(order, [])).rejects.toThrow('не принял');
+    await expect(hanging.send(order, [])).rejects.toMatchObject({ code: 'MAIL_TIMEOUT' });
   });
 });

@@ -24,6 +24,8 @@ class RequestError extends Error {
 }
 
 const invalid = () => new RequestError(400, 'Проверьте поля заявки и попробуйте ещё раз.');
+const intakeUnavailable = 'Приём заявок временно недоступен. Позвоните нам.';
+const transportReasons = new Map([['MAIL_UNAVAILABLE', 'unavailable'], ['MAIL_TIMEOUT', 'timeout']]);
 
 function textField(form, field, max, required = false) {
   const values = form.getAll(field);
@@ -259,7 +261,6 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
     const at = Date.now();
     const id = randomUUID();
     const expiresAt = at + expiresIn;
-    let storage = await mkdtemp(join(dir, pendingPrefix));
     const metadata = attachments.map(({ name, storedAs, size }) => ({ name, storedAs, size }));
     const record = {
       id, ...order, attachments: metadata,
@@ -269,7 +270,10 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
       },
       expiresAt: new Date(expiresAt).toISOString(),
     };
+    let storage;
+    let stage = 'storage';
     try {
+      storage = await mkdtemp(join(dir, pendingPrefix));
       for (const { storedAs, data } of attachments) {
         await writeFile(join(storage, storedAs), data, { flag: 'wx', mode: 0o600 });
       }
@@ -277,13 +281,18 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
       const saved = join(dir, `${at}-${expiresAt}-${id}`);
       await rename(storage, saved);
       storage = saved;
+      stage = 'transport';
       await mailer.send(record, metadata.map((file) => ({ ...file, path: join(saved, file.storedAs) })));
     } catch (error) {
-      await rm(storage, { recursive: true, force: true }).catch(() => {
-        ready = false;
-        console.error('Не удалось удалить неполную заявку.');
-      });
-      throw error;
+      const reason = stage === 'storage' ? 'write_failed' : (transportReasons.get(error?.code) ?? 'rejected');
+      console.error(`stage=${stage} reason=${reason}`);
+      if (storage) {
+        await rm(storage, { recursive: true, force: true }).catch(() => {
+          ready = false;
+          console.error('Не удалось удалить неполную заявку.');
+        });
+      }
+      throw new RequestError(503, intakeUnavailable);
     }
     await writeFile(join(storage, '.sent'), fingerprint, { flag: 'wx', mode: 0o600 }).catch(() => {
       console.error('Не удалось записать подтверждение почтовой доставки.');
@@ -349,8 +358,8 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
       if (error instanceof RequestError) {
         respond(response, error.status, { error: error.message });
       } else {
-        console.error('Ошибка при сохранении или почтовой доставке заявки.');
-        respond(response, 503, { error: 'Приём заявок временно недоступен. Позвоните нам.' });
+        console.error('stage=request reason=unexpected');
+        respond(response, 503, { error: intakeUnavailable });
       }
     } finally {
       active--;
