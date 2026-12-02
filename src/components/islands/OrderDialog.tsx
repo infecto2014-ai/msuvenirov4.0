@@ -137,14 +137,14 @@ export default function OrderDialog() {
     const onChange = (e: Event) => setItems([...(e as CustomEvent<EstimateItem[]>).detail]);
     const onOpen = (opener?: Element | null, selectedProduct = '', corporateDirection?: string) => {
       const from = (opener ?? document.activeElement) as HTMLElement | null;
-      const sheet = from?.closest('details.mnav');
+      const sheet = from?.closest('details:is(.mnav, .mobile-menu)');
       returnTo.current = sheet ? sheet.querySelector<HTMLElement>('summary') : from;
       setProduct(selectedProduct);
       setDirection(corporateDirection);
       setFlyerDrafts({});
       setItems(getEstimate());
       // the mobile menu sheet lies under the dialog: close it so it does not hang behind
-      document.querySelectorAll<HTMLDetailsElement>('details.mnav[open]').forEach((d) => (d.open = false));
+      document.querySelectorAll<HTMLDetailsElement>('details:is(.mnav, .mobile-menu)[open]').forEach((d) => (d.open = false));
       const dlg = dialog.current;
       if (dlg && !dlg.open) {
         void refreshFiles();

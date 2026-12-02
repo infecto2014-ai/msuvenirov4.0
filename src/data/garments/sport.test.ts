@@ -17,7 +17,9 @@ test('адрес, заголовок, акцент, title и description', () =>
   expect(sport.h1).toBe('Печать на спортивной форме в Калининграде');
   expect(sport.accent).toBe('от 1 штуки');
   expect(sport.title).toContain('Печать на спортивной форме в Калининграде — номера и фамилии');
-  expect(sport.description).toContain('На вашей форме, на наших футболках или подберём форму. От 1 шт.');
+  expect(sport.description).toContain('на вашу форму или наши футболки');
+  expect(sport.description).toContain('один принт');
+  expect(sport.description).toContain('подобрать форму');
   expect(sport.crumbs.map((c) => c.href)).toEqual(['/', '/pechat-na-odezhde', '/pechat-na-sportivnoy-forme']);
   expect(sport.heads.details).toBe('о форме');
 });

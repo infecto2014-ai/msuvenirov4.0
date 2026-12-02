@@ -32,7 +32,7 @@ const numberLabel = (qty: number) => qty.toLocaleString('ru-RU');
 function ServiceVisual({ sheets, format, dtf }: { sheets: boolean; format?: Choice; dtf: boolean }) {
   if (!sheets) return (
     <figure class="sc-visual sc-visual--application">
-      <img src="/img/catalog/sublimation-hero.webp" alt="Сублимационная печать в термопрессе" loading="lazy" decoding="async" />
+      <img src="/img/catalog/sublimation-hero.webp" alt="Футболка, кружка и лист для переноса с одним рисунком ласточки" loading="lazy" decoding="async" />
       <figcaption>Нанесение в мастерской</figcaption>
     </figure>
   );

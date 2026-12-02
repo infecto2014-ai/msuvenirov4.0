@@ -29,6 +29,7 @@ if (rail && dialog) {
     const productImage = link.querySelector('img')!;
     title.textContent = label;
     description.textContent = link.dataset.description ?? '';
+    image.alt = productImage.alt;
     image.src = productImage.currentSrc || productImage.src;
     details.hidden = link.protocol === 'tel:';
     details.href = link.href;

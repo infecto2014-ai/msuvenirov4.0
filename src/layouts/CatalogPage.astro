@@ -31,7 +31,8 @@ const presets = page.presets.map(p=>({ ...p, price:presetPrice(p,page.calc.categ
 const schema = [breadcrumbs(page.crumbs.map(({label:name,href})=>({name,href}))),service({name:page.serviceName,description:page.description,url:page.slug,lowPrice,priceUnit:page.hero.priceUnit}),...(faq.length?[faqPage(faq)]:[])];
 const rateNote = isService ? serviceKind==='transfers' ? 'За лист · зависит от формата и тиража' : 'Только нанесение · зависит от формата и тиража' : kind==='workwear'||kind==='sport' ? 'Только нанесение на вашу вещь · по тиражу' : 'Изделие с одним принтом · по тиражу';
 ---
-<BaseLayout title={page.title} description={page.description} path={page.slug} {schema} homeConcept>
+<BaseLayout title={page.title} description={page.description} path={page.slug} {schema} homeConcept
+  shareImage={`/img/catalog/${e.key}-hero.webp`} shareImageAlt={e.alt}>
   <link slot="head" rel="preload" as="image" media="(min-width: 769px)" href={`/img/catalog/${e.key}-hero.webp`} imagesrcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} imagesizes="(min-width: 90rem) 90rem, 100vw" fetchpriority="high" />
   <link slot="head" rel="preload" as="image" media="(max-width: 768px)" href={`/img/catalog/${e.key}-hero-mobile.webp`} fetchpriority="high" />
   <ConceptHeader slot="header" />
@@ -49,7 +50,7 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
           <a class="catalog-button" data-page-motion="row" href="#g-calc-title">{serviceKind==='transfers'&&isService?'Рассчитать листы':'Рассчитать печать'}<span aria-hidden="true">↓</span></a>
         </div></div>
       </div>
-      <div class="catalog-wrap catalog-hero-meta"><dl class="catalog-rate"><div data-page-motion="row"><dt>{page.hero.priceLabel}<small>{rateNote}</small></dt><dd>от {rub(lowPrice)}</dd></div></dl><p>Фото первого экрана — пример оформления</p></div>
+      <div class="catalog-wrap catalog-hero-meta"><dl class="catalog-rate"><div data-page-motion="row"><dt>{page.hero.priceLabel}<small>{rateNote}</small></dt><dd>от {rub(lowPrice)}</dd></div></dl><p>Пример оформления</p></div>
     </section>
     <slot name="after-hero" />
     <section class="catalog-wrap catalog-section catalog-calculator" aria-labelledby="g-calc-title">
@@ -66,14 +67,14 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
     </div></section>
     <slot name="before-details" />
     {presets.length>0&&<section class="catalog-wrap catalog-section catalog-ideas" aria-labelledby="tp-title">
-      <div class="catalog-section-heading"><h2 class="catalog-heading" id="tp-title" data-page-motion="heading">{e.ideasTitle}</h2><p data-page-motion="text">Выберите пример расчёта и измените параметры под свой заказ.</p></div>
+      <div class="catalog-section-heading"><h2 class="catalog-heading" id="tp-title" data-page-motion="heading">{e.ideasTitle}</h2><p data-page-motion="text">Откройте пример, чтобы посмотреть цену и изменить тираж.</p></div>
       <div class="catalog-presets">{presets.map((p,i)=><details class="catalog-preset" name={`catalog-ideas-${e.key}`} open={i===0}>
         <summary data-page-motion="row"><span class="catalog-preset-title">{p.title}</span><span class="catalog-preset-compact"><b>{rub(p.price.total)}</b><small>за {p.qty} {isService&&serviceKind==='transfers'?'л.':'шт.'}</small></span><span class="catalog-toggle" aria-hidden="true">+</span></summary>
         <div class="catalog-preset-body"><p>{p.note}</p><p class="catalog-preset-unit">{rub(p.price.unit)} {serviceKind==='transfers'&&isService?'за лист':'за штуку'}</p><a class="catalog-button" href="#calc" data-catalog-preset={p.config}>Настроить расчёт<span aria-hidden="true">↗</span></a><noscript><a class="catalog-button" href={site.phoneHref}>Обсудить этот заказ<span aria-hidden="true">↗</span></a></noscript></div>
       </details>)}</div>
     </section>}
     <CatalogDetails {page} editorial={e}/>
-    {reviews.length>0&&<section class="catalog-wrap catalog-section catalog-testimonials"><h2 class="catalog-heading" data-page-motion="heading">Слово клиентам</h2><div class="catalog-reviews">{reviews.map(r=><figure data-page-motion="quote"><blockquote>«{r.text}»</blockquote><figcaption>{r.name}{r.source&&` · ${r.source}`}</figcaption></figure>)}</div></section>}
+    {reviews.length>0&&<section class="catalog-wrap catalog-section catalog-testimonials"><h2 class="catalog-heading" data-page-motion="heading">Отзывы клиентов</h2><div class="catalog-reviews">{reviews.map(r=><figure data-page-motion="quote"><blockquote>«{r.text}»</blockquote><figcaption>{r.name}{r.source&&` · ${r.source}`}</figcaption></figure>)}</div></section>}
     <section class="catalog-band"><div class="catalog-wrap catalog-section"><h2 class="catalog-heading" data-page-motion="heading">Как заказать</h2><ol class="catalog-steps">{steps.map(s=><li data-page-motion="row"><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol></div></section>
     {faq.length>0&&<section class="catalog-wrap catalog-section" id="faq"><h2 class="catalog-heading" id="faq-title" data-page-motion="heading">Частые вопросы</h2><div class="catalog-faq">{faq.map(({q,a})=><details><summary data-page-motion="row">{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>}
     <section class="catalog-contact-section" id="kontakty"><div class="catalog-wrap catalog-section catalog-contact"><div><h2 class="catalog-heading" data-page-motion="heading">{e.cta}</h2><p class="catalog-lead" data-page-motion="text">{e.orderLead}</p><a class="catalog-button" href={site.phoneHref} data-order="" data-order-product={page.serviceName}>Оставить заявку<span aria-hidden="true">↗</span></a></div><address data-page-motion="row"><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span><a href={site.yandexMapsOrg} target="_blank" rel="noopener">Как добраться<span aria-hidden="true">↗</span></a></address></div></section>

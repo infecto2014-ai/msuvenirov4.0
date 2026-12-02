@@ -299,7 +299,7 @@ const faq = buildStickerFaq({ min: STICKER_MIN, max: STICKER_MAX, simple: sticke
   vinylPackMin: VINYL_PACK_MIN, packMin: PACK_MIN, packMax: PACK_MAX, minSum: STICKER_MIN_SUM });
 
 export const stickers: GarmentPage = {
-  slug: '/nakleyki', title: "Стикеры на заказ в Калининграде — 3D-стикеры из смолы и виниловые", description: "Стикеры на заказ в Калининграде: объёмные 3D-стикеры с эпоксидной смолой от 30 шт и виниловые стикеры с контурной резкой от 100 шт. Стикерпаки, логотипы, шильды. Цена за см², ТЦ «Экватор».",
+  slug: '/nakleyki', title: "Наклейки на заказ в Калининграде — 3D-стикеры и винил", description: "Стикеры на заказ в Калининграде: объёмные 3D-стикеры с эпоксидной смолой от 30 шт и виниловые стикеры с контурной резкой от 100 шт. Стикерпаки, логотипы, шильды. Цена за см², ТЦ «Экватор».",
   h1: "Стикеры на заказ в Калининграде", accent: '3D и винил',
   crumbs: [{ href: '/', label: 'Главная' }, { href: '/nakleyki', label: 'Стикеры' }],
   serviceName: 'Печать стикеров', hero: { priceLabel: 'Виниловый стикер', priceUnit: 'см²' }, showConstructor: false,

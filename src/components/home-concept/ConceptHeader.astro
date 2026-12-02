@@ -69,6 +69,7 @@ const links = [
           </div>
         </details>
         {links.map(({ href, label }) => <a class="mobile-link" href={href}>{label}</a>)}
+        <a class="order" href={site.phoneHref} data-order="">Заказать <span aria-hidden="true">↗</span></a>
       </nav>
     </details>
   </div>
@@ -153,8 +154,6 @@ const links = [
   @media (max-width: 28rem) {
     .header-line { gap: .3rem; padding-inline: .65rem; }
     .brand :global(.logo svg) { height: clamp(1.4rem, 6.8vw, 1.8rem); }
-    .header-line .order { padding-inline: .55rem; }
-    .order span { display: none; }
   }
 
   .desktop-nav,
@@ -163,7 +162,7 @@ const links = [
   }
 
   .header-actions {
-    display: flex;
+    display: none;
     align-items: center;
     flex: none;
     gap: clamp(.3rem, .95vw, 1rem);
@@ -246,6 +245,12 @@ const links = [
     padding: .55rem var(--edge) 1.3rem;
   }
 
+  .mobile-panel .order {
+    display: flex;
+    margin-top: .75rem;
+    color: var(--merch-ink);
+  }
+
   .mobile-link {
     display: flex;
     align-items: center;
@@ -289,6 +294,8 @@ const links = [
   details[open] > summary :global(.chevron) { transform: rotate(180deg); }
 
   @media (min-width: 56rem) {
+    .header-actions { display: flex; }
+
     .desktop-nav {
       display: flex;
       flex: 1;

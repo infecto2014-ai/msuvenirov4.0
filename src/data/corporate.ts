@@ -42,7 +42,7 @@ export const corporate: CorporatePage = {
         'Форма волонтёров и промоутеров',
       ],
       image: '/portfolio/portfolio-20.webp',
-      imageAlt: 'Футболки с логотипом компании — корпоративный мерч в Калининграде',
+      imageAlt: 'Команда в белых и чёрных футболках с принтами на спине стоит под флагом',
       links: [
         { href: '/pechat-na-odezhde', label: 'Печать на одежде' },
         { href: '/pechat-na-futbolkah', label: 'Футболки с логотипом' },
@@ -69,7 +69,7 @@ export const corporate: CorporatePage = {
         'Форма для команды клуба или секции',
       ],
       image: '/portfolio/branded-caps.webp',
-      imageAlt: 'Брендированные кепки для персонала — печать логотипа на униформе в Калининграде',
+      imageAlt: 'Чёрные кепки с жёлтым логотипом Shaurmeals',
       links: [
         { href: '/pechat-na-specodezhde', label: 'Печать на спецодежде' },
         { href: '/pechat-na-sportivnoy-forme', label: 'Спортивная форма' },
@@ -97,7 +97,7 @@ export const corporate: CorporatePage = {
         'Сувениры для гостей офиса',
       ],
       image: '/portfolio/portfolio-24.webp',
-      imageAlt: 'Акриловые брелоки с полиграфической вставкой — сувенирная продукция',
+      imageAlt: 'Два прозрачных брелока с кольцами и цветными праздничными вкладышами',
       links: [
         { href: '/pechat-na-kruzhkah', label: 'Кружки с логотипом' },
         { href: '/znachki', label: 'Значки' },
@@ -124,7 +124,7 @@ export const corporate: CorporatePage = {
         'Подарок команде после проекта',
       ],
       image: '/portfolio/shopper-bags.webp',
-      imageAlt: 'Дизайнерские шопперы с авторским принтом — пример печати на сумках',
+      imageAlt: 'Два чёрных шоппера с цветными рисунками медведя и космонавта',
       links: [
         { href: '/pechat-na-shopperah', label: 'Шопперы' },
         { href: '/bloknoty', label: 'Блокноты' },
@@ -150,7 +150,7 @@ export const corporate: CorporatePage = {
         'Раздатка на новогодних мероприятиях',
       ],
       image: '/portfolio/portfolio-29.webp',
-      imageAlt: 'Сувенирные магниты-календари с логотипом — новогодние корпоративные подарки',
+      imageAlt: 'Магниты с фотографиями железной дороги и календарём на 2025 год',
       links: [
         { href: '/kalendari', label: 'Календари' },
         { href: '/pechat-na-kruzhkah', label: 'Кружки' },
@@ -175,7 +175,7 @@ export const corporate: CorporatePage = {
         'Спортивные и городские события',
       ],
       image: '/portfolio/portfolio-26.webp',
-      imageAlt: 'Корпоративный вымпел с символикой организации — продукция для мероприятий',
+      imageAlt: 'Вымпел с фотографией зелёного троллейбуса и золотистой бахромой',
       links: [
         { href: '/nakleyki', label: 'Наклейки' },
         { href: '/znachki', label: 'Значки' },
@@ -200,7 +200,7 @@ export const corporate: CorporatePage = {
         'Фирменные блокноты для переговоров',
       ],
       image: '/portfolio/portfolio-29.webp',
-      imageAlt: 'Сувенирные магниты-календари — пример корпоративной полиграфии',
+      imageAlt: 'Магниты с фотографиями железной дороги и календарём на 2025 год',
       links: [
         { href: '/vizitki', label: 'Визитки' },
         { href: '/poligrafiya', label: 'Листовки и флаеры' },
@@ -226,7 +226,7 @@ export const corporate: CorporatePage = {
         'Памятные сувениры к юбилею организации',
       ],
       image: '/portfolio/portfolio-16.webp',
-      imageAlt: 'Наградная медаль — наградная продукция на заказ',
+      imageAlt: 'Золотистая медаль на ленте в цветах российского флага',
       links: [
         { href: '/znachki', label: 'Значки' },
         { href: '/portfolio', label: 'Примеры работ' },

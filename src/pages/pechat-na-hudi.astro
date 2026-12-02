@@ -36,10 +36,12 @@ const schema = [
   faqPage(faq),
 ];
 const photo = (name: 'hero' | 'detail', width: number) => `/img/objects/hoodie-${name}-${width}.webp`;
+const heroAlt = 'Чёрное худи с крупным лаймовым принтом в виде волны на спине';
 const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(name, 1440)} 1440w`;
 ---
 
-<BaseLayout title={hoodie.title} description={hoodie.description} path={hoodie.slug} {schema} homeConcept>
+<BaseLayout title={hoodie.title} description={hoodie.description} path={hoodie.slug} {schema} homeConcept
+  shareImage={photo('hero', 1440)} shareImageAlt={heroAlt}>
   <ConceptHeader slot="header" />
 
   <div class="hoodie-page">
@@ -61,7 +63,7 @@ const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(
           <div class="hd-hero-frame">
             <img src={photo('hero', 1440)} srcset={sources('hero')} sizes="(min-width: 96rem) 1400px, 94vw"
               width="1440" height="960" loading="eager" fetchpriority="high" decoding="async"
-              data-page-motion="hero" alt="Чёрное худи с крупным лаймовым принтом в виде волны на спине" />
+              data-page-motion="hero" alt={heroAlt} />
           </div>
           <figcaption>Пример оформления</figcaption>
         </figure>

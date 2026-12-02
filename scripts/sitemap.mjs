@@ -14,6 +14,10 @@ export async function writeSitemap(output, origin) {
     const route = relative(output, path).slice(0, -'.html'.length).split(sep).join('/');
     if (canonical === `${origin}/${route === 'index' ? '' : route}`) {
       const images = route === 'portfolio' ? [...html.matchAll(/<a\b[^>]*href="(\/portfolio\/[^"<>]+\.webp)"[^>]*data-pf-photo\b/g)].map(match => `${origin}${match[1]}`) : [];
+      const cover = head.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+      if (cover?.startsWith(origin + '/') && html.includes(` src="${cover.slice(origin.length)}"`)) {
+        images.unshift(cover);
+      }
       return { canonical, images: [...new Set(images)] };
     }
   }));

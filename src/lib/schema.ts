@@ -65,7 +65,9 @@ export const faqPage = (faq: Faq[]) => ({
   mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 });
 
-export const service = (args: { name: string; description: string; url: string; lowPrice: number; priceUnit?: string; highPrice?: number; offerCount?: number }) => ({
+type ServiceDetails = { name: string; description: string; url: string };
+
+export const localService = (args: ServiceDetails) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: args.name,
@@ -73,6 +75,10 @@ export const service = (args: { name: string; description: string; url: string; 
   url: `${site.url}${args.url}`,
   areaServed: { '@type': 'City', name: site.address.city },
   provider: { '@id': BUSINESS_ID },
+});
+
+export const service = (args: ServiceDetails & { lowPrice: number; priceUnit?: string; highPrice?: number; offerCount?: number }) => ({
+  ...localService(args),
   offers: {
     '@type': 'AggregateOffer',
     priceCurrency: 'RUB',
@@ -80,6 +86,5 @@ export const service = (args: { name: string; description: string; url: string; 
     ...(args.priceUnit ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: args.lowPrice, priceCurrency: 'RUB', unitText: args.priceUnit } } : {}),
     ...(args.highPrice ? { highPrice: args.highPrice } : {}),
     ...(args.offerCount ? { offerCount: args.offerCount } : {}),
-    availability: 'https://schema.org/InStock',
   },
 });

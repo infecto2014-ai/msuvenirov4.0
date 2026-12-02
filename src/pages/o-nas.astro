@@ -14,7 +14,7 @@ const schema = [
   { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'О нас — Мастерская сувениров', url: `${site.url}/o-nas`, about: { '@id': BUSINESS_ID } },
 ];
 ---
-<BaseLayout title="О нас — Мастерская сувениров, Калининград" description="Печать на одежде и сувенирах в Калининграде. Адрес мастерской в ТЦ «Экватор», часы работы, контакты и маршрут." path="/o-nas" schema={schema} homeConcept>
+<BaseLayout title="Мастерская сувениров в Калининграде — адрес и контакты" description={`«Мастерская сувениров», Калининград, ${site.address.street}, ${site.address.place}. ${site.hours}. Приходите посмотреть образцы печати или забрать заказ.`} path="/o-nas" schema={schema} homeConcept>
   <ConceptHeader slot="header" />
   <header class="intro">
     <div class="intro-inner">

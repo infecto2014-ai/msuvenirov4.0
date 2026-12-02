@@ -9,14 +9,14 @@ import '@/styles/merch-home.css';
 const path = '/pechat-na-odezhde';
 const section = serviceNav.flatMap(group => group.links).find(link => link.href === path)!;
 const trail = [{ name: 'Главная', href: '/' }, { name: section.label, href: path }];
-const description = 'Печать на одежде в Калининграде. Выберите футболку, худи, шоппер, бейсболку, рабочую или спортивную форму и рассчитайте стоимость нанесения.';
+const description = 'Печатаем на одежде в Калининграде. Можно принести свою вещь или выбрать футболку, худи и другую одежду мастерской. Для каждой модели есть расчёт цены с печатью.';
 const artworks: Record<string, { file: string; text: string; pivotX: number; pivotY: number }> = {
-  '/pechat-na-futbolkah': { file: 'tshirt', pivotX: 300, pivotY: 10, text: 'Рисунок, надпись или логотип на взрослой, детской или вашей футболке. В разделе — варианты печати, размеры и калькулятор стоимости.' },
-  '/pechat-na-hudi': { file: 'hoodie', pivotX: 300, pivotY: 10, text: 'Принт на груди, спине или рукаве худи. Можно выбрать наше худи или принести своё и рассчитать стоимость печати.' },
-  '/pechat-na-shopperah': { file: 'shopper', pivotX: 300, pivotY: 10, text: 'Рисунки и надписи на хлопковых шопперах и сумках для сублимации. В разделе можно выбрать изделие и рассчитать печать с одной или двух сторон.' },
-  '/pechat-na-kepkah': { file: 'cap', pivotX: 300, pivotY: 10, text: 'Имя, рисунок или логотип на бейсболке. Выберите нашу или свою кепку, цвет и количество принтов в калькуляторе.' },
+  '/pechat-na-futbolkah': { file: 'tshirt', pivotX: 300, pivotY: 10, text: 'Напечатаем фото или надпись на взрослой или детской футболке. Можно принести свою.' },
+  '/pechat-na-hudi': { file: 'hoodie', pivotX: 300, pivotY: 10, text: 'На груди и спине поместится рисунок до А3. Размер надписи на рукаве зависит от кроя худи.' },
+  '/pechat-na-shopperah': { file: 'shopper', pivotX: 300, pivotY: 10, text: 'На хлопковой сумке и светлом шоппере для сублимации можно напечатать разные рисунки с двух сторон.' },
+  '/pechat-na-kepkah': { file: 'cap', pivotX: 300, pivotY: 10, text: 'Небольшой логотип поместится на передней панели бейсболки. Имя или дату можно разместить сбоку или над застёжкой.' },
   '/pechat-na-specodezhde': { file: 'workwear', pivotX: 300, pivotY: 10, text: 'Логотипы и надписи на рабочей одежде и униформе. Печатаем на ваших вещах или помогаем подобрать одежду для команды.' },
-  '/pechat-na-sportivnoy-forme': { file: 'jersey', pivotX: 300, pivotY: 10, text: 'Фамилии, номера и эмблемы на спортивной форме. В разделе — варианты нанесения и расчёт печати на форме команды.' },
+  '/pechat-na-sportivnoy-forme': { file: 'jersey', pivotX: 300, pivotY: 10, text: 'Нанесём эмблему клуба на форму. Фамилии и номера игроков можно прислать одним списком.' },
 };
 const garments = section.children!.map(({ href, label }) => ({ href, label, ...artworks[href] }));
 ---
@@ -63,7 +63,7 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
           <dl>{garments.map(({ href, label, text }) => <div><dt><a href={href}>{label}</a></dt><dd>{text}</dd></div>)}</dl>
         </details>
       </article>
-      <article><h3>От чего зависит цена</h3><p>В калькуляторе выбранной категории укажите тираж, размер принта и место нанесения. Для спецодежды и спортивной формы на ваших вещах калькулятор считает стоимость печати. Готовый расчёт можно добавить в смету.</p></article>
+      <article><h3>От чего зависит цена</h3><p>Выберите изделие и укажите тираж, размер принта и место печати. Если приносите свою рабочую или спортивную форму, в расчёт войдёт только печать.</p></article>
       <article><h3>Как передать заказ</h3><p>Отправьте заявку из сметы или опишите задачу мастерской. Обсудить макет и посмотреть образцы можно в Калининграде по адресу {site.address.street}, {site.address.place}.</p>
         <a href={site.phoneHref} data-order="Печать на одежде">Обсудить заказ</a>
       </article>

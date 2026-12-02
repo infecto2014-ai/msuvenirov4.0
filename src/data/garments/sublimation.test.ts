@@ -11,8 +11,8 @@ test('адрес, заголовок, акцент, title и description', () =>
   expect(s.slug).toBe('/sublimacionnaya-pechat');
   expect(s.h1).toBe('Сублимационная печать в Калининграде');
   expect(s.accent).toBe('от 1 штуки');
-  expect(s.title).toBe('Сублимационная печать в Калининграде на заказ — цены А6–А3 | Мастерская сувениров');
-  expect(s.description).toContain('Сублимационная печать в Калининграде от 1 шт: на светлой синтетике');
+  expect(s.title).toBe('Сублимационная печать на ткани и кружках в Калининграде');
+  expect(s.description).toContain('Наносим рисунки на светлую синтетику');
   expect(s.crumbs.map((c) => c.href)).toEqual(['/', '/pechat-na-odezhde', '/sublimacionnaya-pechat']);
   // short accent: a long one is one unbreakable piece and overflows a 360px screen
   expect(s.heads.details.length).toBeLessThanOrEqual(12);

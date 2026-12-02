@@ -7,7 +7,7 @@ import PaperSamples from '@/components/print/PaperSamples.astro';
 import { defaultSelection, findProduct, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import type { Faq } from '@/data/types';
-import { breadcrumbs, faqPage } from '@/lib/schema';
+import { breadcrumbs, faqPage, service } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
@@ -55,9 +55,14 @@ const rates = examples[section].map(({ options, qty, ...text }) => {
   const { unit } = product.quote({ ...selection, qty, options: { ...selection.options, ...options } });
   return { ...text, qty, unit };
 });
-const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: heading, href: path }]), faqPage(faq)];
+const schema = [
+  breadcrumbs([{ name: 'Главная', href: '/' }, { name: heading, href: path }]),
+  service({ name: heading, description, url: path, lowPrice: product.fromPrice, priceUnit: 'шт.' }),
+  faqPage(faq),
+];
 ---
-<BaseLayout title={title + ' | Мастерская сувениров'} {description} {path} {schema} homeConcept>
+<BaseLayout title={title + ' | Мастерская сувениров'} {description} {path} {schema} homeConcept
+  shareImage={image} shareImageAlt={imageAlt} shareImageWidth={imageSize[0]} shareImageHeight={imageSize[1]}>
   <ConceptHeader slot="header" />
   <div class="object-page paper-page">
     <header>
