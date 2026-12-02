@@ -17,16 +17,18 @@ import { merchFaq } from '@/data/merch-faq';
 import { faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 
-const heroImage = await getImage({
+const heroOptions = {
   src: heroMan,
   alt: '',
-  format: 'webp',
-  quality: 74,
   widths: [360, 480, 640, 768, 900, 1086],
   sizes: '(width < 45rem) 92vw, (min-width: 90rem) 55.8rem, 62vw',
-  loading: 'eager',
-  fetchpriority: 'high',
-});
+  loading: 'eager' as const,
+  fetchpriority: 'high' as const,
+};
+const [heroImage, heroAvif] = await Promise.all([
+  getImage({ ...heroOptions, format: 'webp', quality: 74 }),
+  getImage({ ...heroOptions, format: 'avif', quality: 65 }),
+]);
 ---
 
 <BaseLayout
@@ -47,11 +49,12 @@ const heroImage = await getImage({
     rel="preload"
     as="image"
     fetchpriority="high"
-    imagesrcset={heroImage.srcSet.attribute}
-    imagesizes={heroImage.attributes.sizes}
+    type="image/avif"
+    imagesrcset={heroAvif.srcSet.attribute}
+    imagesizes={heroOptions.sizes}
   />
   <ConceptHeader slot="header" />
-  <MerchHero image={heroImage} />
+  <MerchHero image={heroImage} avif={heroAvif} />
   <PrintSeries />
   <MerchWorks />
   <PrintStudio />

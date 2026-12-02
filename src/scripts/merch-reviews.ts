@@ -56,7 +56,6 @@ if (reviews) {
   });
 
   reviews.dataset.reviewTabsReady = '';
-  moveMarker();
 
   for (const button of reviews.querySelectorAll<HTMLButtonElement>('[data-review-more]')) {
     button.addEventListener('click', () => {

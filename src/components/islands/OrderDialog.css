@@ -1,10 +1,3 @@
-@font-face {
-  font-family: 'Merch Oswald';
-  src: url('/fonts/merch/oswald-variable.ttf') format('truetype');
-  font-weight: 200 700;
-  font-display: swap;
-}
-
 html:has(dialog.order[open]) {
   overflow: hidden;
 }

@@ -7,6 +7,16 @@ import { site } from '@/data/site';
 <BaseLayout title="Конструктор сувениров — Мастерская сувениров" description="Создайте макет, проверьте размер печати и добавьте изделие в смету." homeConcept noindex analytics>
   <link slot="head" rel="stylesheet" href="/editor-module/styles/konstruktor.css" />
   <link slot="head" rel="modulepreload" href="/editor-module/src/main.js" />
+  <script slot="head" is:inline>
+    // A direct visit opens the front of a new T-shirt. Deep links choose their own artwork.
+    if (!location.search) {
+      const cover = document.createElement('link');
+      cover.rel = 'preload';
+      cover.as = 'image';
+      cover.href = '/editor-module/assets/products/tshirt-front.webp';
+      document.head.append(cover);
+    }
+  </script>
   <header class="editor-nav" slot="header">
     <a href="/" aria-label="Мастерская сувениров — на главную"><Logo size={32}/></a>
     <span class="print-context" hidden></span>
@@ -21,7 +31,8 @@ import { site } from '@/data/site';
   .editor-nav { height: 2.75rem; display: flex; align-items: center; justify-content: space-between; padding-inline: clamp(.75rem,3vw,2rem); border-bottom: 1px solid #dededb; }
   .print-context { margin-inline: auto 1rem; color: #53554e; font-size: .85rem; }
   .editor-nav a { display: inline-flex; align-items: center; color: #171916; min-height: 44px; font-weight: 700; }
-  #konstruktor { height: calc(100dvh - 2.75rem); min-height: 0; }
+  #konstruktor { --font: inherit; height: calc(100dvh - 2.75rem); min-height: 0; }
+  #konstruktor :global(.kz-measure text) { font-family: var(--font); }
   @media (min-width: 90rem) {
     #konstruktor { height: calc(min(100dvh, 56.25rem) - 2.75rem); }
   }

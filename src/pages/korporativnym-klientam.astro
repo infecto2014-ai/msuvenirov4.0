@@ -4,6 +4,7 @@ import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { corporateLanding as page } from '@/data/corporate-landing';
 import { portfolio } from '@/data/portfolio';
+import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { site } from '@/data/site';
 import { BUSINESS_ID, breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
@@ -34,6 +35,7 @@ const schema = [
 ];
 ---
 <BaseLayout title={page.title} description={page.description} path={path} schema={schema} shareImage={imageDir + '/hero-1600.webp'} homeConcept>
+  <link slot="head" rel="preload" media="(min-width: 45.01rem)" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin />
   <ConceptHeader slot="header" />
   <div class="team-page">
     <section class="team-hero" aria-labelledby="team-title">
@@ -91,10 +93,12 @@ const schema = [
           <a href="/#portfolio">К портфолио <span aria-hidden="true">↗</span></a>
         </header>
         <ul role="list" class="team-gallery">
-          {works.map(work => (
+          {works.map((work, index) => (
             <li><figure>
               <a href={work.src} aria-label={`Открыть фото: ${work.title}`}>
-                <img src={work.src} alt={work.alt ?? work.title} loading="lazy" decoding="async" width="480" height="360" />
+                <img src={work.src} srcset={portfolioSrcset(work.src)}
+                  sizes={`auto, (max-width: 45rem) ${index === 0 ? '92vw' : '45vw'}, (min-width: 90rem) 27rem, 31vw`}
+                  alt={work.alt ?? work.title} loading="lazy" decoding="async" width="480" height="360" />
               </a>
               <figcaption>{work.title}</figcaption>
             </figure></li>

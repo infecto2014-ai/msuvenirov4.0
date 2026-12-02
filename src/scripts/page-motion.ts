@@ -95,10 +95,10 @@ function observeArrivals() {
     }
   }, { rootMargin: `0px 0px -${inset}px 0px` });
 
+  const restored = scrollY > 0;
   for (const target of arrivals) {
     if (target.dataset.pageMotionState === 'done' || target.dataset.pageMotionState === 'playing') continue;
-    const bounds = target.getBoundingClientRect();
-    if (scrollY > 0 && target.getClientRects().length && bounds.top < innerHeight - inset) {
+    if (restored && target.getClientRects().length && target.getBoundingClientRect().top < innerHeight - inset) {
       finish(target);
     } else {
       target.dataset.pageMotionState = 'waiting';

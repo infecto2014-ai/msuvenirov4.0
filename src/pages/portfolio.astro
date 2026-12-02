@@ -4,6 +4,7 @@ import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { portfolio } from '@/data/portfolio';
 import dimensions from '@/data/portfolio-images.json';
+import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { site } from '@/data/site';
 import { breadcrumbs } from '@/lib/schema';
 import '@/styles/merch-home.css';
@@ -49,7 +50,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   const [width, height] = dimensions[file as keyof typeof dimensions];
                   return <figure class="pf-work" data-pf-work style={`--pf-ratio:${[.82, 1.15, .95, .76, 1.05][Math.floor(index / 4) % 5]}`}>
                     <a class="pf-photo" href={work.src} data-pf-photo data-index={index} data-title={work.title} aria-label={`Рассмотреть: ${work.title}`}>
-                      <img src={'/portfolio/scroll/' + file} srcset={width > 640 ? `/portfolio/scroll/${file} 640w, ${work.src} ${width}w` : undefined} sizes="(min-width: 1025px) 24vw, 48vw" width={width} height={height} alt={work.alt ?? work.title} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} decoding="async" />
+                      <img src={'/portfolio/scroll/' + file} srcset={portfolioSrcset(work.src)} sizes="(min-width: 90rem) 21rem, (min-width: 1025px) 24vw, 48vw" width={width} height={height} alt={work.alt ?? work.title} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} decoding="async" />
                       <span class="pf-photo-open" aria-hidden="true">+</span>
                     </a>
                     <figcaption><span class="pf-work-index" aria-hidden="true">{pad(index + 1)}</span><div>

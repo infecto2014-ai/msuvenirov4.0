@@ -10,6 +10,7 @@ import { rub } from '@/data/pricing';
 import { reviews } from '@/data/reviews';
 import { site } from '@/data/site';
 import { imageSize } from '@/lib/pic';
+import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { faqPage } from '@/lib/schema';
 import './tshirt-content.css';
 
@@ -64,7 +65,7 @@ const questions = [
         {ideas.map(({ img, size, title, price, qty, alt, note, config }, index) => (
           <details class="tee-idea" name="tshirt-ideas" open={index === 0}>
             <summary class="tee-idea-summary" data-shirt-arrival="row">
-              <img class="tee-idea-thumb" src={img} alt="" width="140" height="90" loading="lazy" decoding="async" />
+              <img class="tee-idea-thumb" src={img} srcset={portfolioSrcset(img)} sizes="auto, 140px" alt="" width="140" height="90" loading="lazy" decoding="async" />
               <span class="tee-idea-label">
                 <span class="tee-idea-title">{title}</span>
                 <span class="tee-idea-compact-price"><b>{rub(price.total)}</b> <i>за {qty} шт.</i></span>
@@ -72,7 +73,7 @@ const questions = [
               <span class="tee-toggle" aria-hidden="true"></span>
             </summary>
             <div class="tee-idea-body">
-              <img class="tee-idea-photo" data-shirt-arrival="proof" src={img} alt={alt} width={size?.w} height={size?.h} loading="lazy" decoding="async" />
+              <img class="tee-idea-photo" data-shirt-arrival="proof" src={img} srcset={portfolioSrcset(img)} sizes="auto, (max-width: 45rem) 92vw, 50vw" alt={alt} width={size?.w} height={size?.h} loading="lazy" decoding="async" />
               <div class="tee-idea-data" data-shirt-arrival="line">
                 <p class="tee-idea-note">{note}</p>
                 <p class="tee-idea-price"><b>{rub(price.total)}</b> <i>за {qty} шт.</i></p>

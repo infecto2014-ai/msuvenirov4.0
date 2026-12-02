@@ -15,7 +15,7 @@ const works = layout.map((item) => {
   const work = portfolio.find(({ src }) => src === `/portfolio/${item.file}.webp`);
   if (!work) throw new Error(`Missing portfolio item: ${item.file}`);
   const [width, height] = dimensions[`${item.file}.webp` as keyof typeof dimensions];
-  const previews = [256, 480, 960].filter((size) => size < width);
+  const previews = (item.wide ? [256, 480, 768, 960] : [256, 480, 960]).filter((size) => size < width);
   const srcset = [
     ...previews.map((size) => `/portfolio/gallery/${item.file}-${size}.webp ${size}w`),
     `${work.src} ${width}w`,

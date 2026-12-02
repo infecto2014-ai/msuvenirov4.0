@@ -31,10 +31,10 @@ function observeArrivals() {
     }
   }, { rootMargin: `0px 0px -${inset}px 0px` });
 
+  const restored = scrollY > 0;
   for (const element of elements) {
     if (element.dataset.arrive === 'done') continue;
-    const bounds = element.getBoundingClientRect();
-    if (scrollY > 0 && element.getClientRects().length && bounds.top < innerHeight - inset) {
+    if (restored && element.getClientRects().length && element.getBoundingClientRect().top < innerHeight - inset) {
       finish(element, false);
     } else {
       element.dataset.arrive = 'waiting';

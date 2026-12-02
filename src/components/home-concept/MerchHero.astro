@@ -4,9 +4,10 @@ import { site } from '@/data/site';
 
 interface Props {
   image: Awaited<ReturnType<typeof getImage>>;
+  avif: Awaited<ReturnType<typeof getImage>>;
 }
 
-const { image } = Astro.props;
+const { image, avif } = Astro.props;
 ---
 
 <section class="hero" aria-labelledby="merch-title" data-merch-hero>
@@ -22,9 +23,10 @@ const { image } = Astro.props;
     })();
   </script>
   <div class="hero-stage">
-    <div class="hero-art">
+    <picture class="hero-art">
+      <source type="image/avif" srcset={avif.srcSet.attribute} sizes={avif.attributes.sizes} />
       <img src={image.src} srcset={image.srcSet.attribute} {...image.attributes} />
-    </div>
+    </picture>
     <div class="merch-flight">
       <h1 class="merch-title" id="merch-title">
         <span class="merch-shadow" aria-hidden="true">МЕРЧ</span>
