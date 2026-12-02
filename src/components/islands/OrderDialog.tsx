@@ -199,6 +199,10 @@ export default function OrderDialog() {
   const { method, contact } = orderContact(contactInput);
   const contactOk = validateContact(method, contact);
   const hasEstimate = items.length > 0;
+  const tshirtsOnly = hasEstimate && items.every(({ calc }) =>
+    calc?.cat === 'textile' && (calc.product === 'tshirt-unisex' || calc.product === 'tshirt-kids'));
+  const showTshirtHint = direction === undefined && (product === '' || product === 'Футболка') &&
+    (hasEstimate ? tshirtsOnly : product === 'Футболка');
   useEffect(() => {
     if (!files.length && !comment.trim() && !product && direction === undefined) return;
     const extra = dialog.current?.querySelector<HTMLDetailsElement>('.order-extra');
@@ -495,7 +499,7 @@ export default function OrderDialog() {
                     multiple
                     accept={`${ACCEPT},image/jpeg,image/png,image/webp,image/heic,image/tiff`}
                     class="order-file"
-                    aria-describedby="order-file-hint"
+                    aria-describedby={showTshirtHint ? 'order-tshirt-hint order-file-hint' : 'order-file-hint'}
                     onChange={(e) => {
                       addFiles(e.currentTarget.files);
                       e.currentTarget.value = '';
@@ -506,6 +510,10 @@ export default function OrderDialog() {
                     {files.length > 0 && <small>Прикреплено {files.length} из {MAX_FILES}</small>}
                   </span>
                 </label>
+                {showTshirtHint && <p class="order-hint" id="order-tshirt-hint">
+                  Прикрепите исходное изображение. Если есть только скриншот или картинка нечёткая, присылайте её — поможем улучшить качество.{' '}
+                  <a href="/pechat-na-futbolkah#foto-dlya-pechati" target="_blank" rel="noopener noreferrer">Какое фото подойдёт?</a>
+                </p>}
                 <p class="order-hint" id="order-file-hint">Вложения сохраняются в этом браузере и появятся при следующем визите. Крестик рядом с именем файла удаляет его из черновика.</p>
                 {files.length > 0 && (
                   <ul class="order-files">

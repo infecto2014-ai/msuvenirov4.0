@@ -44,6 +44,7 @@ const selectedReviews = reviews.filter(({ name }) => name === 'Николай' |
 const leadTime = merchFaq.find(({ q }) => q === 'Сколько времени занимает изготовление?')!;
 const questions = [
   {
+    id: 'foto-dlya-pechati',
     q: 'Какое фото подойдёт для печати?',
     a: 'По возможности пришлите исходное фото в полном размере. Для чёткой печати лучше всего подходит изображение с разрешением от 300 dpi в размере принта. Если снимок маленький или размытый, посмотрим, можно ли его улучшить, и покажем макет до печати.',
   },
@@ -200,10 +201,10 @@ const questions = [
     <div class="tee-wrap tee-faq-grid">
       <h2 data-shirt-arrival="headline" class="merch-section-title tee-title" id="tee-faq-title">Частые вопросы</h2>
       <div>
-        {questions.map(({ q, a }) => (
+        {questions.map(({ id, q, a }) => (
           <details class="tee-detail" name="tshirt-faq">
             <summary data-shirt-arrival="row">{q}<span class="tee-toggle" aria-hidden="true"></span></summary>
-            <p>{a}</p>
+            <p id={id}>{a}</p>
           </details>
         ))}
       </div>

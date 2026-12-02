@@ -424,6 +424,7 @@ textarea.order-input {
   line-height: 1.4;
 }
 
+.order-hint a { text-decoration: underline; text-underline-offset: .2em; }
 .order-extra { margin-top: .75rem; }
 .order-extra > summary {
   display: flex;
