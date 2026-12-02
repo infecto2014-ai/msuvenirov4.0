@@ -11,13 +11,14 @@ import {
   hasRetiredCards,
   removeFromEstimate,
   FILES_EVENT,
+  addOrderFiles,
   getOrderFiles,
+  removeOrderFiles,
   restoreOrderFiles,
-  savedOrderFiles,
-  setOrderFiles,
   setEstimateQty,
   stepQty,
   type EstimateItem,
+  type OrderAttachment,
 } from '@/lib/estimate';
 import { ACCEPT, MAX_FILES, orderIntakeEnabled, sendOrder, validateFiles } from '@/lib/order';
 import { editContactInput, formatPhone, orderContact, validateContact } from '@/lib/order-contact';
@@ -58,7 +59,7 @@ const Tick = () => (
   </svg>
 );
 
-type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; method: keyof typeof methods } | { kind: 'error'; message: string };
+type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; method: keyof typeof methods; cleanupFailed: boolean } | { kind: 'error'; message: string };
 
 export default function OrderDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -71,14 +72,19 @@ export default function OrderDialog() {
   const [corporateComment, setCorporateComment] = useState('');
   const [quantity, setQuantity] = useState('');
   const [date, setDate] = useState('');
-  const [files, setFilesState] = useState<File[]>([]);
+  const [files, setFilesState] = useState<OrderAttachment[]>([]);
+  const refreshFiles = () => restoreOrderFiles().catch(() => setFileNotice('В этом браузере вложения доступны до закрытия вкладки.'));
   // Files live in a shared store so a calculator can attach them before the form opens.
   useEffect(() => {
     setFilesState(getOrderFiles());
-    const on = (e: Event) => setFilesState([...(e as CustomEvent<File[]>).detail]);
+    const on = (e: Event) => setFilesState([...(e as CustomEvent<OrderAttachment[]>).detail]);
     window.addEventListener(FILES_EVENT, on);
-    void restoreOrderFiles().catch(() => setFileNotice('В этом браузере вложения доступны до закрытия вкладки.'));
-    return () => window.removeEventListener(FILES_EVENT, on);
+    void refreshFiles();
+    window.addEventListener('focus', refreshFiles);
+    return () => {
+      window.removeEventListener(FILES_EVENT, on);
+      window.removeEventListener('focus', refreshFiles);
+    };
   }, []);
   const [fileError, setFileError] = useState('');
   const [fileNotice, setFileNotice] = useState('');
@@ -98,6 +104,7 @@ export default function OrderDialog() {
     const dlg = dialog.current;
     if (!dlg) return;
     const onClose = () => {
+      setStatus(previous => previous.kind === 'done' ? { kind: 'idle' } : previous);
       const el = returnTo.current;
       returnTo.current = null;
       // the browser returns focus to the opener itself; only a hidden opener needs help
@@ -140,11 +147,14 @@ export default function OrderDialog() {
       document.querySelectorAll<HTMLDetailsElement>('details.mnav[open]').forEach((d) => (d.open = false));
       const dlg = dialog.current;
       if (dlg && !dlg.open) {
-        setStatus((previous) => previous.kind === 'done' ? { kind: 'idle' } : previous);
+        void refreshFiles();
+        const extra = dlg.querySelector<HTMLDetailsElement>('.order-extra');
+        if (extra && getOrderFiles().length) extra.open = true;
         setConsent(false);
         setTouched(false);
         dlg.showModal();
-        dlg.querySelector<HTMLElement>('.order-close')?.focus();
+        const focusTarget = dlg.querySelector<HTMLElement>('.order-done h2') ?? dlg.querySelector<HTMLElement>('.order-close');
+        focusTarget?.focus();
       }
     };
     const onClick = (e: MouseEvent) => {
@@ -178,11 +188,11 @@ export default function OrderDialog() {
   const addFiles = (list: FileList | null) => {
     if (!list?.length) return;
     const incoming = Array.from(list);
-    const next = [...files, ...incoming];
+    const next = [...files.map(f => f.file), ...incoming];
     const err = validateFiles(next);
     setFileError(err ?? '');
     if (!err) {
-      void setOrderFiles(next).catch(() => setFileNotice('Файлы прикреплены. Отправьте заявку до закрытия этой вкладки.'));
+      void addOrderFiles(incoming).catch(() => setFileNotice('Файлы прикреплены. Отправьте заявку до закрытия этой вкладки.'));
     }
   };
 
@@ -193,7 +203,7 @@ export default function OrderDialog() {
     if (!files.length && !comment.trim() && !product && direction === undefined) return;
     const extra = dialog.current?.querySelector<HTMLDetailsElement>('.order-extra');
     if (extra) extra.open = true;
-  }, [files.length, comment, product, direction]);
+  }, [files.length, comment, product, direction, status.kind === 'done']);
   const fixRun = items.some(item => flyerDrafts[item.id] !== undefined || flyerRunError(item));
   useEffect(() => {
     const summary = dialog.current?.querySelector<HTMLDetailsElement>('.order-items');
@@ -223,7 +233,8 @@ export default function OrderDialog() {
       return;
     }
     if (corporate && !dialog.current?.querySelector<HTMLInputElement>('[name="corporate_date"]')?.reportValidity()) return;
-    const invalidFiles = validateFiles(files);
+    const selectedFiles = files.map(f => f.file);
+    const invalidFiles = validateFiles(selectedFiles);
     if (invalidFiles) {
       setFileError(invalidFiles);
       dialog.current?.querySelector<HTMLInputElement>('input[type="file"]')?.focus();
@@ -232,8 +243,13 @@ export default function OrderDialog() {
     setStatus({ kind: 'sending' });
     let res: Awaited<ReturnType<typeof sendOrder>>;
     try {
+      await refreshFiles();
+      const current = getOrderFiles();
+      if (current.length !== files.length || current.some((f, index) => f.id !== files[index].id)) {
+        throw new Error('Список вложений изменился. Проверьте файлы и отправьте заявку ещё раз.');
+      }
       const designFiles = await getDesignFiles(items);
-      const attachments = [...await savedOrderFiles(), ...designFiles];
+      const attachments = [...selectedFiles, ...designFiles];
       const combinedError = validateFiles(attachments);
       if (combinedError) throw new Error(combinedError + ' Уберите лишние файлы или измените позиции сметы.');
       res = await sendOrder({ contactMethod: method, contact, comment: description, corporate, items, files: attachments, website, consent, compact: !hasEstimate });
@@ -241,9 +257,13 @@ export default function OrderDialog() {
       res = { ok: false, message: error instanceof Error ? error.message : 'Не удалось загрузить файлы заявки.' };
     }
     if (res.ok) {
-      setStatus({ kind: 'done', method });
       if (hasEstimate) clearEstimate(items);
-      void setOrderFiles([]).catch(() => setFileError('Не удалось очистить прикреплённые файлы в браузере.'));
+      let cleanupFailed = false;
+      if (files.length) {
+        try { await removeOrderFiles(files); }
+        catch { cleanupFailed = true; }
+      }
+      setStatus({ kind: 'done', method, cleanupFailed });
       setContactInput('');
       if (corporate) {
         setCorporateComment('');
@@ -255,6 +275,7 @@ export default function OrderDialog() {
       setProduct('');
       setConsent(false);
       setFileError('');
+      setFileNotice('');
     } else {
       setStatus({ kind: 'error', message: res.message });
     }
@@ -281,6 +302,7 @@ export default function OrderDialog() {
             <div class="order-done-mark"><Tick /></div>
             <h2 id="order-title" tabIndex={-1}>Заявка отправлена</h2>
             <p>{methods[status.method].reply} в рабочее время ({site.hours.toLowerCase()}).</p>
+            {status.cleanupFailed && <p role="alert">Не удалось удалить локальные копии вложений. Обновите страницу и уберите оставшиеся файлы из формы или очистите данные сайта в настройках браузера.</p>}
             <button type="button" class="order-btn" onClick={close}>Хорошо</button>
           </div>
         ) : (
@@ -473,6 +495,7 @@ export default function OrderDialog() {
                     multiple
                     accept={`${ACCEPT},image/jpeg,image/png,image/webp,image/heic,image/tiff`}
                     class="order-file"
+                    aria-describedby="order-file-hint"
                     onChange={(e) => {
                       addFiles(e.currentTarget.files);
                       e.currentTarget.value = '';
@@ -483,13 +506,14 @@ export default function OrderDialog() {
                     {files.length > 0 && <small>Прикреплено {files.length} из {MAX_FILES}</small>}
                   </span>
                 </label>
+                <p class="order-hint" id="order-file-hint">Вложения сохраняются в этом браузере и появятся при следующем визите. Крестик рядом с именем файла удаляет его из черновика.</p>
                 {files.length > 0 && (
                   <ul class="order-files">
-                    {files.map((f, idx) => (
-                      <li key={`${idx}-${f.name}`}>
-                        <span>{f.name}</span>
-                        <button type="button" aria-label={`Убрать файл ${f.name}`} onClick={() => {
-                          void setOrderFiles(files.filter((_, j) => j !== idx)).catch(() => setFileNotice('Файл убран в этой вкладке. После перезагрузки он может появиться снова.'));
+                    {files.map(f => (
+                      <li key={f.id}>
+                        <span>{f.file.name}</span>
+                        <button type="button" aria-label={`Убрать файл ${f.file.name}`} onClick={() => {
+                          void removeOrderFiles([f]).catch(() => setFileNotice('Файл убран в этой вкладке. После перезагрузки он может появиться снова.'));
                           setFileError('');
                         }}>
                           <Cross />

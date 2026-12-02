@@ -3,7 +3,8 @@
 import { ESTIMATE_EVENT, ESTIMATE_KEY, ESTIMATE_MAX_LINES, savedCard } from './estimate-count';
 import { editorPriceFields } from './editor-price';
 import type { EstimateDesign } from './estimate-design';
-import { readExtras, removeDesign, writeExtras } from './editor-storage';
+import { readExtras, removeDesign, updateExtras, type OrderAttachment } from './editor-storage';
+export type { OrderAttachment } from './editor-storage';
 import { findProduct, NOTEBOOK_SHEETS, type Product, type QtyConfig, type Selection } from '@/data/pricing';
 
 export interface EstimateItem {
@@ -225,31 +226,57 @@ export const estimateTotal = (items: EstimateItem[]) => items.reduce((a, i) => a
 
 /** Client-supplied attachments are shared by calculators and the order form across page loads. */
 export const FILES_EVENT = 'orderfiles:change';
-let orderFiles: File[] = [];
+let orderFiles: OrderAttachment[] = [];
 export const getOrderFiles = () => orderFiles;
-const publishFiles = (files: File[]) => {
+const publishFiles = (files: OrderAttachment[]) => {
   orderFiles = files;
   window.dispatchEvent(new CustomEvent(FILES_EVENT, { detail: files }));
 };
-let restoration: Promise<void> | undefined;
-let pendingFileWrite = Promise.resolve();
-let filesChanged = false;
+let pendingFiles = Promise.resolve();
+function queueFiles(operation: () => Promise<void>) {
+  const result = pendingFiles.then(operation);
+  pendingFiles = result.catch(() => {});
+  return result;
+}
+
+// Keep unsaved edits usable in this tab when browser storage is unavailable.
+const additions = new Map<string, OrderAttachment>();
+const removals = new Set<string>();
+function applyFileEdits(current: OrderAttachment[]) {
+  return [...current.filter(f => !removals.has(f.id) && !additions.has(f.id)), ...additions.values()];
+}
+
 export function restoreOrderFiles() {
-  return restoration ??= readExtras().then(files => { if (files && !filesChanged) publishFiles(files); })
-    .catch(error => { restoration = undefined; throw error; });
+  return queueFiles(async () => publishFiles(applyFileEdits(await readExtras())));
 }
-export async function setOrderFiles(files: File[]) {
-  filesChanged = true;
-  publishFiles(files);
-  const save = pendingFileWrite.then(async () => { await writeExtras(files); });
-  pendingFileWrite = save.catch(() => {});
-  return save;
+
+function changeOrderFiles(added: File[], removed: OrderAttachment[]) {
+  return queueFiles(async () => {
+    for (const { id } of removed) {
+      additions.delete(id);
+      removals.add(id);
+    }
+    for (const file of added) {
+      const id = crypto.randomUUID();
+      additions.set(id, { id, file });
+    }
+    try {
+      const saved = await updateExtras(applyFileEdits);
+      additions.clear();
+      removals.clear();
+      publishFiles(saved);
+    } catch (error) {
+      publishFiles(applyFileEdits(orderFiles));
+      throw error;
+    }
+  });
 }
+export const addOrderFiles = (files: File[]) => changeOrderFiles(files, []);
+export const removeOrderFiles = (files: OrderAttachment[]) => changeOrderFiles([], files);
 
 export async function savedOrderFiles() {
   await restoreOrderFiles().catch(() => {});
-  await pendingFileWrite;
-  return getOrderFiles();
+  return getOrderFiles().map(entry => entry.file);
 }
 
 /** Open the order dialog from anywhere: buttons with [data-order] or code. */
