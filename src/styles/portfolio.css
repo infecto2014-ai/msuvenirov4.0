@@ -33,6 +33,7 @@
 .pf-work-index{font-variant-numeric:tabular-nums;color:#b0b0a8;font-size:.75rem}
 .pf-work h2{font:500 .875rem/1.4 var(--font);letter-spacing:-.02em}
 .pf-work figcaption p{font-size:.75rem;line-height:1.5;color:#b0b0a8;margin-top:.25rem}
+.pf-calc-link{display:inline-block;padding-block:.4rem;color:var(--merch-lime);font-size:.875rem;line-height:1.4;text-decoration:underline;text-underline-offset:.18em}
 .pf-gallery :focus-visible{outline:2px solid var(--merch-lime);outline-offset:4px}
 .pf-pair,.pf-column{display:contents}
 .pf-meter{display:none;height:3px;background:#333}

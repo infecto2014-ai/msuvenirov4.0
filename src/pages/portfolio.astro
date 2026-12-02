@@ -48,11 +48,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   const file = work.src.split('/').pop()!;
                   const [width, height] = dimensions[file as keyof typeof dimensions];
                   return <figure class="pf-work" data-pf-work style={`--pf-ratio:${[.82, 1.15, .95, .76, 1.05][Math.floor(index / 4) % 5]}`}>
-                    <a class="pf-photo" href={work.src} data-pf-photo data-index={index} data-title={work.title} data-tech={work.tech} aria-label={`Рассмотреть: ${work.title}`}>
+                    <a class="pf-photo" href={work.src} data-pf-photo data-index={index} data-title={work.title} aria-label={`Рассмотреть: ${work.title}`}>
                       <img src={'/portfolio/scroll/' + file} srcset={width > 640 ? `/portfolio/scroll/${file} 640w, ${work.src} ${width}w` : undefined} sizes="(min-width: 1025px) 24vw, 48vw" width={width} height={height} alt={work.alt ?? work.title} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} decoding="async" />
                       <span class="pf-photo-open" aria-hidden="true">+</span>
                     </a>
-                    <figcaption><span class="pf-work-index" aria-hidden="true">{pad(index + 1)}</span><div><h2>{work.title}</h2><p>{work.tech}</p></div></figcaption>
+                    <figcaption><span class="pf-work-index" aria-hidden="true">{pad(index + 1)}</span><div>
+                      <h2>{work.title}</h2>
+                      <p data-pf-caption>{work.example?.caption ?? work.tech}</p>
+                      {work.example && <a class="pf-calc-link" href={work.example.href}>{work.example.label}</a>}
+                    </div></figcaption>
                   </figure>;
                 })}
               </div>)}
@@ -70,7 +74,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   </div>
   <dialog class="pf-dialog" aria-labelledby="pf-photo-title" data-pf-dialog>
     <div class="pf-dialog-toolbar"><span class="pf-dialog-count" data-pf-dialog-count></span><form method="dialog"><button class="pf-dialog-close" aria-label="Закрыть фото" autofocus>Закрыть <span aria-hidden="true">×</span></button></form></div>
-    <figure class="pf-dialog-figure"><img alt="" data-pf-full /><figcaption><h2 id="pf-photo-title"></h2><p data-pf-tech></p></figcaption></figure>
+    <figure class="pf-dialog-figure"><img alt="" data-pf-full /><figcaption><h2 id="pf-photo-title"></h2><p data-pf-caption></p><div data-pf-calc></div></figcaption></figure>
     <div class="pf-dialog-nav"><button type="button" data-pf-prev aria-label="Предыдущая работа">Предыдущая</button><span aria-hidden="true">/</span><button type="button" data-pf-next aria-label="Следующая работа">Следующая</button></div>
     <p class="visually-hidden" aria-live="polite" data-pf-announcement></p>
   </dialog>

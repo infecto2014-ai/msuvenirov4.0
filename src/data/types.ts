@@ -55,6 +55,7 @@ export interface PortfolioItem {
   alt?: string;
   /** e.g. "DTF-печать", "Сублимация" */
   tech: string;
+  example?: { caption: string; href: string; label: string };
   tags: string[];
 }
 

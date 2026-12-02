@@ -54,7 +54,7 @@ if (gallery && grid) {
     scrollTo({ top, behavior: 'instant' });
   });
   grid.addEventListener('focusin', event => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('[data-pf-photo]');
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a');
     if (!link?.matches(':focus-visible') || staticMode || reduce.matches) return;
     staticMode = true;
     applyMode();
@@ -76,7 +76,8 @@ if (gallery && grid) {
   if (dialog && typeof dialog.showModal === 'function') {
     const full = dialog.querySelector<HTMLImageElement>('[data-pf-full]')!;
     const title = dialog.querySelector<HTMLElement>('#pf-photo-title')!;
-    const tech = dialog.querySelector<HTMLElement>('[data-pf-tech]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-pf-caption]')!;
+    const calculator = dialog.querySelector<HTMLElement>('[data-pf-calc]')!;
     const photoCount = dialog.querySelector<HTMLElement>('[data-pf-dialog-count]')!;
     const announcement = dialog.querySelector<HTMLElement>('[data-pf-announcement]')!;
 
@@ -89,7 +90,11 @@ if (gallery && grid) {
       full.width = thumb.width;
       full.height = thumb.height;
       title.textContent = link.dataset.title!;
-      tech.textContent = link.dataset.tech!;
+      const card = cards[current];
+      caption.textContent = card.querySelector('[data-pf-caption]')!.textContent;
+      const calcLink = card.querySelector('.pf-calc-link');
+      calculator.replaceChildren();
+      if (calcLink) calculator.append(calcLink.cloneNode(true));
       photoCount.textContent = `${pad(current + 1)} / ${pad(photos.length)}`;
       announcement.textContent = `Работа ${current + 1} из ${photos.length}. ${link.dataset.title}`;
       // The thumbnail remains visible while a full photograph loads.
