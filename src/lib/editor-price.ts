@@ -22,17 +22,39 @@ export interface EditorQuoteInput {
 }
 
 const formatSize = Object.entries(dtfPrint).map(([id, format]) => ({
-  id, mm: format.size.replace(' см', '').split('×').map(cm => Number(cm.replace(',', '.')) * 10),
+  id, label: format.label, mm: format.size.replace(' см', '').split('×').map(cm => Number(cm.replace(',', '.')) * 10),
 }));
+
+const textileModels: Record<string, string> = { tshirt: 'tshirt-unisex', hoodie: 'hoodie', shopper: 'shopper' };
+
+export function calculatorPrintReference(model: string, color: string | null, quantity: number, formats: string[]) {
+  if (!formats.length || !Object.hasOwn(textileModels, model) || !color ||
+    !Number.isSafeInteger(quantity) || quantity < 1 || !GARMENT_COLORS.some(c => c.id === color)) return null;
+  const product = findProduct('textile', textileModels[model])!;
+  const sel = defaultSelection(product);
+  sel.qty = quantity;
+  sel.options.color = color;
+  const labels = [];
+  for (const [i, id] of formats.entries()) {
+    const group = product.options?.find(g => g.id === 'print' + (i + 1));
+    const choice = group?.choices.find(c => c.id === id && id !== 'none');
+    if (!group || !choice) return null;
+    sel.options[group.id] = id;
+    labels.push(choice.label);
+  }
+  const quote = quantity <= product.qty.max ? product.quote(sel) : null;
+  return { productId: model, formats: labels.join(' + '), quantity, total: quote && !quote.error ? quote.total : null };
+}
 
 export function editorQuote({ doc, quantity, placements }: EditorQuoteInput) {
   const mug = doc.productId === 'mug' || doc.productId === 'mug-chameleon';
-  const textile = { tshirt: 'tshirt-unisex', hoodie: 'hoodie', shopper: 'shopper' }[doc.productId];
+  const textile = textileModels[doc.productId];
   const product = mug ? findProduct('mugs', 'mug') : textile ? findProduct('textile', textile)
     : doc.productId === 'magnet' ? findProduct('magnets', 'magnet-acrylic')
     : doc.productId === 'pillow' && placements.length === 1 ? findProduct('gifts', 'pillow') : undefined;
   if (!product || !Number.isSafeInteger(quantity) || quantity < product.qty.min || quantity > product.qty.max) return null;
   const sel = { ...defaultSelection(product), qty: quantity };
+  const printSizes: { w: number; h: number; format: string }[] = [];
   if (mug) {
     sel.options.variant = doc.productId === 'mug' ? 'white' : 'chameleon';
   } else if (doc.productId === 'magnet') {
@@ -50,11 +72,12 @@ export function editorQuote({ doc, quantity, placements }: EditorQuoteInput) {
         prints[index].choices.some(choice => choice.id === id));
       if (!format || (doc.productId === 'tshirt' && areaId?.includes('sleeve') && format.id !== 'a6')) return null;
       sel.options[prints[index].id] = format.id;
+      printSizes.push({ w, h, format: format.label });
     }
   }
   const quote = product.quote(sel);
   return quote.error ? null : {
-    perItem: quote.unit, total: quote.total, quantity, approx: true,
+    perItem: quote.unit, total: quote.total, quantity, approx: true, printSizes,
     lines: quote.breakdown.map(line => ({ title: line.label, price: line.amount })),
   };
 }

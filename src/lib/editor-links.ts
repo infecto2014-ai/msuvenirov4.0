@@ -23,7 +23,12 @@ export function editorForSelection(product: string, options: Record<string, stri
   if (!placement?.side) return url;
   const side = ({ both: 'left', sleeve: 'left', 'right-sleeve': 'right' } as Record<string, string>)[placement.side] ?? placement.side;
   const params = new URLSearchParams({ side });
-  if (placement.format) params.set('format', placement.format);
+  if (placement.format) {
+    params.set('format', placement.format);
+    const formats = Object.entries(options).flatMap(([key, value]) =>
+      /^print\d+$/.test(key) && typeof value === 'string' && value !== 'none' ? [value] : []);
+    if (formats.length > 1) params.set('prints', formats.join(','));
+  }
   return url + '&' + params;
 }
 

@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { usedAreas } from '../export/export.js';
 import { estimate, estimatePayload, estimateFiles } from '../order/order.js';
 import { projectSnapshot } from '../core/storage.js';
+import { dimensions } from '../editor/geometry.js';
 
 const rub = n => n.toLocaleString('ru-RU') + ' ₽';
 
@@ -38,18 +39,29 @@ export function openFinish(app) {
     size: doc.order?.size || product.sizes?.[2] || null,
   };
   const priceBox = h('div', { class: 'kz-price' });
+  const reference = app.options.calculatorReference;
   const status = h('div', { class: 'kz-order-status', role: 'status' });
   const drawPrice = () => {
     const est = app.options.quote ? app.options.quote(estimatePayload(doc, product, form.quantity)) : estimate(doc, product, form.quantity);
+    priceBox.replaceChildren();
+    if (reference?.productId === product.id) {
+      const sum = reference.total === null ? 'индивидуальный расчёт' : rub(reference.total);
+      priceBox.append(h('p', null, `В калькуляторе · ${reference.formats} · ${reference.quantity} шт. · ${sum}`));
+    }
     if (!est) {
-      priceBox.textContent = 'Стоимость рассчитает менеджер';
+      priceBox.append(h('b', null, used.length ? 'Индивидуальный расчёт' : 'Добавьте нанесение для расчёта'),
+        used.length ? h('small', null, 'Стоимость этого макета уточнит мастерская.') : '');
       return;
     }
-    priceBox.innerHTML =
-      `<ul>${est.lines.map(l => `<li><span>${l.title}</span><b>${rub(l.price)}</b></li>`).join('')}</ul>` +
-      `<div class="kz-price-t"><span>Предварительно, ${est.quantity} шт</span><b>${rub(est.total)}</b></div>` +
-      (minQty > 1 ? `<small>Минимальный тираж для этого варианта — ${minQty} шт.</small>` : '') +
-      '<small>Точную цену подтвердит мастерская после проверки макета</small>';
+    for (const print of est.printSizes ?? []) {
+      priceBox.append(h('p', null, `Для нанесения ${dimensions(print)} наименьший подходящий формат — `,
+        h('b', null, print.format), '.'));
+    }
+    priceBox.append(
+      h('ul', null, est.lines.map(l => h('li', null, h('span', null, l.title), h('b', null, rub(l.price))))),
+      h('div', { class: 'kz-price-t' }, h('span', null, `По макету, ${est.quantity} шт.`), h('b', null, rub(est.total))),
+      h('small', null, 'Точную цену подтвердит мастерская после проверки макета'));
+    if (minQty > 1) priceBox.append(h('small', null, `Минимальный тираж для этого варианта — ${minQty} шт.`));
   };
   const quantity = h('input', { class: 'kz-in', type: 'number', min: minQty, inputmode: 'numeric', value: form.quantity });
   quantity.oninput = () => {

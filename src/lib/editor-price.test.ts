@@ -1,10 +1,33 @@
 import { expect, test } from 'vitest';
 import { defaultSelection, findProduct } from '@/data/pricing';
-import { editorQuote } from './editor-price';
+import { calculatorPrintReference, editorPriceFields, editorQuote } from './editor-price';
 import { editorForSelection } from './editor-links';
 
 const quote = (productId: string, quantity: number, boxes = [{ w: 100, h: 140 }], color = 'white') =>
   editorQuote({ doc: { productId, color }, quantity, placements: boxes });
+
+test('выбранный А4 и тариф по габаритам макета до сохранения в смету', () => {
+  const doc = { productId: 'tshirt', color: 'black' };
+  expect(calculatorPrintReference('tshirt', 'black', 20, ['a4'])?.total).toBe(20000);
+  for (const [w, format, total] of [[183, 'А5', 17600], [240, 'А4', 20000]] as const) {
+    const input = { doc, quantity: 20, placements: [{ w, h: 28 }] };
+    expect(editorQuote(input)).toMatchObject({ printSizes: [{ w, h: 28, format }], total });
+    expect(editorPriceFields(input).total).toBe(total);
+  }
+  expect(calculatorPrintReference('tshirt', 'black', 51, ['a4'])?.total).toBeNull();
+  expect(calculatorPrintReference('mug', 'black', 20, ['a4'])).toBeNull();
+});
+
+test('исходная сумма учитывает все нанесения из калькулятора', () => {
+  const link = editorForSelection('tshirt-unisex', { color: 'black', print1: 'a4', print2: 'a5', print3: 'none' },
+    20, { side: 'back', format: 'a5' });
+  const params = new URL(link!, 'https://example.test').searchParams;
+  const formats = params.get('prints')!.split(',');
+  expect(params.get('format')).toBe('a5');
+  expect(calculatorPrintReference('tshirt', 'black', 20, formats)).toMatchObject({
+    formats: 'А4 + А5', total: quote('tshirt', 20, [{ w: 240, h: 28 }, { w: 183, h: 28 }], 'black')?.total,
+  });
+});
 
 test.each([1, 4, 5, 9, 10, 49, 50, 199, 200, 300])('кружка с печатью по прайсу, %i шт.', quantity => {
   const mug = findProduct('mugs', 'mug')!;

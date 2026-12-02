@@ -335,6 +335,7 @@
 .kz-file small { color: var(--muted); font-size: 12px; }
 .kz-order .kz-btn-primary { width: 100%; margin-top: 12px; min-height: 50px; font-size: 15px; }
 .kz-price { margin: 4px 0 6px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 13px; }
+.kz-price p { margin: 0 0 8px; }
 .kz-price ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; color: var(--ink-2); }
 .kz-price li, .kz-price-t { display: flex; justify-content: space-between; gap: 12px; }
 .kz-price-t { border-top: 1px solid var(--line); padding-top: 8px; font-size: 15px; }

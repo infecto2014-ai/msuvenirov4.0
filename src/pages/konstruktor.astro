@@ -32,11 +32,10 @@ import { site } from '@/data/site';
 </script>
 <script>
   import { site } from '@/data/site';
-  import { dtfPrint } from '@/data/pricing';
   import { getEstimate } from '@/lib/estimate';
   import { editDesignUrl } from '@/lib/editor-links';
   import { readDesign } from '@/lib/editor-storage';
-  import { editorQuote, type EditorDoc } from '@/lib/editor-price';
+  import { calculatorPrintReference, editorQuote, type EditorDoc } from '@/lib/editor-price';
   import { saveEstimateDesign, type EditorPayload } from '@/lib/estimate-design';
   declare global {
     interface Window {
@@ -62,7 +61,9 @@ import { site } from '@/data/site';
       root.replaceChildren();
       const model = initialDoc?.productId || params.get('product') || 'tshirt';
       const side = params.get('side');
-      const format = params.get('format');
+      const formats = params.get('prints')?.split(',') ?? params.getAll('format');
+      const reference = itemId || params.has('project') ? null :
+        calculatorPrintReference(model, params.get('color'), Number(params.get('quantity')), formats);
       const sourcePage = pages[model];
       const previous = document.referrer && new URL(document.referrer);
       const siteRoot = new URL('.', new URL(site.constructorUrl, location.href)).pathname;
@@ -75,6 +76,7 @@ import { site } from '@/data/site';
         quantity: initialDoc?.order.quantity || Number(params.get('quantity')) || undefined,
         returnUrl: fromSite ? previous.href : sourcePage ?? siteRoot,
         quote: editorQuote,
+        calculatorReference: reference,
         async onEstimate(payload: EditorPayload) {
           const savedId = await saveEstimateDesign(payload, itemId, item ? item.design?.key : undefined);
           if (!savedId) throw new Error('Не удалось сохранить позицию сметы.');
@@ -89,11 +91,10 @@ import { site } from '@/data/site';
           history.back();
         });
       }
-      if (!itemId && format && Object.prototype.hasOwnProperty.call(dtfPrint, format)) {
-        const reference = document.querySelector<HTMLElement>('.print-context')!;
-        const preset = dtfPrint[format as keyof typeof dtfPrint];
-        reference.textContent = 'В расчёте · ' + preset.label + ' · ' + preset.size;
-        const showReference = () => { reference.hidden = root.dataset.product !== model; };
+      if (reference) {
+        const context = document.querySelector<HTMLElement>('.print-context')!;
+        context.textContent = 'В калькуляторе · ' + reference.formats;
+        const showReference = () => { context.hidden = root.dataset.product !== model; };
         new MutationObserver(showReference).observe(root, { attributes: true, attributeFilter: ['data-product'] });
         showReference();
       }

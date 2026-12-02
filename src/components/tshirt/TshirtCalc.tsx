@@ -51,7 +51,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
   const applications = printCount(config.prints);
   const color = GARMENT_COLORS.find(c => c.id === config.color)!;
   const print = config.prints[active];
-  const editor = config.model === 'adult' && editorForSelection('tshirt-unisex', { color: color.id }, item.qty, { side: print?.place, format: print?.format });
+  const editor = config.model === 'adult' && editorForSelection('tshirt-unisex', item.calc!.sel.options, item.qty, { side: print?.place, format: print?.format });
   useLayoutEffect(() => syncEditorLinks(editor), [editor]);
   const tinted = config.model !== 'own' && color.id !== 'white';
   const channels = color.swatch!.slice(1).match(/../g)!.map(hex => {
