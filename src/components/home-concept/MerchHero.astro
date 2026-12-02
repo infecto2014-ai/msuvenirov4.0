@@ -25,15 +25,15 @@ const { image } = Astro.props;
     <div class="hero-art">
       <img src={image.src} srcset={image.srcSet.attribute} {...image.attributes} />
     </div>
-    <div class="merch-flight">
-      <h1 class="merch-title" id="merch-title">
-        <span class="merch-shadow" aria-hidden="true">МЕРЧ</span>
+    <div class="merch-flight" aria-hidden="true">
+      <div class="merch-title">
+        <span class="merch-shadow">МЕРЧ</span>
         <span class="merch-word">МЕРЧ</span>
-      </h1>
+      </div>
     </div>
     <div class="hero-copy">
       <span class="hero-strike" aria-hidden="true"></span>
-      <p>Печать на одежде и сувенирах в Калининграде</p>
+      <h1 id="merch-title">Печать на одежде и сувенирах в Калининграде</h1>
       <a class="hero-order" href={site.phoneHref} data-order="">
         Обсудить заказ<span aria-hidden="true">↗</span>
       </a>
@@ -144,8 +144,9 @@ const { image } = Astro.props;
     pointer-events: none;
   }
 
-  .hero-copy p {
+  .hero-copy h1 {
     padding-inline: .5rem;
+    letter-spacing: inherit;
     font-size: clamp(1.0625rem, 2.35cqi, 1.75rem);
     font-weight: 500;
     line-height: 1.2;
@@ -230,7 +231,7 @@ const { image } = Astro.props;
       width: min(39%, 34rem);
     }
 
-    .hero-copy p {
+    .hero-copy h1 {
       padding-inline: clamp(.75rem, 1.8cqi, 1.7rem) .25rem;
     }
   }
@@ -256,7 +257,7 @@ const { image } = Astro.props;
       width: min(38%, 45rem);
     }
 
-    .hero-copy p {
+    .hero-copy h1 {
       font-size: clamp(1.25rem, 2.05 * var(--hero-unit), 2.35rem);
     }
 

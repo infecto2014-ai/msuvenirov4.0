@@ -44,7 +44,8 @@ const modelPrices = page.prices.products.flatMap(item => {
 });
 const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href}))), service({name:page.serviceName,description:story.description,url:page.slug,lowPrice:garmentFrom(page),priceUnit:page.hero.priceUnit}), faqPage(story.faq)];
 ---
-<BaseLayout title={story.title} description={story.description} path={page.slug} {schema} homeConcept>
+<BaseLayout title={story.title} description={story.description} path={page.slug} {schema} homeConcept
+  shareImage={`/img/objects/${kind}-hero-1440.webp`} shareImageAlt={story.heroAlt}>
   <ConceptHeader slot="header" />
   <div class:list={['object-page','object-'+kind]}>
     <header class="ob-hero">

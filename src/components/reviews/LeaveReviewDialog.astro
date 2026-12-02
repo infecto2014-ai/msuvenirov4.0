@@ -11,7 +11,7 @@ const places = [
   <button class="review-dialog-close" type="button" aria-label="Закрыть окно отзывов" data-review-close><Icon name="x" size={22}/></button>
   <span class="review-dialog-icon" aria-hidden="true"><Icon name="pencil" size={26}/></span>
   <h2 id="review-dialog-title">Оставить отзыв</h2>
-  <p id="review-dialog-description">Выберите удобную площадку и расскажите, как всё прошло. Спасибо за обратную связь!</p>
+  <p id="review-dialog-description">Выберите, где хотите оставить отзыв о заказе.</p>
   <div class="review-dialog-links">
     {places.map(p => <Button href={p.href} variant="ghost" target="_blank" rel="noopener noreferrer" arrow>{p.name}<span class="visually-hidden"> — оставить отзыв (новая вкладка)</span></Button>)}
   </div>

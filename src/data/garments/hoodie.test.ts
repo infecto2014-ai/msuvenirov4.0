@@ -128,7 +128,8 @@ test('описание худи: DTF на белых, чёрных и цветн
   const { site } = await import('../site');
   const svc = services.find((s) => s.slug === '/pechat-na-hudi')!;
   for (const d of [hoodie.description, svc.description]) {
-    expect(d).toContain('DTF на белых, чёрных и цветных худи и на вашем');
+    expect(d).toContain('DTF на белых, чёрных и цветных худи');
+    expect(d).toContain('принести своё');
     expect(d).not.toContain('любом цвете');
   }
   expect(hoodie.description).toContain(site.phone);

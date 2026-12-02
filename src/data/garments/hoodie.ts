@@ -76,9 +76,9 @@ const extraOff = Math.round((1 - extraPrintFactor[1]) * 100);
 
 export const hoodie: GarmentPage = {
   slug: '/pechat-na-hudi',
-  title: 'Печать на худи в Калининграде от 1 шт | Мастерская сувениров',
+  title: 'Печать на худи в Калининграде | Мастерская сувениров',
   // owner, 16.11.2026: white, black and coloured hoodies (coloured from 5 pcs) + the customer's own
-  description: `Печать на худи в Калининграде от 1 шт: большой принт на спине, логотип на груди, надпись на рукаве. DTF на белых, чёрных и цветных худи и на вашем. ТЦ «Экватор», ${site.phone}.`,
+  description: `Печать DTF на белых, чёрных и цветных худи. Можно принести своё. Белое или чёрное худи можно заказать в одном экземпляре, цветные — от пяти штук. ТЦ «Экватор», ${site.phone}.`,
   h1: 'Печать на худи в Калининграде',
   accent: 'от 1 штуки',
   crumbs: [

@@ -17,8 +17,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <BaseLayout
   title="Наши работы — печать на одежде и сувенирах | Мастерская сувениров"
-  description="Настоящие работы Мастерской сувениров в Калининграде: футболки, худи, кружки, шопперы и мерч для компаний. Рассмотрите фотографии готовых заказов."
+  description="Фотографии готовых заказов из нашей мастерской в Калининграде. В портфолио есть футболки с семейными фото, шопперы с рисунками и поло с логотипом ресторана."
   path="/portfolio"
+  shareImage={portfolio[0].src}
+  shareImageAlt={portfolio[0].alt ?? portfolio[0].title}
   schema={[breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Наши работы', href: '/portfolio' }])]}
   homeConcept
 >
@@ -29,7 +31,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <nav class="pf-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Наши работы</span></nav>
       <div class="pf-heading-row">
         <h1>Наши <span>работы</span></h1>
-        <div class="pf-intro-copy"><p>Принты, которые<br /> стали чьими-то любимыми вещами.</p><span>Фотографии готовых заказов из мастерской</span></div>
+        <div class="pf-intro-copy"><p>Футболки с семейными фото,<br /> поло и кепки с логотипами</p><span>Фотографии готовых заказов из мастерской</span></div>
       </div>
       <div class="pf-intro-bottom"><span>Одежда · Сувениры · Мерч</span><a href="#gallery">Рассмотреть работы <span aria-hidden="true">↓</span></a></div>
     </header>
@@ -64,7 +66,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </section>
 
     <section class="pf-outro pf-shell" aria-labelledby="pf-order-heading">
-      <div><p class="pf-eyebrow">Следующая работа может быть вашей</p><h2 id="pf-order-heading">А что<br /><span>напечатаем вам?</span></h2></div>
+      <div><h2 id="pf-order-heading">А что<br /><span>напечатаем вам?</span></h2></div>
       <div class="pf-outro-copy"><p>Пришлите идею или готовый макет. Поможем выбрать изделие и способ нанесения.</p><a class="pf-order" href={site.phoneHref} data-order="">Обсудить заказ <span aria-hidden="true">↗</span></a></div>
     </section>
   </div>

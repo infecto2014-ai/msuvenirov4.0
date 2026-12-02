@@ -18,8 +18,8 @@ test('адрес, заголовок, акцент, title и description', () =>
   expect(t.slug).toBe('/dtf-pechat');
   expect(t.h1).toBe('DTF и сублимация без нанесения в Калининграде');
   expect(t.accent).toBe('от 1 листа');
-  expect(t.title).toBe('DTF-печать на заказ в Калининграде — трансферы листами А3 | Мастерская сувениров');
-  expect(t.description).toContain('DTF-печать без нанесения в Калининграде: готовые трансферы листами 28×38 см');
+  expect(t.title).toBe('DTF-трансферы 28 × 38 см и листы для сублимации в Калининграде');
+  expect(t.description).toContain('Печатаем DTF-трансферы на плёнке 28 × 38 см');
   expect(t.crumbs.map((c) => c.href)).toEqual(['/', '/pechat-na-odezhde', '/dtf-pechat']);
   expect(t.heads.details).toBe('о листах');
   expect(t.heads.details.length).toBeLessThanOrEqual(12);

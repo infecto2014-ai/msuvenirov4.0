@@ -11,10 +11,11 @@ import '@/styles/corporate-team.css';
 
 const path = '/korporativnym-klientam';
 const imageDir = '/images/corporate-team';
+const heroAlt = 'Поло, холщовый шоппер, кружка и блокнот с одним знаком в виде трёх синих волн';
 const photos = {
   team: { file: 'team', alt: 'Чёрное поло с синими волнами на груди' },
-  kits: { file: 'gift', alt: 'Подарочный комплект в крафтовой коробке с единой символикой' },
-  events: { file: 'event', alt: 'Аксессуары для участников мероприятия с синими волнами' },
+  kits: { file: 'gift', alt: 'Поло, кружка и блокнот с синими волнами в открытой подарочной коробке' },
+  events: { file: 'event', alt: 'Три круглых значка и бейдж на синей ленте с волнами' },
 };
 const works = ['corporate-polo', 'branded-caps', 'portfolio-7'].map((id) =>
   portfolio.find(work => work.src === `/portfolio/${id}.webp`)!
@@ -33,7 +34,7 @@ const schema = [
   },
 ];
 ---
-<BaseLayout title={page.title} description={page.description} path={path} schema={schema} shareImage={imageDir + '/hero-1600.webp'} homeConcept>
+<BaseLayout title={page.title} description={page.description} path={path} schema={schema} shareImage={imageDir + '/hero-1600.webp'} shareImageAlt={heroAlt} homeConcept>
   <ConceptHeader slot="header" />
   <div class="team-page">
     <section class="team-hero" aria-labelledby="team-title">
@@ -49,7 +50,7 @@ const schema = [
       <figure class="team-cover">
         <img src={imageDir + '/hero-1600.webp'} srcset={`${imageDir}/hero-800.webp 800w, ${imageDir}/hero-1600.webp 1600w`}
           sizes="100vw" width="1600" height="683" fetchpriority="high"
-          alt="Поло, холщовый шоппер, кружка и блокнот с одним знаком в виде трёх синих волн" />
+          alt={heroAlt} />
         <figcaption>Пример оформления мерча</figcaption>
       </figure>
     </section>
@@ -88,7 +89,7 @@ const schema = [
       <div class="team-wrap">
         <header class="team-works-header">
           <h2 class="team-display" id="team-works-title">Наши работы</h2>
-          <a href="/#portfolio">К портфолио <span aria-hidden="true">↗</span></a>
+          <a href="/portfolio">Все работы <span aria-hidden="true">↗</span></a>
         </header>
         <ul role="list" class="team-gallery">
           {works.map(work => (

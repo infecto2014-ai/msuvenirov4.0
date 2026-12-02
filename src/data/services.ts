@@ -62,7 +62,7 @@ export const services: ServicePage[] = [
     highlights: ['От 1 штуки', 'DTF на любом цвете ткани', 'Белые и чёрные футболки в наличии', 'Можно на своей вещи'],
     calcCategory: 'textile',
     image: '/portfolio/portfolio-8.webp',
-    imageAlt: 'Футболки с печатью логотипа — печать на одежде в Калининграде',
+    imageAlt: 'Чёрная футболка с золотистой надписью и кепка с небольшим знаком над козырьком',
     blocks: [
       {
         kind: 'compare',
@@ -161,7 +161,7 @@ export const services: ServicePage[] = [
     calcCategory: 'textile',
     calcProduct: 'tshirt-unisex',
     image: '/img/products/tshirts-640.webp',
-    imageAlt: 'Футболки для печати',
+    imageAlt: 'Однотонные футболки разных цветов на вешалках',
     blocks: [
       {
         kind: 'compare',
@@ -227,7 +227,7 @@ export const services: ServicePage[] = [
     name: 'Печать на худи',
     title: 'Печать на худи в Калининграде от 1 шт | Мастерская сувениров',
     description:
-      'Печать на худи в Калининграде от 1 шт: большой принт на спине, логотип на груди, надпись на рукаве. DTF на белых, чёрных и цветных худи и на вашем. ТЦ «Экватор», +7 952 114-23-50.',
+      'Печать DTF на белых, чёрных и цветных худи. Можно принести своё. Белое или чёрное худи можно заказать в одном экземпляре, цветные — от пяти штук. ТЦ «Экватор», +7 952 114-23-50.',
     h1: 'Печать на худи в Калининграде',
     lead:
       'Большой рисунок на спине, логотип на груди, надпись на рукаве — печатаем на худи от одной штуки. Принт тянется вместе с тканью и не трескается.',
@@ -235,7 +235,7 @@ export const services: ServicePage[] = [
     calcCategory: 'textile',
     calcProduct: 'hoodie',
     image: '/portfolio/scroll/constructivism-hoodie.webp',
-    imageAlt: 'Худи с принтом «Конструктивизм»',
+    imageAlt: 'Чёрное худи с рисунком здания и надписью «Конструктивизм» на спине',
     blocks: [
       {
         kind: 'compare',
@@ -304,7 +304,7 @@ export const services: ServicePage[] = [
     calcCategory: 'textile',
     calcProduct: 'shopper',
     image: '/portfolio/scroll/illustrated-tote.webp',
-    imageAlt: 'Шоппер с иллюстрацией',
+    imageAlt: 'Чёрный шоппер с длинными ручками и цветной иллюстрацией',
     blocks: [
       {
         kind: 'compare',
@@ -372,7 +372,7 @@ export const services: ServicePage[] = [
     calcCategory: 'textile',
     calcProduct: 'cap',
     image: '/img/products/caps-640.webp',
-    imageAlt: 'Бейсболки для печати',
+    imageAlt: 'Пять однотонных бейсболок разных цветов с изогнутыми козырьками',
     blocks: [
       {
         kind: 'compare',
@@ -439,7 +439,7 @@ export const services: ServicePage[] = [
     highlights: ['От 1 штуки', 'Печать по кругу', 'Хамелеон, золото, глиттер', 'Макет в подарок', 'Счёт без НДС'],
     calcCategory: 'mugs',
     image: '/img/products/mugs-640.webp',
-    imageAlt: 'Кружки для печати',
+    imageAlt: 'Ряд кружек разной высоты, от белой до золотистой',
     blocks: [
       {
         kind: 'features',
@@ -524,7 +524,7 @@ export const services: ServicePage[] = [
     highlights: ['Закатные 38 и 56 мм', 'Значки на цанге', 'Ваш дизайн', 'Чем больше тираж — тем дешевле'],
     calcCategory: 'badges',
     image: '/img/products/badges-640.webp',
-    imageAlt: 'Значки для печати',
+    imageAlt: 'Круглые значки и их крепления: булавка и штифт с застёжкой',
     blocks: [
       {
         kind: 'compare',
@@ -594,7 +594,7 @@ export const services: ServicePage[] = [
     highlights: ['Объёмная эпоксидная заливка', 'Простая и сложная вырубка', 'Логотипы и мерч', 'Наклейки на авто'],
     calcCategory: 'stickers',
     image: '/img/products/stickers-640.webp',
-    imageAlt: 'Наклейки для печати',
+    imageAlt: 'Белые фигурные наклейки на прозрачных листах',
     blocks: [
       {
         kind: 'text',
@@ -666,7 +666,7 @@ export const services: ServicePage[] = [
     highlights: ['Одно- и двусторонние', 'Матовая бумага 300 г/м²', 'Помощь с макетом', 'Срочно без наценки'],
     calcCategory: 'cards',
     image: '/img/products/business-cards-640.webp',
-    imageAlt: 'Визитки с логотипом — печать визиток в Калининграде',
+    imageAlt: 'Стопка белых визиток и две отдельные карточки',
     blocks: [
       {
         kind: 'features',
@@ -728,7 +728,7 @@ export const services: ServicePage[] = [
     highlights: ['Листовки А3–А6 и еврофлаеры', 'Блокноты А5 и А6', 'Печать документов', 'Срочно без наценки'],
     calcCategory: 'flyers',
     image: '/img/print/baltic-flyers.webp',
-    imageAlt: 'Образцы бумаги для печати листовок',
+    imageAlt: 'Чёрные листовки «Балтийский берег» и узкий светлый флаер «Море рядом»',
     blocks: [
       {
         kind: 'compare',
@@ -806,7 +806,7 @@ export const services: ServicePage[] = [
     highlights: ['Квартальные МИДИ, МИНИ, «3 в 1»', 'Тираж от 10 шт', 'Макет и сетка 2027', 'Счёт без НДС'],
     calcCategory: 'calendars',
     image: '/portfolio/portfolio-29.webp',
-    imageAlt: 'Календари с логотипом компании — печать календарей в Калининграде',
+    imageAlt: 'Магниты-календари с фотографиями железной дороги',
     // blocks and FAQ live in src/data/calendarsPage.ts
     blocks: [],
     faq: [],
@@ -827,7 +827,7 @@ export const services: ServicePage[] = [
     highlights: ['Счёт без НДС', 'Закрывающие документы', 'Персональный менеджер', 'Образец от 1 шт'],
     calcCategory: 'textile',
     image: '/portfolio/corporate-polo.webp',
-    imageAlt: 'Корпоративное поло с логотипом — корпоративный мерч в Калининграде',
+    imageAlt: 'Тёмно-синее поло с логотипом пиццерии «Папаша Беппе» на спине',
     blocks: [
       {
         kind: 'features',

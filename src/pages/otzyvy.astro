@@ -13,7 +13,7 @@ const places = site.ratings.filter(platform => platform.platform !== 'Авито
 ---
 <BaseLayout
   title="Отзывы клиентов — Мастерская сувениров, Калининград"
-  description="Настоящие отзывы о печати на одежде и сувенирах в Калининграде. Истории клиентов с Авито, Яндекс Карт и 2ГИС с именами, датами и ссылками на площадки."
+  description="Отзывы клиентов о «Мастерской сувениров» в Калининграде. Что пишут о качестве печати и сроках заказов на Авито, Яндекс Картах и в 2ГИС."
   path="/otzyvy"
   schema={[breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Отзывы', href: '/otzyvy' }])]}
   homeConcept
@@ -24,7 +24,7 @@ const places = site.ratings.filter(platform => platform.platform !== 'Авито
       <nav class="rp-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Отзывы</span></nav>
       <div class="rp-intro">
         <h1>Отзывы</h1>
-        <div class="rp-intro-copy"><p>О мастерской — словами тех, кто здесь печатал.</p><a class="rp-text-link" href="#leave-review">Оставить отзыв <span aria-hidden="true">↗</span></a></div>
+        <div class="rp-intro-copy"><p>Клиенты рассказывают, что заказывали и как получилась печать.</p><a class="rp-text-link" href="#leave-review">Оставить отзыв <span aria-hidden="true">↗</span></a></div>
       </div>
       <div class="rp-hero-bottom"><p>{reviews.length} отзывов · Авито, Яндекс Карты и 2ГИС</p><a href="#customer-reviews">Читать отзывы <span aria-hidden="true">↓</span></a></div>
     </header>
@@ -32,7 +32,7 @@ const places = site.ratings.filter(platform => platform.platform !== 'Авито
     <ReviewList />
 
     <section class="rp-platforms rp-shell" aria-labelledby="rp-platforms-title">
-      <div class="rp-platforms-heading"><h2 id="rp-platforms-title">Нас оценивают</h2><p>Оценки на площадках по данным на 1 ноября 2026 года</p></div>
+      <div class="rp-platforms-heading"><h2 id="rp-platforms-title">Оценки клиентов</h2><p>Данные на 1 ноября 2026 года</p></div>
       <ul class="rp-ratings" role="list">{site.ratings.map(platform => <li><a href={platform.href} target="_blank" rel="noopener noreferrer"><span class="rp-platform-name">{platform.platform}<span aria-hidden="true">↗</span></span><span class="rp-score"><strong>{platform.rating.toFixed(1).replace('.', ',')}</strong><span>из 5</span></span><span class="rp-rating-count">{platform.count} {platform.unit}<span class="visually-hidden"> (новая вкладка)</span></span></a></li>)}</ul>
     </section>
 

@@ -13,11 +13,11 @@ import { tshirt } from '@/data/garments/tshirt';
 import { COLOR_MIN, dtfPrint, findProduct, GARMENT_MAX, qtyLabels, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { applyPreset } from '@/lib/calc-preset';
-import { breadcrumbs } from '@/lib/schema';
+import { breadcrumbs, localService } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/tshirt-calc.css';
 
-const description = 'Печать на футболках в Калининграде от одной штуки. Печатаем фото, надписи и логотипы на наших футболках и на вашей вещи. Онлайн-расчёт, самовывоз из ТЦ «Экватор».';
+const description = 'Печатаем фото и логотипы на футболках в Калининграде. Можно принести свою или выбрать взрослую или детскую модель в мастерской. Самовывоз из ТЦ «Экватор».';
 const hero = await getImage({
   src: DefaultHero,
   alt: 'Светлая футболка с маленькой ласточкой на груди и чёрная футболка с крупной ласточкой на спине',
@@ -46,10 +46,14 @@ const price = (item: (typeof products)[number], format: string, qty: number) =>
   rub(item.product.quote(selection(item, format, qty)).unit);
 const tiers = products[0].product.ladder!(selection(products[0], 'a6', 1)).map(({ from }) => from);
 const columns = qtyLabels(tiers, products[0].product.qty);
-const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name, href })))];
+const schema = [
+  breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name, href }))),
+  localService({ name: tshirt.serviceName, description, url: tshirt.slug }),
+];
 ---
 
-<BaseLayout title={tshirt.title} description={description} path={tshirt.slug} schema={schema} homeConcept>
+<BaseLayout title={tshirt.title} description={description} path={tshirt.slug} schema={schema} homeConcept
+  shareImage={hero.src} shareImageAlt={hero.attributes.alt}>
   <link slot="head" rel="preload" as="image" fetchpriority="high" imagesrcset={hero.srcSet.attribute} imagesizes={hero.attributes.sizes} />
   <ConceptHeader slot="header" />
 
@@ -68,7 +72,7 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
         <img data-shirt-arrival="hero-photo" src={hero.src} srcset={hero.srcSet.attribute} {...hero.attributes} />
       </div>
       <div class="shirt-wrap shirt-copy">
-        <p data-shirt-arrival="line">Напечатаем фото, надпись или логотип на нашей футболке или на вашей</p>
+        <p data-shirt-arrival="line">Выберите футболку у нас или принесите свою. Напечатаем фото, надпись или логотип.</p>
         <a class="shirt-cta" data-shirt-arrival="action" href="#tshirt-calc">Рассчитать печать <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -91,7 +95,7 @@ const schema = [breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name
     <details class="tc-prices">
       <summary data-shirt-arrival="row">Цены по тиражам <Icon name="chevron-down" size={20} /></summary>
       <p>Цена за штуку с одним принтом. Белые и чёрные футболки доступны от 1 шт., цветные — от {COLOR_MIN.tshirt} шт. Печать на вашей футболке указана отдельно. Тираж свыше {GARMENT_MAX} шт. рассчитаем индивидуально.</p>
-      <p>Для плеч доступен только А6. Печать на обоих плечах считается как два нанесения.</p>
+      <p>На каждом плече поместится принт А6. Если печатаем на обоих плечах, в расчёт войдут два принта.</p>
       <div class="tc-price-tables">
         {products.map((item) => (
           <table>

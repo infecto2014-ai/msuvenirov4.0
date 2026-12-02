@@ -51,7 +51,7 @@ const marks = [
             <a class="piece-link" href={"href" in piece ? piece.href : site.phoneHref} aria-label={name} data-description={text} data-editor={"editorProduct" in piece ? editorUrl(piece.editorProduct) : undefined} draggable="false">
               <Image
                 src={image}
-                alt=""
+                alt={piece.alt}
                 format="webp"
                 quality={74}
                 widths={[256, 384, 512, 640, 800, 1024, 1200].filter((width) => width <= image.width)}
