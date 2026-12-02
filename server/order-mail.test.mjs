@@ -19,6 +19,12 @@ const order = {
 
 const crlf = '\r\n';
 const separator = crlf + crlf;
+
+function bodyPart(message, type) {
+  const match = new RegExp('Content-Type: text/' + type + '; charset=UTF-8' + crlf +
+    'Content-Transfer-Encoding: base64' + separator + '([A-Za-z0-9+/=\\r\\n]+)').exec(message);
+  return Buffer.from(match[1], 'base64').toString('utf8');
+}
 let dir;
 let output;
 let attachment;
@@ -57,13 +63,15 @@ describe('order mail', () => {
     expect(headers).not.toMatch(/customer@example\.org|outsider@example\.org|Bcc:/);
     const boundary = /boundary="([^"]+)"/.exec(headers)[1];
     const [, text, binary, end] = message.split(`--${boundary}`);
-    const decoded = Buffer.from(text.split(separator)[1], 'base64').toString('utf8');
-    for (const expected of [order.id, 'Telegram', order.contact, 'Макет для команды',
-      'А4 на спине', '800,00', '1\u00a0600,00', 'Макет.png', basename(dir), 'Файлы приложены']) {
+    const decoded = bodyPart(text, 'plain');
+    const html = bodyPart(text, 'html');
+    for (const expected of [order.id.slice(0, 8), 'Telegram', order.contact, 'Макет для команды',
+      'А4 на спине', '2 шт. × 800 ₽ = 1\u00a0600 ₽', 'Макет.png', 'Вложения']) {
       expect(decoded).toContain(expected);
+      expect(html).toContain(expected);
     }
-    expect(decoded).not.toContain(dir);
-    expect(binary).toContain('Content-Disposition: attachment; filename="attachment-1.png"');
+    expect(decoded).not.toContain(basename(dir));
+    expect(binary).toContain("filename*=UTF-8''" + encodeURIComponent('Файл 1.png'));
     expect(Buffer.from(binary.split(separator)[1], 'base64')).toEqual(file);
     expect(end).toBe('--' + crlf);
   });
@@ -71,24 +79,35 @@ describe('order mail', () => {
   it('uses a private storage reference when files exceed the MIME limit', async () => {
     const estimate = [{ ...order.estimate[0], individual: true, total: 0, prints: [{
       side: 'Рукав', area: 'Левый', x: 5, y: 6, w: 10, h: 20, zoneW: 80, zoneH: 360, dpi: 300,
-      file: 'макет.png', applications: [{ id: 'badge-1', name: 'Нашивка', x: 5, y: 6, w: 10, h: 20 }],
+      file: attachment.name, applications: [{ id: 'badge-1', name: 'Нашивка', x: 5, y: 6, w: 10, h: 20 }],
       objects: [{ label: 'Звезда', x: 10, y: 16, w: 10, h: 20, rotation: 8, placement: 'badge-1' }],
     }] }];
     const mailer = createOrderMailer(env, { spawnProcess: captureTransport });
     await mailer.send({ ...order, contactMethod: 'email', contact: 'example@example.test', estimate }, [{ ...attachment, size: 15 * 1024 * 1024 + 1 }]);
-    const [headers, body] = (await readFile(output, 'utf8')).split(separator);
-    expect(headers).toContain('Content-Type: text/plain; charset=UTF-8');
-    expect(headers).not.toContain('multipart');
-    const decoded = Buffer.from(body, 'base64').toString('utf8');
-    expect(decoded).toContain(order.id);
+    const message = await readFile(output, 'utf8');
+    expect(message).not.toContain('multipart/mixed');
+    const decoded = bodyPart(message, 'plain');
+    expect(decoded).toContain(order.id.slice(0, 8));
     expect(decoded).toContain(basename(dir));
-    expect(decoded).toContain('Макет.png');
-    expect(decoded).toContain('в письмо не вложены');
-    for (const text of ['example@example.test', 'Рукав / Левый', '10 × 20 мм', '80 × 360 мм', '300 dpi', 'Нашивка (badge-1)', 'Звезда', 'нанесение badge-1', 'макет.png', 'стоимость уточнит мастер']) {
+    expect(decoded).toContain('Макет 1-1.png');
+    expect(decoded).toContain('Файлы на сервере');
+    expect(decoded).toContain(attachment.storedAs);
+    expect(decoded).not.toContain('badge-1');
+    for (const text of ['example@example.test', 'Рукав / Левый', '10 × 20 мм', '80 × 360 мм', '300 точек на дюйм', 'Нашивка', 'Звезда', 'нанесение «Нашивка»', 'индивидуальный расчёт']) {
       expect(decoded).toContain(text);
     }
     expect(decoded).not.toContain('0,00');
     expect(decoded).not.toContain(dir);
+  });
+
+  it('keeps a compact request readable with escaped multiline customer text', async () => {
+    const mailer = createOrderMailer(env, { spawnProcess: captureTransport });
+    await mailer.send({ ...order, kind: 'compact', estimate: [], comment: 'Первая строка\n<пример> & текст' }, []);
+    const message = await readFile(output, 'utf8');
+    const html = bodyPart(message, 'html');
+    expect(html).toContain('Первая строка<br>&lt;пример&gt; &amp; текст');
+    expect(html).not.toMatch(/Стоимость заказа|Параметры для печати|Вложения/);
+    expect(bodyPart(message, 'plain')).toContain('Первая строка\r\n<пример> & текст');
   });
 
   it('rejects unavailable transports and unsafe sender configuration', async () => {

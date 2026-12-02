@@ -8,7 +8,7 @@ const recipient = 'msuvenirov39@yandex.ru';
 const maxAttachmentBytes = 15 * 1024 * 1024;
 const boundary = '=_order_attachments';
 const crlf = '\r\n';
-const subject = Buffer.from('Новая заявка с сайта').toString('base64');
+const alternatives = '=_order_versions';
 const channels = new Map([
   ['phone', 'Телефон'],
   ['email', 'Электронная почта'],
@@ -17,79 +17,125 @@ const channels = new Map([
   ['whatsapp', 'WhatsApp'],
   ['vk', 'ВКонтакте'],
 ]);
-const rubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' });
+const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const money = value => `${number.format(value)} ₽`;
+const dimensions = p => `${number.format(p.w)} × ${number.format(p.h)} мм`;
+const offset = p => `слева ${number.format(p.x)} мм, сверху ${number.format(p.y)} мм`;
+const date = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Kaliningrad', dateStyle: 'long', timeStyle: 'short' });
 
 function base64Lines(bytes) {
   return bytes.toString('base64').replace(/.{1,76}/g, '$&\r\n');
 }
 
-function textFor(order, attachments, attachFiles) {
-  const lines = [
-    `Заявка ${order.id}`,
-    order.kind === 'compact' ? 'Короткая форма' : 'Смета',
-    `Способ связи: ${channels.get(order.contactMethod) ?? order.contactMethod}`,
-    `Контакт: ${order.contact}`,
-    '',
-    'Идея и комментарий',
-    order.comment || 'Без комментария',
-  ];
-  if (order.estimate.length) {
-    lines.push('', 'Позиции сметы');
-    for (const row of order.estimate) {
-      lines.push(row.individual ? `- ${row.title} · ${row.qty} шт. · стоимость уточнит мастер`
-        : `- ${row.title} · ${row.qty} × ${rubles.format(row.unitPrice)} = ${rubles.format(row.total)}`);
-      if (row.details) lines.push(`  ${row.details}`);
-      const mm = n => Number(n.toFixed(2));
-      for (const p of row.prints ?? []) {
-        lines.push(`  ${p.side} / ${p.area}: ${mm(p.w)} × ${mm(p.h)} мм, от левого верхнего угла зоны (${mm(p.x)}, ${mm(p.y)}) мм.`,
-          `  Печатный PNG ${mm(p.zoneW)} × ${mm(p.zoneH)} мм, ${mm(p.dpi)} dpi: ${p.file}`);
-        for (const a of p.applications ?? []) {
-          lines.push(`    Нанесение ${a.name ? a.name + ' (' + a.id + ')' : a.id}: ${mm(a.w)} × ${mm(a.h)} мм, начало (${mm(a.x)}, ${mm(a.y)}) мм`);
-        }
-        for (const o of p.objects) lines.push(`    ${o.label}: ${mm(o.w)} × ${mm(o.h)} мм, центр (${mm(o.x)}, ${mm(o.y)}) мм, поворот ${mm(o.rotation)}°${o.placement ? ', нанесение ' + o.placement : ''}${o.group ? ', группа ' + o.group : ''}`);
-      }
-    }
-    if (order.estimate.some(row => !row.individual)) {
-      lines.push(`Ориентировочная стоимость${order.estimate.some(row => row.individual) ? ' рассчитанных позиций' : ''}: ${rubles.format(order.estimateTotal)}`);
-    }
-  }
-  lines.push('', `Файлы: ${attachments.length}`);
-  if (attachments.length) {
-    lines.push(
-      attachFiles
-        ? 'Файлы приложены к письму. Оригиналы также хранятся в закрытом каталоге на сервере.'
-        : 'Файлы хранятся в закрытом каталоге на сервере и в письмо не вложены.',
-      `Папка в ORDER_DATA_DIR: ${basename(dirname(attachments[0].path))}`,
-      'Доступ через служебную учётную запись на сервере.',
-      `Срок хранения до: ${order.expiresAt}`,
-    );
-    for (const file of attachments) {
-      lines.push(`- ${file.name} · ${file.size} байт · имя на сервере ${file.storedAs}`);
-    }
-  }
-  const body = Buffer.from(lines.join('\n').replace(/\r\n?|\n/g, '\r\n'));
-  if (body.length > 256 * 1024) throw new Error('Превышен размер текста заявки для почты.');
-  return base64Lines(body);
+function escapeHtml(text) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replace(/\r\n?|\n/g, '<br>');
 }
 
-async function* messageParts(from, attachments, attachFiles, body) {
+function formatOrder(order, attachments, attachFiles) {
+  const title = order.kind === 'compact' ? 'Новая заявка' : 'Заявка со сметой';
+  const subject = title + ' № ' + order.id.slice(0, 8);
+  const channel = channels.get(order.contactMethod) ?? order.contactMethod;
+  const sections = [['Как связаться с клиентом', [channel + ': ' + order.contact]]];
+  const summary = [];
+  const individual = order.estimate.some(row => row.individual);
+  if (order.estimate.some(row => !row.individual)) {
+    const label = individual ? 'Сумма рассчитанных позиций' : 'Предварительная сумма';
+    summary.push(label + ': ' + money(order.estimateTotal));
+  }
+  if (individual) summary.push('Стоимость позиций с индивидуальным расчётом уточнит мастер.');
+  if (summary.length) sections.push(['Стоимость заказа', summary]);
+  if (order.comment) sections.push(['Комментарий клиента', [order.comment]]);
+
+  const items = [];
+  const prints = [];
+  const printNames = new Map();
+  order.estimate.forEach((row, i) => {
+    const price = row.individual ? row.qty + ' шт. · индивидуальный расчёт'
+      : row.qty + ' шт. × ' + money(row.unitPrice) + ' = ' + money(row.total);
+    items.push([`${i + 1}. ${row.title}`, row.details, price].filter(Boolean).join('\n'));
+    (row.prints ?? []).forEach((p, j) => {
+      const file = 'Макет ' + (i + 1) + '-' + (j + 1) + '.png';
+      printNames.set(p.file, file);
+      const lines = [
+        row.title + ' · ' + p.side + ' / ' + p.area,
+        'Файл: ' + file,
+        'Размер рисунка: ' + dimensions(p) + '. Отступ от края зоны: ' + offset(p) + '.',
+        'Зона печати: ' + dimensions({ w: p.zoneW, h: p.zoneH }) + ', ' + number.format(p.dpi) + ' точек на дюйм.',
+      ];
+      const names = new Map();
+      for (const [k, a] of (p.applications ?? []).entries()) {
+        const name = a.name || 'Нанесение ' + (k + 1);
+        names.set(a.id, name);
+        lines.push(name + ': ' + dimensions(a) + ', ' + offset(a) + '.');
+      }
+      const groups = new Map();
+      for (const o of p.objects) {
+        const parts = [o.label + ': ' + dimensions(o), 'центр: ' + offset(o)];
+        if (o.rotation) parts.push('поворот ' + number.format(o.rotation) + '°');
+        if (o.placement) parts.push('нанесение «' + names.get(o.placement) + '»');
+        if (o.group) {
+          if (!groups.has(o.group)) groups.set(o.group, groups.size + 1);
+          parts.push('группа ' + groups.get(o.group));
+        }
+        lines.push(parts.join(', ') + '.');
+      }
+      prints.push(lines.join('\n'));
+    });
+  });
+  if (items.length) sections.push(['Состав заказа', items]);
+
+  const files = attachments.map((file, i) => ({
+    ...file, displayName: printNames.get(file.name) ?? ('Файл ' + (i + 1) + file.storedAs.slice(file.storedAs.lastIndexOf('.'))),
+  }));
+  if (files.length) {
+    const lines = files.map(f => {
+      const label = printNames.has(f.name) ? f.displayName : `${f.displayName} — ${f.name}`;
+      return attachFiles ? label : `${label} (на сервере: ${f.storedAs})`;
+    });
+    if (!attachFiles) {
+      lines.unshift('Общий размер файлов превышает 15 МиБ. Они сохранены на сервере в папке заявки.');
+      lines.push('Папка заявки: ' + basename(dirname(files[0].path)));
+    }
+    lines.push('Хранятся на сервере до ' + date.format(new Date(order.expiresAt)) + ' по Калининграду.');
+    sections.push([attachFiles ? 'Вложения' : 'Файлы на сервере', lines]);
+  }
+  if (prints.length) sections.push(['Параметры для печати', prints]);
+  const plain = [subject, ...sections.map(([heading, paragraphs]) => heading + '\n' + paragraphs.join('\n\n'))].join('\n\n');
+  if (Buffer.byteLength(plain) > 256 * 1024) throw new Error('Превышен размер текста заявки для почты.');
+  const html = '<!doctype html><html lang="ru"><meta charset="utf-8"><body style="margin:0;background:#f4f5f2;color:#20251d;font:16px/1.5 Arial,sans-serif">' +
+    '<div style="max-width:620px;margin:auto;background:white;padding:24px;overflow-wrap:anywhere">' +
+    '<p style="margin:0;color:#53634a">Мастерская сувениров</p><h1 style="font-size:24px;margin:4px 0 20px">' + escapeHtml(subject) + '</h1>' +
+    sections.map(([heading, paragraphs]) => '<div style="border-top:1px solid #dfe4da;padding:12px 0">' +
+      '<h2 style="margin:0 0 6px;font-size:17px">' + heading + '</h2>' +
+      paragraphs.map(p => '<p style="margin:0 0 8px">' + escapeHtml(p) + '</p>').join('') + '</div>').join('') +
+    '</div></body></html>';
+  return { subject, plain, html, files };
+}
+
+async function* messageParts(from, { subject, plain, html, files }, attachFiles) {
   yield [
     `From: ${from}`,
     `To: ${recipient}`,
-    `Subject: =?UTF-8?B?${subject}?=`,
+    `Subject: =?UTF-8?B?${Buffer.from(subject).toString('base64')}?=`,
     `Date: ${new Date().toUTCString()}`,
     'MIME-Version: 1.0',
   ].join(crlf) + crlf;
   if (attachFiles) {
     yield `Content-Type: multipart/mixed; boundary="${boundary}"${crlf}${crlf}--${boundary}${crlf}`;
   }
-  yield `Content-Type: text/plain; charset=UTF-8${crlf}Content-Transfer-Encoding: base64${crlf}${crlf}${body}`;
+  yield `Content-Type: multipart/alternative; boundary="${alternatives}"${crlf}${crlf}`;
+  for (const [type, content] of [['plain', plain], ['html', html]]) {
+    yield `--${alternatives}${crlf}Content-Type: text/${type}; charset=UTF-8${crlf}Content-Transfer-Encoding: base64${crlf}${crlf}`;
+    yield base64Lines(Buffer.from(content.replace(/\r\n?|\n/g, crlf)));
+  }
+  yield `--${alternatives}--${crlf}`;
   if (!attachFiles) return;
-  for (const file of attachments) {
+  for (const file of files) {
     yield [
       `--${boundary}`,
       'Content-Type: application/octet-stream',
-      `Content-Disposition: attachment; filename="${file.storedAs}"`,
+      `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(file.displayName)}`,
       'Content-Transfer-Encoding: base64',
       '',
       '',
@@ -137,7 +183,7 @@ export function createOrderMailer(env, { spawnProcess = spawn, timeout = 10_000 
     }
     const attachFiles = attachments.length > 0 &&
       attachments.reduce((sum, file) => sum + file.size, 0) <= maxAttachmentBytes;
-    const body = textFor(order, attachments, attachFiles);
+    const message = formatOrder(order, attachments, attachFiles);
     const child = spawnProcess(path, ['-i', '-f', from, '--', recipient], {
       shell: false,
       stdio: ['pipe', 'ignore', 'ignore'],
@@ -149,7 +195,7 @@ export function createOrderMailer(env, { spawnProcess = spawn, timeout = 10_000 
       child.once('close', (code) => code === 0 ? resolve() : reject(new Error('Ненулевой код завершения.')));
     });
     try {
-      await Promise.all([accepted, pipeline(messageParts(from, attachments, attachFiles, body), child.stdin)]);
+      await Promise.all([accepted, pipeline(messageParts(from, message, attachFiles), child.stdin)]);
     } catch {
       child.kill('SIGKILL');
       throw new Error('Почтовый транспорт не принял заявку.');
