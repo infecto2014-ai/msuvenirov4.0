@@ -63,7 +63,6 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
       </div>
     </header>
 
-    {kind === 'mugs' && <MugFinishes />}
     <section class="ob-shell ob-section" aria-labelledby="calc-title">
       <h2 class="ob-title" id="calc-title" tabindex="-1" data-page-motion="heading">Рассчитайте тираж</h2>
       <ObjectCalculator kind={kind} client:load />
@@ -73,6 +72,7 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
         {page.prices.rules.map(rule=><p>{rule.text}</p>)}
       </details>
     </section>
+    {kind === 'mugs' && <MugFinishes />}
     <section class="ob-lookbook"><div class="ob-shell ob-section">
       <div class="ob-intro"><h2 class="ob-title" data-page-motion="heading">{story.featureTitle}</h2><p data-page-motion="text">{story.featureText}</p></div>
       <div class="ob-spread">

@@ -8,6 +8,8 @@ import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/ca
 import { ESTIMATE_EVENT, addToEstimate, flyerRunError, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
+import MugFinishPicker from './MugFinishPicker';
+import { selectedMugFinish } from '@/data/mug-finishes';
 import { objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
 import './ObjectCalculator.css';
 
@@ -196,6 +198,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
   };
 
   const hintId = id + '-quantity-hint';
+  const mugFinish = kind === 'mugs' && selectedMugFinish(productId, selection);
   return <div id="calc" class={'oc oc--' + kind} role="region" aria-label="Калькулятор стоимости" tabIndex={-1} ref={root}>
     {products.length > 1 && <fieldset class="oc-product">
       <legend>{kind === 'badges' ? 'Крепление' : kind === 'stickers' ? 'Вид стикеров' : kind === 'flyers' ? 'Что печатаем' : 'Модель'}</legend>
@@ -212,14 +215,20 @@ export default function ObjectCalculator(props: CalculatorProps) {
       {'preview' in props ? props.preview(product, selection) :
         <ObjectPreview key={productId} kind={props.kind} product={product} selection={selection} />}
       <div class="oc-controls">
+        {mugFinish && <div class="oc-mug-description">
+          <h3>{mugFinish.name}</h3>
+          <p>{mugFinish.text}</p>
+        </div>}
         <div class="oc-options">
           {groups.map(group => {
-            const title = kind === 'mugs' && group.id === 'variant' ? 'Покрытие' :
-              group.id === 'model' && productId === 'cal-quarterly' ? 'Квартальная модель' : group.label;
+            const changeOption = (value: string | string[]) =>
+              updateSelection({ ...selection, options: { ...selection.options, [group.id]: value } });
+            if (kind === 'mugs' && group.id === 'variant') return <MugFinishPicker key={group.id}
+              group={group} value={selection.options[group.id]} onChange={changeOption} />;
+            const title = group.id === 'model' && productId === 'cal-quarterly' ? 'Квартальная модель' : group.label;
             return <OptionField key={group.id} group={group} name={id + '-' + group.id}
-              label={title} select={group.id === 'model' || group.id === 'count' || kind === 'mugs' && group.id === 'variant'}
-              value={selection.options[group.id]}
-              onChange={value => updateSelection({ ...selection, options: { ...selection.options, [group.id]: value } })} />;
+              label={title} select={group.id === 'model' || group.id === 'count'}
+              value={selection.options[group.id]} onChange={changeOption} />;
           })}
           {dims.length > 0 && <fieldset class="oc-setting oc-dimensions" disabled={customLayout}>
             <legend>Размер стикера</legend>
@@ -243,7 +252,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
                 'От ' + dims[0].min + ' до ' + dims[0].max + ' см по каждой стороне.'}
             </p>
           </fieldset>}
-          {groups.length === 0 && dims.length === 0 && product.short && <p class="oc-model-note">{product.short}</p>}
+          {!mugFinish && groups.length === 0 && dims.length === 0 && product.short && <p class="oc-model-note">{product.short}</p>}
         </div>
 
         {kind === 'mugs' && ['glitter', 'marble', 'gold'].includes(String(selection.options.variant)) &&
