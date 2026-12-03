@@ -22,7 +22,7 @@ const words = text.split(' ');
     :global([data-review-motion] .review-panel[data-selected="true"]) .review-type,
     :global(.review-story[data-entered][open] > summary) .review-type {
       transform-origin: 35% 85%;
-      animation: set-type .85s cubic-bezier(.19,.58,.22,1) backwards;
+      animation: var(--review-word-animation, set-type) .85s cubic-bezier(.19,.58,.22,1) backwards;
       animation-delay: min(calc(var(--pair) * 100ms), 420ms);
     }
 

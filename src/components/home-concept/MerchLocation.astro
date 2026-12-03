@@ -287,4 +287,11 @@ const routeUrl = `https://yandex.ru/maps/?rtext=~${site.address.lat}%2C${site.ad
     @keyframes draw-route { 0% { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } 66%,85% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
     @keyframes mark-stop { 0%,62% { scale: .2; opacity: 0; } 78% { opacity: 1; } to { scale: 2; opacity: 0; } }
   }
+  @media (width < 50rem), (pointer: coarse) {
+    :global(.home-landing) .location-map[data-arrive] .map-label {
+      animation: none;
+      opacity: 1;
+      translate: none;
+    }
+  }
 </style>

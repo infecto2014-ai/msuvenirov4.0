@@ -13,7 +13,7 @@ const { image, avif } = Astro.props;
 <section class="hero" aria-labelledby="merch-title" data-merch-hero>
   <script is:inline>
     (() => {
-      if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+      if (!matchMedia('(width >= 50rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
       const hero = document.currentScript.parentElement;
       hero.dataset.heroFlight = 'preparing';
       // The final frame is still usable if the image, font or animation module stalls.

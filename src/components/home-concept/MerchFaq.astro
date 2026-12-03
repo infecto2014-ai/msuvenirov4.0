@@ -217,7 +217,7 @@ const orderQuestions = merchFaq.slice(6);
 
     .faq-item[open] > .faq-question:not(:focus-visible) + :is(.faq-answer, .faq-extra-list) {
       transform-origin: center top;
-      animation: sheet-fold .36s ease-out;
+      animation: var(--faq-answer-animation, sheet-fold) var(--faq-answer-duration, .36s) ease-out;
     }
 
   }

@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { softHomeQuery } from './home-text-motion';
 
 export function exposeGallery(grid: HTMLElement) {
   gsap.registerPlugin(ScrollTrigger);
@@ -7,11 +8,12 @@ export function exposeGallery(grid: HTMLElement) {
     desktop: '(min-width: 45rem)',
     mobile: '(max-width: 44.999rem)',
     motion: '(prefers-reduced-motion: no-preference)',
+    softText: softHomeQuery,
   }, ({ conditions }) => {
     if (!conditions?.motion) return;
     const header = grid.closest('section')!.querySelector('.works-header')!;
     const heading = header.querySelector('h2')!;
-    if (header.getBoundingClientRect().top > innerHeight * .78) {
+    if (!conditions.softText && header.getBoundingClientRect().top > innerHeight * .78) {
       const intro = gsap.timeline({
         scrollTrigger: { trigger: header, start: 'clamp(top 78%)', once: true },
       });

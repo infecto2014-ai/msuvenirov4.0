@@ -60,3 +60,23 @@ body.merch-home {
   color: var(--merch-ink);
 }
 [data-selection-editor][hidden] { display: none; }
+
+@media (width < 50rem), (pointer: coarse) {
+  .home-landing {
+    --review-word-animation: none;
+    --faq-answer-animation: home-text-in;
+    --faq-answer-duration: 220ms;
+  }
+}
+
+@keyframes home-text-in {
+  from { opacity: .84; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-landing [data-soft-arrival="waiting"] { opacity: .84; }
+  .home-landing [data-soft-arrival="entered"] {
+    transition: opacity 240ms var(--ease-out);
+  }
+}

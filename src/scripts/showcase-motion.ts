@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { softHomeQuery } from './home-text-motion';
 
 const rail = document.querySelector<HTMLElement>('[data-showcase]');
 if (rail) {
@@ -7,13 +8,14 @@ if (rail) {
   gsap.matchMedia().add({
     motion: '(prefers-reduced-motion: no-preference)',
     compact: '(max-width: 45rem), (pointer: coarse)',
+    softText: softHomeQuery,
   }, ({ conditions }) => {
     if (!conditions?.motion) return;
     const compact = conditions.compact;
     const pieces = Array.from(rail.querySelectorAll<HTMLElement>('.piece'));
     const marks = rail.querySelectorAll('[data-print-mark] > span');
     const intro = rail.closest('section')!.querySelector('.series-intro')!;
-    if (intro.getBoundingClientRect().top > innerHeight * .78) {
+    if (!conditions.softText && intro.getBoundingClientRect().top > innerHeight * .78) {
       gsap.from(intro.children, {
         y: 18, opacity: .55, duration: 1.05, stagger: .2, ease: 'power2.out',
         scrollTrigger: { trigger: intro, start: 'clamp(top 78%)', once: true },
