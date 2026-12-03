@@ -10,7 +10,7 @@ import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
 import CalcPicker from './CalcPicker';
 import { mugFinishes, selectedMugFinish } from '@/data/mug-finishes';
-import { objectDescriptions, objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
+import { calendarDescriptions, objectDescriptions, objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
 import './ObjectCalculator.css';
 
 type RestoreDetail = CalcApplyDetail & { itemId?: string };
@@ -195,10 +195,11 @@ export default function ObjectCalculator(props: CalculatorProps) {
 
   const hintId = id + '-quantity-hint';
   const mugFinish = kind === 'mugs' && selectedMugFinish(productId, selection);
-  const descriptions = kind === 'mugs' ? mugFinishes : products.map(item => ({
+  const descriptions = kind === 'mugs' ? mugFinishes : kind === 'calendars' ? calendarDescriptions : products.map(item => ({
     id: item.id, name: objectLabels[item.id] ?? item.name, text: objectDescriptions[item.id] ?? item.short,
   }));
-  const descriptionId = mugFinish ? mugFinish.id : productId;
+  const descriptionId = kind === 'calendars' && selection.options.variant
+    ? `${productId}:${selection.options.variant}` : mugFinish ? mugFinish.id : productId;
   return <div id="calc" class={'oc oc--' + kind} role="region" aria-label="Калькулятор стоимости" tabIndex={-1} ref={root}>
     {products.length > 1 && <fieldset class="oc-product">
       <legend>{kind === 'badges' ? 'Крепление' : kind === 'stickers' ? 'Вид стикеров' : kind === 'flyers' ? 'Что печатаем' : 'Модель'}</legend>

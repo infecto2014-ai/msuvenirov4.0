@@ -400,7 +400,7 @@ describe('pricing', () => {
 
   it('pocket calendars are priced per package', () => {
     const { p, s } = sel('calendars', 'cal-pocket', { qty: 300 });
-    expect(p.quote(s).total).toBe(1795);
+    expect(p.quote(s).total).toBe(2335);
   });
 
   it('business cards: matte paper, rounded unit prices and exact runs', () => {
@@ -436,17 +436,17 @@ describe('pricing', () => {
     expect(findProduct('flyers', 'gloss-cards')).toBeUndefined();
   });
 
-  it('quarterly calendars: supplier price +20%, planks and fold extra', () => {
+  it('quarterly calendars: retail tiers with separate strip and fold charges', () => {
     const q = (qty: number, options: Selection['options'] = {}) => {
       const { p, s } = sel('calendars', 'cal-quarterly', { qty, options });
       return p.quote(s);
     };
-    expect(q(10).unit).toBe(672); // МИДИ 3 поля: 560 × 1,2
-    expect(q(100, { model: 'mini1' }).unit).toBe(372);
-    expect(q(1000, { model: 'midi1' }).unit).toBe(348);
-    expect(q(50, { model: 'midi3', strip: 'gold', fold: ['fold'] }).unit).toBe(636 + 130 + 40);
-    expect(q(100, { model: 'mini3', strip: 'silver' }).total).toBe((444 + 110) * 100);
-    expect(q(300, { model: 'trio' }).unit).toBe(360);
+    expect(q(10).unit).toBe(740);
+    expect(q(100, { model: 'mini1' }).unit).toBe(410);
+    expect(q(1000, { model: 'midi1' }).unit).toBe(385);
+    expect(q(50, { model: 'midi3', strip: 'gold', fold: ['fold'] }).unit).toBe(700 + 130 + 40);
+    expect(q(100, { model: 'mini3', strip: 'silver' }).total).toBe((490 + 110) * 100);
+    expect(q(300, { model: 'trio' }).unit).toBe(395);
   });
 
   it('mugs: 330 ml types, 425 ml, coffee set and 600 ml beer mug on the same tiers', () => {

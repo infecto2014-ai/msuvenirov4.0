@@ -7,7 +7,7 @@ describe('object calculator pricing', () => {
     const product = findProduct('calendars', 'cal-pocket')!;
     const selection = objectSelection(product, { qty: 105 });
     expect(selection.qty).toBe(200);
-    expect(objectQuote(product, selection, '105')).toMatchObject({ status: 'priced', qty: 200, quote: { total: 1170 } });
+    expect(objectQuote(product, selection, '105')).toMatchObject({ status: 'priced', qty: 200, quote: { total: 1520 } });
   });
 
   it('keeps a large pin-badge run for a request', () => {
@@ -20,7 +20,7 @@ describe('object calculator pricing', () => {
   it('charges for calendar extras and preserves the separate maximum of the 3-in-1 model', () => {
     const product = findProduct('calendars', 'cal-quarterly')!;
     const selection = objectSelection(product, { qty: 200, options: { model: 'trio', strip: 'gold', fold: ['fold'] } });
-    expect(objectQuote(product, selection, '200')).toMatchObject({ status: 'priced', quote: { unit: 530, total: 106000 } });
+    expect(objectQuote(product, selection, '200')).toMatchObject({ status: 'priced', quote: { unit: 565, total: 113000 } });
     expect(objectQuote(product, selection, '201')).toMatchObject({ status: 'request', qty: 201 });
   });
 

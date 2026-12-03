@@ -1368,15 +1368,14 @@ const calendars: Category = {
   page: '/kalendari',
   products: [
     (() => {
-      // Supplier price list 2026–2027 (owner, 03.11.2026) +20%, whole rubles. Price per calendar by print run.
-      const up = (xs: number[]) => xs.map((x) => Math.round(x * 1.2));
+      // Розничные цены за один календарь по тиражам.
       const runs = [10, 50, 100, 200, 300, 500, 1000];
       const models: { id: string; label: string; hint: string; prices: number[] }[] = [
-        { id: 'midi3', label: 'МИДИ, 3 рекламных поля', hint: '325 мм, 3 блока', prices: up([560, 530, 490, 420, 390, 370, 350]) },
-        { id: 'midi1', label: 'МИДИ, 1 рекламное поле', hint: '325 мм, 3 блока', prices: up([460, 420, 390, 360, 340, 320, 290]) },
-        { id: 'mini3', label: 'МИНИ, 3 рекламных поля', hint: '297 мм, 3 блока', prices: up([410, 380, 370, 360, 350, 340, 330]) },
-        { id: 'mini1', label: 'МИНИ, 1 рекламное поле', hint: '297 мм, 3 блока', prices: up([340, 320, 310, 300, 290, 280, 270]) },
-        { id: 'trio', label: '«3 в 1», 1 рекламное поле', hint: '335 мм, один большой блок', prices: up([350, 320, 310, 300]) },
+        { id: 'midi3', label: 'МИДИ, 3 рекламных поля', hint: '325 мм, 3 блока', prices: [740, 700, 645, 555, 515, 490, 460] },
+        { id: 'midi1', label: 'МИДИ, 1 рекламное поле', hint: '325 мм, 3 блока', prices: [605, 555, 515, 475, 450, 420, 385] },
+        { id: 'mini3', label: 'МИНИ, 3 рекламных поля', hint: '297 мм, 3 блока', prices: [540, 500, 490, 475, 460, 450, 435] },
+        { id: 'mini1', label: 'МИНИ, 1 рекламное поле', hint: '297 мм, 3 блока', prices: [450, 420, 410, 395, 385, 370, 355] },
+        { id: 'trio', label: '«3 в 1», 1 рекламное поле', hint: '335 мм, один большой блок', prices: [460, 420, 410, 395] },
       ];
       const STRIP = { none: 0, silver: 110, gold: 130 }; // owner, 04.11.2026
       const FOLD = 40; // owner, 04.11.2026
@@ -1457,9 +1456,9 @@ const calendars: Category = {
       qty: { min: 1, max: 1000, default: 10 },
       variantLabel: 'Вид',
       variants: [
-        { id: 'poster', label: 'Плакат А3', hint: '1 лист', tiers: tiers([1, 21, 51, 101], [180, 175, 170, 165]) },
-        { id: 'flip-a4', label: 'Перекидной А4', hint: '13 листов', tiers: tiers([1, 21, 51, 101], [695, 540, 480, 420]) },
-        { id: 'flip-a3', label: 'Перекидной А3', hint: '13 листов', tiers: tiers([1, 21, 51, 101], [1390, 1080, 960, 840]) },
+        { id: 'poster', label: 'Плакат А3', hint: '1 лист', tiers: tiers([1, 21, 51, 101], [200, 195, 185, 180]) },
+        { id: 'flip-a4', label: 'Перекидной А4', hint: '13 листов', tiers: tiers([1, 21, 51, 101], [765, 595, 530, 460]) },
+        { id: 'flip-a3', label: 'Перекидной А3', hint: '13 листов', tiers: tiers([1, 21, 51, 101], [1530, 1190, 1055, 925]) },
       ],
     }),
     tiered({
@@ -1469,18 +1468,18 @@ const calendars: Category = {
       qty: { min: 1, max: 1000, default: 20 },
       variantLabel: 'Вид',
       variants: [
-        { id: 'plain', label: 'Обычный домик', tiers: tiers([1, 50, 100], [60, 55, 45]) },
-        { id: 'tearoff', label: 'С отрывными месяцами', tiers: tiers([1, 50, 100], [270, 265, 240]) },
+        { id: 'plain', label: 'Обычный домик', tiers: tiers([1, 50, 100], [80, 70, 60]) },
+        { id: 'tearoff', label: 'С отрывными месяцами', tiers: tiers([1, 50, 100], [350, 345, 310]) },
       ],
     }),
     (() => {
-      const packs: Tier[] = tiers([100, 200, 300, 500, 1000, 10000], [625, 1170, 1795, 2185, 4055, 17160]);
+      const packs: Tier[] = tiers([100, 200, 300, 500, 1000, 10000], [815, 1520, 2335, 2840, 5270, 22310]);
       const p: Product = {
         id: 'cal-pocket',
         name: 'Карманные календари',
-        short: 'цена за весь тираж',
+        short: 'Двусторонняя печать, цена за весь тираж',
         qty: { min: 100, max: 10000, default: 100, presets: packs.map((t) => t.from) },
-        fromPrice: 1.72,
+        fromPrice: Math.min(...packs.map(pack => round(pack.price / pack.from))),
         table: { columns: ['Цена за тираж'], rows: packs.map((t) => ({ label: `${t.from.toLocaleString('ru-RU')} шт`, cells: [rub(t.price)] })) },
         quote: (sel) => {
           const pack = packs.find((t) => t.from >= sel.qty) ?? packs[packs.length - 1];

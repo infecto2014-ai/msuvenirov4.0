@@ -242,7 +242,7 @@ test('setEstimateQty: ручной ввод для карманных кален
   };
   const { setEstimateQty, getEstimate } = await load(JSON.stringify([item]));
   setEstimateQty('pocket', 101);
-  expect(getEstimate()[0]).toMatchObject({ qty: 200, total: 1170, calc: { sel: { qty: 200 } } });
+  expect(getEstimate()[0]).toMatchObject({ qty: 200, total: 1520, calc: { sel: { qty: 200 } } });
 });
 
 test('смета сохраняет точное количество для полиграфии и запрашивает цену нестандартного тиража', async () => {

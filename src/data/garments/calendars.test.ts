@@ -28,12 +28,12 @@ test('трио ограничено 200 штуками, карманные сч�
   const trio = findProduct(category, 'cal-quarterly')!;
   const selection = { options: { model: 'trio', strip: 'none', fold: [] }, dims: {}, qty: 201 };
   expect(trio.quote(selection).notes.join(' ')).toMatch(/больше 200/);
-  expect(calendarPocketQuote(100)).toMatchObject({ total: 625 });
-  expect(calendarPocketQuote(200)).toMatchObject({ total: 1170 });
-  expect(calendarPocketQuote(300)).toMatchObject({ total: 1795 });
-  expect(calendarPocketQuote(500)).toMatchObject({ total: 2185 });
-  expect(calendarPocketQuote(1000)).toMatchObject({ total: 4055 });
-  expect(calendarPocketQuote(10000)).toMatchObject({ total: 17160 });
+  expect(calendarPocketQuote(100)).toMatchObject({ total: 815 });
+  expect(calendarPocketQuote(200)).toMatchObject({ total: 1520 });
+  expect(calendarPocketQuote(300)).toMatchObject({ total: 2335 });
+  expect(calendarPocketQuote(500)).toMatchObject({ total: 2840 });
+  expect(calendarPocketQuote(1000)).toMatchObject({ total: 5270 });
+  expect(calendarPocketQuote(10000)).toMatchObject({ total: 22310 });
   expect(calendarPocketQuote(300).total).not.toBe(calendarPocketQuote(300).unit * 300);
   expect(findProduct(category, 'cal-pocket')!.table?.columns).toEqual(['Цена за тираж']);
 });
