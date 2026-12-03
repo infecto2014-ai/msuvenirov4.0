@@ -1,9 +1,13 @@
 import { enableMouseDragScroll } from './mouse-drag-scroll';
+import { loopShowcase } from './showcase-loop';
+import { animateShowcase } from './showcase-motion';
 
 const rail = document.querySelector<HTMLElement>('[data-showcase]');
 const dialog = document.querySelector<HTMLDialogElement>('[data-product-dialog]');
 
 if (rail && dialog) {
+  loopShowcase(rail);
+  animateShowcase(rail);
   const title = dialog.querySelector('h3')!;
   const description = dialog.querySelector('p')!;
   const image = dialog.querySelector('img')!;

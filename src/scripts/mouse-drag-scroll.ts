@@ -1,5 +1,5 @@
 export function enableMouseDragScroll(rail: HTMLElement) {
-  let pointer: { id: number; x: number; scroll: number } | undefined;
+  let pointer: { id: number; x: number } | undefined;
   let dragged = false;
 
   rail.addEventListener('dragstart', (event) => event.preventDefault());
@@ -7,7 +7,7 @@ export function enableMouseDragScroll(rail: HTMLElement) {
   rail.addEventListener('pointerdown', (event) => {
     dragged = false;
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    pointer = { id: event.pointerId, x: event.clientX, scroll: rail.scrollLeft };
+    pointer = { id: event.pointerId, x: event.clientX };
   });
 
   rail.addEventListener('pointermove', (event) => {
@@ -19,7 +19,8 @@ export function enableMouseDragScroll(rail: HTMLElement) {
       rail.setPointerCapture(event.pointerId);
       rail.dataset.dragging = '';
     }
-    rail.scrollLeft = pointer.scroll - distance;
+    rail.scrollLeft -= distance;
+    pointer.x = event.clientX;
   });
 
   function release(event: PointerEvent) {

@@ -24,7 +24,7 @@ const marks = [
     <p>Потяните в сторону и выберите изделие.</p>
   </div>
 
-  <div class="showcase" data-showcase>
+  <div class="showcase" data-showcase role="region" aria-labelledby="print-series-title" tabindex="0">
     <ul
       class="showcase-canvas"
       role="list"
@@ -47,7 +47,7 @@ const marks = [
         const desktopRem = (imageWidth * .9).toFixed(2);
 
         return (
-          <li class="piece" style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y}`}>
+          <li class="piece" style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y};--gather-x:${40 - (x + width / 2) % 80};--gather-y:${27 - y - height / 2}`}>
             <a class="piece-link" href={"href" in piece ? piece.href : site.phoneHref} aria-label={name} data-description={text} data-editor={"editorProduct" in piece ? editorUrl(piece.editorProduct) : undefined} draggable="false">
               <Image
                 src={image}
@@ -67,7 +67,12 @@ const marks = [
       })}
     </ul>
   </div>
-
+  <div class="swipe-hint" data-swipe-hint aria-hidden="true">
+    <svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle class="touch-ring" cx="11" cy="8" r="5" />
+      <path d="M14.4 18.5 9.5 9.2a2 2 0 0 1 3.5-1.9l4.1 7.6-1-2a1.8 1.8 0 0 1 3.2-1.6l1.2 2.2a1.8 1.8 0 0 1 3.2-1.4l1.3 2.4a1.7 1.7 0 0 1 3-1.3l1.2 2.3c2.2 4.2 1.3 8-2.7 10.1l-2.3 1.2c-2.8 1.5-5.3 1-7.5-.9l-6.3-5.6a2 2 0 0 1 2.5-3.1l1.8 1.3Z" fill="var(--merch-paper)" />
+    </svg>
+  </div>
   <dialog class="product-dialog" aria-labelledby="showcase-product-title" data-product-dialog>
     <div class="product-card">
       <form method="dialog">
@@ -93,22 +98,12 @@ const marks = [
 
 <script>
   import '@/scripts/print-showcase';
-  const showcase = document.querySelector('[data-showcase]');
-  if (showcase && 'IntersectionObserver' in window) {
-    const nearby = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      nearby.disconnect();
-      void import('@/scripts/showcase-motion').catch(() => {
-        // The static rail remains usable if the animation fails to load.
-      });
-    }, { rootMargin: '400px 0px' });
-    nearby.observe(showcase);
-  }
 </script>
 
 <style>
   .series {
     --edge: clamp(1.125rem, 4.2cqi, 4.75rem);
+    position: relative;
     max-width: var(--layout-max);
     margin-inline: auto;
     color: var(--merch-ink);
@@ -136,6 +131,56 @@ const marks = [
     scrollbar-width: none;
     -webkit-user-select: none;
     user-select: none;
+  }
+
+  .showcase:focus-visible { outline-offset: -3px; }
+  .showcase[data-loop] { scroll-snap-type: none; overflow-anchor: none; }
+  .showcase[data-loop] .showcase-canvas {
+    --period: calc(var(--canvas-width) * var(--unit));
+    width: calc(5 * var(--period));
+    overflow: clip;
+  }
+  .showcase[data-loop] :is(.piece, .print-mark) {
+    margin-inline-start: calc(var(--lap, 0) * var(--period));
+  }
+  .showcase-canvas, .piece, .print-mark { transition-property: none; }
+
+  .swipe-hint { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .showcase[data-assembly="ready"] .piece-link {
+      translate: clamp(-28px, calc(var(--gather-x) * .12 * var(--unit)), 28px)
+                 clamp(-16px, calc(var(--gather-y) * .12 * var(--unit)), 16px);
+      opacity: .88;
+    }
+    .showcase[data-assembly="play"] .piece-link {
+      transition: translate 850ms cubic-bezier(.22,.61,.36,1), opacity 650ms ease-out;
+    }
+    .series-intro[data-showcase-intro="ready"] > * { translate: 0 12px; opacity: .65; }
+    .series-intro[data-showcase-intro="play"] > * {
+      transition: translate 700ms var(--ease-out), opacity 550ms ease-out;
+    }
+  }
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    .swipe-hint {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      inset: auto 0 .45rem;
+      height: 2rem;
+      pointer-events: none;
+      color: var(--merch-muted);
+      opacity: 0;
+    }
+    .swipe-hint[data-playing] { animation: hint-visibility 1.8s ease both; }
+    .swipe-hint[data-playing] svg { animation: hint-swipe 1.8s ease-in-out both; }
+    .swipe-hint[data-playing] .touch-ring { animation: hint-contact 1.8s ease both; }
+    @keyframes hint-visibility { 0%, 100% { opacity: 0; } 17%, 76% { opacity: .7; } }
+    @keyframes hint-swipe {
+      0%, 20% { transform: translateX(13px); }
+      32% { transform: translate(13px, 2px) scale(.93); }
+      77%, 100% { transform: translateX(-13px); }
+    }
+    @keyframes hint-contact { 0%, 20%, 52%, 100% { opacity: 0; } 33% { opacity: .55; } }
   }
 
   .showcase::-webkit-scrollbar {
