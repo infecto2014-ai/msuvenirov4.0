@@ -1240,7 +1240,13 @@ function fixedPrintProduct(
   };
 }
 
-export const NOTEBOOK_SHEETS = 40;
+export const NOTEBOOK_SHEETS = 30;
+export function notebookStockError(options: Selection['options']) {
+  if (options.sheets === '40') return 'Блокнот на 40 листов рассчитываем индивидуально.';
+  if (options.cover !== undefined || (options.sheets !== undefined && options.sheets !== String(NOTEBOOK_SHEETS))) {
+    return 'Блокнот из прежнего прайса рассчитываем индивидуально.';
+  }
+}
 const notebookRuns = [20, 50, 100, 200, 300];
 const notebookPrint = fixedPrintProduct(
   { id: 'notebook', name: 'Блокнот с вашей обложкой', short: `${NOTEBOOK_SHEETS} листов на металлической пружине`, image: '/portfolio/scroll/full-works-notebooks.webp' },
@@ -1250,8 +1256,7 @@ const notebookPrint = fixedPrintProduct(
     { label: 'А6, цветная обложка', choices: { variant: 'a6' }, rates: printRates(notebookRuns, [85, 75, 70, 65, 60]) },
   ],
   [`Внутри ${NOTEBOOK_SHEETS} листов бумаги 80 г/м². Подложка 240 г/м² без печати. Другие тиражи и печать на внутренних листах рассчитываем индивидуально.`],
-  sel => sel.options.cover !== undefined
-    ? 'Блокнот из прежнего прайса с блоком на 30 листов рассчитываем индивидуально.' : undefined,
+  sel => notebookStockError(sel.options),
 );
 
 const cardRuns = [48, 96, 192, 288];

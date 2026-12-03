@@ -96,9 +96,9 @@ describe('полиграфия по прайсу «Руны»', () => {
 });
 
 describe('блокноты на металлической пружине', () => {
-  test('40 листов и точные цены по формату и количеству', () => {
-    expect(NOTEBOOK_SHEETS).toBe(40);
-    expect(notebook.short).toContain('40 листов');
+  test('30 листов и точные цены по формату и количеству', () => {
+    expect(NOTEBOOK_SHEETS).toBe(30);
+    expect(notebook.short).toContain('30 листов');
     const runs = [20, 50, 100, 200, 300];
     expect(notebook.qty.presets).toEqual(runs);
     for (const [variant, expected] of Object.entries({ a5: [150, 110, 100, 95, 80], a6: [85, 75, 70, 65, 60] })) {
@@ -110,9 +110,11 @@ describe('блокноты на металлической пружине', () =
   test('ни прежняя комплектация, ни неопубликованный тираж не получают цену нового блокнота', () => {
     for (const cover of ['front', 'both']) {
       const sel = selection({ variant: 'a5', cover }, 20);
-      expect(notebook.quote(sel)).toMatchObject({ unit: 0, total: 0, error: expect.stringContaining('30 листов') });
+      expect(notebook.quote(sel)).toMatchObject({ unit: 0, total: 0, error: expect.stringContaining('индивидуально') });
       expect(notebook.ladder!(sel)).toEqual([]);
     }
+    expect(notebook.quote(selection({ variant: 'a5', sheets: '40' }, 20))).toMatchObject({ unit: 0, total: 0, error: expect.stringContaining('40 листов') });
+    expect(notebook.quote(selection({ variant: 'a5', sheets: '30' }, 20)).total).toBe(3000);
     for (const qty of [0, 10, 20.5, 30, 301, NaN]) expect(notebook.quote(selection({ variant: 'a5' }, qty)).error).toBeTruthy();
     expect(notebook.quote(selection({ variant: 'a4' }, 20)).error).toBeDefined();
   });

@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import PrintStudioLink from '../islands/PrintStudioLink';
 import DesignLink from '../islands/DesignLink';
 import { calculatorReturnState, editorForSelection } from '@/lib/editor-links';
-import { findCategory, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
+import { findCategory, notebookStockError, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
 import { ESTIMATE_EVENT, addToEstimate, flyerRunError, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
 import CalculatorFiles from '../islands/CalculatorFiles';
@@ -326,7 +326,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
       <summary>Смета · {estimate.length}</summary>
       <ul>{estimate.map(item => {
         const calc = item.calc;
-        const retiredStock = (calc?.product === 'notebook' && calc.sel.options.cover !== undefined) ||
+        const retiredStock = (calc?.product === 'notebook' && notebookStockError(calc.sel.options)) ||
           calc?.sel.options.stock === 'legacy-115-300';
         const canRestore = calc?.cat === kind && !retiredStock && products.some(entry => entry.id === calc.product);
         const rowUnit = calc?.cat === 'transfers' ? 'л.' : objectUnit(calc?.product ?? '').short;

@@ -5,7 +5,7 @@ import { editorPriceFields } from './editor-price';
 import type { EstimateDesign } from './estimate-design';
 import { readExtras, removeDesign, updateExtras, type OrderAttachment } from './editor-storage';
 export type { OrderAttachment } from './editor-storage';
-import { findProduct, NOTEBOOK_SHEETS, type Product, type QtyConfig, type Selection } from '@/data/pricing';
+import { findProduct, notebookStockError, NOTEBOOK_SHEETS, type Product, type QtyConfig, type Selection } from '@/data/pricing';
 
 export interface EstimateItem {
   id: string;
@@ -60,16 +60,19 @@ export function flyerRunError(item: EstimateItem) {
   }
 }
 
-// Paper prices changed to exact runs. Retain the specifications of a saved notebook
-// when its old 30-sheet block has no matching item in the current price list.
+// Retain the specifications of historical orders when refreshing exact-run prices.
 function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
   const shortRun = flyerRunError(item);
   let calc = item.calc;
   const card = savedCard(item);
+  const fortySheets = /(?:^|\D)40\s+(?:чистых\s+)?лист/i.test(item.details);
   if (card === 'retired') return item;
   if (card) {
     calc = { cat: 'cards', product: 'business-cards', sel: { qty: item.qty, dims: {}, options: { variant: card.variant, paper: 'matte' } } };
   } else if (calc?.cat !== 'flyers' || !['flyers', 'notebook'].includes(calc.product)) {
+    if (!calc && /блокнот/i.test(item.title) && fortySheets) {
+      return { ...item, note: notebookStockError({ sheets: '40' }), unitPrice: 0, total: 0 };
+    }
     return shortRun ? { ...item, note: shortRun, unitPrice: 0, total: 0 } : item;
   }
   const product = findProduct(calc.cat, calc.product);
@@ -81,11 +84,8 @@ function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
   }
   if (calc.product === 'notebook') {
     const options = { ...sel.options };
-    const oldStock = options.cover !== undefined || (stored && (
-      /30\s+(?:чистых\s+)?лист/i.test(item.details) || options.sheets !== String(NOTEBOOK_SHEETS)
-    ));
-    if (oldStock) options.cover ??= 'front';
-    else options.sheets = String(NOTEBOOK_SHEETS);
+    if (fortySheets) options.sheets = '40';
+    else options.sheets ??= stored ? 'legacy' : String(NOTEBOOK_SHEETS);
     sel = { ...sel, options };
   }
   const quote = product.quote(sel);

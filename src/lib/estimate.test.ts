@@ -253,7 +253,7 @@ test('смета сохраняет точное количество для п�
   const store = await load(null);
   const id = store.addToEstimate(base);
   const restored = await load(JSON.stringify(store.getEstimate()));
-  expect(restored.getEstimate()[0]).toMatchObject({ qty: 20, total: 3000, note: undefined });
+  expect(restored.getEstimate()[0]).toMatchObject({ qty: 20, total: 3000, note: undefined, calc: { sel: { options: { sheets: '30' } } } });
   for (const qty of [1, 21, 301]) {
     expect(restored.setEstimateQty(id, qty)).toBe(qty);
     expect(restored.getEstimate()[0]).toMatchObject({ qty, unitPrice: 0, total: 0 });
@@ -273,6 +273,8 @@ test('смета обновляет цены листовок и сохраня�
     item('heavy', 'flyers', { format: 'a5', paper: 'thick', sides: 'd' }, 'А5, 115–300 г, две стороны'),
     item('block', 'notebook', { variant: 'a5', cover: 'both' }, 'А5, обе обложки'),
     item('plain', 'notebook', { variant: 'a6' }, 'А6, 30 чистых листов'),
+    item('forty', 'notebook', { variant: 'a5', sheets: '40' }, 'А5, 40 листов'),
+    { id: 'without-calc', title: 'Блокнот А5', details: '40 листов на пружине', qty: 20, unitPrice: 150, total: 3000 },
   ];
   const store = await load(JSON.stringify(old));
   const [flyer, ...individual] = store.getEstimate();
