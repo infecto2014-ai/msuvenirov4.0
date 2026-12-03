@@ -68,6 +68,8 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   const dtf = productId === 'dtf-sheet';
   const groups = formatGroups(product);
   const group = groups[editingSide] ?? groups[0];
+  // Keep the four format buttons in place when a second side adds the opt-out.
+  const formats = group?.choices[0]?.id === 'none' ? [...group.choices.slice(1), group.choices[0]] : group?.choices;
   const groupValue = group && group.choices.find(choice => choice.id === selection.options[group.id]);
   const sheetFormat = dtf ? dtfFormat : groupValue;
   const qtyRules = product.qtyFor?.(selection) ?? product.qty;
@@ -184,25 +186,24 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   };
 
   return <div class="sc" id="calc" ref={root} tabIndex={-1} role="region" aria-label="Калькулятор услуги">
+    <fieldset class="sc-field sc-service">
+      <legend>{sheets ? 'Вид печати' : 'На чём печатаем'}</legend>
+      <div class="sc-options">
+        {tiles.map(option => <label class="sc-option" key={option.id}>
+          <input type="radio" name={id + '-service'} checked={option.id === tile.id} onChange={() => pickTile(option)} />
+          <span>{tileLabels[option.product] ?? option.label}</span>
+        </label>)}
+      </div>
+      <p class="sc-hint">{serviceHint}</p>
+    </fieldset>
     <div class="sc-grid">
       <ServiceVisual sheets={sheets} dtf={dtf} format={sheetFormat} />
 
       <div class="sc-controls">
-        <fieldset class="sc-field">
-          <legend>{sheets ? 'Вид печати' : 'На чём печатаем'}</legend>
-          <div class="sc-options">
-            {tiles.map(option => <label class="sc-option" key={option.id}>
-              <input type="radio" name={id + '-service'} checked={option.id === tile.id} onChange={() => pickTile(option)} />
-              <span>{tileLabels[option.product] ?? option.label}</span>
-            </label>)}
-          </div>
-          <p class="sc-hint">{serviceHint}</p>
-        </fieldset>
-
-        {groups.length > 1 && <fieldset class="sc-field">
+        {!sheets && <fieldset class="sc-field">
           <legend>Сторона нанесения</legend>
           <div class="sc-options sc-sides">
-            {groups.map((option, index) => {
+            {groups.length === 1 ? <span class="sc-fixed-format">Одна сторона</span> : groups.map((option, index) => {
               const chosen = option.choices.find(choice => choice.id === selection.options[option.id]);
               return <label class="sc-option" key={option.id}>
                 <input type="radio" name={id + '-side'} checked={editingSide === index} onChange={() => setEditingSide(index)} />
@@ -212,23 +213,20 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
           </div>
         </fieldset>}
 
-        {group ? <fieldset class="sc-field">
+        <fieldset class="sc-field">
           <legend>{sheets ? 'Формат листа' : 'Формат принта'}</legend>
           <div class="sc-options sc-formats">
-            {group.choices.map(format => <label class="sc-option" key={group.id + format.id}>
+            {group && formats ? formats.map(format => <label class="sc-option" key={group.id + format.id}>
               <input type="radio" name={id + '-format-' + group.id} checked={groupValue?.id === format.id}
                 onChange={() => {
                   setSelection({ ...selection, options: { ...selection.options, [group.id]: format.id } });
                   setSavedId('');
                 }} />
               <span>{format.id === 'none' ? 'Без печати' : format.label}</span>
-            </label>)}
+            </label>) : <span class="sc-fixed-format">{dtfFormat.label}</span>}
           </div>
-          <p class="sc-hint">{groupValue?.hint ?? 'Перенос только на первую сторону.'}</p>
-        </fieldset> : <div class="sc-field">
-          <strong>Формат листа</strong>
-          <p class="sc-fixed-format">{dtfFormat.label} <span>{dtfFormat.hint}</span></p>
-        </div>}
+          <p class="sc-hint">{dtf ? dtfFormat.hint : groupValue?.hint ?? 'Перенос только на первую сторону.'}</p>
+        </fieldset>
 
         <div class="sc-quantity">
           <label for={qtyId}>{sheets ? 'Количество листов' : 'Тираж'}</label>
@@ -268,8 +266,8 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
     <div class="sc-order">
       <div class="sc-total" aria-live="polite" aria-atomic="true">
         <span>Стоимость тиража</span>
-        <strong data-individual={individual}>{individual ? 'Индивидуально' : quote && !quote.error ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
-        {quote && !quote.error && <small>{rub(quote.unit)} {sheets ? 'за лист' : 'за штуку'}</small>}
+        <strong>{individual ? 'Индивидуально' : quote && !quote.error ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
+        <small>{quote && !quote.error ? rub(quote.unit) + (sheets ? ' за лист' : ' за штуку') : ''}</small>
       </div>
       <div class="sc-order-controls">
         <div class="sc-actions">

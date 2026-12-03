@@ -8,9 +8,9 @@ import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/ca
 import { ESTIMATE_EVENT, addToEstimate, flyerRunError, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
-import MugFinishPicker from './MugFinishPicker';
+import CalcPicker from './CalcPicker';
 import { mugFinishes, selectedMugFinish } from '@/data/mug-finishes';
-import { objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
+import { objectDescriptions, objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
 import './ObjectCalculator.css';
 
 type RestoreDetail = CalcApplyDetail & { itemId?: string };
@@ -27,12 +27,8 @@ interface OptionFieldProps {
 
 function OptionField({ group, value, name, select, label = group.label, onChange }: OptionFieldProps) {
   const selected = group.choices.find(choice => value === choice.id);
-  if (select) return <label class="oc-select" data-group={group.id}>
-    <span>{label}</span>
-    <select name={name} value={typeof value === 'string' ? value : ''} onChange={event => onChange(event.currentTarget.value)}>
-      {group.choices.map(choice => <option value={choice.id} key={choice.id}>{choice.label}</option>)}
-    </select>
-  </label>;
+  if (select) return <CalcPicker groupId={group.id} label={label} choices={group.choices} value={value}
+    onChange={onChange} />;
 
   const swatches = group.choices.every(choice => choice.swatch);
   return <fieldset class="oc-setting" data-group={group.id}>
@@ -199,6 +195,10 @@ export default function ObjectCalculator(props: CalculatorProps) {
 
   const hintId = id + '-quantity-hint';
   const mugFinish = kind === 'mugs' && selectedMugFinish(productId, selection);
+  const descriptions = kind === 'mugs' ? mugFinishes : products.map(item => ({
+    id: item.id, name: objectLabels[item.id] ?? item.name, text: objectDescriptions[item.id] ?? item.short,
+  }));
+  const descriptionId = mugFinish ? mugFinish.id : productId;
   return <div id="calc" class={'oc oc--' + kind} role="region" aria-label="Калькулятор стоимости" tabIndex={-1} ref={root}>
     {products.length > 1 && <fieldset class="oc-product">
       <legend>{kind === 'badges' ? 'Крепление' : kind === 'stickers' ? 'Вид стикеров' : kind === 'flyers' ? 'Что печатаем' : 'Модель'}</legend>
@@ -215,22 +215,21 @@ export default function ObjectCalculator(props: CalculatorProps) {
       {'preview' in props ? props.preview(product, selection) :
         <ObjectPreview key={productId} kind={props.kind} product={product} selection={selection} />}
       <div class="oc-controls">
-        {mugFinish && <div class="oc-mug-copy">
-          {mugFinishes.map(finish => <div key={finish.id} class="oc-mug-description"
-            aria-hidden={finish !== mugFinish || undefined}>
-            <h3>{finish.name}</h3><p>{finish.text}</p>
+        <div class="oc-copy">
+          {descriptions.map(item => <div key={item.id} class="oc-description"
+            aria-hidden={item.id !== descriptionId || undefined}>
+            <h3>{item.name}</h3><p>{item.text}</p>
           </div>)}
-        </div>}
+        </div>
         <div class="oc-configuration">
           <div class="oc-options">
             {groups.map(group => {
               const changeOption = (value: string | string[]) =>
                 updateSelection({ ...selection, options: { ...selection.options, [group.id]: value } });
-              if (kind === 'mugs' && group.id === 'variant') return <MugFinishPicker key={group.id}
-                group={group} value={selection.options[group.id]} onChange={changeOption} />;
-              const title = group.id === 'model' && productId === 'cal-quarterly' ? 'Квартальная модель' : group.label;
+
+              const title = kind === 'mugs' && group.id === 'variant' ? 'Покрытие' : group.id === 'model' && productId === 'cal-quarterly' ? 'Квартальная модель' : group.label;
               return <OptionField key={group.id} group={group} name={id + '-' + group.id}
-                label={title} select={group.id === 'model' || group.id === 'count'}
+                label={title} select={group.id === 'model' || group.id === 'count' || (kind === 'mugs' && group.id === 'variant')}
                 value={selection.options[group.id]} onChange={changeOption} />;
             })}
             {dims.length > 0 && <fieldset class="oc-setting oc-dimensions" disabled={customLayout}>
@@ -255,7 +254,6 @@ export default function ObjectCalculator(props: CalculatorProps) {
                   'От ' + dims[0].min + ' до ' + dims[0].max + ' см по каждой стороне.'}
               </p>
             </fieldset>}
-            {!mugFinish && groups.length === 0 && dims.length === 0 && product.short && <p class="oc-model-note">{product.short}</p>}
           </div>
 
           {kind === 'mugs' && ['glitter', 'marble', 'gold'].includes(String(selection.options.variant)) &&
@@ -263,15 +261,14 @@ export default function ObjectCalculator(props: CalculatorProps) {
           <PrintStudioLink product={productId} href={editor} remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />
         </div>
         <div class="oc-run">
-          <label class="oc-run-label" for={id + '-quantity'}>Тираж</label>
+          {discrete ? <span class="oc-run-label">Тираж</span> : <label class="oc-run-label" for={id + '-quantity'}>Тираж</label>}
           {exactRuns && <div class="paper-runs" role="group" aria-label="Тиражи по прайсу">
             {exactRuns.map(value => <button key={value} type="button" aria-pressed={qty === value}
               onClick={() => setRun(String(value))}>{formatNumber(value)} шт.</button>)}
           </div>}
-          {discrete ? <select id={id + '-quantity'} data-object-qty aria-label={unit.label}
-            aria-describedby={hintId} value={quantity} onChange={event => setRun(event.currentTarget.value)}>
-            {discrete.map(run => <option value={String(run)} key={run}>{formatNumber(run)} {unit.short}</option>)}
-          </select> : <div class="oc-stepper">
+          {discrete ? <CalcPicker groupId="quantity" label="Тираж" id={id + '-quantity'} describedBy={hintId} compact
+            choices={discrete.map(run => ({ id: String(run), label: formatNumber(run) + ' ' + unit.short }))}
+            value={quantity} onChange={setRun} /> : <div class="oc-stepper">
             <button type="button" aria-label="Уменьшить тираж" disabled={qty === undefined || lessQty >= currentQty}
               onClick={() => setRun(String(lessQty))}>−</button>
             <input type="text" inputMode="numeric" id={id + '-quantity'} data-object-qty value={quantity}
@@ -312,7 +309,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
           <button type="button" class="oc-save" ref={saveButton} disabled={!orderable} aria-disabled={saved || undefined}
             onClick={() => save(false)}>{saved ? 'В смете ✓' : editingId ? 'Сохранить изменения' : 'В смету'}</button>
           <button type="button" class="oc-submit" disabled={!orderable} onClick={() => save(true)}>
-            {request && orderable ? 'Запросить стоимость' : 'Оставить заявку'} <span aria-hidden="true">↗</span>
+            <span>{request && orderable ? 'Запросить стоимость' : 'Оставить заявку'} <span aria-hidden="true">↗</span></span>
           </button>
         </div>
         {editingId && <button type="button" class="oc-new" onClick={() => {
@@ -326,13 +323,17 @@ export default function ObjectCalculator(props: CalculatorProps) {
     </div>
 
     {(kind === 'stickers' || kind === 'calendars' || 'preview' in props) && <div class="oc-price-note">
-      {quote && orderable && <details>
+      <details>
         <summary>Детали расчёта</summary>
-        <ul>{quote.breakdown.map(line => <li key={line.label}>
-          <span>{line.label}</span><strong>{rub(line.amount)} {line.per === 'шт' ? unit.per : 'за тираж'}</strong>
-        </li>)}</ul>
-        {quote.notes.map(note => <p key={note}>{note}</p>)}
-      </details>}
+        <div class="oc-breakdown" tabIndex={0} role="region" aria-label="Состав стоимости">
+          {quote && orderable ? <>
+            <ul>{quote.breakdown.map(line => <li key={line.label}>
+              <span>{line.label}</span><strong>{rub(line.amount)} {line.per === 'шт' ? unit.per : 'за тираж'}</strong>
+            </li>)}</ul>
+            {quote.notes.map(note => <p key={note}>{note}</p>)}
+          </> : <p>{qtyError || request || (invalidDims ? 'Укажите размеры стикера в допустимом диапазоне.' : 'Укажите тираж для расчёта.')}</p>}
+        </div>
+      </details>
     </div>}
 
     {estimate.length > 0 && <details class="oc-estimate">

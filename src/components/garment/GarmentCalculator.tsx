@@ -7,6 +7,7 @@ import { activeTile, CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcAp
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
 import GarmentPreview from './GarmentPreview';
 import CalculatorFiles from '../islands/CalculatorFiles';
+import CalcPicker from '../objects/CalcPicker';
 import { applyGarmentPreset, garmentEstimateSelection, type GarmentKind, type Zone, printFormats, printGroups, singlePrintPerSide, zoneList } from './garment-prints';
 import '@/styles/tshirt-calc.css';
 import './GarmentCalculator.css';
@@ -62,6 +63,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
   const itemName = tileItemName(tile, product);
   const sublimation = product.id.endsWith('-sub');
   const linenShopper = product.id === 'shopper-sub';
+  const shopper = kind === 'shopper';
   const sample = tile?.own || kind === 'workwear';
   const needsSizing = kind === 'hoodie' || kind === 'workwear' || kind === 'sport';
   const separateSides = singlePrintPerSide(kind, product.id);
@@ -216,30 +218,46 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     if (next !== selection.qty) select({ ...selection, qty: next });
   };
 
-  return <div ref={root} id="calc" tabIndex={-1} class="tc garment-calc">
+  const studioLink = <PrintStudioLink product={product.id} href={editor} remember={() => ({ studioPreset: { product: product.id, ...selection, itemId: editingId } })} />;
+  const breakdown = quote && <dl>
+    {quote.breakdown.map((row, i) => <div key={i}><dt>{sublimation ? row.label.replace(/ \([^)]*\)$/, '') : row.label}</dt><dd>{rub(row.amount)}</dd></div>)}
+    <div><dt>Цена за штуку</dt><dd>{quote.from ? 'от ' : ''}{rub(quote.unit)}</dd></div>
+  </dl>;
+  return <div ref={root} id="calc" tabIndex={-1} class={shopper ? 'tc garment-calc gc-shopper' : 'tc garment-calc'}>
     <div class="tc-grid">
       <fieldset class="tc-model tc-field">
         <legend>Изделие</legend>
         <div class="tc-options gc-models">
           {tiles.map(option => <button key={option.id} type="button" aria-pressed={tile?.id === option.id} onClick={() => pickTile(option)}>{option.label}</button>)}
         </div>
-        {!tile?.own && <p class="tc-hint">{linenShopper ? 'Ткань для сублимации, 330 г/м², от 10 шт.' : product.short}</p>}
+        {!shopper && !tile?.own && <p class="tc-hint">{product.short}</p>}
       </fieldset>
       <figure class="tc-preview">
         <GarmentPreview kind={kind} product={product.id} zone={print?.zone} format={print?.format} color={color} />
         <figcaption>
           <span class="tc-preview-caption">{print ? `Принт ${active + 1} · ${print.zone.label} · ${kind === 'cap' ? 'тариф ' : ''}${print.format.label}` : 'Без нанесений'}</span>
-          {linenShopper && <small class="gc-preview-note">Светлый, цвет льна</small>}
-          {sample && <small class="gc-preview-note">Пример изделия. Место печати согласуем по вашей вещи.</small>}
+          {!shopper && sample && <small class="gc-preview-note">Пример изделия. Место печати согласуем по вашей вещи.</small>}
           <a class="tc-preview-total" href={`#${id}-result`}>
-            <span>К расчёту за {quantityLabel(selection.qty)} шт. <span aria-hidden="true">↘</span></span>
+            <span>{shopper ? 'К расчёту' : `К расчёту за ${quantityLabel(selection.qty)} шт.`} <span aria-hidden="true">↘</span></span>
             <strong key={total}>{total}</strong>
           </a>
         </figcaption>
       </figure>
       <div class="tc-settings">
         <div class="tc-garment">
-          {colorChoices.length > 0 ? <fieldset class="tc-field">
+          {shopper ? <>
+            {colorChoices.length > 0 ? <CalcPicker groupId="color" label="Цвет шоппера"
+              choices={colorChoices.map(choice => ({ ...choice, label: choice.label + ' · ' + (choice.hint ?? 'от 1 шт.') }))}
+              value={color?.id ?? ''} onChange={value => {
+                const choice = colorChoices.find(option => option.id === value);
+                if (choice) chooseColor(choice);
+              }} /> : <div class="gc-stock-note">
+                <strong>{linenShopper ? 'Шоппер цвета льна' : 'Печать на вашем шоппере'}</strong>
+                <p>{linenShopper ? 'Светлая ткань для сублимации, 330 г/м². Заказ от 10 штук.' :
+                  'Считаем только нанесение. Проверим ткань, швы и доступное место для печати.'}</p>
+              </div>}
+            {studioLink}
+          </> : colorChoices.length > 0 ? <fieldset class="tc-field">
             <legend>Цвет изделия</legend>
             <div class="gc-basic-colors">
               {colorChoices.filter(choice => COLOR_FREE.includes(choice.id)).map(colorButton)}
@@ -312,7 +330,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
           {print && needsSizing && <p class="tc-hint">Размеры на фото ориентировочные. Перед печатью проверим, сколько места остаётся между швами, карманами и застёжками.</p>}
           <p class="tc-hint">{sublimation ? 'Каждая сторона — по цене выбранного формата.' : `Самое дорогое нанесение — по полной цене, остальные со скидкой ${Math.round((1 - extraPrintFactor[1]) * 100)}%.`}</p>
         </section>
-        <PrintStudioLink product={product.id} href={editor} remember={() => ({ studioPreset: { product: product.id, ...selection, itemId: editingId } })} />
+        {!shopper && studioLink}
         <fieldset class="tc-field tc-qty-field">
           <legend>Тираж</legend>
           <div class="tc-qty-presets tc-options" role="group" aria-label="Готовые тиражи">
@@ -344,19 +362,26 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
         </fieldset>
       </div>
       <aside class="tc-result" id={`${id}-result`} aria-label="Расчёт стоимости" tabIndex={-1}>
-        <h3>Ваш расчёт</h3>
-        <p>{itemName}{color && ` · ${color.label.toLowerCase()} цвет`}</p>
-        {quote && <dl>
-          {quote.breakdown.map((row, i) => <div key={i}><dt>{sublimation ? row.label.replace(/ \([^)]*\)$/, '') : row.label}</dt><dd>{rub(row.amount)}</dd></div>)}
-          <div><dt>Цена за штуку</dt><dd>{quote.from ? 'от ' : ''}{rub(quote.unit)}</dd></div>
-        </dl>}
+        <h3>{shopper ? 'Стоимость тиража' : 'Ваш расчёт'}</h3>
+        {!shopper && <p>{itemName}{color && ` · ${color.label.toLowerCase()} цвет`}</p>}
+        {!shopper && breakdown}
         <div class="tc-total" aria-live="polite">
           <span>Итого за {quantityLabel(selection.qty)} шт.</span>
           <strong key={total} class={isIndividual ? 'tc-individual' : undefined}>{total}</strong>
         </div>
-        {!prints.length && <p>Добавьте принт для расчёта стоимости.</p>}
-        {isIndividual && <p>Для тиража больше {product.qty.max} шт. подготовим индивидуальный расчёт.</p>}
-        {quote?.error && <p role="alert">{quote.error}</p>}
+        {shopper ? <div class="gc-price-note">
+          <details>
+            <summary>Детали расчёта{quote && !quote.error && ` · ${rub(quote.unit)} за штуку`}</summary>
+            <div class="gc-detail-body">
+              {quote && !quote.error ? breakdown : <p>{!prints.length ? 'Добавьте принт для расчёта стоимости.' :
+                quote?.error || `Для тиража больше ${product.qty.max} шт. подготовим индивидуальный расчёт.`}</p>}
+            </div>
+          </details>
+        </div> : <>
+          {!prints.length && <p>Добавьте принт для расчёта стоимости.</p>}
+          {isIndividual && <p>Для тиража больше {product.qty.max} шт. подготовим индивидуальный расчёт.</p>}
+          {quote?.error && <p role="alert">{quote.error}</p>}
+        </>}
         <div class="tc-actions">
           <button type="button" class="tc-order" disabled={!orderable} onClick={() => save(true)}>Оформить заявку <span aria-hidden="true">↗</span></button>
           <button type="button" class="tc-save" disabled={!orderable || saved} onClick={() => save(false)}>

@@ -10,9 +10,11 @@
   gap: .35rem;
 }
 
-.paper-runs button {
+.oc .paper-runs button {
   min-height: 2.75rem;
   padding: .4rem .65rem;
+  border-radius: 100rem;
+  font-weight: 650;
   border: 1px solid var(--oc-line);
   background: white;
   color: var(--oc-ink);
@@ -23,8 +25,8 @@
 
 .paper-runs button[aria-pressed='true'] {
   border-color: var(--oc-ink);
-  background: var(--oc-lime);
-  font-weight: 700;
+  background: var(--oc-ink);
+  color: #fff;
 }
 
 .paper-stage {

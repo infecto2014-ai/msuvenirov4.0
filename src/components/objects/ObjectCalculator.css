@@ -33,7 +33,6 @@
 }
 
 .oc legend,
-.oc-select > span,
 .oc-run-label {
   font-size: .875rem;
   font-weight: 700;
@@ -185,49 +184,56 @@
 }
 
 /* A disappearing swatch or menu option must not become the page's scroll anchor. */
-.oc--mugs { overflow-anchor: none; }
-.oc--mugs .oc-product { padding-bottom: 1.15rem; }
-.oc--mugs .oc-product legend { margin-bottom: .65rem; }
-.oc--mugs .oc-product .oc-choice > span {
+.oc { overflow-anchor: none; }
+.oc .oc-product { padding-bottom: 1.15rem; }
+.oc .oc-product legend { margin-bottom: .65rem; }
+.oc .oc-product .oc-choice > span {
   border-radius: 100rem;
   justify-content: center;
   padding: .65rem 1rem;
 }
-.oc--mugs .oc-product .oc-choice input:checked + span {
+.oc .oc-product .oc-choice input:checked + span {
   background: var(--oc-ink);
   color: #fff;
 }
-.oc--mugs .oc-product .oc-choice > span::before {
+.oc .oc-product .oc-choice > span::before {
   content: '';
   width: .62rem;
   height: .62rem;
   border-radius: 50%;
   border: 1px solid var(--oc-line);
 }
-.oc--mugs .oc-product input:checked + span::before {
+.oc .oc-product input:checked + span::before {
   background: var(--oc-lime);
   border-color: var(--oc-lime);
 }
-.oc--mugs .oc-product .oc-choice:has(input:focus-visible) > span { outline-color: var(--oc-ink); }
-.oc--mugs .oc-main { padding-top: 1.25rem; }
+.oc .oc-product .oc-choice:has(input:focus-visible) > span { outline-color: var(--oc-ink); }
+.oc .oc-main { padding-top: 1.25rem; }
 .oc-configuration { display: contents; }
-.oc--mugs .oc-controls { container-type: inline-size; }
+.oc .oc-controls { container-type: inline-size; }
 /* Size the copy against every finish at the current font size and column width. */
-.oc-mug-copy { display: grid; }
-.oc-mug-description { grid-area: 1 / 1; }
-.oc-mug-description[aria-hidden="true"] { visibility: hidden; }
+.oc-copy { display: grid; }
+.oc-description { grid-area: 1 / 1; }
+.oc-description[aria-hidden="true"] { visibility: hidden; }
 .oc--mugs .oc-configuration { display: flow-root; min-block-size: 14rem; }
-.oc--mugs .oc-figure figcaption { min-block-size: 5rem; }
+.oc .oc-figure figcaption { min-block-size: 5rem; }
+.oc:not(.oc--mugs) .oc-choices .oc-choice:not(.oc-swatch) > span { border-radius: 100rem; }
+.oc:not(.oc--mugs) .oc-setting .oc-choice input:checked + span { background: var(--oc-ink); color: white; }
+.oc .oc-choice:has(input:focus-visible) > span { outline-color: var(--oc-ink); }
+.oc .oc-setting .oc-choices { align-items: stretch; }
+.oc .oc-setting .oc-choice > span { height: 100%; }
+.oc--flyers [data-group='paper'] .oc-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.oc--flyers [data-group='paper'] .oc-choice > span { justify-content: center; }
 @container (max-width: 32rem) {
   .oc--mugs .oc-configuration { min-block-size: 15rem; }
 }
-.oc-mug-description h3 {
+.oc-description h3 {
   font: 650 clamp(1.7rem, 3vw, 2.7rem)/1.1 var(--oc-display);
   letter-spacing: -.035em;
   margin: 0 0 .6rem;
 }
-.oc-mug-description p {
-  color: var(--ob-muted);
+.oc-description p {
+  color: var(--ob-muted, #515151);
   font-size: 1rem;
   line-height: 1.55;
   max-width: 56ch;
@@ -235,70 +241,19 @@
 }
 .oc--mugs .oc-options:not(:empty) { margin-bottom: 1rem; }
 .oc--mugs .oc-swatch > span { border-radius: 50%; min-width: 2.75rem; }
-.mug-picker { position: relative; }
-.mug-picker summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  border: 1px solid var(--oc-ink);
-  border-radius: 1.1rem;
-  padding: .6rem 1rem;
-  background: white;
-  cursor: pointer;
-  font-size: .8rem;
-  color: var(--ob-muted);
-  list-style: none;
-}
-.mug-picker summary strong { display: grid; color: var(--oc-ink); font-size: 1rem; }
-.mug-picker summary strong span { grid-area: 1 / 1; align-self: center; }
-.mug-picker summary strong [aria-hidden="true"] { visibility: hidden; }
-.mug-picker summary::after {
-  content: '';
-  width: .6rem;
-  height: .6rem;
-  border: solid var(--oc-ink);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-  flex: none;
-}
-.mug-picker[open] summary::after { transform: rotate(225deg); }
-.mug-picker-options {
-  position: absolute;
-  z-index: 4;
-  inset: calc(100% + .35rem) 0 auto;
-  background: #fff;
-  border: 1px solid var(--oc-ink);
-  border-radius: 1.1rem;
-  padding: .35rem;
-  box-shadow: 0 .5rem 1.5rem #0002;
-}
-.oc .mug-picker-options button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .5rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: .55rem .85rem;
-  border: 0;
-  border-radius: .75rem;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.oc .mug-picker-options button:is(:hover, :focus-visible) { background: var(--oc-surface); }
-.oc .mug-picker-options button:focus-visible { outline-offset: -2px; }
-.oc .mug-picker-options button[aria-pressed='true'] { background: var(--oc-lime); font-weight: 650; }
-.mug-picker-options button[aria-pressed='true']::after { content: '✓' / ''; }
 @media (max-width: 32rem) {
-  .oc--mugs .oc-product .oc-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .oc--mugs .oc-product .oc-choice > span { height: 100%; padding-inline: .5rem; }
+  .oc .oc-product .oc-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .oc .oc-product .oc-choice > span { height: 100%; padding-inline: .5rem; }
 }
-.oc--badges .oc-options { min-height: 4.35rem; }
-.oc--stickers .oc-options { min-height: 17rem; }
-.oc--calendars .oc-options { min-height: 12rem; }
+.oc--badges .oc-options { min-block-size: 4.75rem; }
+.oc--stickers .oc-options { min-block-size: 17.5rem; }
+.oc--calendars .oc-options { min-block-size: 14rem; }
+
+@container (max-width: 32rem) {
+  .oc--badges .oc-options { min-block-size: 7.5rem; }
+  .oc--stickers .oc-options { min-block-size: 21rem; }
+  .oc--calendars .oc-options { min-block-size: 16rem; }
+}
 
 .oc--stickers .oc-options:has([data-group='count']) {
   grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
@@ -314,18 +269,11 @@
   text-align: center;
 }
 
-.oc-model-note {
-  font-size: .85rem;
-  margin: 0;
-}
-
-.oc-select,
 .oc-dimensions label {
   display: grid;
   min-width: 0;
 }
 
-.oc select,
 .oc-measure,
 .oc-stepper {
   background-color: #fff;
@@ -337,14 +285,6 @@
   min-height: 2.75rem;
   min-width: 0;
 }
-
-.oc select {
-  border-radius: 0;
-  padding: .4rem 1.8rem .4rem .7rem;
-  width: 100%;
-}
-
-.oc-select select:not(:focus-visible):hover { border-color: var(--oc-ink); }
 
 .oc-selected {
   color: #535353;
@@ -438,8 +378,11 @@
 }
 
 .oc-run-label { margin: 0; }
-.oc-run select { max-width: 14rem; }
-.oc-run .oc-muted { grid-column: 1 / -1; min-height: 2rem; }
+.oc-run .calc-picker { width: min(100%, 14rem); }
+.oc-run .oc-muted { grid-column: 1 / -1; min-height: max(2rem, 2lh); }
+.oc-run .oc-stepper, .oc-run .calc-picker summary { min-block-size: 2.85rem; }
+.oc-stepper, .oc-measure { border-radius: .85rem; overflow: clip; }
+.oc-stepper button:focus-visible, .oc-stepper input:focus-visible, .oc-measure input:focus-visible { outline-offset: -3px; }
 
 .oc-stepper {
   align-items: center;
@@ -557,6 +500,7 @@
 .oc-order .calc-files-list button { color: var(--oc-ink); }
 
 .oc-price-note { min-height: 2.75rem; }
+.oc-breakdown { block-size: 9rem; overflow: auto; overscroll-behavior: contain; }
 .oc-price-note summary { align-content: center; cursor: pointer; font-size: .85rem; min-height: 2.75rem; }
 .oc-price-note :is(ul, p) { margin: 0 0 .5rem; }
 .oc-price-note ul { list-style: none; padding: 0; }
@@ -587,6 +531,25 @@
   .oc-order { grid-template-columns: minmax(0, 1fr) auto; }
 }
 
+/* Keep the label, total and unit price on the same tracks when a quote becomes an enquiry. */
+.oc:not(.oc--mugs) .oc-amount { display: grid; align-content: start; gap: .25rem; }
+.oc:not(.oc--mugs) .oc-amount strong { font-size: clamp(2rem, 4vw, 4rem); line-height: 1.15; min-height: 1lh; }
+.oc:not(.oc--mugs) .oc-amount small { min-block-size: 1lh; }
+.oc:not(.oc--mugs) .oc-actions > div:first-child {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.oc:not(.oc--mugs) .oc-actions :is(.oc-save,.oc-submit) { border-radius: 100rem; min-block-size: 3.25rem; }
+.oc:not(.oc--mugs) .oc-actions .oc-submit { display: grid; place-items: center; }
+.oc:not(.oc--mugs) .oc-submit::before { content: 'Запросить стоимость ↗' / ''; visibility: hidden; }
+.oc:not(.oc--mugs) .oc-submit::before, .oc:not(.oc--mugs) .oc-submit > span { grid-area: 1 / 1; }
+@media (max-width: 25rem) {
+  .oc--badges .oc-figure figcaption { min-block-size: 6rem; }
+}
+@media (min-width: 720px) {
+  .oc:not(.oc--mugs) .oc-order { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); }
+}
 @media (prefers-reduced-motion: reduce) {
   .oc-preview-print, .oc-badge-geometry circle { transition: none; }
 }
