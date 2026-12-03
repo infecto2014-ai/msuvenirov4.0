@@ -4,8 +4,10 @@ import { findProduct, rub, type Choice, type Product, type Selection } from '@/d
 import { CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { addToEstimate, ESTIMATE_EVENT, flyerRunError, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
 import CalculatorFiles from '../islands/CalculatorFiles';
+import CalcPicker from '../objects/CalcPicker';
 import { applyServicePreset, serviceRun } from './service-selection';
 import './ServiceCalculator.css';
+import '../islands/catalog-calculator.css';
 
 interface Props {
   kind: 'sublimation' | 'transfers';
@@ -72,6 +74,12 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   const formats = group?.choices[0]?.id === 'none' ? [...group.choices.slice(1), group.choices[0]] : group?.choices;
   const groupValue = group && group.choices.find(choice => choice.id === selection.options[group.id]);
   const sheetFormat = dtf ? dtfFormat : groupValue;
+  const formatLabel = sheets ? 'Формат листа' : 'Формат принта';
+  function chooseFormat(value: string) {
+    if (!group) return;
+    setSelection({ ...selection, options: { ...selection.options, [group.id]: value } });
+    setSavedId('');
+  }
   const qtyRules = product.qtyFor?.(selection) ?? product.qty;
   const minimum = Math.max(qtyRules.min, product.minQty?.(selection) ?? 0);
   const run = serviceRun(quantity, { ...qtyRules, min: minimum });
@@ -200,34 +208,6 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       <ServiceVisual sheets={sheets} dtf={dtf} format={sheetFormat} />
 
       <div class="sc-controls">
-        {!sheets && <fieldset class="sc-field">
-          <legend>Сторона нанесения</legend>
-          <div class="sc-options sc-sides">
-            {groups.length === 1 ? <span class="sc-fixed-format">Одна сторона</span> : groups.map((option, index) => {
-              const chosen = option.choices.find(choice => choice.id === selection.options[option.id]);
-              return <label class="sc-option" key={option.id}>
-                <input type="radio" name={id + '-side'} checked={editingSide === index} onChange={() => setEditingSide(index)} />
-                <span>{sideLabel(option.label)} <small>{chosen?.id === 'none' ? 'Без печати' : chosen?.label}</small></span>
-              </label>;
-            })}
-          </div>
-        </fieldset>}
-
-        <fieldset class="sc-field">
-          <legend>{sheets ? 'Формат листа' : 'Формат принта'}</legend>
-          <div class="sc-options sc-formats">
-            {group && formats ? formats.map(format => <label class="sc-option" key={group.id + format.id}>
-              <input type="radio" name={id + '-format-' + group.id} checked={groupValue?.id === format.id}
-                onChange={() => {
-                  setSelection({ ...selection, options: { ...selection.options, [group.id]: format.id } });
-                  setSavedId('');
-                }} />
-              <span>{format.id === 'none' ? 'Без печати' : format.label}</span>
-            </label>) : <span class="sc-fixed-format">{dtfFormat.label}</span>}
-          </div>
-          <p class="sc-hint">{dtf ? dtfFormat.hint : groupValue?.hint ?? 'Перенос только на первую сторону.'}</p>
-        </fieldset>
-
         <div class="sc-quantity">
           <label for={qtyId}>{sheets ? 'Количество листов' : 'Тираж'}</label>
           <div class="sc-stepper">
@@ -243,6 +223,36 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
             {error || (individual ? 'Стоимость тиража уточнит мастерская.' : 'От ' + numberLabel(minimum) + (sheets ? ' л.' : ' шт.'))}
           </p>
         </div>
+
+        {!sheets && <fieldset class="sc-field">
+          <legend>Сторона нанесения</legend>
+          <div class="sc-options sc-sides">
+            {groups.length === 1 ? <span class="sc-fixed-format">Одна сторона</span> : groups.map((option, index) => {
+              const chosen = option.choices.find(choice => choice.id === selection.options[option.id]);
+              return <label class="sc-option" key={option.id}>
+                <input type="radio" name={id + '-side'} checked={editingSide === index} onChange={() => setEditingSide(index)} />
+                <span>{sideLabel(option.label)} <small>{chosen?.id === 'none' ? 'Без печати' : chosen?.label}</small></span>
+              </label>;
+            })}
+          </div>
+        </fieldset>}
+
+        {group && formats && formats.length > 1 && <div class="sc-mobile-format">
+          <CalcPicker groupId="format-mobile" label={formatLabel} choices={formats.map(format =>
+            format.id === 'none' ? { ...format, label: 'Без печати' } : format)}
+            value={groupValue?.id ?? ''} onChange={chooseFormat} />
+        </div>}
+        <fieldset class="sc-field sc-format-field">
+          <legend>{formatLabel}</legend>
+          <div class="sc-options sc-formats">
+            {group && formats ? formats.map(format => <label class="sc-option" key={group.id + format.id}>
+              <input type="radio" name={id + '-format-' + group.id} checked={groupValue?.id === format.id}
+                onChange={() => chooseFormat(format.id)} />
+              <span>{format.id === 'none' ? 'Без печати' : format.label}</span>
+            </label>) : <span class="sc-fixed-format">{dtfFormat.label}</span>}
+          </div>
+          <p class="sc-hint">{dtf ? dtfFormat.hint : groupValue?.hint ?? 'Перенос только на первую сторону.'}</p>
+        </fieldset>
 
         {tiers.length > 0 && <fieldset class="sc-field sc-tiers">
           <legend>Цена за лист по тиражам</legend>
@@ -263,10 +273,17 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       </div>
     </div>
 
+    {editingId && <button type="button" class="sc-edit-new" onClick={() => {
+      setEditingId('');
+      setSavedId('');
+      if (orderable) saveButton.current?.focus();
+      else document.getElementById(qtyId)?.focus();
+    }}>Новая позиция</button>}
+    <CalculatorFiles />
     <div class="sc-order">
       <div class="sc-total" aria-live="polite" aria-atomic="true">
         <span>Стоимость тиража</span>
-        <strong>{individual ? 'Индивидуально' : quote && !quote.error ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
+        <strong>{individual ? 'По запросу' : quote && !quote.error ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
         <small>{quote && !quote.error ? rub(quote.unit) + (sheets ? ' за лист' : ' за штуку') : ''}</small>
       </div>
       <div class="sc-order-controls">
@@ -278,13 +295,6 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
             Оставить заявку <span aria-hidden="true">↗</span>
           </button>
         </div>
-        {editingId && <button type="button" class="sc-edit-new" onClick={() => {
-          setEditingId('');
-          setSavedId('');
-          if (orderable) saveButton.current?.focus();
-          else document.getElementById(qtyId)?.focus();
-        }}>Новая позиция</button>}
-        <CalculatorFiles />
       </div>
     </div>
 

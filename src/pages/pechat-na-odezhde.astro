@@ -2,6 +2,13 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import ClothingCalculator from '@/components/garment/ClothingCalculator';
+import { tshirtPhotos } from '@/lib/tshirt-preview';
+import { hoodie } from '@/data/garments/hoodie';
+import { cap } from '@/data/garments/cap';
+import { shopper } from '@/data/garments/shopper';
+import { workwear } from '@/data/garments/workwear';
+import { sport } from '@/data/garments/sport';
 import { serviceNav, site } from '@/data/site';
 import { breadcrumbs } from '@/lib/schema';
 import '@/styles/merch-home.css';
@@ -19,6 +26,16 @@ const artworks: Record<string, { file: string; text: string; pivotX: number; piv
   '/pechat-na-sportivnoy-forme': { file: 'jersey', pivotX: 300, pivotY: 10, text: 'Нанесём эмблему клуба на форму. Фамилии и номера игроков можно прислать одним списком.' },
 };
 const garments = section.children!.map(({ href, label }) => ({ href, label, ...artworks[href] }));
+const garmentPages = [
+  ['hoodie', hoodie], ['shopper', shopper], ['cap', cap], ['workwear', workwear], ['sport', sport],
+] as const;
+const groups = garmentPages.map(([kind, page]) => ({
+  kind,
+  label: page.crumbs[page.crumbs.length - 1].label,
+  category: page.calc.category,
+  tiles: page.calc.tiles,
+}));
+const photos = await tshirtPhotos();
 ---
 <BaseLayout title="Печать на одежде в Калининграде — Мастерская сувениров" {description} {path} schema={[breadcrumbs(trail)]} homeConcept>
   <link slot="head" rel="preload" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin />
@@ -45,6 +62,11 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
         </ul>
       </nav>
     </div>
+  </section>
+  <section class="rail-wrap clothing-quote" id="clothing-quote" aria-labelledby="clothing-quote-title">
+    <h2 class="display" id="clothing-quote-title">Рассчитать печать</h2>
+    <ClothingCalculator client:visible {groups} {...photos} />
+    <noscript><style is:inline>.clothing-calculator{display:none}</style><p>Выберите изделие на витрине выше, чтобы посмотреть цены на его странице.</p></noscript>
   </section>
   <aside class="own" aria-labelledby="own-title">
     <div class="rail-wrap own-inner">
@@ -73,6 +95,10 @@ const garments = section.children!.map(({ href, label }) => ({ href, label, ...a
 </BaseLayout>
 
 <style>
+  .clothing-quote { padding-block: clamp(2rem, 5vw, 4rem); }
+  .clothing-quote h2 { margin-bottom: 1.25rem; }
+  .clothing-quote :global(.clothing-calculator > .calc-picker) { max-width: 24rem; margin-bottom: 1rem; }
+  .clothing-quote :global(#tc-title) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Preserve the width and baseline of the Cyrillic headings while Oswald loads. */
   @font-face {
     font-family: 'Rail Oswald Fallback';

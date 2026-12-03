@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import PrintStudioLink from '../islands/PrintStudioLink';
 import DesignLink from '../islands/DesignLink';
+import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection } from '@/lib/editor-links';
 import { findCategory, notebookStockError, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
@@ -12,6 +12,7 @@ import CalcPicker from './CalcPicker';
 import { mugFinishes, selectedMugFinish } from '@/data/mug-finishes';
 import { calendarDescriptions, objectDescriptions, objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
 import './ObjectCalculator.css';
+import '../islands/catalog-calculator.css';
 
 type RestoreDetail = CalcApplyDetail & { itemId?: string };
 const formatNumber = (n: number) => n.toLocaleString('ru-RU');
@@ -31,22 +32,29 @@ function OptionField({ group, value, name, select, label = group.label, onChange
     onChange={onChange} />;
 
   const swatches = group.choices.every(choice => choice.swatch);
-  return <fieldset class="oc-setting" data-group={group.id}>
-    <legend class={group.type === 'many' ? 'oc-hidden' : undefined}>
-      {label}{swatches && <span class="oc-selected">{selected?.label}</span>}
-    </legend>
-    <div class="oc-choices">
-      {group.choices.map(choice => {
-        const checked = Array.isArray(value) ? value.includes(choice.id) : value === choice.id;
-        return <label class={swatches ? 'oc-choice oc-swatch' : group.type === 'many' ? 'oc-check' : 'oc-choice'} key={choice.id}>
-          <input type={group.type === 'many' ? 'checkbox' : 'radio'} name={name} value={choice.id} checked={checked}
-            onChange={() => onChange(Array.isArray(value) ? checked ? value.filter(id => id !== choice.id) : [...value, choice.id] : choice.id)} />
-          {swatches ? <span title={choice.label}><i style={{ backgroundColor: choice.swatch }} /><span class="oc-hidden">{choice.label}</span></span>
-            : <span>{choice.label}{choice.hint?.startsWith('+') && <small>{choice.hint}</small>}</span>}
-        </label>;
-      })}
-    </div>
-  </fieldset>;
+  return <>
+    {!swatches && group.type !== 'many' && group.choices.length > 1 && <div class="oc-mobile-option">
+      <CalcPicker groupId={group.id + '-mobile'} label={label}
+        choices={group.choices.map(choice => choice.hint?.startsWith('+') ? { ...choice, label: choice.label + ' ' + choice.hint } : choice)}
+        value={value} onChange={onChange} />
+    </div>}
+    <fieldset class="oc-setting" data-group={group.id}>
+      <legend class={group.type === 'many' ? 'oc-hidden' : undefined}>
+        {label}{swatches && <span class="oc-selected">{selected?.label}</span>}
+      </legend>
+      <div class="oc-choices">
+        {group.choices.map(choice => {
+          const checked = Array.isArray(value) ? value.includes(choice.id) : value === choice.id;
+          return <label class={swatches ? 'oc-choice oc-swatch' : group.type === 'many' ? 'oc-check' : 'oc-choice'} key={choice.id}>
+            <input type={group.type === 'many' ? 'checkbox' : 'radio'} name={name} value={choice.id} checked={checked}
+              onChange={() => onChange(Array.isArray(value) ? checked ? value.filter(id => id !== choice.id) : [...value, choice.id] : choice.id)} />
+            {swatches ? <span title={choice.label}><i style={{ backgroundColor: choice.swatch }} /><span class="oc-hidden">{choice.label}</span></span>
+              : <span>{choice.label}{choice.hint?.startsWith('+') && <small>{choice.hint}</small>}</span>}
+          </label>;
+        })}
+      </div>
+    </fieldset>
+  </>;
 }
 
 type CalculatorProps = { kind: ObjectKind } | {
@@ -213,14 +221,51 @@ export default function ObjectCalculator(props: CalculatorProps) {
     </fieldset>}
 
     <div class="oc-main">
-      {'preview' in props ? props.preview(product, selection) :
-        <ObjectPreview key={productId} kind={props.kind} product={product} selection={selection} />}
+      <div class="oc-preview">
+        {'preview' in props ? props.preview(product, selection) :
+          <ObjectPreview key={productId} kind={props.kind} product={product} selection={selection} />}
+        {productId === 'mug' && <PrintStudioLink class="oc-studio" href={editor}
+          remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />}
+      </div>
       <div class="oc-controls">
         <div class="oc-copy">
           {descriptions.map(item => <div key={item.id} class="oc-description"
             aria-hidden={item.id !== descriptionId || undefined}>
             <h3>{item.name}</h3><p>{item.text}</p>
           </div>)}
+        </div>
+        <div class="oc-run">
+          {discrete ? <span class="oc-run-label">Тираж</span> : <label class="oc-run-label" for={id + '-quantity'}>Тираж</label>}
+          {exactRuns && <div class="paper-runs" role="group" aria-label="Тиражи по прайсу">
+            {exactRuns.map(value => <button key={value} type="button" aria-pressed={qty === value}
+              onClick={() => setRun(String(value))}>{formatNumber(value)} шт.</button>)}
+          </div>}
+          {discrete ? <CalcPicker groupId="quantity" label="Тираж" id={id + '-quantity'} describedBy={hintId} compact
+            choices={discrete.map(run => ({ id: String(run), label: formatNumber(run) + ' ' + unit.short }))}
+            value={quantity} onChange={setRun} /> : <div class="oc-stepper">
+            <button type="button" aria-label="Уменьшить тираж" disabled={qty === undefined || lessQty >= currentQty}
+              onClick={() => setRun(String(lessQty))}>−</button>
+            <input type="text" inputMode="numeric" id={id + '-quantity'} data-object-qty value={quantity}
+              aria-label={unit.label} aria-describedby={hintId} aria-invalid={qtyError ? 'true' : undefined}
+              onInput={event => setRun(event.currentTarget.value)} />
+            <small aria-hidden="true">{unit.short}</small>
+            <button type="button" aria-label="Увеличить тираж" disabled={qty !== undefined && (moreQty <= currentQty || !Number.isSafeInteger(moreQty))}
+              onClick={() => setRun(String(qty === undefined ? rules.min : moreQty))}>+</button>
+          </div>}
+          <p class="oc-muted" id={hintId} aria-live="polite">{qtyError || request || (exactRuns ? 'Другой тираж можно ввести вручную. Стоимость уточнит мастерская.' : discrete ? 'Выберите один из печатных тиражей.' : minNote)}</p>
+          <div class="oc-tier">
+            {more && (qty === rules.max || result.status === 'above')
+              ? <button type="button" onClick={showMoreProduct}>Рассчитать больший тираж {more.label}</button>
+              : result.status === 'above'
+                ? <button type="button" data-order={product.name + ', ' + formatNumber(Number(quantity)) + ' ' + unit.short +
+                  (objectDetails(product, selection) ? ', ' + objectDetails(product, selection) : '')}
+                  data-order-product={product.name}>Уточнить стоимость тиража</button>
+              : !invalidDims && next && nextQuote && !nextQuote.error && qty !== undefined
+                ? <button type="button" onClick={() => setRun(String(next.qty))}>
+                  {formatNumber(next.qty)} {unit.short} по {rub(nextQuote.unit)} {unit.per}
+                </button>
+                : null}
+          </div>
         </div>
         <div class="oc-configuration">
           <div class="oc-options">
@@ -259,44 +304,17 @@ export default function ObjectCalculator(props: CalculatorProps) {
 
           {kind === 'mugs' && ['glitter', 'marble', 'gold'].includes(String(selection.options.variant)) &&
             <p class="oc-muted">Для этого покрытия рекомендуем чёрную иллюстрацию. Если хотите чёрно-белое фото, проверим контраст по снимку.</p>}
-          <PrintStudioLink product={productId} href={editor} remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />
-        </div>
-        <div class="oc-run">
-          {discrete ? <span class="oc-run-label">Тираж</span> : <label class="oc-run-label" for={id + '-quantity'}>Тираж</label>}
-          {exactRuns && <div class="paper-runs" role="group" aria-label="Тиражи по прайсу">
-            {exactRuns.map(value => <button key={value} type="button" aria-pressed={qty === value}
-              onClick={() => setRun(String(value))}>{formatNumber(value)} шт.</button>)}
-          </div>}
-          {discrete ? <CalcPicker groupId="quantity" label="Тираж" id={id + '-quantity'} describedBy={hintId} compact
-            choices={discrete.map(run => ({ id: String(run), label: formatNumber(run) + ' ' + unit.short }))}
-            value={quantity} onChange={setRun} /> : <div class="oc-stepper">
-            <button type="button" aria-label="Уменьшить тираж" disabled={qty === undefined || lessQty >= currentQty}
-              onClick={() => setRun(String(lessQty))}>−</button>
-            <input type="text" inputMode="numeric" id={id + '-quantity'} data-object-qty value={quantity}
-              aria-label={unit.label} aria-describedby={hintId} aria-invalid={qtyError ? 'true' : undefined}
-              onInput={event => setRun(event.currentTarget.value)} />
-            <small aria-hidden="true">{unit.short}</small>
-            <button type="button" aria-label="Увеличить тираж" disabled={qty !== undefined && (moreQty <= currentQty || !Number.isSafeInteger(moreQty))}
-              onClick={() => setRun(String(qty === undefined ? rules.min : moreQty))}>+</button>
-          </div>}
-          <p class="oc-muted" id={hintId} aria-live="polite">{qtyError || request || (exactRuns ? 'Другой тираж можно ввести вручную. Стоимость уточнит мастерская.' : discrete ? 'Выберите один из печатных тиражей.' : minNote)}</p>
-          <div class="oc-tier">
-            {more && (qty === rules.max || result.status === 'above')
-              ? <button type="button" onClick={showMoreProduct}>Рассчитать больший тираж {more.label}</button>
-              : result.status === 'above'
-                ? <button type="button" data-order={product.name + ', ' + formatNumber(Number(quantity)) + ' ' + unit.short +
-                  (objectDetails(product, selection) ? ', ' + objectDetails(product, selection) : '')}
-                  data-order-product={product.name}>Уточнить стоимость тиража</button>
-              : !invalidDims && next && nextQuote && !nextQuote.error && qty !== undefined
-                ? <button type="button" onClick={() => setRun(String(next.qty))}>
-                  {formatNumber(next.qty)} {unit.short} по {rub(nextQuote.unit)} {unit.per}
-                </button>
-                : null}
-          </div>
         </div>
       </div>
     </div>
 
+    {editingId && <button type="button" class="oc-new" onClick={() => {
+      setEditingId('');
+      setSavedId('');
+      if (orderable) saveButton.current?.focus();
+      else root.current?.focus();
+    }}>Новая позиция</button>}
+    <CalculatorFiles />
     <div class="oc-order">
       <div class="oc-amount" aria-live="polite" aria-atomic="true">
         <span>Стоимость тиража</span>
@@ -313,13 +331,6 @@ export default function ObjectCalculator(props: CalculatorProps) {
             <span>{request && orderable ? 'Запросить стоимость' : 'Оставить заявку'} <span aria-hidden="true">↗</span></span>
           </button>
         </div>
-        {editingId && <button type="button" class="oc-new" onClick={() => {
-          setEditingId('');
-          setSavedId('');
-          if (orderable) saveButton.current?.focus();
-          else root.current?.focus();
-        }}>Новая позиция</button>}
-        <CalculatorFiles />
       </div>
     </div>
 

@@ -1,37 +1,29 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import PrintStudioLink from '../islands/PrintStudioLink';
+import CalcPicker from '../objects/CalcPicker';
 import DesignLink from '../islands/DesignLink';
+import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection, syncEditorLinks } from '@/lib/editor-links';
-import { dtfPrint, GARMENT_COLORS, GARMENT_MAX, rub } from '@/data/pricing';
+import { COLOR_FREE, COLOR_MIN, dtfPrint, GARMENT_COLORS, rub } from '@/data/pricing';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, type EstimateItem } from '@/lib/estimate';
 import { fromPreset, initialConfig, isShoulder, MAX_PRINTS, models, places, printCount, tshirtOrder, type Format, type Model, type Print, type TshirtConfig } from '@/lib/tshirt-order';
-import TshirtColors from './TshirtColors';
+import './TshirtCompact.css';
 import './TshirtPreview.css';
 
 type Photo = { src: string; srcSet: string[]; width: number; height: number };
 const formats = Object.keys(dtfPrint) as Format[];
 const shortPlaces = { front: 'Грудь', back: 'Спина', left: 'Левое плечо', right: 'Правое плечо', both: 'Оба плеча' } as const;
-const zoneGroups = [
-  { label: 'Грудь и спина', zones: ['front', 'back'] },
-  { label: 'Плечи', zones: ['left', 'right', 'both'] },
-] as const;
-const quantities = [...dtfPrint.a6.tiers.map(tier => tier.from), GARMENT_MAX];
+const maxDesigns = 4;
+const colorChoices = GARMENT_COLORS.map(color => COLOR_FREE.includes(color.id) ? color : { ...color, label: `${color.label} · от ${COLOR_MIN.tshirt} шт.` });
+const shoulders = ['left', 'right', 'both'] as const;
+
+function Pill<T extends string>({ value, current, onSelect, children }: {
+  value: T; current: T; onSelect: (value: T) => void; children: string;
+}) {
+  return <button type="button" class="stc-pill" aria-pressed={current === value} onClick={() => onSelect(value)}>{children}</button>;
+}
 
 function photoProps(photo: Photo) {
   return { ...photo, srcSet: photo.srcSet.join(', ') };
-}
-
-function ZoneIcon({ place }: { place: Print['place'] }) {
-  return <svg class="tc-zone-icon" viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-    <path d="M15 3h10l7 3 6 9-7 4-3-3v17H12V16l-3 3-7-4 6-9 7-3Z" />
-    <path d={place === 'back' ? 'M15 3q5 2 10 0' : 'M15 3q0 5 5 5t5-5'} />
-    <g fill="currentColor" stroke="none">
-      {place === 'front' && <rect x="15" y="11" width="5" height="6" rx="1" />}
-      {place === 'back' && <rect x="16" y="11" width="8" height="10" rx="1" />}
-      {(place === 'right' || place === 'both') && <path d="M9 8l4 2.5-3.5 5L6 13Z" />}
-      {(place === 'left' || place === 'both') && <path d="M31 8l-4 2.5 3.5 5L34 13Z" />}
-    </g>
-  </svg>;
 }
 
 // Quantity constraints depend on the garment even while its print editor is empty.
@@ -80,16 +72,8 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
   function focusPrint(index: number) {
     setActive(index);
     requestAnimationFrame(() => {
-      const tab = section.current?.querySelector<HTMLButtonElement>(`#tc-tab-${index}`);
-      if (!tab) {
-        section.current?.querySelector<HTMLButtonElement>('.tc-add')?.focus({ preventScroll: true });
-        return;
-      }
-      tab.focus({ preventScroll: true });
-      const strip = tab.parentElement!;
-      const offset = tab.getBoundingClientRect().left - strip.getBoundingClientRect().left;
-      if (offset < 0) strip.scrollLeft += offset;
-      else if (offset + tab.offsetWidth > strip.clientWidth) strip.scrollLeft += offset + tab.offsetWidth - strip.clientWidth;
+      const target = section.current?.querySelector<HTMLButtonElement>(`#tc-tab-${index}`) ?? section.current?.querySelector<HTMLButtonElement>('.stc-add');
+      target?.focus({ preventScroll: true });
     });
   }
   function save(thenOrder: boolean) {
@@ -144,14 +128,19 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     document.addEventListener('click', inquiry, true);
     return () => document.removeEventListener('click', inquiry, true);
   }, [config, savedId]);
-  return <section id="tshirt-calc" class="tc" aria-labelledby="tc-title" tabIndex={-1} ref={section}>
-    <h2 class="tc-title" id="tc-title">Рассчитать печать</h2>
-    <div class="tc-grid">
-      <fieldset class="tc-model tc-field"><legend>Модель футболки</legend><div class="tc-options">
-        {(Object.keys(models) as Model[]).map(model => <button key={model} type="button" aria-pressed={model === config.model}
-          onClick={() => update({ ...config, model }, true)}>{models[model]}</button>)}
+  const canAdd = config.prints.length < maxDesigns && applications < MAX_PRINTS;
+  const canPair = print?.place === 'both' || applications < MAX_PRINTS;
+  function changePlace(place: Print['place']) {
+    setPrint(active, isShoulder(place) ? { place, format: 'a6' } : { place });
+  }
+  return <section id="tshirt-calc" class="stc" aria-labelledby="tc-title" tabIndex={-1} ref={section}>
+    <h2 class="tc-title" id="tc-title">Печать на футболке</h2>
+    <div class="tc-grid stc-layout">
+      <fieldset class="stc-model"><legend>Модель футболки</legend><div class="stc-pills">
+        {(Object.keys(models) as Model[]).map(model => <Pill key={model} value={model} current={config.model} onSelect={model => update({ ...config, model }, true)}>{models[model]}</Pill>)}
       </div></fieldset>
-      <figure class="tc-preview">
+      <div class="stc-work">
+      <figure class="stc-preview">
         <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
           <defs><filter id="tc-fabric" color-interpolation-filters="sRGB">
             <feColorMatrix type="saturate" values="0" />
@@ -170,87 +159,17 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
           </div>
         </div>
         <figcaption>
-          <span class="tc-preview-caption">{print ? `Принт ${active + 1} · ${places[print.place]} · ${format.label}, ${format.size}` : 'Футболка без нанесений'}</span>
-          <a class="tc-preview-total" href="#tc-result">
-            <span>К расчёту за {item.qty} шт. <span aria-hidden="true">↘</span></span>
-            <strong key={print ? item.note ?? item.total : 'empty'}>{!print ? '—' : item.note ? 'По запросу' : rub(item.total)}</strong>
-          </a>
+          <b>{print ? `${places[print.place]} · ${format.size}` : 'Футболка без нанесений'}</b>
+          <PrintStudioLink href={editor} remember={() => ({ studioTshirt: { config, active } })} />
         </figcaption>
       </figure>
-      <div class="tc-settings">
-        <div class="tc-garment">
-          {config.model === 'own' ?
-            <p class="tc-hint tc-own">Считаем только нанесение. Принесите чистую футболку из хлопка, синтетики или смесовой ткани. Место под принт должно быть без толстых швов и карманов.</p> :
-            <TshirtColors color={config.color} qty={item.qty} onSelect={color => update({ ...config, color }, true)} />}
-        </div>
-        <section class="tc-prints" aria-labelledby="tc-prints-title">
-          <div class="tc-prints-head"><h3 id="tc-prints-title">Принты ({config.prints.length})</h3>
-            <span class="tc-print-count">{applications} из {MAX_PRINTS} нанесений</span></div>
-          <div class="tc-print-nav">
-            <div class="tc-print-tabs" role="tablist" aria-label="Принты">
-              {config.prints.map((p, i) => <button key={i} type="button" role="tab" id={`tc-tab-${i}`}
-                aria-selected={active === i} aria-controls={`tc-editor-${i}`} tabIndex={active === i ? 0 : -1}
-                class="tc-print-tab" onClick={() => setActive(i)} onKeyDown={e => {
-                  const count = config.prints.length;
-                  let index: number;
-                  switch (e.key) {
-                    case 'ArrowRight': index = (i + 1) % count; break;
-                    case 'ArrowLeft': index = (i + count - 1) % count; break;
-                    case 'Home': index = 0; break;
-                    case 'End': index = count - 1; break;
-                    default: return;
-                  }
-                  e.preventDefault();
-                  focusPrint(index);
-                }}><b>Принт {i + 1}</b><small>{shortPlaces[p.place]} · {dtfPrint[p.format].label}</small></button>)}
-            </div>
-            <button type="button" class="tc-add" aria-label="Добавить принт" title="Добавить принт" disabled={applications >= MAX_PRINTS}
-              onClick={() => {
-                update({ ...config, prints: [...config.prints, { format: 'a6', place: config.prints.length === 1 ? 'back' : 'front' }] });
-                focusPrint(config.prints.length);
-              }}>+</button>
-          </div>
-          {config.prints.map((_, i) => active !== i && <div key={i} id={`tc-editor-${i}`} role="tabpanel" aria-labelledby={`tc-tab-${i}`} hidden />)}
-          {print ? <div key={`${active}-${config.prints.length}`} class="tc-editor" role="tabpanel" id={`tc-editor-${active}`} aria-labelledby={`tc-tab-${active}`}>
-            <div class="tc-editor-head"><h4>Принт {active + 1}</h4>
-              <button type="button" class="tc-remove" aria-label={`Удалить принт ${active + 1}`} onClick={() => {
-                const prints = config.prints.filter((_, index) => index !== active);
-                update({ ...config, prints });
-                focusPrint(Math.max(0, Math.min(active, prints.length - 1)));
-              }}>Удалить</button>
-            </div>
-            <div class="tc-zones">
-              {zoneGroups.map(({ label, zones }, group) => <div class="tc-zone-group" key={label} role="group" aria-labelledby={`tc-zones-${active}-${group}`}>
-                <p class="tc-zone-heading" id={`tc-zones-${active}-${group}`}>{label}{group === 1 && <span>Только {dtfPrint.a6.label}</span>}</p>
-                <div class="tc-zone-grid">
-                  {zones.map(place => <button key={place} type="button" class="tc-zone" aria-pressed={print.place === place}
-                    disabled={place === 'both' && print.place !== 'both' && applications + 1 > MAX_PRINTS}
-                    onClick={() => setPrint(active, isShoulder(place) ? { place, format: 'a6' } : { place })}>
-                    <ZoneIcon place={place} />
-                    <span class="tc-zone-label">{places[place]}{place === 'both' && <small>2 нанесения</small>}</span>
-                  </button>)}
-                </div>
-              </div>)}
-            </div>
-            {isShoulder(print.place) ?
-              <p class="tc-format-note"><b>{dtfPrint.a6.label}</b> {dtfPrint.a6.size}{print.place === 'both' && ' на каждом плече'}</p> :
-              <div class="tc-formats" role="group" aria-label={`Формат принта ${active + 1}`}>
-                <span class="tc-format-label">Формат {places[print.place].toLowerCase()}</span>
-                {formats.map(f => <button key={f} type="button" aria-pressed={print.format === f} onClick={() => setPrint(active, { format: f })}>
-                  <b>{dtfPrint[f].label}</b><small>{dtfPrint[f].size}</small></button>)}
-              </div>}
-          </div> : <div class="tc-editor tc-empty"><p>Добавьте принт, чтобы выбрать место и формат печати.</p></div>}
-          <p class="tc-hint">Самое дорогое нанесение — по полной цене, остальные со скидкой 30%.</p>
-        </section>
-        <PrintStudioLink product="tshirt-unisex" href={editor} remember={() => ({ studioTshirt: { config, active } })} />
-        <fieldset class="tc-field tc-qty-field"><legend>Тираж</legend>
-          <div class="tc-qty-presets tc-options" role="group" aria-label="Готовые варианты тиража">
-            {quantities.filter(q => q >= min).map(q => <button key={q} type="button" aria-pressed={q === item.qty}
-              onClick={() => { setQtyRaised(false); update({ ...config, qty: q }); }}>{q} шт.</button>)}
-          </div>
-          <div class="tc-qty">
+      <div class="stc-settings">
+        <div class="stc-top">
+          {config.model === 'own' ? <p class="stc-own">Считаем только печать. Принесите чистую футболку. В месте нанесения не должно быть карманов и толстых швов.</p> :
+            <CalcPicker label="Цвет футболки" groupId="shirt-color" choices={colorChoices} value={config.color} onChange={color => update({ ...config, color }, true)} />}
+          <div class="stc-qty"><label for="stc-qty">Количество, шт.</label><div>
             <button type="button" aria-label="Уменьшить тираж" disabled={item.qty <= min} onClick={() => update({ ...config, qty: item.qty - 1 })}>−</button>
-            <input type="number" aria-label="Тираж, штук" aria-describedby="tc-qty-hint" min={min} step="1" inputMode="numeric" value={item.qty}
+            <input id="stc-qty" type="number" min={min} step="1" inputMode="numeric" value={item.qty}
               onInput={e => { const q = e.currentTarget.valueAsNumber; if (Number.isSafeInteger(q) && q >= min) update({ ...config, qty: q }); }}
               onBlur={e => {
                 const q = Math.max(min, Math.round(e.currentTarget.valueAsNumber));
@@ -258,30 +177,55 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
                 if (Number.isSafeInteger(q) && q !== item.qty) update({ ...config, qty: q });
               }} />
             <button type="button" aria-label="Увеличить тираж" disabled={item.qty === Number.MAX_SAFE_INTEGER} onClick={() => update({ ...config, qty: item.qty + 1 })}>+</button>
-          </div>
-          <p class="tc-hint" id="tc-qty-hint" aria-live="polite">
-            {qtyRaised ? `Тираж увеличен до ${min} шт. для цветной футболки.` : 'Можно ввести своё количество'}
-          </p>
-        </fieldset>
-      </div>
-      <aside class="tc-result" id="tc-result" aria-label="Расчёт стоимости" tabIndex={-1}>
-        <h3>Ваш расчёт</h3>
-        <p>{item.title}{config.model !== 'own' && ` · ${color.label.toLowerCase()} цвет`}</p>
-        <div class="tc-quote">
-          <div class="tc-quote-values" aria-hidden={!print}>
-            <dl>
-              <div><dt>Изделие</dt><dd>{config.model === 'own' ? 'Своё' : item.note ? 'По запросу' : rub(blank)}</dd></div>
-              <div><dt>{applications <= 1 ? 'Нанесение' : `Нанесения × ${applications}`}</dt><dd>{item.note ? 'По запросу' : rub(printsCost)}</dd></div>
-              <div><dt>Цена за штуку</dt><dd>{item.note ? 'По запросу' : rub(item.unitPrice)}</dd></div>
-            </dl>
-            <div class="tc-total" aria-live={print ? 'polite' : 'off'}><span>Итого за {item.qty} шт.</span><strong key={item.note ?? item.total} class={item.note ? 'tc-individual' : undefined}>{item.note ? 'Индивидуально' : rub(item.total)}</strong></div>
-            {item.note && <p>Для тиража больше 50 шт. мастерская подготовит индивидуальный расчёт.</p>}
-          </div>
-          {!print && <p class="tc-result-empty">Добавьте принт для расчёта стоимости.</p>}
+          </div></div>
         </div>
-        <div class="tc-actions">
-          <button type="button" class="tc-order" disabled={!print} onClick={() => save(true)}>Оформить заявку <span aria-hidden="true">↗</span></button>
-          <button type="button" class="tc-save" disabled={!print || !!savedId} onClick={() => save(false)}>{savedId ? 'Добавлено в смету' : 'Добавить в смету'}</button>
+        {qtyRaised && <p class="stc-note" role="status">Для этого цвета тираж увеличен до {min} шт.</p>}
+        {config.prints.length > 1 && <div class="stc-designs" role="group" aria-label="Принты">{config.prints.map((p, i) =>
+          <button type="button" key={i} id={`tc-tab-${i}`} aria-pressed={i === active} class="stc-pill" onClick={() => setActive(i)}>
+            {i + 1}. {shortPlaces[p.place]} · {dtfPrint[p.format].label}
+          </button>)}</div>}
+        {print && <div class="stc-editor">
+          <fieldset class="stc-desktop"><legend>Место печати</legend><div class="stc-pills">
+            {(['front','back'] as const).map(place => <Pill key={place} value={place} current={print.place} onSelect={changePlace}>{places[place]}</Pill>)}
+            <button type="button" class="stc-pill" aria-pressed={isShoulder(print.place)} onClick={() => changePlace(isShoulder(print.place) ? print.place : 'left')}>На плечах</button>
+          </div></fieldset>
+          {isShoulder(print.place) && <fieldset class="stc-desktop"><legend>Плечо</legend><div class="stc-pills">{shoulders.map(place =>
+            <button key={place} type="button" class="stc-pill" aria-pressed={print.place === place} disabled={place === 'both' && !canPair} onClick={() => changePlace(place)}>{shortPlaces[place]}{place === 'both' && ' · 2 нанесения'}</button>
+          )}</div></fieldset>}
+          <fieldset class="stc-desktop"><legend>Размер принта</legend><div class="stc-pills">
+            {(isShoulder(print.place) ? ['a6'] as const : formats).map(f => <Pill key={f} value={f} current={print.format} onSelect={format => setPrint(active, { format })}>{dtfPrint[f].size}</Pill>)}
+          </div></fieldset>
+          <div class="stc-mobile">
+            <label>Место печати<select value={print.place} onChange={e => changePlace(e.currentTarget.value as Print['place'])}>
+              {(Object.keys(places) as Print['place'][]).map(place => <option key={place} value={place} disabled={place === 'both' && !canPair}>{places[place]}{place === 'both' && ' · 2 нанесения'}</option>)}
+            </select></label>
+            <label>Размер принта<select value={print.format} onChange={e => setPrint(active, {format: e.currentTarget.value as Format})}>
+              {(isShoulder(print.place) ? ['a6'] as const : formats).map(f => <option key={f} value={f}>{dtfPrint[f].size}</option>)}
+            </select></label>
+          </div>
+        </div>}
+        <div class="stc-tools">
+          <button type="button" class="stc-add" disabled={!canAdd}
+            onClick={() => {
+              update({ ...config, prints: [...config.prints, { format: 'a6', place: config.prints.length === 1 ? 'back' : 'front' }] });
+              focusPrint(config.prints.length);
+            }}>+ Добавить принт</button>
+          {config.prints.length > 1 && <button type="button" class="stc-remove" onClick={() => {
+            const prints = config.prints.filter((_, index) => index !== active);
+            update({ ...config, prints });
+            focusPrint(Math.min(active, prints.length - 1));
+          }}>Удалить принт {active + 1}</button>}
+        </div>
+        {applications > 1 && <p class="stc-note">Самое дорогое нанесение по полной цене, остальные со скидкой 30%.</p>}
+      </div>
+      </div>
+      <aside class="stc-result" id="tc-result" aria-label="Расчёт стоимости">
+        <div class="stc-amount" aria-live="polite"><small>Итого за {item.qty} шт.</small><strong>{!print ? '—' : item.note ? 'По запросу' : rub(item.total)}</strong></div>
+        <p class="stc-detail">{!print ? 'Добавьте принт для расчёта' : item.note ? 'Для тиража свыше 50 шт. рассчитаем цену индивидуально.' :
+          <>{config.model !== 'own' && `Футболка ${rub(blank)} + `}Печать {rub(printsCost)}{item.qty > 1 && ` · ${rub(item.unitPrice)} за шт.`}</>}</p>
+        <div class="stc-actions">
+          <button type="button" disabled={!print || !!savedId} onClick={() => save(false)}>{savedId ? 'В смете' : 'В смету'}</button>
+          <button type="button" class="tc-order" disabled={!print} onClick={() => save(true)}>Оставить заявку ↗</button>
         </div>
       </aside>
     </div>

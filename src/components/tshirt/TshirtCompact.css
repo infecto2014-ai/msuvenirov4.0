@@ -1,0 +1,82 @@
+.stc {
+  --stc-ink: #171717;
+  --stc-line: #cbcbcb;
+  --stc-lime: #c8ff00;
+  --tc-line: var(--stc-line);
+  color: var(--stc-ink);
+  overflow-anchor: none;
+}
+.stc .tc-title { font: 650 clamp(2.25rem, 4.2vw, 3.875rem)/1.07 'Merch Oswald', var(--font); letter-spacing: -.04em; margin-bottom: 1.5rem; }
+.stc-layout.tc-grid { display: block; }
+.stc fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.stc legend { margin-bottom: .45rem; font-size: .875rem; font-weight: 700; }
+.stc .stc-model { border-bottom: 1px solid var(--stc-line); padding-bottom: 1rem; }
+.stc-pills, .stc-designs, .stc-tools, .stc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.stc button { cursor: pointer; }
+.stc button:disabled { opacity: .56; cursor: default; }
+.stc button:focus-visible, .stc input:focus-visible, .stc select:focus-visible, .stc a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.stc .stc-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.75rem; background: white; color: var(--stc-ink); padding: .5rem 1rem;
+  font: 650 .875rem/1.2 var(--font); border: 1px solid var(--stc-line); border-radius: 100rem;
+}
+.stc .stc-pill::before { content: ''; width: .62rem; height: .62rem; flex: none; border: 1px solid var(--stc-line); border-radius: 50%; }
+.stc .stc-pill[aria-pressed=true] { border-color: var(--stc-ink); background: var(--stc-ink); color: white; }
+.stc .stc-pill[aria-pressed=true]::before { background: var(--stc-lime); border-color: var(--stc-lime); }
+.stc-work { display: grid; grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr); gap: clamp(1.25rem,3.5vw,3rem); margin-block: 1.2rem; }
+.stc-preview { align-self: stretch; margin: 0; background: #efefec; min-width: 0; display: grid; grid-template-rows: 1fr auto; }
+.stc-preview .tc-stage { align-self: center; justify-self: center; width: min(100%, 20rem); }
+.stc-preview figcaption { background: #e8e8e5; border-top: 1px solid var(--stc-line); display: flex; gap: .6rem; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: .65rem 1rem; font-size: .83rem; }
+.stc-preview a, .stc-tools button { color: inherit; text-decoration: underline; text-underline-offset: .15em; font-weight: 650; }
+.stc-settings, .stc-editor { display: grid; gap: 1rem; align-content: center; min-width: 0; }
+.stc-settings .calc-picker { min-width: 0; }
+.stc-settings .calc-picker summary { min-height: 3.5rem; border-color: var(--stc-line); border-radius: .9rem; }
+.stc-settings .calc-picker summary strong [aria-hidden=true] { display: none; }
+.stc-settings .calc-picker-options { z-index: 8; }
+.stc-settings .calc-picker[open] { z-index: 8; }
+.stc-top { display: grid; grid-template-columns: minmax(0,1fr) 9rem; gap: .65rem; align-items: stretch; }
+.stc-qty { border: 1px solid var(--stc-line); background: white; border-radius: .9rem; display: grid; padding: .25rem .4rem; }
+.stc-qty label, .stc-mobile label { color: #515151; font-size: .8rem; }
+.stc-qty label { padding-left: .4rem; }
+.stc-qty > div { display: flex; align-items: stretch; }
+.stc-qty :is(button,input) { min-width: 0; background: transparent; border: 0; color: var(--stc-ink); text-align: center; font: 650 1rem/1 var(--font); }
+.stc-qty button { width: 2.2rem; flex: none; }
+.stc-qty input { width: 100%; appearance: textfield; }
+.stc-qty input::-webkit-inner-spin-button { appearance: none; }
+.stc-note, .stc-own { color: #515151; font-size: .85rem; }
+.stc-editor { border-top: 1px solid var(--stc-line); padding-top: 1rem; }
+.stc-tools { justify-content: space-between; }
+.stc-tools button { border: 0; background: transparent; min-height: 2.75rem; padding-inline: 0; font-size: .86rem; }
+.stc-mobile { display: none; }
+.stc-result { display: grid; grid-template-columns: auto 1fr auto; gap: 1.25rem; align-items: center; background: var(--stc-ink); color: white; padding: 1.2rem 1.5rem; }
+.stc-amount small { display: block; font-size: .8rem; }
+.stc-amount strong { display: block; font: 680 clamp(2rem,4vw,3rem)/1.15 'Merch Oswald', var(--font); letter-spacing: -.025em; color: var(--stc-lime); }
+.stc-detail { font-size: .875rem; }
+.stc-actions button { min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid #858585; font: 700 .86rem/1.2 var(--font); color: white; background: transparent; border-radius: 0; }
+.stc-actions .tc-order { background: var(--stc-lime); color: var(--stc-ink); border-color: var(--stc-lime); }
+@media (hover:hover) {
+  .stc .stc-pill:hover { border-color: var(--stc-ink); }
+  .stc-actions .tc-order:hover { background: #dcff66; }
+}
+@media (max-width: 47.99rem) {
+  .stc .tc-title { margin-bottom: 1rem; }
+  .stc .stc-model { padding-bottom: .75rem; }
+  .stc .stc-pill { padding-inline: .62rem; font-size: .8rem; }
+  .stc-work { grid-template-columns: 1fr; gap: .8rem; margin-block: .75rem; }
+  .stc-preview .tc-stage { width: min(50vw, 14rem); }
+  .stc-preview figcaption { padding: .5rem .65rem; font-size: .75rem; }
+  .stc-settings { gap: .6rem; }
+  .stc-top, .stc-mobile { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
+  .stc-editor { padding-top: 0; border: 0; }
+  .stc-desktop { display: none; }
+  .stc-mobile label { background: white; border: 1px solid var(--stc-line); border-radius: .9rem; padding: .4rem .65rem; display: grid; align-content: center; position: relative; }
+  .stc-mobile select { border: 0; text-align: left; min-width: 0; color: var(--stc-ink); background: transparent; font: 650 .93rem var(--font); padding: 0; }
+  .stc-top summary { padding-inline: .65rem; }
+  .stc-top .calc-picker-options { width: min(78vw,20rem); }
+  .stc-settings :focus-visible { scroll-margin-block-end: 8rem; }
+  .stc-result { position: sticky; bottom: 0; z-index: 3; grid-template-columns: minmax(0,1fr) auto; gap: .35rem; padding: .6rem .65rem calc(.65rem + env(safe-area-inset-bottom)); }
+  .stc-amount strong { font-size: 1.9rem; }
+  .stc-actions { grid-column: 2; grid-row: 1; gap: .3rem; }
+  .stc-actions button { font-size: .75rem; padding-inline: .5rem; }
+  .stc-detail { grid-column: 1/-1; grid-row: 2; font-size: .75rem; }
+}

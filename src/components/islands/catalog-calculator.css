@@ -1,0 +1,58 @@
+/* The amount and the two order actions stay together as the settings scroll. */
+:is(.oc, .sc) > .calc-files {
+  margin-block: .75rem;
+  padding-block-start: .5rem;
+  border-top: 1px solid #ccc;
+}
+:is(.oc-order, .sc-order) { padding: clamp(1rem, 2vw, 1.5rem); }
+.sc-actions button { min-height: 2.75rem; border-radius: 0; }
+.oc-mobile-option, .sc-mobile-format { display: none; }
+
+@media (max-width: 719px) {
+  .oc-figure .oc-art { height: clamp(10rem, 44vw, 16rem); }
+  .oc-controls .oc-copy h3 { font-size: 1.45rem; }
+  .oc-description p { font-size: .875rem; line-height: 1.4; }
+  .oc-mobile-option, .sc-mobile-format { display: grid; }
+  .oc-mobile-option + .oc-setting { display: none; }
+  .sc-mobile-format + .sc-format-field { border: 0; padding: 0; }
+  .sc-mobile-format + .sc-format-field :is(legend, .sc-formats) { display: none; }
+  .sc-mobile-format + .sc-format-field .sc-hint { margin: 0; }
+  .oc .oc-options { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
+  .oc-options > .oc-setting { grid-column: 1 / -1; }
+  .oc-options > :only-child { grid-column: 1 / -1; }
+  .oc-options .calc-picker summary { gap: .4rem; padding-inline: .65rem; }
+  .oc-options .calc-picker summary strong { font-size: .875rem; overflow-wrap: anywhere; }
+  .oc-options .calc-picker-options button { overflow-wrap: anywhere; }
+  :is(.oc, .sc) .calc-picker[open] .calc-picker-options {
+    position: static;
+    margin-block-start: .25rem;
+  }
+  .sc-visual--application { max-height: 15rem; }
+  .sc-visual--sheet { height: 13rem; }
+  .sc-grid, .sc-controls { gap: .75rem; }
+  .sc-quantity .sc-hint { min-height: 0; }
+  :is(.oc, .sc) :is(input, button, summary, select, a) { scroll-margin-block-end: 8rem; }
+  :is(.oc, .sc) > :is(.oc-order, .sc-order) {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: .35rem;
+    padding: .65rem .6rem max(.65rem, env(safe-area-inset-bottom));
+  }
+  .oc-order .oc-amount, .sc-order .sc-total {
+    display: grid; gap: .1rem;
+    overflow-wrap: anywhere;
+  }
+  :is(.oc-amount, .sc-total) > span { font-size: .72rem; }
+  .oc-order .oc-amount strong, .sc-order .sc-total strong {
+    font-size: clamp(1.35rem, 6vw, 2.25rem);
+    min-height: 0;
+  }
+  :is(.oc-amount, .sc-total) small { font-size: .72rem; min-height: 0; }
+  .oc-actions > div:first-child, .sc-actions { gap: .3rem; flex-wrap: nowrap; }
+  .oc-actions :is(.oc-save,.oc-submit), .sc-actions button {
+    font-size: .76rem; padding: .4rem .5rem;
+    min-width: 0; max-width: 7.1rem; line-height: 1.2;
+  }
+}

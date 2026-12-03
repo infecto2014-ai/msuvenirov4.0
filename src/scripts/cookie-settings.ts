@@ -177,7 +177,7 @@ window.addEventListener('storage', (event) => {
 });
 document.addEventListener('focusin', (event) => {
   const target = event.target;
-  if (banner.hidden || !(target instanceof HTMLElement) || banner.contains(target) || target.closest('dialog')) return;
+  if (banner.hidden || !(target instanceof HTMLElement) || !target.matches(':focus-visible') || banner.contains(target) || target.closest('dialog')) return;
   const covered = banner.getBoundingClientRect();
   const focus = target.getBoundingClientRect();
   if (focus.top < covered.bottom && focus.bottom > covered.top && focus.left < covered.right && focus.right > covered.left) {

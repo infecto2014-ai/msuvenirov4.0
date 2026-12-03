@@ -206,15 +206,16 @@
 .sc-option:has(input:focus-visible) > span { outline-color: var(--sc-ink); }
 .sc .sc-service { border: 0; border-bottom: 1px solid var(--sc-line); margin-bottom: 1.15rem; padding: 0 0 .8rem; }
 .sc-service .sc-option > span { padding-inline: 1rem; }
-.sc-service .sc-option > span::before {
+.sc-option > span::before {
   content: '';
+  flex: none;
   width: .62rem;
   height: .62rem;
   border: 1px solid var(--sc-line);
   border-radius: 50%;
 }
-.sc-service input:checked + span::before { background: var(--sc-lime); border-color: var(--sc-lime); }
-.sc-service .sc-hint { min-block-size: 2lh; }
+.sc-option input:checked + span::before { background: var(--sc-lime); border-color: var(--sc-lime); }
+
 
 .sc-sides small {
   font-size: .75rem;
@@ -228,18 +229,18 @@
 }
 
 .sc-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 24rem; }
-.sc-sides .sc-option > span, .sc-sides .sc-fixed-format { min-height: 3.75rem; }
-.sc-sides .sc-option > span { display: grid; align-content: center; justify-items: center; gap: 0; width: 100%; }
+.sc-sides .sc-option > span, .sc-sides .sc-fixed-format { min-height: 2.75rem; }
+.sc-sides .sc-option > span { justify-content: center; flex-wrap: wrap; width: 100%; }
 .sc-formats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 2.85rem)) minmax(min-content, max-content);
+  display: flex;
+  flex-wrap: wrap;
   gap: .25rem;
 }
 .sc-formats .sc-option > span,
 .sc-formats .sc-fixed-format {
   justify-content: center;
   width: 100%;
-  padding-inline: .4rem;
+  padding-inline: .7rem;
 }
 
 .sc .sc-hint {
@@ -283,7 +284,7 @@
   border: 0;
   color: inherit;
   font: inherit;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
 }
 
 .sc-stepper input {
@@ -358,7 +359,7 @@
   color: #fff;
   display: grid;
   gap: 1rem 1.5rem;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   margin-top: clamp(1rem, 2.7vw, 2.25rem);
   padding: clamp(1rem, 2.7vw, 1.75rem);
 }
@@ -405,7 +406,7 @@
 .sc-actions .sc-save {
   background: transparent;
   border: 1px solid #898989;
-  min-width: 7.75rem;
+  min-width: auto;
 }
 
 .sc-save:not(:disabled):hover {
@@ -433,7 +434,7 @@
 .sc-edit-new {
   background: transparent;
   border: 0;
-  color: #fff;
+  color: inherit;
   cursor: pointer;
   font: inherit;
   font-size: .8125rem;
@@ -441,16 +442,6 @@
   padding: 0;
   text-decoration: underline;
   text-underline-offset: .2em;
-}
-
-.sc-order .calc-files { margin: .55rem 0 0; padding: 0; border: 0; }
-.sc-order .calc-attach { color: #fff; }
-.sc-order .calc-attach:hover { color: var(--sc-lime); }
-.sc-order .calc-attach:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
-.sc-order .calc-files-note { color: #fff; }
-.sc-order :is(.calc-files-list li, .calc-files-err) {
-  background: var(--sc-gray);
-  color: var(--sc-ink);
 }
 
 .sc-estimate {

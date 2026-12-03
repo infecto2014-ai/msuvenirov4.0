@@ -7,8 +7,7 @@ import TshirtCalc from '@/components/tshirt/TshirtCalc';
 import TshirtContent from '@/components/tshirt/TshirtContent.astro';
 import Icon from '@/components/ui/Icon.astro';
 import DefaultHero from '@/assets/tshirt/hero.png';
-import Front from '@/assets/tshirt/front.png';
-import Back from '@/assets/tshirt/back.png';
+import { tshirtPhotos } from '@/lib/tshirt-preview';
 import { tshirt } from '@/data/garments/tshirt';
 import { COLOR_MIN, dtfPrint, findProduct, GARMENT_MAX, qtyLabels, rub } from '@/data/pricing';
 import { site } from '@/data/site';
@@ -29,11 +28,7 @@ const hero = await getImage({
   fetchpriority: 'high',
 });
 
-const preview = async (src: ImageMetadata) => {
-  const image = await getImage({ src, format: 'webp', quality: 80, widths: [280, 420, 600], width: 420 });
-  return { src: image.src, srcSet: image.srcSet.attribute.split(', '), width: src.width, height: src.height };
-};
-const [front, back] = await Promise.all([preview(Front), preview(Back)]);
+const { front, back } = await tshirtPhotos();
 
 const products = [
   { label: 'Взрослая футболка', product: findProduct('textile', 'tshirt-unisex')!, blank: 'ours' },

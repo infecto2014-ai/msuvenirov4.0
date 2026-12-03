@@ -89,6 +89,9 @@
   padding-top: .8rem;
 }
 
+.oc-preview { align-self: start; min-width: 0; }
+.oc-studio { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; color: inherit; font-size: .875rem; font-weight: 650; text-underline-offset: .2em; }
+
 .oc-figure {
   align-self: start;
   background: #eaeaea;
@@ -196,27 +199,30 @@
   background: var(--oc-ink);
   color: #fff;
 }
-.oc .oc-product .oc-choice > span::before {
+.oc .oc-product .oc-choice > span::before,
+.oc-setting .oc-choice:not(.oc-swatch) > span::before {
   content: '';
+  flex: none;
   width: .62rem;
   height: .62rem;
   border-radius: 50%;
   border: 1px solid var(--oc-line);
 }
-.oc .oc-product input:checked + span::before {
+.oc .oc-product input:checked + span::before,
+.oc-setting .oc-choice:not(.oc-swatch) input:checked + span::before {
   background: var(--oc-lime);
   border-color: var(--oc-lime);
 }
 .oc .oc-product .oc-choice:has(input:focus-visible) > span { outline-color: var(--oc-ink); }
 .oc .oc-main { padding-top: 1.25rem; }
 .oc-configuration { display: contents; }
-.oc .oc-controls { container-type: inline-size; }
+.oc .oc-controls { container-type: inline-size; display: grid; align-content: start; gap: .75rem; }
 /* Size the copy against every finish at the current font size and column width. */
 .oc-copy { display: grid; }
 .oc-description { grid-area: 1 / 1; }
 .oc-description[aria-hidden="true"] { visibility: hidden; }
-.oc--mugs .oc-configuration { display: flow-root; min-block-size: 14rem; }
-.oc .oc-figure figcaption { min-block-size: 5rem; }
+.oc--mugs .oc-configuration { display: flow-root; }
+.oc .oc-figure figcaption { min-block-size: 3.25rem; }
 .oc:not(.oc--mugs) .oc-choices .oc-choice:not(.oc-swatch) > span { border-radius: 100rem; }
 .oc:not(.oc--mugs) .oc-setting .oc-choice input:checked + span { background: var(--oc-ink); color: white; }
 .oc .oc-choice:has(input:focus-visible) > span { outline-color: var(--oc-ink); }
@@ -224,9 +230,6 @@
 .oc .oc-setting .oc-choice > span { height: 100%; }
 .oc--flyers [data-group='paper'] .oc-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .oc--flyers [data-group='paper'] .oc-choice > span { justify-content: center; }
-@container (max-width: 32rem) {
-  .oc--mugs .oc-configuration { min-block-size: 15rem; }
-}
 .oc-description h3 {
   font: 650 clamp(1.7rem, 3vw, 2.7rem)/1.1 var(--oc-display);
   letter-spacing: -.035em;
@@ -237,7 +240,7 @@
   font-size: 1rem;
   line-height: 1.55;
   max-width: 56ch;
-  margin: 0 0 1.1rem;
+  margin: 0;
 }
 .oc--mugs .oc-options:not(:empty) { margin-bottom: 1rem; }
 .oc--mugs .oc-swatch > span { border-radius: 50%; min-width: 2.75rem; }
@@ -245,16 +248,6 @@
   .oc .oc-product .oc-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .oc .oc-product .oc-choice > span { height: 100%; padding-inline: .5rem; }
 }
-.oc--badges .oc-options { min-block-size: 4.75rem; }
-.oc--stickers .oc-options { min-block-size: 17.5rem; }
-.oc--calendars .oc-options { min-block-size: 14rem; }
-
-@container (max-width: 32rem) {
-  .oc--badges .oc-options { min-block-size: 7.5rem; }
-  .oc--stickers .oc-options { min-block-size: 21rem; }
-  .oc--calendars .oc-options { min-block-size: 16rem; }
-}
-
 .oc--stickers .oc-options:has([data-group='count']) {
   grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
 }
@@ -379,7 +372,7 @@
 
 .oc-run-label { margin: 0; }
 .oc-run .calc-picker { width: min(100%, 14rem); }
-.oc-run .oc-muted { grid-column: 1 / -1; min-height: max(2rem, 2lh); }
+.oc-run .oc-muted { grid-column: 1 / -1;  }
 .oc-run .oc-stepper, .oc-run .calc-picker summary { min-block-size: 2.85rem; }
 .oc-stepper, .oc-measure { border-radius: .85rem; overflow: clip; }
 .oc-stepper button:focus-visible, .oc-stepper input:focus-visible, .oc-measure input:focus-visible { outline-offset: -3px; }
@@ -406,6 +399,7 @@
 .oc-stepper button:enabled:hover { background: var(--oc-lime); }
 .oc button:disabled { cursor: default; opacity: .55; }
 
+.oc-tier:empty { display: none; }
 .oc-tier {
   color: #525252;
   font-size: .75rem;
@@ -452,7 +446,7 @@
 
 .oc-amount strong {
   color: var(--oc-lime);
-  font: 680 clamp(2rem, 4vw, 4rem)/1.05 var(--oc-display);
+  font: 680 clamp(2rem, 3.5vw, 3rem)/1.05 var(--oc-display);
   letter-spacing: -.025em;
   min-height: 1.2em;
 }
@@ -492,13 +486,6 @@
 .oc-actions .oc-submit:enabled:hover { background: #dcff66; }
 .oc .oc-actions .oc-submit:focus-visible { outline-color: #fff; }
 
-.oc-order .calc-files { border: 0; margin: .15rem 0 0; padding: 0; }
-.oc-order .calc-attach { color: #fff; }
-.oc-order .calc-files-note { color: #eee; }
-.oc-order .calc-attach:focus-within { outline-color: #fff; }
-.oc-order :is(.calc-files-list li, .calc-files-err) { background: var(--oc-surface); color: var(--oc-ink); }
-.oc-order .calc-files-list button { color: var(--oc-ink); }
-
 .oc-price-note { min-height: 2.75rem; }
 .oc-breakdown { block-size: 9rem; overflow: auto; overscroll-behavior: contain; }
 .oc-price-note summary { align-content: center; cursor: pointer; font-size: .85rem; min-height: 2.75rem; }
@@ -531,25 +518,6 @@
   .oc-order { grid-template-columns: minmax(0, 1fr) auto; }
 }
 
-/* Keep the label, total and unit price on the same tracks when a quote becomes an enquiry. */
-.oc:not(.oc--mugs) .oc-amount { display: grid; align-content: start; gap: .25rem; }
-.oc:not(.oc--mugs) .oc-amount strong { font-size: clamp(2rem, 4vw, 4rem); line-height: 1.15; min-height: 1lh; }
-.oc:not(.oc--mugs) .oc-amount small { min-block-size: 1lh; }
-.oc:not(.oc--mugs) .oc-actions > div:first-child {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-}
-.oc:not(.oc--mugs) .oc-actions :is(.oc-save,.oc-submit) { border-radius: 100rem; min-block-size: 3.25rem; }
-.oc:not(.oc--mugs) .oc-actions .oc-submit { display: grid; place-items: center; }
-.oc:not(.oc--mugs) .oc-submit::before { content: 'Запросить стоимость ↗' / ''; visibility: hidden; }
-.oc:not(.oc--mugs) .oc-submit::before, .oc:not(.oc--mugs) .oc-submit > span { grid-area: 1 / 1; }
-@media (max-width: 25rem) {
-  .oc--badges .oc-figure figcaption { min-block-size: 6rem; }
-}
-@media (min-width: 720px) {
-  .oc:not(.oc--mugs) .oc-order { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); }
-}
 @media (prefers-reduced-motion: reduce) {
   .oc-preview-print, .oc-badge-geometry circle { transition: none; }
 }
