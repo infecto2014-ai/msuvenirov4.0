@@ -1,4 +1,4 @@
-.calc-picker { position: relative; }
+.calc-picker { position: relative; align-self: start; }
 .calc-picker summary {
   display: flex;
   align-items: center;

@@ -23,10 +23,6 @@
   .oc-options .calc-picker summary { gap: .4rem; padding-inline: .65rem; }
   .oc-options .calc-picker summary strong { font-size: .875rem; overflow-wrap: anywhere; }
   .oc-options .calc-picker-options button { overflow-wrap: anywhere; }
-  :is(.oc, .sc) .calc-picker[open] .calc-picker-options {
-    position: static;
-    margin-block-start: .25rem;
-  }
   .sc-visual--application { max-height: 15rem; }
   .sc-visual--sheet { height: 13rem; }
   .sc-grid, .sc-controls { gap: .75rem; }
