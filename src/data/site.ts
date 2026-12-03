@@ -14,8 +14,8 @@ export const site = {
     lat: 54.737514,
     lng: 20.487384,
   },
-  hours: 'Ежедневно 10:00–20:00',
-  hoursSchema: 'Mo-Su 10:00-20:00',
+  hours: 'Ежедневно 11:00–20:00',
+  hoursSchema: 'Mo-Su 11:00-20:00',
   founded: 2019,
   legal: {
     name: 'ИП Леднева Анна Сергеевна',
