@@ -3,9 +3,9 @@ import { site } from '@/data/site';
 import Icon from './ui/Icon.astro';
 ---
 
-<a class="constructor-link" href={site.constructorUrl}>
+<a class="constructor-link" href={site.constructorUrl} aria-label="Конструктор заказов">
   <Icon name="layers" size={19} />
-  <span>Конструктор заказов</span>
+  <span>Конструктор<span class="label-detail"> заказов</span></span>
 </a>
 
 <style>
@@ -28,13 +28,17 @@ import Icon from './ui/Icon.astro';
   .constructor-link :global(svg) { color: var(--merch-lime, #c8ff00); }
   .constructor-link:hover span { text-decoration: underline; text-underline-offset: .2em; }
   .constructor-link:focus-visible { outline: 2px solid #191a17; outline-offset: 3px; }
-  @media (max-width: 32rem), (min-width: 56rem) and (max-width: 68rem) {
+  @media (min-width: 56rem) and (max-width: 68rem) {
     .constructor-link { gap: .35rem; padding-inline: .6rem; }
-    .constructor-link span { max-inline-size: min-content; line-height: 1.1; }
+    .constructor-link > span { max-inline-size: min-content; line-height: 1.1; }
     .constructor-link :global(svg) { width: 1rem; height: 1rem; }
   }
-  @media (max-width: 26rem) {
-    .constructor-link { flex-direction: column; gap: .1rem; padding: .2rem .45rem; font-size: .8rem; }
-    .constructor-link span { text-align: center; }
+  @media (max-width: 40rem) {
+    .constructor-link { gap: .375rem; padding-inline: .75rem; white-space: nowrap; }
+    .constructor-link :global(svg) { width: 1rem; height: 1rem; }
+    .label-detail { display: none; }
+  }
+  @media (max-width: 21rem) {
+    .constructor-link :global(svg) { display: none; }
   }
 </style>
