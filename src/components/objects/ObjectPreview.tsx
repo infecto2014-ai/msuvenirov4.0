@@ -193,7 +193,7 @@ export default function ObjectPreview({ kind, product, selection }: PreviewProps
       labels[0] ?? 'Сетка на 2027 год';
   return <figure class={'oc-figure oc-figure--' + kind}>
     <div class="oc-stage">
-      {kind === 'mugs' ? <img class="oc-art oc-mug-photo" alt={caption} src={'/img/mug-finishes/' + mugPhoto(product, selection, alternate) + '.webp'} width="480" height="480" /> : <svg viewBox="0 0 360 280" aria-hidden="true" class="oc-art">
+      {kind === 'mugs' ? <img class="oc-art oc-mug-photo" alt={caption} src={'/img/mug-finishes/' + mugPhoto(product, selection, alternate) + '.png'} width="480" height="480" /> : <svg viewBox="0 0 360 280" aria-hidden="true" class="oc-art">
         {kind === 'badges' && <Badge product={product} selection={selection} back={alternate} />}
         {kind === 'stickers' && <Stickers product={product} selection={selection} />}
         {kind === 'calendars' && <Calendar product={product} selection={selection} back={alternate} />}

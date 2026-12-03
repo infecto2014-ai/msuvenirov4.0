@@ -114,7 +114,7 @@
   max-width: 32rem;
 }
 
-.oc-mug-photo { object-fit: contain; background: #fff; }
+.oc-mug-photo { object-fit: contain; }
 .oc-figure--mugs .oc-stage { background: #fff; }
 
 .oc-preview-print {
@@ -184,6 +184,8 @@
   gap: .7rem;
 }
 
+/* A disappearing swatch or menu option must not become the page's scroll anchor. */
+.oc--mugs { overflow-anchor: none; }
 .oc--mugs .oc-product { padding-bottom: 1.15rem; }
 .oc--mugs .oc-product legend { margin-bottom: .65rem; }
 .oc--mugs .oc-product .oc-choice > span {
@@ -208,6 +210,17 @@
 }
 .oc--mugs .oc-product .oc-choice:has(input:focus-visible) > span { outline-color: var(--oc-ink); }
 .oc--mugs .oc-main { padding-top: 1.25rem; }
+.oc-configuration { display: contents; }
+.oc--mugs .oc-controls { container-type: inline-size; }
+/* Size the copy against every finish at the current font size and column width. */
+.oc-mug-copy { display: grid; }
+.oc-mug-description { grid-area: 1 / 1; }
+.oc-mug-description[aria-hidden="true"] { visibility: hidden; }
+.oc--mugs .oc-configuration { display: flow-root; min-block-size: 14rem; }
+.oc--mugs .oc-figure figcaption { min-block-size: 5rem; }
+@container (max-width: 32rem) {
+  .oc--mugs .oc-configuration { min-block-size: 15rem; }
+}
 .oc-mug-description h3 {
   font: 650 clamp(1.7rem, 3vw, 2.7rem)/1.1 var(--oc-display);
   letter-spacing: -.035em;
@@ -237,7 +250,9 @@
   color: var(--ob-muted);
   list-style: none;
 }
-.mug-picker summary strong { display: block; color: var(--oc-ink); font-size: 1rem; }
+.mug-picker summary strong { display: grid; color: var(--oc-ink); font-size: 1rem; }
+.mug-picker summary strong span { grid-area: 1 / 1; align-self: center; }
+.mug-picker summary strong [aria-hidden="true"] { visibility: hidden; }
 .mug-picker summary::after {
   content: '';
   width: .6rem;

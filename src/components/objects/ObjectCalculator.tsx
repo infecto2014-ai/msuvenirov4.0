@@ -9,7 +9,7 @@ import { ESTIMATE_EVENT, addToEstimate, flyerRunError, getEstimate, openOrder, s
 import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
 import MugFinishPicker from './MugFinishPicker';
-import { selectedMugFinish } from '@/data/mug-finishes';
+import { mugFinishes, selectedMugFinish } from '@/data/mug-finishes';
 import { objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
 import './ObjectCalculator.css';
 
@@ -215,49 +215,53 @@ export default function ObjectCalculator(props: CalculatorProps) {
       {'preview' in props ? props.preview(product, selection) :
         <ObjectPreview key={productId} kind={props.kind} product={product} selection={selection} />}
       <div class="oc-controls">
-        {mugFinish && <div class="oc-mug-description">
-          <h3>{mugFinish.name}</h3>
-          <p>{mugFinish.text}</p>
+        {mugFinish && <div class="oc-mug-copy">
+          {mugFinishes.map(finish => <div key={finish.id} class="oc-mug-description"
+            aria-hidden={finish !== mugFinish || undefined}>
+            <h3>{finish.name}</h3><p>{finish.text}</p>
+          </div>)}
         </div>}
-        <div class="oc-options">
-          {groups.map(group => {
-            const changeOption = (value: string | string[]) =>
-              updateSelection({ ...selection, options: { ...selection.options, [group.id]: value } });
-            if (kind === 'mugs' && group.id === 'variant') return <MugFinishPicker key={group.id}
-              group={group} value={selection.options[group.id]} onChange={changeOption} />;
-            const title = group.id === 'model' && productId === 'cal-quarterly' ? 'Квартальная модель' : group.label;
-            return <OptionField key={group.id} group={group} name={id + '-' + group.id}
-              label={title} select={group.id === 'model' || group.id === 'count'}
-              value={selection.options[group.id]} onChange={changeOption} />;
-          })}
-          {dims.length > 0 && <fieldset class="oc-setting oc-dimensions" disabled={customLayout}>
-            <legend>Размер стикера</legend>
-            <div class="oc-dimensions-inner">
-              {dims.map(dim => {
-                const invalid = parseObjectDimension(dimText(dim), dim) === undefined;
-                return <label key={dim.id}>
-                  <span>{dim.label.replace(' стикера', '')}</span>
-                  <span class="oc-measure">
-                    <input type="text" inputMode="decimal" data-object-dim={dim.id} value={dimText(dim)}
-                      aria-label={dim.label + ', ' + dim.unit} aria-invalid={invalid && !customLayout ? 'true' : undefined}
-                      aria-describedby={id + '-dimensions-hint'} onInput={event => updateDimension(dim, event.currentTarget.value)} />
-                    <small>{dim.unit}</small>
-                  </span>
-                </label>;
-              })}
-            </div>
-            <p id={id + '-dimensions-hint'} class="oc-muted" aria-live="polite">
-              {customLayout ? 'Уточним размеры при заказе.' :
-                invalidDims ? 'Укажите размеры от ' + dims[0].min + ' до ' + dims[0].max + ' см.' :
-                'От ' + dims[0].min + ' до ' + dims[0].max + ' см по каждой стороне.'}
-            </p>
-          </fieldset>}
-          {!mugFinish && groups.length === 0 && dims.length === 0 && product.short && <p class="oc-model-note">{product.short}</p>}
-        </div>
+        <div class="oc-configuration">
+          <div class="oc-options">
+            {groups.map(group => {
+              const changeOption = (value: string | string[]) =>
+                updateSelection({ ...selection, options: { ...selection.options, [group.id]: value } });
+              if (kind === 'mugs' && group.id === 'variant') return <MugFinishPicker key={group.id}
+                group={group} value={selection.options[group.id]} onChange={changeOption} />;
+              const title = group.id === 'model' && productId === 'cal-quarterly' ? 'Квартальная модель' : group.label;
+              return <OptionField key={group.id} group={group} name={id + '-' + group.id}
+                label={title} select={group.id === 'model' || group.id === 'count'}
+                value={selection.options[group.id]} onChange={changeOption} />;
+            })}
+            {dims.length > 0 && <fieldset class="oc-setting oc-dimensions" disabled={customLayout}>
+              <legend>Размер стикера</legend>
+              <div class="oc-dimensions-inner">
+                {dims.map(dim => {
+                  const invalid = parseObjectDimension(dimText(dim), dim) === undefined;
+                  return <label key={dim.id}>
+                    <span>{dim.label.replace(' стикера', '')}</span>
+                    <span class="oc-measure">
+                      <input type="text" inputMode="decimal" data-object-dim={dim.id} value={dimText(dim)}
+                        aria-label={dim.label + ', ' + dim.unit} aria-invalid={invalid && !customLayout ? 'true' : undefined}
+                        aria-describedby={id + '-dimensions-hint'} onInput={event => updateDimension(dim, event.currentTarget.value)} />
+                      <small>{dim.unit}</small>
+                    </span>
+                  </label>;
+                })}
+              </div>
+              <p id={id + '-dimensions-hint'} class="oc-muted" aria-live="polite">
+                {customLayout ? 'Уточним размеры при заказе.' :
+                  invalidDims ? 'Укажите размеры от ' + dims[0].min + ' до ' + dims[0].max + ' см.' :
+                  'От ' + dims[0].min + ' до ' + dims[0].max + ' см по каждой стороне.'}
+              </p>
+            </fieldset>}
+            {!mugFinish && groups.length === 0 && dims.length === 0 && product.short && <p class="oc-model-note">{product.short}</p>}
+          </div>
 
-        {kind === 'mugs' && ['glitter', 'marble', 'gold'].includes(String(selection.options.variant)) &&
-          <p class="oc-muted">Для этого покрытия рекомендуем чёрную иллюстрацию. Если хотите чёрно-белое фото, проверим контраст по снимку.</p>}
-        <PrintStudioLink product={productId} href={editor} remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />
+          {kind === 'mugs' && ['glitter', 'marble', 'gold'].includes(String(selection.options.variant)) &&
+            <p class="oc-muted">Для этого покрытия рекомендуем чёрную иллюстрацию. Если хотите чёрно-белое фото, проверим контраст по снимку.</p>}
+          <PrintStudioLink product={productId} href={editor} remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />
+        </div>
         <div class="oc-run">
           <label class="oc-run-label" for={id + '-quantity'}>Тираж</label>
           {exactRuns && <div class="paper-runs" role="group" aria-label="Тиражи по прайсу">

@@ -5,13 +5,13 @@ import { mugFinishes } from '@/data/mug-finishes';
   <h2 class="ob-title" id="mug-finishes-title">Кружки для сублимации</h2>
   <p class="finish-tip">Для цветного фото выбирайте белую поверхность. На мраморе, глиттере и металлизированных покрытиях хорошо видна чёрная иллюстрация. Для чёрно-белого фото проверим контраст по вашему снимку.</p>
   <div class="finishes-grid">
-    {mugFinishes.map(({ id, alt, name, text, product, variant, finish }) => (
+    {mugFinishes.map(({ id, photo, alt, name, text, product, variant, finish }) => (
       <article>
         <a href="#calc" data-object-preset={JSON.stringify({
           product: product ?? 'mug',
           options: { variant: product ? 'white' : variant ?? id, ...(finish ? { marble: finish } : {}) }, qty: 1,
         })} aria-label={'Рассчитать стоимость · ' + name}>
-          <img src={'/img/mug-finishes/' + id + '.webp'} width="480" height="480" loading="lazy" decoding="async" alt={alt} />
+          <img src={'/img/mug-finishes/' + photo + '.png'} width="480" height="480" loading="lazy" decoding="async" alt={alt} />
           <h3>{name} <span aria-hidden="true">↗</span></h3>
         </a>
         <p>{text}</p>

@@ -6,7 +6,6 @@ type Props = { group: OptionGroup; value: string | string[]; onChange: (value: s
 export default function MugFinishPicker({ group, value, onChange }: Props) {
   const menu = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
-  const selected = group.choices.find(choice => choice.id === value);
 
   function close() {
     if (menu.current) menu.current.open = false;
@@ -39,7 +38,9 @@ export default function MugFinishPicker({ group, value, onChange }: Props) {
         options[event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : next]?.focus();
       }
     }}>
-    <summary ref={trigger}><span>Покрытие<strong>{selected?.label}</strong></span></summary>
+    <summary ref={trigger}><span>Покрытие<strong>
+      {group.choices.map(choice => <span key={choice.id} aria-hidden={choice.id !== value || undefined}>{choice.label}</span>)}
+    </strong></span></summary>
     <div class="mug-picker-options" role="group" aria-label="Варианты покрытия">
       {group.choices.map(choice => <button key={choice.id} type="button" aria-pressed={choice.id === value}
         onClick={() => { onChange(choice.id); close(); }}>{choice.label}</button>)}
