@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import PageMotion from '@/components/ui/PageMotion.astro';
@@ -40,7 +41,7 @@ const heroAlt = 'Чёрное худи с крупным лаймовым при
 const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(name, 1440)} 1440w`;
 ---
 
-<BaseLayout title={hoodie.title} description={hoodie.description} path={hoodie.slug} {schema} homeConcept
+<BaseLayout relatedAfterCalculator title={hoodie.title} description={hoodie.description} path={hoodie.slug} {schema} homeConcept
   shareImage={photo('hero', 1440)} shareImageAlt={heroAlt}>
   <ConceptHeader slot="header" />
 
@@ -103,6 +104,7 @@ const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(
       </details>
     </section>
 
+    <RelatedProducts path={hoodie.slug} />
     <section class="hd-examples hd-section" aria-labelledby="tp-title">
       <div class="hd-shell">
         <div class="hd-section-head">

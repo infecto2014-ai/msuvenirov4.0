@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import TshirtCalc from '@/components/tshirt/TshirtCalc';
@@ -48,7 +49,7 @@ const schema = [
 ];
 ---
 
-<BaseLayout title={tshirt.title} description={description} path={tshirt.slug} schema={schema} homeConcept
+<BaseLayout relatedAfterCalculator title={tshirt.title} description={description} path={tshirt.slug} schema={schema} homeConcept
   shareImage={hero.src} shareImageAlt={hero.attributes.alt}>
   <link slot="head" rel="preload" as="image" fetchpriority="high" imagesrcset={hero.srcSet.attribute} imagesizes={hero.attributes.sizes} />
   <ConceptHeader slot="header" />
@@ -124,6 +125,7 @@ const schema = [
     </details>
   </div>
 
+  <RelatedProducts path={tshirt.slug} />
   <TshirtContent />
   <MerchFooter slot="footer" />
 </BaseLayout>

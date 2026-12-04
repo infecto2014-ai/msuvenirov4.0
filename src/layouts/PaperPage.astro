@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import PaperCalc from '@/components/print/PaperCalc';
@@ -61,7 +62,7 @@ const schema = [
   faqPage(faq),
 ];
 ---
-<BaseLayout title={title + ' | Мастерская сувениров'} {description} {path} {schema} homeConcept
+<BaseLayout relatedAfterCalculator title={title + ' | Мастерская сувениров'} {description} {path} {schema} homeConcept
   shareImage={image} shareImageAlt={imageAlt} shareImageWidth={imageSize[0]} shareImageHeight={imageSize[1]}>
   <ConceptHeader slot="header" />
   <div class="object-page paper-page">
@@ -109,6 +110,7 @@ const schema = [
       </details>
     </section>
 
+    <RelatedProducts {path} />
     <section class="ob-lookbook" id="materialy" aria-labelledby="paper-materials-title">
       <div class="ob-shell ob-section">
         <h2 class="ob-title" data-shirt-arrival="headline" id="paper-materials-title">{materialsTitle}</h2>

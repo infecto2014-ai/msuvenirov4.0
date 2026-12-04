@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import ClothingCalculator from '@/components/garment/ClothingCalculator';
@@ -37,7 +38,7 @@ const groups = garmentPages.map(([kind, page]) => ({
 }));
 const photos = await tshirtPhotos();
 ---
-<BaseLayout title="Печать на одежде в Калининграде — Мастерская сувениров" {description} {path} schema={[breadcrumbs(trail)]} homeConcept>
+<BaseLayout relatedAfterCalculator title="Печать на одежде в Калининграде — Мастерская сувениров" {description} {path} schema={[breadcrumbs(trail)]} homeConcept>
   <link slot="head" rel="preload" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin />
   <ConceptHeader slot="header" />
   <section class="showroom" aria-labelledby="rail-title">
@@ -68,6 +69,7 @@ const photos = await tshirtPhotos();
     <ClothingCalculator client:visible {groups} {...photos} />
     <noscript><style is:inline>.clothing-calculator{display:none}</style><p>Выберите изделие на витрине выше, чтобы посмотреть цены на его странице.</p></noscript>
   </section>
+  <RelatedProducts {path} />
   <aside class="own" aria-labelledby="own-title">
     <div class="rail-wrap own-inner">
       <h2 class="display" id="own-title">Есть своя вещь?</h2>

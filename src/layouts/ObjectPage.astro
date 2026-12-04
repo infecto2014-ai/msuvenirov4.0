@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import CalendarDeskPhoto from '@/components/objects/CalendarDeskPhoto.astro';
@@ -44,7 +45,7 @@ const modelPrices = page.prices.products.flatMap(item => {
 });
 const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href}))), service({name:page.serviceName,description:story.description,url:page.slug,lowPrice:garmentFrom(page),priceUnit:page.hero.priceUnit}), faqPage(story.faq)];
 ---
-<BaseLayout title={story.title} description={story.description} path={page.slug} {schema} homeConcept
+<BaseLayout relatedAfterCalculator title={story.title} description={story.description} path={page.slug} {schema} homeConcept
   shareImage={`/img/objects/${kind}-hero-1440.webp`} shareImageAlt={story.heroAlt}>
   <ConceptHeader slot="header" />
   <div class:list={['object-page','object-'+kind]}>
@@ -72,6 +73,7 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
         {page.prices.rules.map(rule=><p>{rule.text}</p>)}
       </details>
     </section>
+    <RelatedProducts path={page.slug} />
     {kind === 'mugs' && <MugFinishes />}
     <section class="ob-lookbook"><div class="ob-shell ob-section">
       <div class="ob-intro"><h2 class="ob-title" data-page-motion="heading">{story.featureTitle}</h2><p data-page-motion="text">{story.featureText}</p></div>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import PageMotion from '@/components/ui/PageMotion.astro';
@@ -31,7 +32,7 @@ const presets = page.presets.map(p=>({ ...p, price:presetPrice(p,page.calc.categ
 const schema = [breadcrumbs(page.crumbs.map(({label:name,href})=>({name,href}))),service({name:page.serviceName,description:page.description,url:page.slug,lowPrice,priceUnit:page.hero.priceUnit}),...(faq.length?[faqPage(faq)]:[])];
 const rateNote = isService ? serviceKind==='transfers' ? 'За лист · зависит от формата и тиража' : 'Только нанесение · зависит от формата и тиража' : kind==='workwear'||kind==='sport' ? 'Только нанесение на вашу вещь · по тиражу' : 'Изделие с одним принтом · по тиражу';
 ---
-<BaseLayout title={page.title} description={page.description} path={page.slug} {schema} homeConcept
+<BaseLayout relatedAfterCalculator title={page.title} description={page.description} path={page.slug} {schema} homeConcept
   shareImage={`/img/catalog/${e.key}-hero.webp`} shareImageAlt={e.alt}>
   <link slot="head" rel="preload" as="image" media="(min-width: 769px)" href={`/img/catalog/${e.key}-hero.webp`} imagesrcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} imagesizes="(min-width: 90rem) 90rem, 100vw" fetchpriority="high" />
   <link slot="head" rel="preload" as="image" media="(max-width: 768px)" href={`/img/catalog/${e.key}-hero-mobile.webp`} fetchpriority="high" />
@@ -60,6 +61,7 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
       <noscript><style is:inline>.catalog-calculator #calc{display:none!important}.catalog-preset-body [data-catalog-preset]{display:none!important}.catalog-prices:not([open])>summary{font-weight:750}</style><p>Для онлайн-расчёта включите JavaScript. Цены для разных тиражей приведены ниже. Телефон мастерской <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
       <details class="catalog-prices" id="ceny"><summary>Цены по тиражам<span aria-hidden="true">+</span></summary><GarmentPrices {page}/></details>
     </section>
+    <RelatedProducts path={page.slug} />
     <section class="catalog-band catalog-story"><div class="catalog-wrap catalog-section">
       <div class="catalog-story-heading"><h2 class="catalog-heading" data-page-motion="heading">{e.statement}</h2><p class="catalog-lead" data-page-motion="text">{e.intro}</p></div>
       <div class="catalog-feature-list">{e.facts.map(f=><article data-page-motion="row"><h3>{f.title}</h3><p>{f.text}</p></article>)}</div>

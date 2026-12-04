@@ -29,6 +29,8 @@ interface Props {
   shareImageAlt?: string;
   /** Home concept with its own header and footer. */
   homeConcept?: boolean;
+  /** The page renders recommendations directly after its calculator. */
+  relatedAfterCalculator?: boolean;
 }
 
 const { title, description, path, noindex = false, analytics = !noindex, schema = [], homeConcept = false, shareImage = '/og-image.jpg' } = Astro.props;
@@ -82,7 +84,7 @@ const ld = [localBusiness(), website(), ...schema];
     {homeConcept ? <slot name="header" /> : <Header />}
     <main id="main" tabindex="-1">
       <slot />
-      <RelatedProducts path={pathname} />
+      {!Astro.props.relatedAfterCalculator && <RelatedProducts path={pathname} />}
     </main>
     {homeConcept ? <slot name="footer" /> : <Footer />}
     {!homeConcept && <MobileBar />}

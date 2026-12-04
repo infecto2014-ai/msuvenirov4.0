@@ -1,47 +1,21 @@
 ---
-import { Image } from 'astro:assets';
 import { relatedProducts } from '@/data/related-products';
-import { printShowcase } from '@/data/print-showcase';
-import calendar from '@/assets/objects/calendars-hero.png';
-import flyers from '@/assets/print/baltic-flyers.png';
 
 interface Props { path: string }
-
-const cutouts = new Map<string, ImageMetadata>();
-for (const piece of printShowcase) {
-  if ('href' in piece) cutouts.set(piece.href, piece.image);
-}
-const paperPhotos: Record<string, ImageMetadata | string> = {
-  '/kalendari': calendar,
-  '/poligrafiya': flyers,
-  '/bloknoty': '/portfolio/small/full-works-notebooks.webp',
-  '/vizitki': '/img/products/business-cards-640.webp',
-};
-
-const products = relatedProducts(Astro.props.path).map(link => {
-  const cutout = cutouts.get(link.href);
-  const image = cutout ?? paperPhotos[link.href];
-  if (!image) throw new Error(`Укажите изображение для подборки: ${link.href}`);
-  return { ...link, image, isPhoto: !cutout };
-});
+const products = relatedProducts(Astro.props.path);
 ---
 
 <nav class="also-order" aria-labelledby="also-order-title">
   <div class="also-inner">
     <h2 id="also-order-title">С этим часто <em>заказывают</em></h2>
     <ul role="list" class:list={{ trio: products.length === 3 }}>
-      {products.map(({ href, label, image, isPhoto }) => (
-        <li>
-          <a href={href}>
-            <span class:list={['product-frame', { photo: isPhoto }]} aria-hidden="true">
-              {typeof image === 'string'
-                ? <img src={image} alt="" width="320" height="180" loading="lazy" decoding="async" />
-                : <Image src={image} alt="" widths={isPhoto ? [240, 400, 640] : [160, 320]} sizes={isPhoto ? "(max-width: 640px) 30vw, (max-width: 1440px) 25vw, 320px" : "(max-width: 640px) 25vw, 150px"}
-                    format="webp" quality={76} loading="lazy" decoding="async" />}
-            </span>
-            <span class="product-caption"><span>{label}</span><b aria-hidden="true">↗</b></span>
-          </a>
-        </li>
+      {products.map(({ href, label }) => (
+        <li><a href={href}>
+          <span class="product-frame">
+            <img src={`/img/related${href}.webp`} alt="" width="400" height="300" loading="lazy" decoding="async" />
+          </span>
+          <span class="product-caption">{label}<b aria-hidden="true">↗</b></span>
+        </a></li>
       ))}
     </ul>
   </div>
@@ -52,17 +26,16 @@ const products = relatedProducts(Astro.props.path).map(link => {
     --accent: var(--merch-lime, #c8ff00);
     color: #fff;
     background: #191a18;
-    border-bottom: 1px solid #3b3c39;
     view-timeline-name: --also-order;
   }
   .also-inner {
     display: grid;
-    grid-template-columns: minmax(12rem, .97fr) minmax(0, 3fr);
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
     gap: clamp(1.5rem, 3.8vw, 4rem);
     align-items: center;
     max-width: var(--layout-max);
     margin-inline: auto;
-    padding: clamp(1.25rem, 2.45vw, 2.2rem) clamp(1.125rem, 3.5vw, 3.9rem);
+    padding: clamp(1.1rem, 2vw, 1.8rem) clamp(1.125rem, 3.5vw, 3.9rem);
   }
   h2 {
     margin: 0;
@@ -70,57 +43,43 @@ const products = relatedProducts(Astro.props.path).map(link => {
     letter-spacing: -.04em;
   }
   h2 em { display: block; color: var(--accent); font-style: normal; transform: skewX(-10deg); transform-origin: left bottom; }
-  ul { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: clamp(.45rem, .85vw, .85rem); margin: 0; padding: 0; list-style: none; }
+  ul { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; width: 100%; gap: clamp(.45rem, .85vw, .85rem); padding: 0; margin: 0; list-style: none; }
+  .trio { max-width: 46rem; justify-self: end; }
   li { min-width: 0; }
   a {
-    display: grid; grid-template-rows: 1fr auto; height: 100%; color: #141512; background: #f0f0ec;
-    border-radius: .45rem; overflow: hidden; text-decoration: none; isolation: isolate;
+    display: grid; grid-template-rows: auto 1fr; height: 100%; color: #141512; background: #f7f7f4;
+    border-radius: .45rem; overflow: hidden; text-decoration: none;
   }
-  .product-frame { display: grid; place-items: center; position: relative; height: clamp(4.5rem, 6.4vw, 6rem); }
-  .product-frame::before {
-    content: ''; position: absolute; width: 44%; height: 64%;
-    border-radius: 50%; background: #dfe0da; transform: rotate(-12deg); z-index: -1;
-  }
-  .product-frame img { display: block; width: 88%; height: 100%; position: absolute; object-fit: contain; padding: .2rem .25rem 0; }
-  .photo { overflow: hidden; }
-  .photo img { width: 100%; height: calc(100% + 12px); object-fit: cover; padding: 0; }
+  .product-frame { display: block; overflow: hidden; }
+  .product-frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transform: scale(1.012); }
   .product-caption {
-    display: flex; align-items: center; justify-content: space-between; gap: .45rem;
-    padding: .3rem .7rem .55rem; font: 650 clamp(.87rem, 1.15vw, 1.06rem)/1.15 var(--font);
+    display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+    padding: .5rem .7rem; font: 650 clamp(.87rem, 1.15vw, 1.06rem)/1.18 var(--font);
   }
   .product-caption b {
-    display: grid; place-items: center; flex: 0 0 1.65rem; height: 1.65rem; color: white; background: #22241f;
-    border-radius: 50%; font: 500 1rem/1 var(--font);
+    display: grid; place-items: center; flex: 0 0 1.5rem; height: 1.5rem; color: white; background: #22241f;
+    border-radius: 50%; font: 500 .9rem/1 var(--font);
   }
   a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  a:focus-visible .product-caption b { color: #171814; background: var(--accent); }
-  @media (hover: hover) {
-    a:hover .product-caption b { color: #171814; background: var(--accent); }
-    a:hover { background: #fff; }
-  }
+  a:focus-visible b { color: #171814; background: var(--accent); }
+  @media (hover: hover) { a:hover b { color: #171814; background: var(--accent); } }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .product-frame img { animation: also-drift 1s linear both; animation-timeline: --also-order; }
-      li:nth-child(even) img { animation-direction: reverse; }
+      .product-frame img { animation: studio-drift 1s linear both; animation-timeline: --also-order; }
     }
   }
-  @keyframes also-drift { from { translate: 0 4px; } to { translate: 0 -4px; } }
+  @keyframes studio-drift { from { transform: scale(1.02) translateY(.6%); } to { transform: scale(1.02) translateY(-.6%); } }
   @media (max-width: 54rem) {
     .also-inner { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+    .trio { max-width: none; }
     h2 { font-size: 1.8rem; }
     h2 em { display: inline-block; }
   }
   @media (max-width: 40rem) {
     ul { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
     .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    a { position: relative; display: flex; align-items: center; height: 4.25rem; }
-    .product-frame { flex: 0 0 42%; height: 100%; }
-    .product-frame img { width: 100%; padding: .2rem; }
-    .photo img { padding: 0; }
-    .product-caption { display: block; padding: .35rem .35rem .35rem .1rem; line-height: 1.18; }
+    a { min-height: 44px; }
+    .product-caption { padding: .45rem .5rem; }
     .product-caption b { display: none; }
-    .trio a { display: grid; grid-template-rows: 1fr auto; height: 100%; }
-    .trio .product-frame { height: 4.65rem; }
-    .trio .product-caption { padding: .25rem .4rem .55rem; }
   }
 </style>
