@@ -1,0 +1,36 @@
+---
+interface Props {
+  label: string;
+  links: { href: string; label: string }[];
+}
+
+const { label, links } = Astro.props;
+---
+
+<nav aria-label={label}>
+  {links.map(link => <a href={link.href}>{link.label}</a>)}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(.85rem, 2vw, 1.65rem);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--merch-ink);
+    font: 600 .9375rem/1.3 var(--font);
+    text-decoration: underline;
+    text-decoration-color: var(--merch-muted);
+    text-underline-offset: .25em;
+  }
+
+  a:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+</style>

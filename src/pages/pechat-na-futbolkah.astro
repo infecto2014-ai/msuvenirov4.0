@@ -6,6 +6,7 @@ import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import TshirtCalc from '@/components/tshirt/TshirtCalc';
 import TshirtContent from '@/components/tshirt/TshirtContent.astro';
 import Icon from '@/components/ui/Icon.astro';
+import SectionLinks from '@/components/ui/SectionLinks.astro';
 import DefaultHero from '@/assets/tshirt/hero.png';
 import { tshirtPhotos } from '@/lib/tshirt-preview';
 import { tshirt } from '@/data/garments/tshirt';
@@ -16,7 +17,6 @@ import { breadcrumbs, localService } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/tshirt-calc.css';
 
-const description = 'Печать фото и логотипов на футболках в Калининграде. Одну обычную футболку печатаем в среднем за 30 минут. По согласованию сделаем до 10 футболок в день заказа.';
 const hero = await getImage({
   src: DefaultHero,
   alt: 'Светлая футболка с маленькой ласточкой на груди и чёрная футболка с крупной ласточкой на спине',
@@ -41,6 +41,7 @@ const price = (item: (typeof products)[number], format: string, qty: number) =>
   rub(item.product.quote(selection(item, format, qty)).unit);
 const tiers = products[0].product.ladder!(selection(products[0], 'a6', 1)).map(({ from }) => from);
 const columns = qtyLabels(tiers, products[0].product.qty);
+const description = `Белая футболка с принтом А6 — ${price(products[0], 'a6', 1)} за 1 шт. Одну обычную футболку печатаем в среднем за 30 минут. До 10 штук в день заказа по согласованию. Калининград, ТЦ «Экватор».`;
 const schema = [
   breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name, href }))),
   localService({ name: tshirt.serviceName, description, url: tshirt.slug }),
@@ -67,7 +68,7 @@ const schema = [
         <img data-shirt-arrival="hero-photo" src={hero.src} srcset={hero.srcSet.attribute} {...hero.attributes} />
       </div>
       <div class="shirt-wrap shirt-copy">
-        <p data-shirt-arrival="line">Выберите футболку у нас или принесите свою. Напечатаем фото, надпись или логотип.</p>
+        <p data-shirt-arrival="line">Напечатаем фото или логотип на нашей футболке или на вашей. Одна обычная футболка с готовым макетом — в среднем за 30 минут.</p>
         <a class="shirt-cta" data-shirt-arrival="action" href="#tshirt-calc">Рассчитать печать <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -79,6 +80,14 @@ const schema = [
         </div>
       ))}
     </dl>
+    <div class="shirt-wrap">
+      <SectionLinks label="На странице печати на футболках" links={[
+        { href: '#ceny-po-tirazham', label: 'Цены по тиражам' },
+        { href: '#idei', label: 'Примеры с ценами' },
+        { href: '#razmery', label: 'Размеры' },
+        { href: '#kak-zakazat', label: 'Как заказать' },
+      ]} />
+    </div>
   </section>
 
   <div class="shirt-wrap shirt-calc">
@@ -89,7 +98,7 @@ const schema = [
     </noscript>
     <details class="tc-prices">
       <summary data-shirt-arrival="row">Цены по тиражам <Icon name="chevron-down" size={20} /></summary>
-      <p>Цена за штуку с одним принтом. Белые и чёрные футболки доступны от 1 шт., цветные — от {COLOR_MIN.tshirt} шт. Печать на вашей футболке указана отдельно. Тираж свыше {GARMENT_MAX} шт. рассчитаем индивидуально.</p>
+      <p id="ceny-po-tirazham">Цена за штуку с одним принтом. Белые и чёрные футболки доступны от 1 шт., цветные — от {COLOR_MIN.tshirt} шт. Печать на вашей футболке указана отдельно. Тираж свыше {GARMENT_MAX} шт. рассчитаем индивидуально.</p>
       <p>На каждом плече поместится принт А6. Если печатаем на обоих плечах, в расчёт войдут два принта.</p>
       <div class="tc-price-tables">
         {products.map((item) => (

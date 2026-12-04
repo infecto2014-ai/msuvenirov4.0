@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import SectionLinks from '@/components/ui/SectionLinks.astro';
 import { printShowcase } from '@/data/print-showcase';
 import { editorUrl } from '@/lib/editor-links';
 import { site } from '@/data/site';
@@ -22,6 +23,14 @@ const marks = [
   <div class="series-intro">
     <h2 class="merch-section-title" id="print-series-title">На чём печатаем</h2>
     <p>Потяните в сторону и выберите изделие.</p>
+    <div class="series-links">
+      <SectionLinks label="Категории печати" links={[
+        { href: '/pechat-na-futbolkah', label: 'Футболки' },
+        { href: '/pechat-na-hudi', label: 'Худи' },
+        { href: '/pechat-na-kruzhkah', label: 'Кружки' },
+        { href: '/pechat-na-shopperah', label: 'Шопперы' },
+      ]} />
+    </div>
   </div>
 
   <div class="showcase" data-showcase role="region" aria-labelledby="print-series-title" tabindex="0">
@@ -123,6 +132,8 @@ const marks = [
     color: var(--merch-muted);
     font-size: clamp(.875rem, 1.35cqi, 1.075rem);
   }
+
+  .series-links { flex-basis: 100%; }
 
   .showcase {
     --unit: max(7.2px, 1cqi);
