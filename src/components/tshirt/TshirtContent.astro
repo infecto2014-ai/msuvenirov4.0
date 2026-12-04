@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { tshirt } from '@/data/garments/tshirt';
 import { SHAPES } from '@/data/garments/shapes';
 import { presetPrice } from '@/data/garments/select';
-import { merchFaq } from '@/data/merch-faq';
 import { orderSteps } from '@/data/merch-order';
 import { portfolio } from '@/data/portfolio';
 import { rub } from '@/data/pricing';
@@ -42,7 +41,6 @@ const tables = [
 const shape = SHAPES.tshirt;
 const formats = tshirt.prints!.sizes;
 const selectedReviews = reviews.filter(({ name }) => name === 'Николай' || name === 'Анна');
-const leadTime = merchFaq.find(({ q }) => q === 'Сколько времени занимает изготовление?')!;
 const questions = [
   {
     id: 'foto-dlya-pechati',
@@ -53,7 +51,7 @@ const questions = [
     q: 'Можно сделать пробную футболку перед тиражом?',
     a: 'Да. На белой или чёрной футболке можно напечатать один пробный экземпляр, чтобы оценить размер принта и цвет перед тиражом.',
   },
-  { q: 'Успеете напечатать к моей дате?', a: leadTime.a },
+  { q: 'Успеете напечатать к моей дате?', a: 'Одну обычную футболку с готовым макетом печатаем в среднем за 30 минут. По согласованию можем напечатать до 10 футболок в день заказа. Сообщите, к какому часу нужен тираж, — проверим загрузку и подтвердим время.' },
 ];
 ---
 
@@ -188,7 +186,7 @@ const questions = [
         <li data-shirt-arrival="step">
           <span class="tee-step-num" aria-hidden="true">3</span>
           <h3>{orderSteps[3].title}</h3>
-          <p>Обычно печатаем за 1–3 рабочих дня после согласования и предоплаты. Самовывоз: {orderSteps[3].text}</p>
+          <p>Обычный срок — 1–3 рабочих дня после согласования макета и предоплаты. Если футболки нужны сегодня, укажите это в заявке. Самовывоз — {orderSteps[3].text}</p>
         </li>
       </ol>
       <div data-shirt-arrival="action" class="tee-actions">

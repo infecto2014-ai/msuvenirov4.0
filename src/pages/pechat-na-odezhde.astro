@@ -16,7 +16,7 @@ import '@/styles/merch-home.css';
 const path = '/pechat-na-odezhde';
 const section = serviceNav.flatMap(group => group.links).find(link => link.href === path)!;
 const trail = [{ name: 'Главная', href: '/' }, { name: section.label, href: path }];
-const description = 'Печатаем на одежде в Калининграде. Можно принести свою вещь или выбрать футболку, худи и другую одежду мастерской. Для каждой модели есть расчёт цены с печатью.';
+const description = 'Печать на одежде в Калининграде. Принесите свою вещь или выберите футболку или худи в мастерской. По согласованию напечатаем до 10 предметов одежды в день заказа.';
 const artworks: Record<string, { file: string; text: string; pivotX: number; pivotY: number }> = {
   '/pechat-na-futbolkah': { file: 'tshirt', pivotX: 300, pivotY: 10, text: 'Напечатаем фото или надпись на взрослой или детской футболке. Можно принести свою.' },
   '/pechat-na-hudi': { file: 'hoodie', pivotX: 300, pivotY: 10, text: 'На груди и спине поместится рисунок до А3. Размер надписи на рукаве зависит от кроя худи.' },
@@ -86,7 +86,7 @@ const photos = await tshirtPhotos();
         </details>
       </article>
       <article><h3>От чего зависит цена</h3><p>Выберите изделие и укажите тираж, размер принта и место печати. Если приносите свою рабочую или спортивную форму, в расчёт войдёт только печать.</p></article>
-      <article><h3>Как передать заказ</h3><p>Отправьте заявку из сметы или опишите задачу мастерской. Обсудить макет и посмотреть образцы можно в Калининграде по адресу {site.address.street}, {site.address.place}.</p>
+      <article><h3>Нужно напечатать сегодня?</h3><p>Если заказ срочный, можем напечатать принт на партии до 10 предметов одежды в день заказа. Пришлите макет и укажите, к какому часу нужны вещи. Подтвердим время самовывоза из мастерской по адресу {site.address.street}, {site.address.place}.</p>
         <a href={site.phoneHref} data-order="Печать на одежде">Обсудить заказ</a>
       </article>
     </div>
