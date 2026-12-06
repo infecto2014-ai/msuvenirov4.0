@@ -1,4 +1,4 @@
-import { findProduct, rub, subPrint } from '../pricing';
+import { findProduct, rub, subPrint, textilePrintPrice } from '../pricing';
 import { portfolio } from '../portfolio';
 import type { Faq } from '../types';
 import type { DetailCard, GarmentPage, SizeTable } from './types';
@@ -87,8 +87,8 @@ const printSizes = (['a6', 'a5', 'a4', 'a3'] as const).map((f) => {
   return { label: subPrint[f].label, w, h };
 });
 
-const a6 = rub(subPrint.a6.tiers[0].price);
-const a4 = rub(subPrint.a4.tiers[0].price);
+const a6 = rub(textilePrintPrice(subPrint.a6.tiers[0].price, true));
+const a4 = rub(textilePrintPrice(subPrint.a4.tiers[0].price, true));
 const faq: Faq[] = [
   {
     q: 'Что такое сублимационная печать?',
@@ -240,7 +240,7 @@ export const sublimation: GarmentPage = {
   prices: {
     title: 'Цена сублимационной',
     accent: 'печати',
-    lead: 'На вашей вещи цена указана за один отпечаток — только печать; футболка и шоппер для сублимации — вместе с печатью. Чем больше тираж, тем дешевле каждый отпечаток.',
+    lead: 'Цена одного отпечатка на вашей вещи уже включает надбавку. Для футболок и шопперов мастерской отдельно указаны цена изделия и стоимость печати.',
     products: [
       { id: 'sub-print', title: 'Печать на вашей вещи' },
       { id: 'tshirt-sub', title: 'Футболка для сублимации' },

@@ -56,9 +56,7 @@ test('готовые варианты: пять, цена по прайсу, к�
     expect(applyPreset(product, { options: v.options, qty: v.qty }).qty).toBe(v.qty);
   }
   // pinned: 20 pcs, A3 + A6 (the dearest in full, the next −30%)
-  const a3 = quote({ print1: 'a3' }, 20).unit;
-  const a6 = quote({ print1: 'a6' }, 20).unit;
-  expect(presetPrice(presets[1], cat).unit).toBe(Math.round(a3 + a6 * 0.7));
+  expect(presetPrice(presets[1], cat).unit).toBe(780 + 225);
 });
 
 test('фото вариантов: «Поло для персонала» — настоящая работа', () => {

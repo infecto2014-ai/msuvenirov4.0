@@ -1,4 +1,5 @@
 import type { GarmentPage } from './types';
+import { COLOR_MIN } from '../pricing';
 
 const slug = '/pechat-na-polo';
 const serviceName = 'Печать на поло';
@@ -16,9 +17,13 @@ export const polo: GarmentPage = {
   hero: { priceLabel: 'Поло с печатью' },
   calc: {
     category: 'textile',
-    tiles: [{ id: 'ours', label: 'Поло Premium', product: 'polo' }],
+    tiles: [
+      { id: 'ours', label: 'Поло Premium', product: 'polo' },
+      { id: 'own', label: 'Своё поло', product: 'polo', preset: { blank: 'own' }, own: true },
+    ],
     lead: 'Выберите формат нанесения и укажите тираж. От 50 штук стоимость согласуем индивидуально.',
   },
+  colors: { product: 'polo', sub: `Белые и чёрные поло в наличии. Остальные цвета — под заказ от ${COLOR_MIN.polo} штук.` },
   presets: [{
     title: 'Поло для команды', note: 'Десять поло с одним логотипом формата А6 на груди.',
     product: 'polo', qty: 10, options: { print1: 'a6', print2: 'none' },

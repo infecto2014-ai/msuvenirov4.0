@@ -73,7 +73,10 @@ export function estimate(doc, product, quantity = 1) {
     }
     if (prints.length > (product.id === 'shopper' ? 2 : 5)) return null;
     prints.sort((a,b) => b.price - a.price);
-    prints.forEach((line, i) => lines.push(i ? { title: line.title + ' (−30%)', price: round(line.price * 0.7) } : line));
+    prints.forEach((line, i) => lines.push({
+      title: i ? line.title + ' (−30%)' : line.title,
+      price: Math.round(line.price * (i ? 70 : 100) / (100 * 5)) * 5,
+    }));
   }
   const perItem = lines.reduce((s, l) => s + l.price, 0);
   return { perItem, total: Math.round(perItem * quantity), quantity, lines, unit: p.priceUnit || null, note: product.priceNote || null, approx: true };

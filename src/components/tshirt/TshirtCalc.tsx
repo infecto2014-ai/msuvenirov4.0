@@ -3,7 +3,7 @@ import CalcPicker from '../objects/CalcPicker';
 import DesignLink from '../islands/DesignLink';
 import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection, syncEditorLinks } from '@/lib/editor-links';
-import { COLOR_FREE, COLOR_MIN, dtfPrint, GARMENT_COLORS, rub } from '@/data/pricing';
+import { COLOR_FREE, COLOR_MIN, dtfPrint, GARMENT_COLORS, OWN_PRINT_NOTE, rub } from '@/data/pricing';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, type EstimateItem } from '@/lib/estimate';
 import { fromPreset, initialConfig, isShoulder, MAX_PRINTS, models, places, printCount, tshirtOrder, type Format, type Model, type Print, type TshirtConfig } from '@/lib/tshirt-order';
 import './TshirtCompact.css';
@@ -165,7 +165,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       </figure>
       <div class="stc-settings">
         <div class="stc-top">
-          {config.model === 'own' ? <p class="stc-own">Считаем только печать. Принесите чистую футболку. В месте нанесения не должно быть карманов и толстых швов.</p> :
+          {config.model === 'own' ? <p class="stc-own">{OWN_PRINT_NOTE} Принесите чистую футболку с ровным участком под принт, без карманов и толстых швов.</p> :
             <CalcPicker label="Цвет футболки" groupId="shirt-color" choices={colorChoices} value={config.color} onChange={color => update({ ...config, color }, true)} />}
           <div class="stc-qty"><label for="stc-qty">Количество, шт.</label><div>
             <button type="button" aria-label="Уменьшить тираж" disabled={item.qty <= min} onClick={() => update({ ...config, qty: item.qty - 1 })}>−</button>

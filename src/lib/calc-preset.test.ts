@@ -88,9 +88,9 @@ test('«от» на плитках — одна база: штука при са
   expect(tileFromPrice(tee, { id: 'unisex', label: 'Футболка унисекс', product: 'tshirt-unisex' })).toBe(830);
   expect(tileFromPrice(kids, { id: 'kids', label: 'Детская', product: 'tshirt-kids' })).toBe(780);
   expect(tileFromPrice(hoodie, { id: 'hoodie', label: 'Худи', product: 'hoodie' })).toBe(2880);
-  // own garment: the same, only without the blank — so own = ours − the blank's cheapest price
-  expect(tileFromPrice(tee, { id: 'own', label: 'Своя футболка', product: 'tshirt-unisex', preset: { blank: 'own' } })).toBe(830 - 550);
-  expect(tileFromPrice(hoodie, { id: 'own', label: 'Своё худи', product: 'hoodie', preset: { blank: 'own' } })).toBe(2880 - 2600);
+  // А6 on a customer-owned garment: 280 × 1.15 rounded to 5 ₽.
+  expect(tileFromPrice(tee, { id: 'own', label: 'Своя футболка', product: 'tshirt-unisex', preset: { blank: 'own' } })).toBe(320);
+  expect(tileFromPrice(hoodie, { id: 'own', label: 'Своё худи', product: 'hoodie', preset: { blank: 'own' } })).toBe(320);
 });
 
 // ---- tiles: «свой» by the `own` flag, product list from the tiles, switching tiles (final review 16.11)
@@ -104,7 +104,7 @@ const ownItem = { id: 'own', label: 'Своя спецодежда', product: 'o
 test('«печать от» и название позиции решает флаг own, а не preset', async () => {
   const { tileFromLabel, tileItemName } = await import('./calc-preset');
   const item = findProduct('textile', 'own-item')!;
-  expect(tileFromLabel(tee, own)).toBe('печать от 280 ₽');
+  expect(tileFromLabel(tee, own)).toBe('печать от 320 ₽');
   expect(tileFromLabel(tee, unisex)).toBe('от 830 ₽');
   // own-item has no `blank` group, no preset — still «печать от» and named by the tile
   expect(tileFromLabel(item, ownItem)).toMatch(/^печать от \d+ ₽$/);

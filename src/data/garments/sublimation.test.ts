@@ -61,8 +61,10 @@ test('вопросы: цены из pricing.ts, без доставки', () => 
   const faq = garmentFaq(s);
   expect(faq).toHaveLength(11);
   const price = faq.find((f) => f.q === 'Сколько стоит сублимационная печать?')!;
-  expect(price.a).toContain(`${rub(subPrint.a6.tiers[0].price)} за 1 шт`);
-  expect(price.a).toContain(`А4 — ${rub(subPrint.a4.tiers[0].price)}`);
+  const own = findProduct('textile', 'sub-print')!;
+  const atOne = (format: string) => rub(own.quote({ options: { print1: format }, dims: {}, qty: 1 }).unit);
+  expect(price.a).toContain(`${atOne('a6')} за 1 шт`);
+  expect(price.a).toContain(`А4 — ${atOne('a4')}`);
   expect(faq.find((f) => f.q === 'Какой самый большой размер печати?')!.a).toContain('А3');
   expect(JSON.stringify(faq)).not.toMatch(/доставк|Челнокова, 11|вышив/i);
 });

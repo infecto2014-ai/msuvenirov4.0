@@ -4,7 +4,7 @@
 // A6–A3); the rules under them (colour minimum, every next print −30 %) come from the page's data.
 import SectionHead from '@/components/ui/SectionHead.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { findProduct } from '@/data/pricing';
+import { findProduct, OWN_PRINT_NOTE } from '@/data/pricing';
 import type { GarmentPage } from '@/data/garments/types';
 
 interface Props {
@@ -19,6 +19,7 @@ const rules = prices.rules;
 <section class="section tpr-sec" aria-labelledby="tpr-title">
   <div class="wrap">
     <SectionHead id="tpr-title" title={prices.title} accent={prices.accent} lead={prices.lead} />
+    {calc.tiles.some(tile => tile.own) && <p class="tpr-note">{OWN_PRINT_NOTE}</p>}
 
     <div class:list={['tpr-tables', { 'tpr-one': tables.length === 1 }]}>
       {

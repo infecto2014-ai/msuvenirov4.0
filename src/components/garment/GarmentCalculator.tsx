@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useId, useRef, useState } from 'preact/hook
 import DesignLink from '../islands/DesignLink';
 import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection, syncEditorLinks } from '@/lib/editor-links';
-import { extraPrintFactor, findProduct, rub, type Choice, type Product, type Selection } from '@/data/pricing';
+import { extraPrintFactor, findProduct, OWN_PRINT_SURCHARGE_PERCENT, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { activeTile, CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
 import GarmentPreview from './GarmentPreview';
@@ -221,7 +221,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
           {colorChoices.length ? <CalcPicker groupId="color" label={kind === 'shopper' ? 'Цвет шоппера' : 'Цвет изделия'}
             choices={colorChoices.map(choice => ({ ...choice, label: choice.hint ? choice.label + ' · ' + choice.hint : choice.label }))}
             value={color?.id ?? ''} onChange={value => select({ ...selection, options: { ...selection.options, color: value } }, true)} />
-            : <div class="gc-stock-note">{tile?.own ? 'Только нанесение на вашу вещь' : linenShopper ? 'Шоппер цвета льна' : itemName}</div>}
+            : <div class="gc-stock-note">{tile?.own ? `Печать на вашей вещи (+${OWN_PRINT_SURCHARGE_PERCENT}%)` : linenShopper ? 'Шоппер цвета льна' : itemName}</div>}
           <div class="gc-quantity"><span>Количество, шт.</span>
           <div class="tc-qty">
             <button type="button" aria-label="Уменьшить тираж" disabled={selection.qty <= minimum} onClick={() => setQuantity(selection.qty - 1)}>−</button>

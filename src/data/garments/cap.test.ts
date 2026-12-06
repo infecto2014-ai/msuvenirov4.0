@@ -60,7 +60,7 @@ test('готовые варианты: пять, цена по прайсу, к�
     expect(applyPreset(product, { options: v.options, qty: v.qty }).qty, v.title).toBe(v.qty);
   }
   // pinned: cap 650 + DTF A6; two prints: 650 + A6 + A6 × 0.7
-  const a6 = quote({ blank: 'own' }).unit;
+  const a6 = quote({}).breakdown[1].amount;
   expect(presetPrice(presets[0], cat).total).toBe(650 + a6);
   expect(presetPrice(presets[1], cat).total).toBe(Math.round(650 + a6 + a6 * 0.7));
 });

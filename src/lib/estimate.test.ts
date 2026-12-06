@@ -30,6 +30,13 @@ test('getEstimate: пустое хранилище — пустая смета',
   expect(getEstimate()).toEqual([]);
 });
 
+test('при открытии сметы обновляется цена печати на своей футболке', async () => {
+  const item = { id: 'own', title: 'Своя футболка', details: 'А6', qty: 1, unitPrice: 600, total: 600,
+    calc: { cat: 'textile', product: 'tshirt-unisex', sel: { qty: 1, options: { blank: 'own', print1: 'a6' } } } };
+  const { getEstimate } = await load(JSON.stringify([item]));
+  expect(getEstimate()[0]).toMatchObject({ ...item, unitPrice: 690, total: 690 });
+});
+
 test('getEstimate: нормальная позиция сохраняется', async () => {
   const item = { id: 'a1', title: 'Футболка', details: '', qty: 1, unitPrice: 750, total: 750 };
   const { getEstimate } = await load(JSON.stringify([item, { foo: 1 }]));
@@ -160,12 +167,12 @@ test('setEstimateQty: старые позиции худи (4 места) и б�
 test('сохранённая пара плеч пересчитывается при изменении тиража и при возврате с индивидуальной цены', async () => {
   const { initialConfig, tshirtOrder } = await import('./tshirt-order');
   const { item } = tshirtOrder({ ...initialConfig, model: 'own', prints: [{ place: 'both', format: 'a6' }] });
-  expect(item.total).toBe(1020);
+  expect(item.total).toBe(1175);
   const { getEstimate, setEstimateQty } = await load(JSON.stringify([{ id: 'pair', ...item }]));
   setEstimateQty('pair', 51);
   expect(getEstimate()[0].note).toBeTruthy();
   setEstimateQty('pair', 20);
-  expect(getEstimate()[0]).toMatchObject({ qty: 20, unitPrice: 476, total: 9520, details: 'Только нанесение · А6 на двух плечах' });
+  expect(getEstimate()[0]).toMatchObject({ qty: 20, unitPrice: 545, total: 10900, details: 'Только нанесение · А6 на двух плечах' });
 });
 
 test('setEstimateQty: сублимация на своей вещи ограничена максимальным тиражом', async () => {
@@ -176,7 +183,7 @@ test('setEstimateQty: сублимация на своей вещи ограни
   const { setEstimateQty, getEstimate } = await load(JSON.stringify([item]));
   setEstimateQty('sub', 2001);
   expect(getEstimate()[0]).toMatchObject({
-    qty: 2000, unitPrice: 130, total: 260000, note: undefined, calc: { sel: { qty: 2000 } },
+    qty: 2000, unitPrice: 150, total: 300000, note: undefined, calc: { sel: { qty: 2000 } },
   });
 });
 

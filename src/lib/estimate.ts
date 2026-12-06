@@ -99,6 +99,21 @@ function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
 let retiredCards: EstimateItem[] = [];
 export const hasRetiredCards = () => retiredCards.length > 0;
 
+function refreshStoredPrice(item: EstimateItem): EstimateItem {
+  const { calc, design, qty } = item;
+  if (design && ['tshirt', 'hoodie', 'shopper'].includes(design.productId) && Array.isArray(design.placements)) {
+    return { ...item, ...editorPriceFields({ doc: design, quantity: qty, placements: design.placements }) };
+  }
+  if (calc?.cat !== 'textile') return refreshPaperPrice(item, true);
+  const product = findProduct(calc.cat, calc.product);
+  if (product?.id !== calc.product || !Number.isSafeInteger(qty) || qty < 1) return item;
+  const sel = { ...calc.sel, qty };
+  if (qty > product.qty.max) return { ...item, note: 'Индивидуальный расчёт тиража', unitPrice: 0, total: 0 };
+  const quote = product.quote(sel);
+  return { ...item, calc: { ...calc, sel }, note: quote.error, from: quote.from,
+    unitPrice: quote.error ? 0 : quote.unit, total: quote.error ? 0 : quote.total };
+}
+
 const read = (): EstimateItem[] => {
   retiredCards = [];
   try {
@@ -108,7 +123,7 @@ const read = (): EstimateItem[] => {
     const rows = parsed.filter((i): i is EstimateItem => !!i && typeof i === 'object' && typeof i.id === 'string');
     retiredCards = rows.filter(i => savedCard(i) === 'retired').slice(0, ESTIMATE_MAX_LINES);
     return rows.filter(i => savedCard(i) !== 'retired').slice(0, ESTIMATE_MAX_LINES)
-      .map(item => refreshPaperPrice(savedCard(item) ? item : sane(item), true));
+      .map(item => refreshStoredPrice(savedCard(item) ? item : sane(item)));
   } catch {
     return [];
   }

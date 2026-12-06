@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import DesignLink from '../islands/DesignLink';
-import { findProduct, rub, type Choice, type Product, type Selection } from '@/data/pricing';
+import { findProduct, OWN_PRINT_NOTE, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { addToEstimate, ESTIMATE_EVENT, flyerRunError, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
 import CalculatorFiles from '../islands/CalculatorFiles';
@@ -202,7 +202,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
           <span>{tileLabels[option.product] ?? option.label}</span>
         </label>)}
       </div>
-      <p class="sc-hint">{serviceHint}</p>
+      <p class="sc-hint">{serviceHint}{tile.own && ` ${OWN_PRINT_NOTE}`}</p>
     </fieldset>
     <div class="sc-grid">
       <ServiceVisual sheets={sheets} dtf={dtf} format={sheetFormat} />

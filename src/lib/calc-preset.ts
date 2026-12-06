@@ -81,7 +81,7 @@ export const tileProducts = (tiles: CalcTile[]): string[] => [...new Set(tiles.m
 /** what a line is called in the result and the estimate: the tile's label for «свой», else the product's name */
 export const tileItemName = (tile: CalcTile | undefined, p: Product): string => (tile?.own ? tile.label : p.name);
 
-/** «от» on a tile: «печать от 280 ₽» for «свой», «от 830 ₽» otherwise (see tileFromPrice) */
+/** «от» on a tile: «печать от 320 ₽» for «свой», «от 830 ₽» otherwise (see tileFromPrice) */
 export const tileFromLabel = (p: Product, t: CalcTile): string =>
   `${t.own ? 'печать ' : ''}от ${rub(tileFromPrice(p, t))}${p.fromUnit ? `/${p.fromUnit}` : ''}`;
 
@@ -106,7 +106,7 @@ export const activeTile = (tiles: CalcTile[], productId: string, options: Select
 
 /**
  * The «от» price on a tile — one base for every tile: one piece at the largest priced run with the smallest print
- * (for «наша» garments this is the product's fromPrice; «своя» is the same without the blank, e.g. 830 → 280 ₽).
+ * (the selection includes the appropriate blank and print tariff).
  * Falls back to the product's fromPrice if that selection cannot be quoted.
  */
 export function tileFromPrice(p: Product, t: CalcTile): number {

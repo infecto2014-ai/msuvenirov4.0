@@ -139,10 +139,33 @@ describe('pricing', () => {
   it('several prints are ranked by price: the dearest full, every next −30%', () => {
     const { p, s } = sel('textile', 'own-item', { qty: 1, options: { print1: 'a6', print2: 'a3', print3: 'a4' } });
     const { p: p2, s: s2 } = sel('textile', 'own-item', { qty: 1, options: { print1: 'a3', print2: 'a4', print3: 'a6' } });
-    // 1100 + 800 −30% + 600 −30%
-    expect(p.quote(s).total).toBe(1100 + 560 + 420);
+    // The own-item surcharge and additional placement discount precede rounding.
+    expect(p.quote(s).total).toBe(1265 + 645 + 485);
     expect(p.quote(s).total).toBe(p2.quote(s2).total);
     expect(p.quote(s).breakdown.map((b) => b.label)).toEqual(['Печать DTF А3', 'Печать DTF А4 (−30%)', 'Печать DTF А6 (−30%)']);
+  });
+
+  it('округляет каждое нанесение после скидки и надбавки, включая границы тиража', () => {
+    const options = { blank: 'own', print1: 'a6', print2: 'a6', print3: 'a6' };
+    const { p, s } = sel('textile', 'tshirt-unisex', { options });
+    for (const [qty, first, extra] of [[4, 690, 485], [5, 405, 280], [19, 405, 280], [20, 320, 225]]) {
+      const q = p.quote({ ...s, qty });
+      expect(q.breakdown.map(b => b.amount)).toEqual([first, extra, extra]);
+      expect(q.unit).toBe(first + 2 * extra);
+      expect(q.total).toBe(qty * q.unit);
+    }
+    expect(p.ladder!(s).map(t => t.price)).toEqual([1660, 965, 770]);
+    expect(p.quote({ ...s, qty: 19 }).next).toEqual({ qty: 20, unit: 770 });
+    const ours = p.quote({ ...s, qty: 20, options: { ...options, blank: 'ours' } });
+    expect(ours.breakdown.map(b => b.amount)).toEqual([550, 280, 195, 195]);
+    expect(ours.unit).toBe(1220);
+  });
+
+  it('прайс на свою вещь совпадает с таблицей и стартовой ценой на всех ступенях DTF', () => {
+    const { p, s } = sel('textile', 'own-item', { options: { print1: 'a6' } });
+    expect(p.fromPrice).toBe(320);
+    expect(p.table!.rows[0].cells).toEqual([690, 405, 320].map(price => '+' + rub(price)));
+    expect([1, 5, 20].map(qty => p.quote({ ...s, qty }).unit)).toEqual([690, 405, 320]);
   });
 
   it('the 4th print is also at −30%', () => {
@@ -172,12 +195,12 @@ describe('pricing', () => {
     expect(places).toHaveLength(5);
     expect(places[0].choices.map((c) => c.id)).toEqual(['a6', 'a5', 'a4', 'a3']);
     const o = sel('textile', 'own-item', { qty: 1, options: { print1: 'a3', print2: 'a3', print3: 'a6', print4: 'a6', print5: 'a6' } });
-    expect(o.p.quote(o.s).total).toBe(1100 + 1100 * 0.7 + 3 * 600 * 0.7);
+    expect(o.p.quote(o.s).total).toBe(1265 + 885 + 3 * 485);
     expect(o.p.quote(o.s).breakdown.filter((b) => b.label.includes('(−30%)'))).toHaveLength(4);
     const old = sel('textile', 'own-item', { qty: 1, options: { print1: 'a6', print2: 'a6', print3: 'a6' } });
     delete (old.s.options as Record<string, unknown>).print4;
     delete (old.s.options as Record<string, unknown>).print5;
-    expect(old.p.quote(old.s).total).toBe(600 + 2 * 420);
+    expect(old.p.quote(old.s).total).toBe(690 + 2 * 485);
   });
 
   it('old estimate lines: hoodie with 4 places, cap with 3 places still quote', () => {
@@ -197,7 +220,7 @@ describe('pricing', () => {
     expect(p.quote(s).total).toBe(750 + 1100 + 4 * 600 * 0.7);
     expect(p.quote(s).breakdown).toHaveLength(6);
     const own = sel('textile', 'tshirt-unisex', { qty: 1, options: { blank: 'own', print1: 'a4', print5: 'a6' } });
-    expect(own.p.quote(own.s).total).toBe(800 + 420);
+    expect(own.p.quote(own.s).total).toBe(920 + 485);
   });
 
   it('kids t-shirt: print sizes А6–А3, А3 is priced', () => {
@@ -240,7 +263,7 @@ describe('pricing', () => {
     expect(p.options!.find((g) => g.id === 'color')!.hideWhen).toEqual({ group: 'blank', value: 'own' });
     const { s } = sel('textile', 'hoodie', { qty: 1, options: { blank: 'own', print1: 'a4' } });
     const q = p.quote(s);
-    expect(q.total).toBe(800);
+    expect(q.total).toBe(920);
     expect(q.error).toBeUndefined();
     expect(q.breakdown.map((b) => b.label)).toEqual(['Печать DTF А4']);
     expect(q.notes.join(' ')).toContain('Своё худи: принесите его в мастерскую, напечатаем на нём.');
@@ -258,7 +281,7 @@ describe('pricing', () => {
     expect(p.options!.find((g) => g.id === 'color')!.hideWhen).toEqual({ group: 'blank', value: 'own' });
     const { s } = sel('textile', 'shopper', { qty: 1, options: { blank: 'own', color: 'red', print1: 'a4' } });
     const q = p.quote(s);
-    expect(q.total).toBe(800);
+    expect(q.total).toBe(920);
     expect(q.error).toBeUndefined();
     expect(q.breakdown.map((b) => b.label)).toEqual(['Печать DTF А4']);
     expect(q.notes.join(' ')).toContain('Свой шоппер: принесите его в мастерскую, напечатаем на нём.');
@@ -301,7 +324,7 @@ describe('pricing', () => {
   it('own t-shirt: only the print is charged, colour does not matter', () => {
     const { p, s } = sel('textile', 'tshirt-unisex', { qty: 1, options: { blank: 'own', color: 'red', print1: 'a4' } });
     const q = p.quote(s);
-    expect(q.total).toBe(800);
+    expect(q.total).toBe(920);
     expect(q.error).toBeUndefined();
     expect(q.breakdown.map((b) => b.label)).toEqual(['Печать DTF А4']);
   });
@@ -311,11 +334,12 @@ describe('pricing', () => {
     ['tshirt-unisex', 5, 'Цветные футболки'],
     ['tshirt-kids', 5, 'Цветные футболки'],
     ['hoodie', 5, 'Цветные худи'],
+    ['polo', 5, 'Цветные поло'],
     ['shopper', 10, 'Цветные шопперы'],
     ['cap', 10, 'Цветные бейсболки'],
   ];
 
-  it('white and black from 1 pc; coloured from the product minimum (5 / 5 / 5 / 10 / 10)', () => {
+  it('white and black from 1 pc; coloured from the product minimum', () => {
     expect(COLOR_FREE).toEqual(['white', 'black']);
     for (const [id, min] of MINS) {
       const at = (color: string) => {
@@ -327,7 +351,7 @@ describe('pricing', () => {
   });
 
   it('own item: no colour minimum (t-shirt, hoodie, cap)', () => {
-    for (const id of ['tshirt-unisex', 'hoodie', 'cap']) {
+    for (const id of ['tshirt-unisex', 'hoodie', 'cap', 'shopper', 'polo']) {
       const { p, s } = sel('textile', id, { options: { color: 'red', blank: 'own' } });
       expect(p.minQty!(s), id).toBe(1);
       expect(p.quote(s).error, id).toBeUndefined();
@@ -350,7 +374,7 @@ describe('pricing', () => {
     }
   });
 
-  it('the 11 owner colours on T-shirts, hoodie, shopper and cap; no «другой цвет»; hint = the product minimum', () => {
+  it('all configurable garments use the shared palette and show their colour minimum', () => {
     expect(GARMENT_COLORS.map((c) => c.id)).toEqual(['white', 'black', 'yellow', 'green', 'brown', 'red', 'orange', 'pink', 'gray', 'blue', 'lilac']);
     expect(GARMENT_COLORS.map((c) => c.swatch)).toEqual(['#ffffff', '#1b1b1d', '#ffe000', '#0a7d4a', '#7e4e2a', '#e31e36', '#ff6a2a', '#f2bccb', '#8c8c8c', '#2e5fd8', '#6a64a8']);
     for (const [id, min] of MINS) {
@@ -481,7 +505,7 @@ describe('pricing', () => {
     const { p: tp, s: ts } = sel('textile', 'tshirt-sub', { qty: 10, options: { print1: 'a4', print2: 'a3' } });
     expect(tp.quote(ts).unit).toBe(720 + 400 + 600);
     const { p, s } = sel('textile', 'sub-print', { qty: 1, options: { print1: 'a6' } });
-    expect(p.quote(s).unit).toBe(175);
+    expect(p.quote(s).unit).toBe(200);
   });
 
   it('cap: 650 / 550 / 450 by run + DTF A6, up to 100 pcs', () => {
@@ -499,7 +523,7 @@ describe('pricing', () => {
 
   it('own cap: only the print is charged', () => {
     const { p, s } = sel('textile', 'cap', { qty: 1, options: { blank: 'own' } });
-    expect(p.quote(s).total).toBe(600);
+    expect(p.quote(s).total).toBe(690);
   });
 
   it('formats labels', () => {

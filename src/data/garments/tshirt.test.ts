@@ -22,7 +22,7 @@ test('готовые варианты: четыре, цена по прайсу'
   expect(presetPrice(presets.find((v) => v.title === 'Футболка с фото в подарок')!, 'textile').total).toBe(1550);
   const team = presets.find((v) => v.title.startsWith('Для команды'))!;
   // 20 pcs: blank 550 + A4 at the 20+ tier + A6 −30%
-  expect(presetPrice(team, 'textile')).toEqual({ unit: 1196, total: 23920 });
+  expect(presetPrice(team, 'textile')).toEqual({ unit: 1195, total: 23900 });
 });
 
 test('«Для команды» — 20 синих футболок', () => {

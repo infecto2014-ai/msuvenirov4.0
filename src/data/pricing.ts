@@ -291,11 +291,21 @@ type Format = keyof typeof dtfPrint;
  */
 export const extraPrintFactor = [1, 0.7, 0.7];
 
+export const OWN_PRINT_SURCHARGE_PERCENT = 15;
+export const OWN_PRINT_NOTE = `На вашей вещи каждое нанесение стоит на ${OWN_PRINT_SURCHARGE_PERCENT}% дороже, чем на вещи мастерской. После скидок округляем цену каждого нанесения до ближайших 5 ₽.`;
+
+/** Apply both percentages before rounding each placement to the nearest 5 ₽. */
+export function textilePrintPrice(base: number, own: boolean, discountFactor = 1): number {
+  const percent = own ? 100 + OWN_PRINT_SURCHARGE_PERCENT : 100;
+  const discountedPercent = Math.round(discountFactor * 100);
+  return Math.round(base * percent * discountedPercent / (100 * 100 * 5)) * 5;
+}
+
 /**
  * Coloured garments (anything but white and black) are ordered from this many pcs — set per product
  * (owner, 16.11.2026): T-shirts and hoodies from 5, cotton shoppers and caps from 10. Also quoted in the page texts.
  */
-export const COLOR_MIN = { tshirt: 5, hoodie: 5, shopper: 10, cap: 10 } as const;
+export const COLOR_MIN = { tshirt: 5, polo: 5, hoodie: 5, shopper: 10, cap: 10 } as const;
 /** colours that are in stock and have no minimum */
 export const COLOR_FREE = ['white', 'black'];
 
@@ -362,7 +372,7 @@ function garment(args: {
       default: 'ours',
     });
   }
-  const isOwn = (sel: Selection) => !!args.own && one(sel, 'blank', 'ours') === 'own';
+  const isOwn = (sel: Selection) => !args.blank || (!!args.own && one(sel, 'blank', 'ours') === 'own');
   const colors = args.colors;
   if (colors) {
     options.push({
@@ -397,11 +407,14 @@ function garment(args: {
     prints(sel)
       .map((f) => ({ f, base: dtfPrint[f].tiers.length ? tierPrice(dtfPrint[f].tiers, qty) : 0 }))
       .sort((a, b) => b.base - a.base)
-      .map((p, i) => ({ ...p, k: extraPrintFactor[Math.min(i, 2)] }));
+      .map((p, i) => {
+        const k = extraPrintFactor[Math.min(i, 2)];
+        return { f: p.f, k, amount: textilePrintPrice(p.base, isOwn(sel), k) };
+      });
   const unitAt = (sel: Selection, qty: number) => {
     let u = args.blank && !isOwn(sel) ? tierPrice(args.blank, qty) : 0;
-    for (const p of ranked(sel, qty)) u += p.base * p.k;
-    return round(u);
+    for (const p of ranked(sel, qty)) u += p.amount;
+    return u;
   };
   const breakpoints = (sel: Selection) => {
     const set = new Set<number>([1, 5, 20]);
@@ -429,14 +442,14 @@ function garment(args: {
     // owner, 02.11.2026: prices up to 50 pcs; more than 50 — individual price (caps: up to 100)
     qty: { min: 1, max: maxQty, default: 1, individualAbove: true },
     options,
-    fromPrice: blankMin + minPrice(dtfPrint[args.formats[0]].tiers),
+    fromPrice: blankMin + textilePrintPrice(minPrice(dtfPrint[args.formats[0]].tiers), !args.blank),
     table: {
       columns: qtyLabels(cols, { min: 1, max: maxQty, default: 1, individualAbove: true }),
       rows: [
         ...(args.blank
           ? [{ label: args.name, cells: cols.map((q) => `${args.blankFrom ? 'от ' : ''}${rub(tierPrice(args.blank!, q))}`) }]
           : []),
-        ...args.formats.map((f) => ({ label: `+ печать DTF ${dtfPrint[f].label}`, cells: cols.map((q) => `+${rub(tierPrice(dtfPrint[f].tiers, q))}`) })),
+        ...args.formats.map((f) => ({ label: `+ печать DTF ${dtfPrint[f].label}`, cells: cols.map((q) => `+${rub(textilePrintPrice(tierPrice(dtfPrint[f].tiers, q), !args.blank))}`) })),
       ],
       note: `Больше ${maxQty} шт — цена рассчитывается индивидуально.`,
     },
@@ -453,7 +466,7 @@ function garment(args: {
       for (const p of rp) {
         breakdown.push({
           label: `Печать DTF ${dtfPrint[p.f].label}${p.k < 1 ? ` (−${Math.round((1 - p.k) * 100)}%)` : ''}`,
-          amount: round(p.base * p.k),
+          amount: p.amount,
           per: 'шт',
         });
       }
@@ -464,8 +477,9 @@ function garment(args: {
       const rule = colourRule(sel);
       if (rule && qty < rule.min) error = rule.note;
       if (args.blankFrom && !isOwn(sel)) notes.push('Наличие и точную цену изделия уточнит менеджер.');
-      if (isOwn(sel)) notes.push(`${ownForms.own}: принесите ${ownForms.it} в мастерскую, напечатаем на ${ownForms.onIt}. Подойдут хлопок, смесовые ткани, синтетика.`);
+      if (args.own && isOwn(sel)) notes.push(`${ownForms.own}: принесите ${ownForms.it} в мастерскую, напечатаем на ${ownForms.onIt}. Подойдут хлопок, смесовые ткани, синтетика.`);
       if (!args.blank) notes.push('Печать на вашем изделии. Подойдут хлопок, смесовые ткани, синтетика.');
+      if (isOwn(sel)) notes.push(OWN_PRINT_NOTE);
       if (qty >= maxQty) notes.push(`Нужно больше ${maxQty} шт? Цену рассчитаем индивидуально — отправьте заявку.`);
       return {
         unit,
@@ -511,8 +525,9 @@ function sublimated(args: { id: string; name: string; short: string; image?: str
   }
   const prints = (sel: Selection): SubFormat[] =>
     options.map((g, i) => one(sel, g.id, i === 0 ? args.formats[0] : 'none')).filter((v): v is SubFormat => v in subPrint);
+  const printAt = (f: SubFormat, qty: number) => textilePrintPrice(tierPrice(subPrint[f].tiers, qty), !args.blank);
   const unitAt = (sel: Selection, qty: number) =>
-    round((args.blank ? tierPrice(args.blank, qty) : 0) + prints(sel).reduce((a, f) => a + tierPrice(subPrint[f].tiers, qty), 0));
+    (args.blank ? tierPrice(args.blank, qty) : 0) + prints(sel).reduce((a, f) => a + printAt(f, qty), 0);
   const breaks = [...new Set([args.min, ...subTierFrom.filter((t) => t > args.min), ...(args.blank ?? []).map((t) => t.from)])].sort((a, b) => a - b);
   // price table columns = the quote's steps: from the minimum (tshirt-sub: «10 шт», not «1–10 шт»), the print tiers above
   // it and the blank's own steps (shopper-sub: 230 ₽ from 50 pcs) — every cell is the price at its column's first quantity
@@ -524,12 +539,12 @@ function sublimated(args: { id: string; name: string; short: string; image?: str
     image: args.image,
     qty: { min: args.min, max: 2000, default: args.min },
     options,
-    fromPrice: (args.blank ? minPrice(args.blank) : 0) + Math.min(...args.formats.map((f) => minPrice(subPrint[f].tiers))),
+    fromPrice: (args.blank ? minPrice(args.blank) : 0) + textilePrintPrice(Math.min(...args.formats.map((f) => minPrice(subPrint[f].tiers))), !args.blank),
     table: {
       columns: rangeLabels(cols),
       rows: [
         ...(args.blank ? [{ label: args.name, cells: cols.map((q) => rub(tierPrice(args.blank!, Math.max(q, args.min)))) }] : []),
-        ...args.formats.map((f) => ({ label: `+ сублимация ${subPrint[f].label}`, cells: cols.map((q) => `+${rub(tierPrice(subPrint[f].tiers, Math.max(q, args.min)))}`) })),
+        ...args.formats.map((f) => ({ label: `+ сублимация ${subPrint[f].label}`, cells: cols.map((q) => `+${rub(printAt(f, Math.max(q, args.min)))}`) })),
       ],
     },
     ladder: (sel) => breaks.map((from) => ({ from, price: unitAt(sel, from) })),
@@ -537,10 +552,10 @@ function sublimated(args: { id: string; name: string; short: string; image?: str
       const qty = sel.qty;
       const breakdown: Quote['breakdown'] = [];
       if (args.blank) breakdown.push({ label: args.name, amount: tierPrice(args.blank, qty), per: 'шт' });
-      prints(sel).forEach((f, i) => breakdown.push({ label: `Сублимация ${subPrint[f].label}${args.places > 1 ? ` (${placeLabels[i].toLowerCase()})` : ''}`, amount: tierPrice(subPrint[f].tiers, qty), per: 'шт' }));
+      prints(sel).forEach((f, i) => breakdown.push({ label: `Сублимация ${subPrint[f].label}${args.places > 1 ? ` (${placeLabels[i].toLowerCase()})` : ''}`, amount: printAt(f, qty), per: 'шт' }));
       const unit = unitAt(sel, qty);
       const nb = breaks.map((from) => ({ from, price: unitAt(sel, from) })).find((t) => t.from > qty && t.price < unit);
-      return { unit, total: Math.round(unit * qty), breakdown, next: nb ? { qty: nb.from, unit: nb.price } : undefined, notes: args.notes };
+      return { unit, total: Math.round(unit * qty), breakdown, next: nb ? { qty: nb.from, unit: nb.price } : undefined, notes: args.blank ? args.notes : [...args.notes, OWN_PRINT_NOTE] };
     },
   };
 }
@@ -609,6 +624,9 @@ const textile: Category = {
       short: 'Premium · пике, 200 г/м²',
       image: '/img/catalog/previews/polo-front.webp',
       blank: tiers([1, 5, 10], [1830, 1525, 1220]),
+      colors: { min: COLOR_MIN.polo, noun: 'Цветные поло' },
+      own: 'поло',
+      ownForms: { ours: 'Наше поло', own: 'Своё поло', it: 'его', onIt: 'нём' },
       max: 49,
       formats: ['a6', 'a5', 'a4'],
       places: 2,
