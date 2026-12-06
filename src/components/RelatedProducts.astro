@@ -5,7 +5,7 @@ interface Props { path: string }
 const products = relatedProducts(Astro.props.path);
 ---
 
-<nav class="also-order" aria-labelledby="also-order-title">
+{products.length > 0 && <nav class="also-order" aria-labelledby="also-order-title">
   <div class="also-inner">
     <h2 id="also-order-title">С этим часто <em>заказывают</em></h2>
     <ul role="list" class:list={{ trio: products.length === 3 }}>
@@ -19,7 +19,7 @@ const products = relatedProducts(Astro.props.path);
       ))}
     </ul>
   </div>
-</nav>
+</nav>}
 
 <style>
   .also-order {

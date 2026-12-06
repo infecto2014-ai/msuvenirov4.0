@@ -628,7 +628,7 @@ const textile: Category = {
       own: 'поло',
       ownForms: { ours: 'Наше поло', own: 'Своё поло', it: 'его', onIt: 'нём' },
       max: 49,
-      formats: ['a6', 'a5', 'a4'],
+      formats: ['a6', 'a5', 'a4', 'a3'],
       places: 2,
     }),
     garment({

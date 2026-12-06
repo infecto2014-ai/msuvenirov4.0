@@ -31,7 +31,11 @@ const selections: Record<string, string[]> = {
   [card]: [flyer, sticker, calendar],
   '/dtf-pechat': [shirt, hoodie, bag],
   '/sublimacionnaya-pechat': [sportswear, mug, shirt],
-  '/korporativnym-klientam': [bag, mug, notebook, cap],
+  '/': [],
+  '/o-nas': [],
+  '/korporativnym-klientam': [],
+  '/otzyvy': [],
+  '/portfolio': [],
   '/dlya-svoih': [shirt, bag, badge],
   '/konstruktor': [shirt, hoodie, bag, mug],
 };

@@ -66,7 +66,7 @@ function frameSize(area: Area, format: Choice, isCap: boolean) {
 export default function GarmentPreview({ kind, product, zone, format, color }: Props) {
   const filterId = useId();
   const model = product === 'tshirt-unisex' || product === 'tshirt-sub' ? 'cotton' : kind;
-  const centeredPolo = model === 'polo' && zone?.id === 'front' && (format?.id === 'a4' || format?.id === 'a5');
+  const centeredPolo = model === 'polo' && zone?.id === 'front' && format && format.id !== 'a6';
   const area: Area = centeredPolo
     ? { x: 50, y: 55, maxWidth: 32, maxHeight: 36 }
     : areas[model][zone?.id ?? 'front'] ?? areas[model].front;
