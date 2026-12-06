@@ -16,6 +16,10 @@ type Area = {
 // Coordinates are percentages of each square image. The sleeve and hood areas
 // stay inside the fabric panels, away from cuffs, pockets and the hood seam.
 const areas: Record<GarmentKind | 'cotton', Record<string, Area>> = {
+  polo: {
+    front: { x: 63, y: 40, maxWidth: 18, maxHeight: 24 },
+    back: { view: 'back', x: 50, y: 46, maxWidth: 38, maxHeight: 45 },
+  },
   hoodie: {
     front: { x: 50, y: 40, scale: .95, maxWidth: 33, maxHeight: 38 },
     back: { view: 'back', x: 50, y: 52, scale: .95, maxWidth: 38, maxHeight: 45 },

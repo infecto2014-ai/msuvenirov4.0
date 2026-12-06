@@ -20,7 +20,7 @@ import '@/styles/catalog-page.css';
 interface Props { page: GarmentPage; firstOrderStep?: { title: string; text: string } }
 const { page, firstOrderStep } = Astro.props;
 const e = catalogEditorial[page.slug];
-const kinds = { '/pechat-na-hudi':'hoodie', '/pechat-na-shopperah':'shopper', '/pechat-na-kepkah':'cap', '/pechat-na-specodezhde':'workwear', '/pechat-na-sportivnoy-forme':'sport' } as const;
+const kinds = { '/pechat-na-polo':'polo', '/pechat-na-hudi':'hoodie', '/pechat-na-shopperah':'shopper', '/pechat-na-kepkah':'cap', '/pechat-na-specodezhde':'workwear', '/pechat-na-sportivnoy-forme':'sport' } as const;
 const kind = kinds[page.slug as keyof typeof kinds];
 const serviceKind = page.slug === '/dtf-pechat' ? 'transfers' : 'sublimation';
 const isService = !kind;

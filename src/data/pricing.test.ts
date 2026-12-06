@@ -10,6 +10,14 @@ const sel = (categoryId: string, productId: string, patch: Partial<Selection> & 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 describe('pricing', () => {
+  it('поло: цена изделия по тиражу до 49 штук, печать отдельной строкой', () => {
+    const { p, s } = sel('textile', 'polo', { options: { print1: 'a6' } });
+    const blankAt = (qty: number) => p.quote({ ...s, qty }).breakdown[0].amount;
+    expect([1, 4, 5, 9, 10, 49].map(blankAt)).toEqual([1830, 1830, 1525, 1525, 1220, 1220]);
+    expect(p.quote(s).unit).toBeGreaterThan(blankAt(1));
+    expect(p.qty).toMatchObject({ max: 49, individualAbove: true });
+  });
+
   it('every product quotes its default selection without errors', () => {
     for (const c of categories)
       for (const p of c.products) {

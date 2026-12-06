@@ -5,6 +5,7 @@ import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import ClothingCalculator from '@/components/garment/ClothingCalculator';
 import { tshirtPhotos } from '@/lib/tshirt-preview';
+import { polo } from '@/data/garments/polo';
 import { hoodie } from '@/data/garments/hoodie';
 import { cap } from '@/data/garments/cap';
 import { shopper } from '@/data/garments/shopper';
@@ -20,6 +21,7 @@ const trail = [{ name: 'Главная', href: '/' }, { name: section.label, hre
 const description = 'Печать на одежде в Калининграде. Принесите свою вещь или выберите футболку или худи в мастерской. По согласованию напечатаем до 10 предметов одежды в день заказа.';
 const artworks: Record<string, { file: string; text: string; pivotX: number; pivotY: number }> = {
   '/pechat-na-futbolkah': { file: 'tshirt', pivotX: 300, pivotY: 10, text: 'Напечатаем фото или надпись на взрослой или детской футболке. Можно принести свою.' },
+  '/pechat-na-polo': { file: 'polo', pivotX: 300, pivotY: 10, text: 'Классическое поло из пике с логотипом на груди или спине.' },
   '/pechat-na-hudi': { file: 'hoodie', pivotX: 300, pivotY: 10, text: 'На груди и спине поместится рисунок до А3. Размер надписи на рукаве зависит от кроя худи.' },
   '/pechat-na-shopperah': { file: 'shopper', pivotX: 300, pivotY: 10, text: 'На хлопковой сумке и светлом шоппере для сублимации можно напечатать разные рисунки с двух сторон.' },
   '/pechat-na-kepkah': { file: 'cap', pivotX: 300, pivotY: 10, text: 'Небольшой логотип поместится на передней панели бейсболки. Имя или дату можно разместить сбоку или над застёжкой.' },
@@ -28,7 +30,7 @@ const artworks: Record<string, { file: string; text: string; pivotX: number; piv
 };
 const garments = section.children!.map(({ href, label }) => ({ href, label, ...artworks[href] }));
 const garmentPages = [
-  ['hoodie', hoodie], ['shopper', shopper], ['cap', cap], ['workwear', workwear], ['sport', sport],
+  ['polo', polo], ['hoodie', hoodie], ['shopper', shopper], ['cap', cap], ['workwear', workwear], ['sport', sport],
 ] as const;
 const groups = garmentPages.map(([kind, page]) => ({
   kind,
@@ -48,7 +50,7 @@ const photos = await tshirtPhotos();
         <p id="choose-product">Выберите изделие</p>
       </header>
       <nav class="rail" aria-labelledby="choose-product">
-        <div class="tubes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="tubes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <ul class="pieces" role="list">
           {garments.map(({ href, label, file, pivotX, pivotY }) => (
             <li>
@@ -198,18 +200,18 @@ const photos = await tshirtPhotos();
   @media (min-width: 39rem) {
     .rail { --columns: 3; }
     .heading h1 { font-size: clamp(3rem, 7.85vw, 8.3rem); }
-    .tubes i:nth-child(3) { display: none; }
+    .tubes i:nth-child(4) { display: none; }
   }
   @media (min-width: 57rem) {
-    .rail { --columns: 6; }
-    .tubes i:nth-child(2) { display: none; }
+    .rail { --columns: 7; }
+    .tubes i:nth-child(n+2) { display: none; }
     .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 3.5rem); }
   }
   @media (min-width: 1150px) {
     .showroom .rail-wrap { padding-inline: 1.5rem; }
     .heading { margin-inline: calc(clamp(1.125rem, 4.2vw, 4.75rem) - 1.5rem); padding-block: clamp(1.5rem, 2.9vw, 3.1rem) clamp(1.6rem, 3vw, 3rem); }
-    .rail { --frame-width: 19.7cqi; }
-    .pieces { grid-template-columns: 18.9fr 19.8fr 12.7fr 8.9fr 19.8fr 19.9fr; }
+    .rail { --frame-width: 16.55cqi; }
+    .pieces { grid-template-columns: 18.9fr 18.9fr 19.8fr 12.7fr 8.9fr 19.8fr 19.9fr; }
     .own-inner { padding-block: clamp(.9rem, 1.05vw, 1.15rem); }
   }
   @media (hover: hover) and (pointer: fine) {

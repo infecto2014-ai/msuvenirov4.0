@@ -14,6 +14,7 @@ const flyer = '/poligrafiya';
 const card = '/vizitki';
 
 const selections: Record<string, string[]> = {
+  '/pechat-na-polo': [shirt, hoodie, cap],
   [shirt]: [hoodie, cap, bag, sticker],
   [hoodie]: [shirt, cap, bag],
   [cap]: [shirt, hoodie, sportswear],

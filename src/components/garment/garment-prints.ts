@@ -2,7 +2,7 @@ import type { Product } from '@/data/pricing';
 import { activeTile, applyPreset, type CalcApplyDetail, type CalcPreset, type CalcTile } from '@/lib/calc-preset';
 import type { EstimateItem } from '@/lib/estimate';
 
-export type GarmentKind = 'hoodie' | 'shopper' | 'cap' | 'workwear' | 'sport';
+export type GarmentKind = 'polo' | 'hoodie' | 'shopper' | 'cap' | 'workwear' | 'sport';
 export type Zone = { id: string; label: string; note?: string };
 
 const chest = { id: 'front', label: 'Грудь' };
@@ -19,6 +19,7 @@ const zones: Record<GarmentKind, Zone[]> = {
     { id: 'side', label: 'Сбоку', note: 'Размер зависит от боковой панели.' },
     { id: 'back', label: 'Над застёжкой', note: 'Небольшая зона, размер зависит от модели.' },
   ],
+  polo: [chest, back],
   workwear: [chest, back, sleeve],
   sport: [back, chest, { id: 'shorts', label: 'Шорты' }],
 };

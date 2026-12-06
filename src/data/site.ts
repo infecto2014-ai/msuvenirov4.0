@@ -64,6 +64,7 @@ export const serviceNav: { group: string; links: NavLink[] }[] = [
         label: 'Печать на одежде',
         children: [
           { href: '/pechat-na-futbolkah', label: 'Футболки' },
+          { href: '/pechat-na-polo', label: 'Поло' },
           { href: '/pechat-na-hudi', label: 'Худи' },
           { href: '/pechat-na-shopperah', label: 'Шопперы' },
           { href: '/pechat-na-kepkah', label: 'Бейсболки' },
