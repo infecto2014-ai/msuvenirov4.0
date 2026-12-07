@@ -13,6 +13,7 @@ import { localBusiness, website } from '@/lib/schema';
 import { site } from '@/data/site';
 
 interface Props {
+  audienceOrderLabel?: string;
   title: string;
   description: string;
   /** path for canonical; defaults to the current URL */
@@ -88,7 +89,7 @@ const ld = [localBusiness(), website(), ...schema];
     </main>
     {homeConcept ? <slot name="footer" /> : <Footer />}
     {!homeConcept && <MobileBar />}
-    <OrderDialog client:load />
+    <OrderDialog client:load audienceOrderLabel={Astro.props.audienceOrderLabel} />
 
     <script>
       import '@/scripts/estimate-badge';

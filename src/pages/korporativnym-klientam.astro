@@ -3,12 +3,14 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { corporateLanding as page } from '@/data/corporate-landing';
+import { audiences, audienceImage } from '@/data/audiences';
 import { portfolio } from '@/data/portfolio';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { site } from '@/data/site';
 import { BUSINESS_ID, breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/corporate-team.css';
+import '@/styles/audiences.css';
 
 const path = '/korporativnym-klientam';
 const imageDir = '/images/corporate-team';
@@ -85,6 +87,18 @@ const schema = [
           </article>
         ))}
       </div>
+    </section>
+
+    <section class="aud-hub team-wrap" aria-labelledby="aud-hub-title">
+      <h2 class="team-display" id="aud-hub-title">Для кого печатаем</h2>
+      <ul class="aud-cards" role="list">{audiences.map(item => (
+        <li><a href={'/' + item.slug}>
+          <figure><img src={audienceImage(item.image, 720)} alt="" width="720" height="480" loading="lazy" decoding="async" />
+            <figcaption>Пример оформления</figcaption></figure>
+          <h3>{item.label} <span aria-hidden="true">↗</span></h3>
+          <p>{item.teaser}</p>
+        </a></li>
+      ))}</ul>
     </section>
 
     <section class="team-works" aria-labelledby="team-works-title">

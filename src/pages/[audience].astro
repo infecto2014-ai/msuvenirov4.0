@@ -1,0 +1,93 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import { audiences, audienceImage } from '@/data/audiences';
+import { site } from '@/data/site';
+import { breadcrumbs, faqPage } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/corporate-team.css';
+import '@/styles/audiences.css';
+
+export function getStaticPaths() {
+  return audiences.map(page => ({ params: { audience: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const path = '/' + page.slug;
+const crumbs = [
+  { name: 'Главная', href: '/' },
+  { name: 'Компаниям', href: '/korporativnym-klientam' },
+  { name: page.label, href: path },
+];
+const image = audienceImage(page.image, 1440);
+const sources = `${audienceImage(page.image, 720)} 720w, ${image} 1440w`;
+---
+<BaseLayout title={page.title} description={page.description} {path} audienceOrderLabel={page.orderLabel}
+  schema={[breadcrumbs(crumbs), faqPage(page.faq)]} homeConcept
+  shareImage={image} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={page.alt}>
+  <link slot="head" rel="preload" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin />
+  <ConceptHeader slot="header" corporateInquiry={page.label} />
+  <div class="team-page audience-page">
+    <div class="team-wrap">
+      <nav class="aud-crumbs" aria-label="Хлебные крошки">
+        <ol role="list">{crumbs.map((crumb, i) => <li>{i === crumbs.length - 1
+          ? <span aria-current="page">{crumb.name}</span> : <a href={crumb.href}>{crumb.name}</a>}</li>)}</ol>
+      </nav>
+      <section class="aud-hero" aria-labelledby="aud-title">
+        <header>
+          <h1 class="team-display" id="aud-title">{page.h1}</h1>
+          <p>{page.lead}</p>
+          <a class="team-button" href={site.phoneHref} data-order="" data-corporate-inquiry={page.label}>
+            Рассчитать тираж <span aria-hidden="true">↗</span>
+          </a>
+        </header>
+        <figure>
+          <img src={image} srcset={sources} sizes="(max-width: 57rem) 92vw, (min-width: 100rem) 740px, 47vw"
+            width="1440" height="960" loading="eager" fetchpriority="high" alt={page.alt} />
+          <figcaption>Пример оформления</figcaption>
+        </figure>
+      </section>
+      <section class="aud-scenarios" aria-labelledby="aud-scenarios-title">
+        <h2 class="team-display" id="aud-scenarios-title">{page.scenariosTitle}</h2>
+        <div class="aud-grid">
+          {page.scenarios.map(item => <article><h3>{item.title}</h3><p>{item.text}</p></article>)}
+        </div>
+      </section>
+    </div>
+
+    <section class="team-works" aria-labelledby="aud-products-title">
+      <div class="team-wrap">
+        <h2 class="team-display" id="aud-products-title">{page.productsTitle}</h2>
+        <ul class="aud-products" role="list">{page.products.map(item => <li>
+          <a href={item.href}>{item.label} <span aria-hidden="true">↗</span></a>
+          <p>{item.detail}</p>
+        </li>)}</ul>
+      </div>
+    </section>
+
+    {page.supply && <section class="team-wrap aud-scenarios" aria-labelledby="aud-supply-title">
+      <h2 class="team-display" id="aud-supply-title">Свои вещи или подбор формы</h2>
+      <div class="aud-grid">{page.supply.map(item => <article><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
+    </section>}
+
+    <section class="team-info team-wrap" aria-label="Подготовка заказа">
+      <div class="team-terms">
+        <h2 class="team-display">{page.briefTitle}</h2>
+        <ul class="aud-brief">{page.brief.map(item => <li>{item}</li>)}</ul>
+      </div>
+      <div class="team-faq">
+        <h2 class="team-display">Частые вопросы</h2>
+        <div>{page.faq.map(item => <details><summary>{item.q}<span aria-hidden="true"></span></summary><p>{item.a}</p></details>)}</div>
+      </div>
+    </section>
+
+    <section class="team-request team-wrap" aria-labelledby="aud-request-title">
+      <div><h2 class="team-display" id="aud-request-title">{page.cta}</h2><p>{page.closing}</p></div>
+      <a class="team-button" href={site.phoneHref} data-order="" data-corporate-inquiry={page.label}>
+        Рассчитать тираж <span aria-hidden="true">↗</span>
+      </a>
+    </section>
+  </div>
+  <MerchFooter slot="footer" />
+</BaseLayout>

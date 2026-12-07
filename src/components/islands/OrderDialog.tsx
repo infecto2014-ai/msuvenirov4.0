@@ -61,7 +61,7 @@ const Tick = () => (
 
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; method: keyof typeof methods; cleanupFailed: boolean } | { kind: 'error'; message: string };
 
-export default function OrderDialog() {
+export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [items, setItems] = useState<EstimateItem[]>([]);
   const [flyerDrafts, setFlyerDrafts] = useState<Record<string, string>>({});
@@ -148,8 +148,6 @@ export default function OrderDialog() {
       const dlg = dialog.current;
       if (dlg && !dlg.open) {
         void refreshFiles();
-        const extra = dlg.querySelector<HTMLDetailsElement>('.order-extra');
-        if (extra && getOrderFiles().length) extra.open = true;
         setConsent(false);
         setTouched(false);
         dlg.showModal();
@@ -203,11 +201,6 @@ export default function OrderDialog() {
     calc?.cat === 'textile' && (calc.product === 'tshirt-unisex' || calc.product === 'tshirt-kids'));
   const showTshirtHint = direction === undefined && (product === '' || product === 'Футболка') &&
     (hasEstimate ? tshirtsOnly : product === 'Футболка');
-  useEffect(() => {
-    if (!files.length && !comment.trim() && !product && direction === undefined) return;
-    const extra = dialog.current?.querySelector<HTMLDetailsElement>('.order-extra');
-    if (extra) extra.open = true;
-  }, [files.length, comment, product, direction, status.kind === 'done']);
   const fixRun = items.some(item => flyerDrafts[item.id] !== undefined || flyerRunError(item));
   useEffect(() => {
     const summary = dialog.current?.querySelector<HTMLDetailsElement>('.order-items');
@@ -223,6 +216,7 @@ export default function OrderDialog() {
     });
   }
   const corporate = direction === undefined ? undefined : { direction, quantity, date };
+  const corporateTitle = audienceOrderLabel ? 'Рассчитать тираж' : 'Запросить КП';
   const description = corporate ? corporateComment : [product, comment.trim()].filter(Boolean).join('\n').slice(0, 2000);
   const estimateAmount = fixRun ? 'Проверьте тираж' : items.every((item) => item.note)
     ? 'Индивидуально'
@@ -295,7 +289,15 @@ export default function OrderDialog() {
       }}
     >
       <header class="order-head">
-        {status.kind !== 'done' && <h2 id="order-title">{corporate ? 'Запросить КП' : 'Обсудить заказ'}</h2>}
+        <img class="order-brand" src="/img/logo-white.svg" alt={site.name} width="152" height="40" />
+        {status.kind !== 'done' && <div class="order-intro">
+          <h2 id="order-title">{corporate ? corporateTitle : 'Обсудить заказ'}</h2>
+          {corporate && audienceOrderLabel && <p class="order-product">{audienceOrderLabel}</p>}
+        </div>}
+        <div class="order-workshop">
+          <a href={site.phoneHref}>{site.phone}</a>
+          <span>{site.hours}</span>
+        </div>
         <button type="button" class="order-close" aria-label="Закрыть" onClick={close}>
           <Cross />
         </button>
@@ -422,17 +424,6 @@ export default function OrderDialog() {
               </details>
             )}
 
-            {corporate && <div class="order-corporate-fields">
-              {direction && <p class="order-product">Направление: {direction}</p>}
-              <label class="order-field">
-                <span class="order-label">Примерный тираж (необязательно)</span>
-                <input class="order-input" type="text" maxLength={40} value={quantity} onInput={(e) => setQuantity(e.currentTarget.value)} />
-              </label>
-              <label class="order-field">
-                <span class="order-label">Дата готовности (необязательно)</span>
-                <input class="order-input" type="date" name="corporate_date" value={date} onInput={(e) => setDate(e.currentTarget.value)} />
-              </label>
-            </div>}
             <label class="order-contact">
               <span class="order-label">Телефон или email</span>
               <input
@@ -443,7 +434,7 @@ export default function OrderDialog() {
                 autoComplete={method === 'phone' ? 'tel' : 'email'}
                 autoCapitalize="none"
                 spellcheck={false}
-                placeholder="Номер телефона или email"
+                placeholder="+7 или ваша почта"
                 maxLength={254}
                 value={contactInput}
                 aria-invalid={touched && !contactOk}
@@ -462,82 +453,91 @@ export default function OrderDialog() {
               {touched && !contactOk && <span class="order-err" id="order-contact-err" role="alert"><Warn />Укажите телефон из 10 цифр или email, например name@example.ru.</span>}
             </label>
 
-            <details class="order-extra">
-              <summary><Clip /><span>Добавить комментарий или файл</span></summary>
+            {corporate && <div class="order-corporate-fields">
+              {direction && !audienceOrderLabel && <p class="order-product">Направление: {direction}</p>}
               <label class="order-field">
-                <span class="order-label">{corporate ? 'Описание задачи (необязательно)' : hasEstimate ? 'Комментарий к заказу (необязательно)' : 'Что хотите напечатать? (необязательно)'}</span>
-                {product && <span class="order-product">{product}</span>}
-                <textarea
-                  class="order-input"
-                  name="comment"
-                  maxLength={2000}
-                  placeholder={corporate ? 'Например, футболки с логотипом для команды' : hasEstimate ? 'Например, тираж нужен к пятнице' : 'Например, логотип на 10 футболках'}
-                  value={corporate ? corporateComment : comment}
-                  onInput={(e) => (corporate ? setCorporateComment : setComment)(e.currentTarget.value)}
-                />
+                <span class="order-label">Примерный тираж <small>необязательно</small></span>
+                <input class="order-input" type="text" maxLength={40} value={quantity} onInput={(e) => setQuantity(e.currentTarget.value)} />
               </label>
+              <label class="order-field">
+                <span class="order-label">Дата готовности <small>необязательно</small></span>
+                <input class="order-input" type="date" name="corporate_date" value={date} onInput={(e) => setDate(e.currentTarget.value)} />
+              </label>
+            </div>}
 
-              <div
-                class={`order-drop${drag ? ' is-drag' : ''}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDrag(true);
-                }}
-                onDragLeave={() => setDrag(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDrag(false);
-                  addFiles(e.dataTransfer?.files ?? null);
-                }}
-              >
-                <label class="order-drop-label">
-                  <span class="order-drop-ic">
-                    <Clip />
-                  </span>
-                  <input
-                    type="file"
-                    multiple
-                    accept={`${ACCEPT},image/jpeg,image/png,image/webp,image/heic,image/tiff`}
-                    class="order-file"
-                    aria-describedby={showTshirtHint ? 'order-tshirt-hint order-file-hint' : 'order-file-hint'}
-                    onChange={(e) => {
-                      addFiles(e.currentTarget.files);
-                      e.currentTarget.value = '';
-                    }}
-                  />
-                  <span class="order-drop-text">
-                    <b>Прикрепить файл или фото</b>
-                    {files.length > 0 && <small>Прикреплено {files.length} из {MAX_FILES}</small>}
-                  </span>
-                </label>
-                {showTshirtHint && <p class="order-hint" id="order-tshirt-hint">
-                  Прикрепите исходное изображение. Если есть только скриншот или картинка нечёткая, присылайте её — поможем улучшить качество.{' '}
-                  <a href="/pechat-na-futbolkah#foto-dlya-pechati" target="_blank" rel="noopener noreferrer">Какое фото подойдёт?</a>
-                </p>}
-                <p class="order-hint" id="order-file-hint">Вложения сохраняются в этом браузере и появятся при следующем визите. Крестик рядом с именем файла удаляет его из черновика.</p>
-                {files.length > 0 && (
-                  <ul class="order-files">
-                    {files.map(f => (
-                      <li key={f.id}>
-                        <span>{f.file.name}</span>
-                        <button type="button" aria-label={`Убрать файл ${f.file.name}`} onClick={() => {
-                          void removeOrderFiles([f]).catch(() => setFileNotice('Файл убран в этой вкладке. После перезагрузки он может появиться снова.'));
-                          setFileError('');
-                        }}>
-                          <Cross />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {fileError && (
-                  <p class="order-err" role="alert">
-                    <Warn />
-                    {fileError}
-                  </p>
-                )}
-              </div>
-            </details>
+            <label class="order-field order-message">
+              <span class="order-label">{hasEstimate ? 'Комментарий к заказу' : 'Что хотите напечатать?'} <small>необязательно</small></span>
+              {product && <span class="order-product">{product}</span>}
+              <textarea
+                class="order-input"
+                name="comment"
+                maxLength={2000}
+                placeholder={corporate ? 'Например, футболки с логотипом для команды' : hasEstimate ? 'Например, тираж нужен к пятнице' : 'Например, логотип на 10 футболках'}
+                value={corporate ? corporateComment : comment}
+                onInput={(e) => (corporate ? setCorporateComment : setComment)(e.currentTarget.value)}
+              />
+            </label>
+
+            <div
+              class={`order-drop${drag ? ' is-drag' : ''}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDrag(true);
+              }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDrag(false);
+                addFiles(e.dataTransfer?.files ?? null);
+              }}
+            >
+              <label class="order-drop-label">
+                <span class="order-drop-ic">
+                  <Clip />
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  accept={`${ACCEPT},image/jpeg,image/png,image/webp,image/heic,image/tiff`}
+                  class="order-file"
+                  aria-describedby={showTshirtHint ? 'order-tshirt-hint order-file-hint' : 'order-file-hint'}
+                  onChange={(e) => {
+                    addFiles(e.currentTarget.files);
+                    e.currentTarget.value = '';
+                  }}
+                />
+                <span class="order-drop-text">
+                  <b>Прикрепить файл или фото</b>
+                  {files.length > 0 && <small>Прикреплено {files.length} из {MAX_FILES}</small>}
+                </span>
+              </label>
+              {showTshirtHint && <p class="order-hint" id="order-tshirt-hint">
+                Прикрепите исходное изображение. Если есть только скриншот или картинка нечёткая, присылайте её — поможем улучшить качество.{' '}
+                <a href="/pechat-na-futbolkah#foto-dlya-pechati" target="_blank" rel="noopener noreferrer">Какое фото подойдёт?</a>
+              </p>}
+              <p class="order-hint" id="order-file-hint">Файлы сохраняются в этом браузере. Их можно убрать из черновика.</p>
+              {files.length > 0 && (
+                <ul class="order-files">
+                  {files.map(f => (
+                    <li key={f.id}>
+                      <span>{f.file.name}</span>
+                      <button type="button" aria-label={`Убрать файл ${f.file.name}`} onClick={() => {
+                        void removeOrderFiles([f]).catch(() => setFileNotice('Файл убран в этой вкладке. После перезагрузки он может появиться снова.'));
+                        setFileError('');
+                      }}>
+                        <Cross />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {fileError && (
+                <p class="order-err" role="alert">
+                  <Warn />
+                  {fileError}
+                </p>
+              )}
+            </div>
             {fileNotice && <p class="order-hint" role="status">{fileNotice}</p>}
 
             {/* honeypot: hidden from people, bots fill it */}

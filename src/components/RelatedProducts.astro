@@ -1,8 +1,11 @@
 ---
 import { relatedProducts } from '@/data/related-products';
+import { audiences } from '@/data/audiences';
 
 interface Props { path: string }
-const products = relatedProducts(Astro.props.path);
+const { path } = Astro.props;
+const products = audiences.some(page => '/' + page.slug === path) ? [] : relatedProducts(path);
+const audience = audiences.find(page => page.backlinkFrom === path);
 ---
 
 {products.length > 0 && <nav class="also-order" aria-labelledby="also-order-title">
@@ -18,6 +21,7 @@ const products = relatedProducts(Astro.props.path);
         </a></li>
       ))}
     </ul>
+    {audience && <p class="audience-link"><a href={'/' + audience.slug}>{audience.h1} ↗</a></p>}
   </div>
 </nav>}
 
@@ -61,6 +65,8 @@ const products = relatedProducts(Astro.props.path);
     border-radius: 50%; font: 500 .9rem/1 var(--font);
   }
   a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .audience-link { grid-column: 1 / -1; }
+  .audience-link a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; background: none; text-decoration: underline; text-underline-offset: .15em; }
   a:focus-visible b { color: #171814; background: var(--accent); }
   @media (hover: hover) { a:hover b { color: #171814; background: var(--accent); } }
   @supports (animation-timeline: view()) {

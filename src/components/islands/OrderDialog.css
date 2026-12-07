@@ -8,22 +8,22 @@ dialog.order {
   --blue: var(--ink);
   --blue-hover: var(--ink);
   --focus: var(--ink);
-  --sky: #eeece3;
-  --sky-2: #f0eee6;
-  --line: #d5d2c7;
-  --order-paper: #f8f6ef;
+  --sky: #f4f4f1;
+  --sky-2: #f6f6f3;
+  --line: #d4d5ce;
+  --order-paper: #fff;
   --order-accent: var(--merch-lime, #c8ff00);
   --order-gutter: clamp(1.25rem, 3.5vw, 2.5rem);
   position: fixed;
   inset: calc(var(--order-top, 0px) + var(--order-height, 100dvh) / 2) 0 auto;
   translate: 0 -50%;
-  width: min(568px, calc(100% - 2rem));
+  width: min(56rem, calc(100% - 2rem));
   max-height: min(860px, calc(var(--order-height, 100dvh) - 2rem));
   margin: 0 auto;
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 1.25rem;
+  border-radius: .5rem;
   background: var(--order-paper);
   color: var(--ink);
   box-shadow: 0 1rem 4rem rgb(0 0 0 / .2);
@@ -31,8 +31,9 @@ dialog.order {
 }
 
 dialog.order[open] {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, .83fr) minmax(0, 1.3fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 dialog.order::backdrop {
@@ -70,10 +71,24 @@ dialog.order:not([open])::backdrop {
 
 .order-head {
   position: relative;
-  flex: none;
-  min-height: 3.25rem;
-  padding: 1.5rem max(var(--order-gutter), 3.25rem) 1.25rem var(--order-gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: #171815;
+  color: #fff;
 }
+
+.order-brand { width: min(9.5rem, calc(100% - 3.25rem)); height: auto; }
+.order-intro { width: 100%; }
+.order-intro::before { content: ''; display: block; width: 2.5rem; height: .3rem; margin-bottom: 1rem; background: var(--order-accent); }
+.order-head .order-product { margin-top: .8rem; color: #e4e6dc; }
+.order-workshop { display: grid; gap: .3rem; }
+.order-workshop a { color: #fff; font-weight: 700; text-decoration-color: var(--order-accent); text-underline-offset: .22em; }
+.order-workshop span { font-size: .85rem; color: #ced0c5; }
+.order-head :focus-visible { outline: 2px solid var(--order-accent); outline-offset: 3px; }
 
 .order-card-notice {
   padding: .8rem 1rem;
@@ -98,10 +113,11 @@ dialog.order:not([open])::backdrop {
 
 .order-head h2 {
   margin: 0;
-  font: 700 clamp(2.3rem, 5.2vw, 4.25rem)/1.06 'Merch Oswald', var(--font);
-  transform: skewX(-10deg);
-  transform-origin: left center;
-  letter-spacing: -.045em;
+  font: italic 700 clamp(2.35rem, 4vw, 3.55rem)/1.08 'Merch Oswald', var(--font);
+  font-synthesis: style;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .order-close {
@@ -115,18 +131,19 @@ dialog.order:not([open])::backdrop {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--ink);
+  color: white;
+  border: 1px solid #676960;
 }
 
 .order-close:hover {
-  background: var(--sky);
+  background: #373932;
 }
 
 .order-box {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px var(--order-gutter) 1.625rem;
+  padding: var(--order-gutter);
   scroll-padding: .75rem 0;
 }
 
@@ -317,9 +334,15 @@ dialog.order:not([open])::backdrop {
 
 .order-corporate-fields {
   display: grid;
-  gap: .875rem;
-  margin-bottom: .875rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin-top: 1rem;
 }
+
+.order-corporate-fields > p { grid-column: 1 / -1; }
+.order-message { margin-top: 1rem; }
+.order-label small { font-size: .75rem; font-weight: 500; color: var(--muted); }
+.order-corporate-fields .order-label small { display: block; }
 
 .order-label {
   font-size: clamp(1.0625rem, 2vw, 1.25rem);
@@ -338,15 +361,15 @@ dialog.order:not([open])::backdrop {
   min-width: 0;
   min-height: 44px;
   padding: .75rem .875rem;
-  border: 1px solid var(--ink);
-  border-radius: .625rem;
-  background: transparent;
+  border: 1px solid #86887e;
+  border-radius: .25rem;
+  background: #fafbf8;
   color: var(--ink);
   font: inherit;
 }
 
 textarea.order-input {
-  min-height: 6.25rem;
+  min-height: 4.5rem;
   resize: vertical;
   line-height: 1.45;
 }
@@ -389,7 +412,7 @@ textarea.order-input {
   display: grid;
   min-width: 0;
   gap: .5rem;
-  margin: 1.125rem 0 0;
+  margin: 0;
   padding: 0;
   border: 0;
 }
@@ -406,54 +429,19 @@ textarea.order-input {
   outline-offset: 2px;
 }
 
-.order-contact-input {
-  border-width: 0 0 1px;
-  border-radius: 0;
-}
+.order-contact-input { font-size: 1.05rem; }
 
 .order-hint {
   color: var(--muted);
-  font-size: .875rem;
+  font-size: .8rem;
   line-height: 1.4;
 }
 
 .order-hint a { text-decoration: underline; text-underline-offset: .2em; }
-.order-extra { margin-top: .75rem; }
-.order-extra > summary {
-  display: flex;
-  align-items: center;
-  gap: .625rem;
-  min-height: 52px;
-  padding: .875rem 1rem;
-  border: 1px solid var(--ink);
-  border-radius: .75rem;
-  background: var(--sky);
-  background: color-mix(in srgb, var(--order-accent) 18%, var(--order-paper));
-  cursor: pointer;
-  list-style: none;
-  font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-.order-extra > summary::-webkit-details-marker { display: none; }
-.order-extra > summary svg { flex: none; }
-.order-extra > summary span { flex: 1; text-wrap: balance; }
-.order-extra > summary::after {
-  content: '';
-  flex: none;
-  width: .5rem;
-  height: .5rem;
-  margin-left: .25rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-}
-.order-extra[open] > summary::after { transform: rotate(225deg); }
-.order-extra > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.order-extra[open] > summary { margin-bottom: .5rem; }
-
 .order-drop {
-  margin-top: .25rem;
+  margin-top: .6rem;
+  padding: .5rem .75rem;
+  border: 1px dashed #92968a;
 }
 
 .order-drop.is-drag {
@@ -539,7 +527,7 @@ textarea.order-input {
   justify-content: center;
   gap: .45em;
   width: 100%;
-  min-height: 52px;
+  min-height: 48px;
   margin-top: 1.125rem;
   padding: .625rem 1rem;
   border: 1px solid transparent;
@@ -617,61 +605,44 @@ textarea.order-input {
   max-width: 280px;
 }
 
+@media (max-width: 45rem), (max-height: 30rem) {
+  dialog.order[open] { display: flex; flex-direction: column; }
+  dialog.order { width: min(34rem, calc(100% - 1rem)); }
+  .order-brand, .order-workshop, .order-intro::before { display: none; }
+  .order-head {
+    display: block; flex: none; min-height: 3.1rem;
+    padding: .9rem 3.85rem .95rem var(--order-gutter);
+    border-top: 3px solid var(--order-accent);
+  }
+  .order-head h2 { font-size: clamp(1.7rem, 6.8vw, 2.35rem); }
+  .order-head .order-product { margin-top: .35rem; }
+  .order-close { inset: .28rem .4rem auto auto; }
+  .order-box { padding-block: 1rem max(1rem, env(safe-area-inset-bottom)); }
+}
+
+@media (min-width: 45.01rem) and (min-height: 30.01rem) {
+  .order-head { position: static; }
+  .order-brand { width: 9.5rem; }
+  .order-close {
+    inset: .35rem .65rem auto auto;
+    color: var(--ink);
+    border-color: transparent;
+  }
+  .order-close:hover { background: var(--sky); }
+  .order-close:focus-visible { outline-color: var(--ink); }
+  .order-box { margin-top: 3.25rem; padding-top: 0; }
+}
+
 @media (max-width: 560px) {
   dialog.order {
     inset: auto 0 var(--order-bottom, 0px);
     translate: none;
-    width: 100%;
-    max-width: 100%;
+    width: 100%; max-width: 100%;
     max-height: calc(var(--order-height, 100dvh) - .5rem);
-    border-radius: 1.25rem 1.25rem 0 0;
-    transition-duration: 280ms;
+    border-radius: .5rem .5rem 0 0;
   }
-
-  dialog.order:not([open]) {
-    transform: translateY(100%);
-  }
-
-  @starting-style {
-    dialog.order[open] {
-      transform: translateY(100%);
-    }
-  }
-
-  .order-head {
-    padding-top: 1.25rem;
-    padding-bottom: .875rem;
-  }
-
-  .order-head h2 {
-    font-size: clamp(2.45rem, 11vw, 3.5rem);
-  }
-
-  .order-close {
-    inset: .75rem .375rem auto auto;
-  }
-
-  .order-box {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
-  }
-
-  .order-box form {
-    flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .order-box form > * { flex-shrink: 0; }
-  .order-box form .order-btn { margin-top: 1.125rem; }
-  .order-box form > .order-legal { margin-bottom: 1rem; }
-  .order-box textarea { min-height: clamp(6rem, 16dvh, 9rem); }
-  .order-close:focus-visible {
-    outline-offset: 0;
-  }
-
+  dialog.order:not([open]) { transform: translateY(1rem); }
+  @starting-style { dialog.order[open] { transform: translateY(1rem); } }
   .order-item {
     grid-template-columns: minmax(0, 1fr) 44px;
   }

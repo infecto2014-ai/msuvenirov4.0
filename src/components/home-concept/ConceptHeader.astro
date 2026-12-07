@@ -4,6 +4,8 @@ import ConstructorLink from '../ConstructorLink.astro';
 import Icon from '../ui/Icon.astro';
 import ConceptCatalogLinks from './ConceptCatalogLinks.astro';
 import { site, serviceNav } from '@/data/site';
+interface Props { corporateInquiry?: string }
+const { corporateInquiry } = Astro.props;
 
 const links = [
   { href: '/korporativnym-klientam', label: 'Компаниям' },
@@ -44,7 +46,7 @@ const links = [
       <a class="phone" href={site.phoneHref} aria-label={`Позвонить: ${site.phone}`}>
         <Icon name="phone" size={21} />
       </a>
-      <a class="order" href={site.phoneHref} data-order="">Заказать <span aria-hidden="true">↗</span></a>
+      <a class="order" href={site.phoneHref} data-order="" data-corporate-inquiry={corporateInquiry}>Заказать <span aria-hidden="true">↗</span></a>
     </div>
 
     <details class="dropdown mobile-menu" data-main-disclosure data-nav-disclosure>
@@ -69,7 +71,7 @@ const links = [
           </div>
         </details>
         {links.map(({ href, label }) => <a class="mobile-link" href={href}>{label}</a>)}
-        <a class="order" href={site.phoneHref} data-order="">Заказать <span aria-hidden="true">↗</span></a>
+        <a class="order" href={site.phoneHref} data-order="" data-corporate-inquiry={corporateInquiry}>Заказать <span aria-hidden="true">↗</span></a>
       </nav>
     </details>
   </div>
