@@ -1,4 +1,5 @@
 ---
+import WorkPhotoDialog from '@/components/WorkPhotoDialog.astro';
 import { join } from 'node:path';
 import { tshirt } from '@/data/garments/tshirt';
 import { SHAPES } from '@/data/garments/shapes';
@@ -63,7 +64,9 @@ const questions = [
         {ideas.map(({ img, size, title, price, qty, alt, note, config }, index) => (
           <details class="tee-idea" name="tshirt-ideas" open={index === 0}>
             <summary class="tee-idea-summary" data-shirt-arrival="row">
-              <img class="tee-idea-thumb" src={img} srcset={portfolioSrcset(img)} sizes="auto, 140px" alt="" width="140" height="90" loading="lazy" decoding="async" />
+              <a class="tee-thumb-link" data-work-photo data-title={title} href={img} aria-label={`Увеличить фото: ${title}`}>
+                <img class="tee-idea-thumb" src={img} srcset={portfolioSrcset(img)} sizes="auto, 140px" alt={alt} width={size?.w} height={size?.h} loading="lazy" decoding="async" />
+              </a>
               <span class="tee-idea-label">
                 <span class="tee-idea-title">{title}</span>
                 <span class="tee-idea-compact-price"><b>{rub(price.total)}</b> <i>за {qty} шт.</i></span>
@@ -71,7 +74,9 @@ const questions = [
               <span class="tee-toggle" aria-hidden="true"></span>
             </summary>
             <div class="tee-idea-body">
-              <img class="tee-idea-photo" data-shirt-arrival="proof" src={img} srcset={portfolioSrcset(img)} sizes="auto, (max-width: 45rem) 92vw, 50vw" alt={alt} width={size?.w} height={size?.h} loading="lazy" decoding="async" />
+              <a data-work-photo data-title={title} href={img} aria-label={`Увеличить фото: ${title}`}>
+                <img class="tee-idea-photo" data-shirt-arrival="proof" src={img} srcset={portfolioSrcset(img)} sizes="auto, (max-width: 45rem) 92vw, 50vw" alt={alt} width={size?.w} height={size?.h} loading="lazy" decoding="async" />
+              </a>
               <div class="tee-idea-data" data-shirt-arrival="line">
                 <p class="tee-idea-note">{note}</p>
                 <p class="tee-idea-price"><b>{rub(price.total)}</b> <i>за {qty} шт.</i></p>
@@ -85,6 +90,7 @@ const questions = [
           </details>
         ))}
       </div>
+      <WorkPhotoDialog />
     </div>
   </section>
 

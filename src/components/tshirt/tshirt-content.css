@@ -137,7 +137,7 @@
 .tee-toggle::after { transform: rotate(90deg); }
 
 details[open] > summary .tee-toggle::after,
-.tee-idea[open] .tee-idea-thumb,
+.tee-idea[open] .tee-thumb-link,
 .tee-idea[open] .tee-idea-compact-price {
   display: none;
 }

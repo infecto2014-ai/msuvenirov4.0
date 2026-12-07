@@ -1,5 +1,7 @@
 export {};
 
+import { photoPresenter } from './photo-presenter';
+
 const gallery = document.querySelector<HTMLElement>('[data-portfolio]');
 const grid = gallery?.querySelector<HTMLElement>('[data-pf-grid]');
 const dialog = document.querySelector<HTMLDialogElement>('[data-pf-dialog]');
@@ -74,7 +76,9 @@ if (gallery && grid) {
   applyMode();
 
   if (dialog && typeof dialog.showModal === 'function') {
-    const full = dialog.querySelector<HTMLImageElement>('[data-pf-full]')!;
+    const template = dialog.querySelector<HTMLImageElement>('[data-pf-full]')!;
+    const present = photoPresenter(template);
+    const figure = template.closest('figure')!;
     const title = dialog.querySelector<HTMLElement>('#pf-photo-title')!;
     const caption = dialog.querySelector<HTMLElement>('[data-pf-caption]')!;
     const calculator = dialog.querySelector<HTMLElement>('[data-pf-calc]')!;
@@ -85,10 +89,7 @@ if (gallery && grid) {
       current = (index + photos.length) % photos.length;
       const link = photos[current];
       const thumb = link.querySelector('img')!;
-      full.src = link.href;
-      full.alt = thumb.alt;
-      full.width = thumb.width;
-      full.height = thumb.height;
+      const full = present(thumb, link.href);
       title.textContent = link.dataset.title!;
       const card = cards[current];
       caption.textContent = card.querySelector('[data-pf-caption]')!.textContent;
@@ -97,11 +98,6 @@ if (gallery && grid) {
       if (calcLink) calculator.append(calcLink.cloneNode(true));
       photoCount.textContent = `${pad(current + 1)} / ${pad(photos.length)}`;
       announcement.textContent = `Работа ${current + 1} из ${photos.length}. ${link.dataset.title}`;
-      // The thumbnail remains visible while a full photograph loads.
-      full.style.backgroundImage = `url("${thumb.currentSrc || thumb.src}")`;
-      full.style.backgroundSize = 'contain';
-      full.style.backgroundPosition = 'center';
-      full.style.backgroundRepeat = 'no-repeat';
       if (!reduce.matches) full.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 200 });
     };
 
@@ -127,17 +123,17 @@ if (gallery && grid) {
     });
     // Horizontal swipes navigate photos without blocking native vertical gestures.
     let touch: { x: number; y: number } | undefined;
-    full.addEventListener('touchstart', event => {
-      if (event.touches.length !== 1) { touch = undefined; return; }
+    figure.addEventListener('touchstart', event => {
+      if (!(event.target instanceof HTMLImageElement) || event.touches.length !== 1) { touch = undefined; return; }
       touch = { x: event.touches[0].clientX, y: event.touches[0].clientY };
     }, { passive: true });
-    full.addEventListener('touchend', event => {
+    figure.addEventListener('touchend', event => {
       if (!touch || !event.changedTouches.length) return;
       const dx = event.changedTouches[0].clientX - touch.x;
       const dy = event.changedTouches[0].clientY - touch.y;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) showPhoto(current + (dx < 0 ? 1 : -1));
       touch = undefined;
     }, { passive: true });
-    full.addEventListener('touchcancel', () => { touch = undefined; });
+    figure.addEventListener('touchcancel', () => { touch = undefined; });
   }
 }

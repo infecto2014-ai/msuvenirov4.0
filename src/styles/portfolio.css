@@ -74,17 +74,17 @@
 .pf-outro-copy p{font-size:1.125rem;line-height:1.6;margin-bottom:1.75rem}
 .pf-order{display:flex;justify-content:space-between;gap:2rem;align-items:center;padding:1rem 1.25rem;background:var(--merch-lime);color:var(--merch-ink);font-weight:600;font-size:1.125rem}
 .pf-order span{font-size:1.5rem;line-height:1}
-.pf-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:rgb(16 16 16/.98);color:var(--merch-paper)}
+.pf-dialog{width:min(48rem,calc(100% - 1.5rem));max-height:calc(100dvh - 1.5rem);margin:auto;border:0;border-radius:.55rem;padding:0;overflow:auto;background:#101010;color:var(--merch-paper)}
 .pf-dialog[open]{display:flex;flex-direction:column}
-.pf-dialog::backdrop{background:#101010}
+.pf-dialog::backdrop{background:rgb(0 0 0/.8)}
 .pf-dialog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem clamp(1.125rem,3.5vw,3.9rem);flex-shrink:0}
 .pf-dialog-count{font-size:.875rem;font-variant-numeric:tabular-nums;color:var(--merch-lime)}
 .pf-dialog button{background:transparent;color:inherit;border:1px solid #777;padding:.65rem 1rem;min-height:44px;cursor:pointer;font:inherit;font-size:.875rem}
 .pf-dialog :focus-visible{outline:2px solid var(--merch-lime);outline-offset:4px}
 .pf-dialog-close{display:flex;align-items:center;gap:1.5rem}
 .pf-dialog-close span{font-size:1.5rem;line-height:1}
-.pf-dialog-figure{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;margin:0;padding:0 1.125rem}
-.pf-dialog-figure>img{min-height:0;flex:1;width:100%;object-fit:contain}
+.pf-dialog-figure{flex:none;display:flex;flex-direction:column;align-items:center;margin:0;padding:0 1.125rem}
+.pf-dialog-figure>img{width:100%;height:min(55dvh,30rem);object-fit:contain}
 .pf-dialog-figure figcaption{flex-shrink:0;max-width:48rem;text-align:center;padding:1rem 0 .5rem}
 .pf-dialog-figure h2{font-size:clamp(1rem,1.6vw,1.375rem);font-weight:500;line-height:1.35}
 .pf-dialog-figure p{font-size:.875rem;color:#b0b0a8;margin-top:.4rem}

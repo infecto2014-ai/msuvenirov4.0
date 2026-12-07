@@ -1,4 +1,5 @@
 ---
+import WorkPhotoDialog from '@/components/WorkPhotoDialog.astro';
 import { portfolio } from '@/data/portfolio';
 import dimensions from '@/data/portfolio-images.json';
 
@@ -35,6 +36,7 @@ const works = layout.map((item) => {
         <li class:list={['works-item', { 'works-item--wide': wide }]}>
           <a
             class="work-photo"
+            data-work-photo
             href={work.src}
             aria-label={`Увеличить фото: ${work.title}`}
             data-title={work.title}
@@ -58,18 +60,7 @@ const works = layout.map((item) => {
     </ul>
   </div>
 
-  <dialog class="works-dialog" aria-labelledby="merch-work-caption" data-merch-work-dialog>
-    <form method="dialog">
-      <button aria-label="Закрыть фото" autofocus>×</button>
-    </form>
-    <figure>
-      <img alt="" />
-      <figcaption>
-        <h3 id="merch-work-caption"></h3>
-        <p></p>
-      </figcaption>
-    </figure>
-  </dialog>
+  <WorkPhotoDialog />
 </section>
 
 <script>
@@ -192,129 +183,5 @@ const works = layout.map((item) => {
   .works :is(a, button):focus-visible {
     outline: 2px solid var(--merch-lime);
     outline-offset: 3px;
-  }
-
-  :global(html:has(.works-dialog[open][data-restore-gutter])) {
-    scrollbar-gutter: stable;
-  }
-
-  :global(html:has(.works-dialog[open])) {
-    overflow: hidden;
-  }
-
-  .works-dialog {
-    width: min(43rem, calc(100% - 1.5rem));
-    max-height: calc(100dvh - 1.5rem);
-    margin: auto;
-    padding: clamp(.75rem, 2vw, 1.4rem);
-    border: 0;
-    border-radius: .55rem;
-    overflow: auto;
-    background: var(--works-black);
-    color: var(--merch-paper);
-  }
-
-  .works-dialog::backdrop {
-    background: rgb(0 0 0 / .84);
-  }
-
-  .works-dialog figure {
-    margin: 0;
-  }
-
-  .works-dialog img {
-    display: block;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 70dvh;
-    margin-inline: auto;
-    object-fit: contain;
-    background: var(--work-preview) center / 100% 100%;
-  }
-
-  .works-dialog figcaption {
-    margin-top: .8rem;
-    line-height: 1.45;
-    text-wrap: pretty;
-  }
-
-  .works-dialog h3 {
-    margin: 0;
-    font-size: clamp(1.125rem, 3vw, 1.55rem);
-  }
-
-  .works-dialog p {
-    margin: .25rem 0 0;
-    color: #cacac5;
-    font-size: .9375rem;
-  }
-
-  .works-dialog form {
-    position: absolute;
-    z-index: 1;
-    inset: .65rem .65rem auto auto;
-  }
-
-  .works-dialog button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--merch-paper);
-    color: var(--merch-ink);
-    font-size: 1.5rem;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .works-dialog[data-transit] {
-      overflow: visible;
-      background: transparent;
-    }
-
-    .works-dialog[data-transit]::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      border-radius: inherit;
-      background: var(--works-black);
-      animation: caption-in 240ms ease-out 190ms both;
-      pointer-events: none;
-    }
-
-    .works-dialog[data-closing]::before {
-      visibility: hidden;
-    }
-
-    .works-dialog[open]::backdrop {
-      animation: caption-in 380ms ease-out;
-    }
-
-    .works-dialog[data-closing]::backdrop {
-      opacity: 0;
-      transition: opacity 340ms ease-in;
-    }
-
-    .works-dialog img {
-      transform-origin: 0 0;
-      max-height: min(70dvh, max(5rem, calc(100dvh - 10rem)));
-    }
-
-    .works-dialog[data-closing] :is(form, figcaption) {
-      visibility: hidden;
-    }
-
-    .works-dialog[open] figcaption {
-      animation: caption-in 170ms var(--ease-out) 280ms both;
-    }
-
-    @keyframes caption-in {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
   }
 </style>
