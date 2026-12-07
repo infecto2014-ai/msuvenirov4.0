@@ -220,7 +220,8 @@ export const setEstimateQty = (id: string, qty: number) => {
   const quote = q > rules.max ? undefined : p.quote(sel);
   const next: EstimateItem = quote && !quote.error
     ? { ...it, qty: q, unitPrice: quote.unit, total: quote.total, from: quote.from, note: undefined, calc: { ...it.calc, sel } }
-    : { ...it, qty: q, note: quote?.error ?? 'Цена за такой тираж — индивидуально, менеджер посчитает', calc: { ...it.calc, sel } };
+    : { ...it, qty: q, unitPrice: 0, total: 0, from: undefined,
+      note: quote?.error ?? 'Цена за такой тираж — индивидуально, менеджер посчитает', calc: { ...it.calc, sel } };
   return updateEstimateItem(id, next) ? q : undefined;
 };
 

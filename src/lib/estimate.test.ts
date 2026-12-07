@@ -169,10 +169,12 @@ test('сохранённая пара плеч пересчитывается п
   const { item } = tshirtOrder({ ...initialConfig, model: 'own', prints: [{ place: 'both', format: 'a6' }] });
   expect(item.total).toBe(1175);
   const { getEstimate, setEstimateQty } = await load(JSON.stringify([{ id: 'pair', ...item }]));
-  setEstimateQty('pair', 51);
-  expect(getEstimate()[0].note).toBeTruthy();
-  setEstimateQty('pair', 20);
-  expect(getEstimate()[0]).toMatchObject({ qty: 20, unitPrice: 545, total: 10900, details: 'Только нанесение · А6 на двух плечах' });
+  for (const [qty, unitPrice] of [[1, 1175], [5, 685], [19, 685], [20, 545], [49, 545], [50, 545], [51, 0], [20, 545]]) {
+    setEstimateQty('pair', qty);
+    const row = getEstimate()[0];
+    expect(row).toMatchObject({ qty, unitPrice, total: qty * unitPrice, details: 'Только нанесение · А6 на двух плечах' });
+    expect(Boolean(row.note)).toBe(qty === 51);
+  }
 });
 
 test('setEstimateQty: сублимация на своей вещи ограничена максимальным тиражом', async () => {

@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"output/**\"",
     "check:links": "node scripts/check-links.mjs",
     "build:preview": "astro check && node scripts/build-preview.mjs",
     "privacy:archive": "node scripts/privacy-release.mjs --archive"

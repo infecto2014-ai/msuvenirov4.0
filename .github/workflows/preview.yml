@@ -27,9 +27,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm test
       - run: npm run build:preview
         env:
           OPERATOR_POSTAL_ADDRESS: ${{ vars.OPERATOR_POSTAL_ADDRESS }}
+      - run: npm run check:links -- preview-dist
       - run: node scripts/preview-rewrite.mjs "/${{ github.event.repository.name }}"
       - uses: actions/upload-pages-artifact@v3
         with:
