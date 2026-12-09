@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import SectionLinks from '@/components/ui/SectionLinks.astro';
 import { printShowcase } from '@/data/print-showcase';
 import { editorUrl } from '@/lib/editor-links';
-import { site } from '@/data/site';
 
 const marks = [
   { x: 39, y: 5, size: 2.4, ring: true },
@@ -22,7 +21,17 @@ const marks = [
 <section class="series" id="print-series" aria-labelledby="print-series-title">
   <div class="series-intro">
     <h2 class="merch-section-title" id="print-series-title">На чём печатаем</h2>
-    <p>Потяните в сторону и выберите изделие.</p>
+    <div class="series-nav">
+      <p>Листайте и выбирайте изделие.</p>
+      <div class="series-buttons" hidden data-showcase-controls>
+        <button type="button" aria-controls="showcase-rail" aria-label="Предыдущие изделия" data-direction="-1">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
+        </button>
+        <button type="button" aria-controls="showcase-rail" aria-label="Следующие изделия" data-direction="1">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
     <div class="series-links">
       <SectionLinks label="Категории печати" links={[
         { href: '/pechat-na-futbolkah', label: 'Футболки' },
@@ -33,7 +42,7 @@ const marks = [
     </div>
   </div>
 
-  <div class="showcase" data-showcase role="region" aria-labelledby="print-series-title" tabindex="0">
+  <div class="showcase" id="showcase-rail" data-showcase role="region" aria-labelledby="print-series-title" tabindex="0">
     <ul
       class="showcase-canvas"
       role="list"
@@ -57,18 +66,23 @@ const marks = [
 
         return (
           <li class="piece" style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y};--gather-x:${40 - (x + width / 2) % 80};--gather-y:${27 - y - height / 2}`}>
-            <a class="piece-link" href={"href" in piece ? piece.href : site.phoneHref} aria-label={name} data-description={text} data-editor={"editorProduct" in piece ? editorUrl(piece.editorProduct) : undefined} draggable="false">
-              <Image
-                src={image}
-                alt={piece.alt}
-                format="webp"
-                quality={74}
-                widths={[256, 384, 512, 640, 800, 1024, 1200].filter((width) => width <= image.width)}
-                sizes={`(max-width: 45rem) ${mobileWidth}px, (min-width: 90rem) ${desktopRem}rem, ${imageWidth.toFixed(2)}vw`}
-                width={Math.min(image.width, 1200)}
-                loading="lazy"
-                draggable="false"
-              />
+            <a class="piece-link" style={`--photo-width:${imageWidth};aspect-ratio:${image.width} / ${image.height}`} href={piece.href} aria-label={name} data-description={text} data-editor={"editorProduct" in piece ? editorUrl(piece.editorProduct) : undefined} draggable="false">
+              {(['template', 'noscript'] as const).map(Container => (
+                <Container>
+                  <Image
+                    src={image}
+                    alt={piece.alt}
+                    format="webp"
+                    quality={70}
+                    widths={[256, 384, 512, 640, 800, 1024, 1200].filter((width) => width <= image.width)}
+                    sizes={`(max-width: 45rem) ${mobileWidth}px, (min-width: 90rem) ${desktopRem}rem, ${imageWidth.toFixed(2)}vw`}
+                    width={Math.min(image.width, 1200)}
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                  />
+                </Container>
+              ))}
             </a>
             <span class="piece-label" aria-hidden="true">{name}</span>
           </li>
@@ -113,8 +127,7 @@ const marks = [
   .series {
     --edge: clamp(1.125rem, 4.2cqi, 4.75rem);
     position: relative;
-    max-width: var(--layout-max);
-    margin-inline: auto;
+    width: 100%;
     color: var(--merch-ink);
     container-type: inline-size;
   }
@@ -133,10 +146,22 @@ const marks = [
     font-size: clamp(.875rem, 1.35cqi, 1.075rem);
   }
 
+  .series-nav, .series-buttons:not([hidden]) { display: flex; align-items: center; gap: .5rem; }
+  .series-nav { gap: 1rem; flex-wrap: wrap; }
+  .series-buttons button {
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    color: var(--merch-ink); background: transparent; border: 1px solid currentColor; border-radius: 50%;
+  }
+  .series-buttons button:hover { background: var(--merch-lime); }
+  .series-buttons svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+  @media (max-width: 40rem) {
+    .series-nav { width: 100%; justify-content: space-between; gap: .25rem; }
+  }
+
   .series-links { flex-basis: 100%; }
 
   .showcase {
-    --unit: max(7.2px, 1cqi);
+    --unit: clamp(7.2px, 1cqi, .9rem);
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
@@ -257,6 +282,7 @@ const marks = [
     position: relative;
     display: grid;
     place-items: center;
+    width: calc(var(--photo-width) * var(--unit));
     max-width: 100%;
     border-radius: .85rem;
     color: inherit;

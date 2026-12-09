@@ -60,10 +60,14 @@ const [heroImage, heroAvif] = await Promise.all([
   {showNewYearBanner && (
     <section class="season" aria-labelledby="season-title">
       <div class="season-poster">
-        <img src="/img/new-year/campaign-1440.webp"
-          srcset="/img/new-year/campaign-640.webp 640w, /img/new-year/campaign-960.webp 960w, /img/new-year/campaign-1440.webp 1440w"
-          sizes="(min-width: 90rem) 90rem, 100vw" width="1440" height="960" loading="lazy" decoding="async"
-          alt="Шоппер с елью, кружка с лыжником, круглый фотошар и небольшие подарки на праздничном столе" />
+        <picture>
+          <source type="image/avif" sizes="100vw"
+            srcset="/img/new-year/campaign-480.avif 480w, /img/new-year/campaign-768.avif 768w, /img/new-year/campaign-1080.avif 1080w, /img/new-year/campaign-1440.avif 1440w" />
+          <img src="/img/new-year/campaign-1440.webp"
+            srcset="/img/new-year/campaign-640.webp 640w, /img/new-year/campaign-960.webp 960w, /img/new-year/campaign-1440.webp 1440w"
+            sizes="100vw" width="1440" height="960" loading="lazy" decoding="async"
+            alt="Шоппер с елью, кружка с лыжником, круглый фотошар и небольшие подарки на праздничном столе" />
+        </picture>
         <h2 class="merch-section-title" id="season-title">Подарки к Новому году</h2>
         <a class="season-link" href="/novogodnie-podarki">Смотреть новогодние подарки <span aria-hidden="true">↗</span></a>
       </div>
@@ -82,7 +86,7 @@ const [heroImage, heroAvif] = await Promise.all([
 
 <style>
   .season { background: #f2f0ec; color: var(--merch-ink); }
-  .season-poster { position: relative; isolation: isolate; max-width: 90rem; margin-inline: auto; overflow: hidden; }
+  .season-poster { position: relative; isolation: isolate; width: 100%; overflow: hidden; }
   .season img { display: block; width: 100%; height: auto; }
   .season h2 {
     position: absolute; inset: 5.5% 4% auto; margin: 0; text-align: center;
@@ -102,7 +106,7 @@ const [heroImage, heroAvif] = await Promise.all([
     .season-poster { padding: 1.25rem 0 1.4rem; text-align: center; }
     .season h2 { position: relative; inset: auto; grid-row: 1; padding-inline: 1rem; font-size: clamp(2.05rem, 9.4vw, 3.65rem); }
     .season-poster { display: grid; }
-    .season img { grid-row: 2; margin-top: -.25rem; }
+    .season picture { grid-row: 2; margin-top: -.25rem; }
     .season-link { position: relative; inset: auto; transform: none; justify-self: center; margin: -1rem .7rem 0; }
   }
 </style>

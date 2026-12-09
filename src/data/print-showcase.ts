@@ -1,3 +1,15 @@
+import cushion from '@/assets/showcase/show-cushion.png';
+import ornament from '@/assets/showcase/show-ornament.png';
+import puzzle from '@/assets/showcase/show-puzzle.png';
+import slate from '@/assets/showcase/show-slate.png';
+import mirror from '@/assets/showcase/show-mirror.png';
+import mousepad from '@/assets/showcase/show-mousepad.png';
+import calendar from '@/assets/showcase/show-calendar.png';
+import magnet from '@/assets/showcase/show-magnet.png';
+import keychain from '@/assets/showcase/show-keychain.png';
+import polo from '@/assets/showcase/show-polo.png';
+import notebook from '@/assets/showcase/show-notebook.png';
+import socks from '@/assets/showcase/show-socks.png';
 import tshirt from '@/assets/showcase/tshirt.png';
 import mug from '@/assets/showcase/mug.png';
 import shopper from '@/assets/showcase/shopper.png';
@@ -57,7 +69,7 @@ export const printShowcase = [
     name: 'Печать на вымпелах',
     text: 'Вымпел с вашим рисунком или эмблемой.',
     alt: 'Вымпел 336-й бригады с якорем и красно-синей кистью',
-    image: pennant, layout: [161, 0, 23, 24, -8], caption: [171, -2.4],
+    href: '/fotopodarki#vympel', image: pennant, layout: [161, 0, 23, 24, -8], caption: [171, -2.4],
   },
   {
     name: '3D-стикеры',
@@ -70,5 +82,77 @@ export const printShowcase = [
     text: 'Нанесём логотип или надпись на рабочую одежду.',
     alt: 'Синяя рабочая куртка со светоотражающей полосой и логотипом на спине',
     href: '/pechat-na-specodezhde', image: workwear, layout: [198, 5, 42, 44, -4], caption: [212, 8],
+  },
+  {
+    name: 'Подушка с фото',
+    text: 'Напечатаем портрет на белой съёмной наволочке 40 × 40 см. Для оборота можно выбрать вторую фотографию.',
+    alt: 'Белая подушка с портретом золотистого ретривера в косынке',
+    href: '/fotopodarki#podushka', image: cushion, layout: [242, 10, 37, 35, -6], caption: [259, 8],
+  },
+  {
+    name: 'Ёлочный шар с фото',
+    text: 'В прозрачный шар можно вставить два снимка. Поверните его, чтобы увидеть вторую фотографию.',
+    alt: 'Объёмный прозрачный ёлочный шар с лисой и красной лентой',
+    href: '/fotopodarki#shary', image: ornament, layout: [280, 0, 20, 23, 6], caption: [290, -1],
+  },
+  {
+    name: 'Фотопазл',
+    text: 'Выберите фотографию и форму пазла. Сделаем прямоугольный пазл или сердце с вашим снимком.',
+    alt: 'Пазл в форме сердца с морским закатом',
+    href: '/fotopodarki#pazly', image: puzzle, layout: [278, 29, 25, 24, -5], caption: [290, 54],
+  },
+  {
+    name: 'Фотокамень',
+    text: 'Перенесём снимок на натуральный сланец. По краям фотографии останется видна фактура камня.',
+    alt: 'Квадратный сланцевый фотокамень с маяком на дюне',
+    href: '/fotopodarki#kamni', image: slate, layout: [305, 9, 34, 32, 5], caption: [322, 7],
+  },
+  {
+    name: 'Карманное зеркальце',
+    text: 'На круглой крышке можно напечатать цветы, инициалы или любимый снимок.',
+    alt: 'Серебристое карманное зеркальце с маками на крышке',
+    href: '/fotopodarki#zerkaltse', image: mirror, layout: [341, 0, 22, 22, -4], caption: [352, -1],
+  },
+  {
+    name: 'Коврик для мыши',
+    text: 'На коврике 20 × 24 см поместится панорама побережья, рисунок или логотип.',
+    alt: 'Прямоугольный коврик для мыши с морскими волнами',
+    href: '/fotopodarki#kovrik', image: mousepad, layout: [341, 29, 28, 21, 6], caption: [355, 52],
+  },
+  {
+    name: 'Настольный календарь',
+    text: 'Сделаем календарь-домик для рабочего стола с вашей фотографией или фирменным рисунком.',
+    alt: 'Настольный календарь с лесным пейзажем',
+    href: '/kalendari', image: calendar, layout: [371, 8, 31, 34, -5], caption: [386, 6],
+  },
+  {
+    name: 'Акриловый магнит',
+    text: 'Поместим ваш снимок под прозрачную акриловую крышку. Можно выбрать квадрат или панораму.',
+    alt: 'Квадратный фотомагнит с иллюстрацией трамвая',
+    href: '/fotopodarki#magnity', image: magnet, layout: [405, 0, 20, 21, 5], caption: [415, -1],
+  },
+  {
+    name: 'Брелок с фото',
+    text: 'В прозрачный акриловый брелок можно поставить разные изображения с двух сторон.',
+    alt: 'Прозрачный брелок с портретом рыжего кота',
+    href: '/fotopodarki#breloki', image: keychain, layout: [406, 28, 19, 24, -8], caption: [415, 54],
+  },
+  {
+    name: 'Печать на поло',
+    text: 'Разместим логотип команды или компании на поло.',
+    alt: 'Тёмно-синее поло с зелёной волной на груди',
+    href: '/pechat-na-polo', image: polo, layout: [428, 7, 36, 37, 5], caption: [446, 5],
+  },
+  {
+    name: 'Блокноты с принтом',
+    text: 'Оформим обложку блокнота вашим рисунком или логотипом.',
+    alt: 'Блокнот на пружине с парусной регатой на обложке',
+    href: '/bloknoty', image: notebook, layout: [466, 0, 21, 23, -6], caption: [476, -1],
+  },
+  {
+    name: 'Носки с принтом',
+    text: 'Напечатаем небольшой портрет, рисунок или логотип у резинки каждого носка.',
+    alt: 'Пара белых носков с пингвинами у резинок',
+    href: '/fotopodarki#noski', image: socks, layout: [467, 27, 23, 25, 7], caption: [478, 54],
   },
 ] as const;
