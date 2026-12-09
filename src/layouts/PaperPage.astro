@@ -1,4 +1,5 @@
 ---
+import CatalogContact from '@/components/CatalogContact.astro';
 import BaseLayout from './BaseLayout.astro';
 import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
@@ -128,13 +129,7 @@ const schema = [
       </div>
       <div class="ob-faq">{faq.map(item => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
     </section>
-    <section class="ob-end"><div class="ob-shell">
-      <div><h2 class="ob-title" data-shirt-arrival="headline">Обсудить макет</h2>
-        <p>Приложите файл и укажите, какой тираж нужен и к какой дате.</p>
-        <a class="ob-button" href={site.phoneHref} data-order="" data-order-product={heading}>Отправить макет <span aria-hidden="true">↗</span></a>
-      </div>
-      <address><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span></address>
-    </div></section>
+    <CatalogContact title="Обсудить макет" copy="Приложите файл и укажите, какой тираж нужен и к какой дате." product={heading} action="Отправить макет" />
   </div>
   <MerchFooter slot="footer" />
 </BaseLayout>

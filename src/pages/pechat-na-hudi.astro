@@ -1,4 +1,5 @@
 ---
+import CatalogContact from '@/components/CatalogContact.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
@@ -184,21 +185,7 @@ const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(
       <div>{faq.map(({ q, a }) => <details><summary data-page-motion="row">{q} <span class="hd-plus" aria-hidden="true"></span></summary><p>{a}</p></details>)}</div>
     </section>
 
-    <section class="hd-contact hd-section" id="kontakty" aria-labelledby="hd-contact-title">
-      <div class="hd-shell hd-section-head">
-        <div>
-          <h2 class="hd-heading" id="hd-contact-title" data-page-motion="heading">Есть своё худи или макет?</h2>
-          <p data-page-motion="text">Приложите фото вещи или рисунок. Подскажем, где и в каком размере лучше разместить печать.</p>
-          <a class="hd-button" href={site.phoneHref} data-order="" data-order-product={hoodie.serviceName}>Оставить заявку <span aria-hidden="true">↗</span></a>
-        </div>
-        <address data-page-motion="row">
-          <a href={site.phoneHref}>{site.phone}</a>
-          <span>{site.address.place}, {site.address.street}</span>
-          <span>{site.hours}</span>
-          <a class="hd-text-link" href={site.yandexMapsOrg} target="_blank" rel="noopener noreferrer">Как добраться <span aria-hidden="true">↗</span></a>
-        </address>
-      </div>
-    </section>
+    <CatalogContact id="kontakty" headingId="hd-contact-title" title="Есть своё худи или макет?" copy="Приложите фото вещи или рисунок. Подскажем, где и в каком размере лучше разместить печать." product={hoodie.serviceName} directions="Как добраться" />
   </div>
 
   <MerchFooter slot="footer" />

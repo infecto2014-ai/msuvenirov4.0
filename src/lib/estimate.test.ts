@@ -368,6 +368,8 @@ test('старые фотоподарки пересчитываются, сня
   const other = { ...puzzle, id: 'vinyl', title: 'Виниловая наклейка на авто' };
   const card = { ...puzzle, id: 'card', title: 'Глянцевые визитки' };
   const retired = [
+    { ...ball, id: 'small-stone', title: 'Фотокамень', calc: { ...ball.calc, product: 'stone',
+      sel: { ...ball.calc.sel, options: { variant: 'square-100x100' } } } },
     { ...ball, id: 'medal', title: 'Персональное название', calc: { ...ball.calc, product: 'medal' }, details: 'Эскиз клиента' },
     { ...puzzle, id: 'sticker', title: 'Наклейка на авто', from: true },
   ];

@@ -1,0 +1,26 @@
+---
+import { site } from '@/data/site';
+import '@/styles/object-pages.css';
+interface Props {
+  title: string; copy: string; product: string; action?: string;
+  id?: string; headingId?: string; directions?: string; tshirtInquiry?: boolean;
+}
+const { title, copy, product, action = 'Оставить заявку', id, headingId, directions, tshirtInquiry } = Astro.props;
+---
+<section {id} aria-labelledby={headingId} class="object-page ob-end">
+  <div class="ob-shell">
+    <div><h2 class="ob-title" id={headingId}>{title}</h2><p>{copy}</p>
+      <a class="ob-button" href={site.phoneHref} data-order="" data-order-product={product} data-tshirt-inquiry={tshirtInquiry ? '' : undefined}>
+        {action} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <address>
+      <a href={site.phoneHref}>{site.phone}</a>
+      <span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span>
+      {directions && <a class="directions" href={site.yandexMapsOrg} target="_blank" rel="noopener">{directions} ↗</a>}
+    </address>
+  </div>
+</section>
+<style>
+  .ob-end address .directions { margin: .45rem 0 0; font: inherit; }
+</style>

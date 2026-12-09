@@ -1581,18 +1581,11 @@ function giftFinishes(price: number, labels: Record<string, string>) {
   return Object.entries(labels).map(([id, label]) => ({ id, label, tiers: [{ from: 1, price }] }));
 }
 
-// Розничный прайс заготовок Зенона, Калининград, 09.12.2026. Размеры в миллиметрах.
+// Розничный прайс заготовок Зенона, Калининград, 09.12.2026.
 const stoneBlanks = [
-  { id: 'square-100x100', label: 'Квадрат, 100 × 100 мм', cost: 50 },
-  { id: 'square-150x150', label: 'Квадрат, 150 × 150 мм', cost: 458 },
-  { id: 'square-200x200', label: 'Квадрат, 200 × 200 мм', cost: 484 },
-  { id: 'semicircle-150x150', label: 'Полукруг, 150 × 150 мм', cost: 347 },
-  { id: 'semicircle-200x200', label: 'Полукруг, 200 × 200 мм', cost: 431 },
-  { id: 'rect-120x220', label: 'Прямоугольник, 120 × 220 мм', cost: 517 },
-  { id: 'rect-150x200', label: 'Прямоугольник, 150 × 200 мм', cost: 484 },
-  { id: 'rect-200x300', label: 'Прямоугольник, 200 × 300 мм', cost: 735 },
-  { id: 'round-300x300', label: 'Круг, Ø300 мм', cost: 300 },
-  { id: 'wood-110x160', label: 'На деревянной подставке, 110 × 160 мм', cost: 675 },
+  { id: 'square-200x200', label: 'Квадрат, 20 × 20 см', cost: 484 },
+  { id: 'semicircle-200x200', label: 'Полукруг, 20 × 20 см', cost: 431 },
+  { id: 'rect-200x300', label: 'Прямоугольник, 20 × 30 см', cost: 735 },
 ];
 
 const gifts: Category = {
@@ -1605,7 +1598,7 @@ const gifts: Category = {
     fixed('puzzle-a5', 'Пазл А5', 780, puzzleDetails),
     fixed('puzzle-heart', 'Пазл «Сердце»', 1020, puzzleDetails),
     tiered({
-      id: 'pillow', name: 'Подушка с фото', image: '/img/products/pillow-640.webp',
+      id: 'pillow', name: 'Подушка с фото', image: '/img/photo-gifts/cushion.webp',
       short: '40 × 40 см, габардиновая наволочка на молнии, наполнитель — синтепон. Сублимационная печать.',
       qty: giftQty,
       variants: [{ id: 'front', label: 'Печать с одной стороны', tiers: [{ from: 1, price: 1450 }] }],

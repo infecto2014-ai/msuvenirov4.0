@@ -1,0 +1,70 @@
+---
+import { giftImage, type GiftCard } from '@/data/photo-gifts';
+import { defaultSelection, findProduct, rub } from '@/data/pricing';
+interface Props { card: GiftCard; seasonal?: boolean }
+const { card, seasonal = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<article id={card.id} class:list={['gift-item', { seasonal }]} data-gift-card>
+  <div class="item-head">
+    <h3>{card.title}</h3>
+    {card.options.length > 1 && <label hidden data-gift-controls>
+      <span class="visually-hidden">Вариант товара «{card.title}»</span>
+      <select>{card.options.map((option, i) => <option value={i}>{option.label}</option>)}</select>
+    </label>}
+  </div>
+  {card.options.map(option => {
+    const product = findProduct('gifts', option.product)!;
+    const selection = defaultSelection(product);
+    if (option.variant) selection.options.variant = option.variant;
+    const price = product.quote(selection).unit;
+    const backPrint = product.id === 'pillow'
+      ? product.quote({ ...selection, options: { extras: ['second-side'] } }).unit - price : undefined;
+    const params = new URLSearchParams({ calc: 'gifts:' + product.id });
+    if (option.variant) params.set('variant', option.variant);
+    const href = seasonal ? base + '/fotopodarki?' + params + '#calc' : '#calc';
+    return <div data-gift-panel>
+      <div class:list={['item-photo', { framed: ['kamni', 'vympel'].includes(card.id) }]}>
+        <img src={base + giftImage(option.image)} alt={option.alt} width="768" height="512" loading="lazy" decoding="async" />
+      </div>
+      <div class="item-copy">
+        <div class="item-spec"><span>{option.label}</span><strong>{rub(price)}{product.id === 'printed-socks' ? ' / пара' : ''}</strong></div>
+        <p>{option.copy}{backPrint && ` Печать на второй стороне +${rub(backPrint)}.`}</p>
+        <a class="ob-look-link" href={href} data-gift={seasonal ? undefined : product.id} data-variant={option.variant}>
+          {seasonal ? 'Выбрать шар' : 'Рассчитать стоимость'} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>;
+  })}
+</article>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gift-card]').forEach(card => {
+    const controls = card.querySelector<HTMLElement>('[data-gift-controls]');
+    const select = controls?.querySelector('select');
+    if (!controls || !select) return;
+    const panels = card.querySelectorAll<HTMLElement>('[data-gift-panel]');
+    const update = () => panels.forEach((panel, i) => { panel.hidden = i !== select.selectedIndex; });
+    update();
+    controls.hidden = false;
+    select.addEventListener('change', update);
+  });
+</script>
+<style>
+  .gift-item { min-width: 0; border-top: 1px solid var(--ob-line); padding-top: .9rem; }
+  .item-head, .item-spec { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .55rem 1rem; }
+  .item-head { margin: 0 0 .85rem; min-height: 2.8rem; align-items: center; }
+  h3 { margin: 0; font: 680 clamp(1.7rem,2.7vw,2.8rem)/1.12 var(--ob-display); letter-spacing: -.035em; }
+  select { max-width: 100%; min-height: 2.6rem; padding: .45rem .6rem; font: inherit; color: inherit; background: var(--ob-paper); border: 1px solid var(--ob-line); border-radius: .25rem; }
+  .item-photo { aspect-ratio: 3 / 2; background: var(--ob-fog); }
+  .item-photo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .item-photo.framed img { object-fit: contain; }
+  .item-spec { padding-top: .9rem; font-size: .94rem; color: var(--ob-muted); }
+  .item-spec strong { color: var(--merch-ink); font-size: 1.15rem; white-space: nowrap; }
+  .item-copy p { margin: .55rem 0 .7rem; max-width: 56ch; color: var(--ob-muted); }
+  .item-copy a { margin: 0; }
+  [data-gift-panel] + [data-gift-panel]:not([hidden]) { margin-top: .8rem; }
+  .gift-item:has(select) [data-gift-panel]:not([hidden]) { margin-top: 0; }
+  @media(min-width: 48rem) {
+    .seasonal [data-gift-panel]:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem,4vw,4rem); align-items: center; }
+  }
+</style>

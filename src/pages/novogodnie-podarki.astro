@@ -2,7 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
-import { defaultSelection, findProduct, mugBoxPrice, photoGiftPrices, rub } from '@/data/pricing';
+import { defaultSelection, findProduct, mugBoxPrice, rub } from '@/data/pricing';
+import CatalogContact from '@/components/CatalogContact.astro';
+import PhotoGiftCard from '@/components/objects/PhotoGiftCard.astro';
 import { giftCards } from '@/data/photo-gifts';
 import { site } from '@/data/site';
 import { breadcrumbs } from '@/lib/schema';
@@ -17,24 +19,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const imageUrl = (name: string, width: number) => `${base}/img/new-year/new-year-${name}-${width}.webp`;
 const imageSet = (name: string, widths: number[]) => widths.map(w => `${imageUrl(name, w)} ${w}w`).join(', ');
 const photoGiftUrl = `${base}/fotopodarki`;
-const ornaments = [
-  {
-    name: 'Ёлочный шар с двумя фото', price: photoGiftPrices.paperBall, detail: 'Ø 70 мм · Двусторонняя вставка',
-    copy: 'Внутри прозрачного шара — двусторонняя вставка. Пришлите два снимка или выберите один, а для оборота напишите поздравление.',
-    photos: [{ image: 'ornaments-paper', alt: 'На еловой ветке висит прозрачный шар с золотым колпачком и красной лентой. Внутри фото мамы и дочки в зимних шапках.', caption: 'Прозрачный шар с двусторонним фото' }],
-  },
-  {
-    name: 'Ёлочный шар с фото на металле', price: photoGiftPrices.metalBall, detail: 'Ø 80 мм · Алюминиевая вставка',
-    copy: 'Перенесём ваш снимок на круглый алюминиевый диск диаметром 5 см. Выберите цветной шар или прозрачный с мишурой. Цена у них одинаковая.',
-    photos: [
-      { image: 'ornaments-metal', alt: 'На хвое лежат пять разноцветных шаров. На круглых вставках — портреты людей и собаки.', caption: 'Пять цветов корпуса' },
-      { image: 'ornaments-tinsel', alt: 'Два прозрачных шара с круглыми фотографиями. В одном золотая мишура, в другом серебряная.', caption: 'С золотой или серебряной мишурой' },
-    ],
-  },
-];
+const ornament = giftCards.find(card => card.id === 'shary')!;
 const homeGifts = [
   { name: 'Пазл с фото', anchor: 'pazly', image: 'puzzle', alt: 'Прямоугольный пазл с зимним семейным портретом. Последняя деталь лежит рядом.', copy: 'Из любимого снимка получится подарок, который можно собрать всей семьёй. Выберите прямоугольный пазл или пазл в форме сердца.' },
-  { name: 'Подушка с фото', anchor: 'podushka', image: 'cushion', alt: 'На квадратной подушке напечатан портрет золотистого ретривера в красном шарфе.', copy: 'На съёмной наволочке 40 × 40 см напечатаем портрет близкого человека или питомца. На обороте можно добавить пару слов от себя.' },
+  { name: 'Подушка с фото', anchor: 'podushka', image: 'cushion', alt: 'Белая подушка с небольшим портретом золотистого ретривера в красном шарфе на фоне ёлки.', copy: 'На съёмной наволочке 40 × 40 см напечатаем портрет близкого человека или питомца. На обороте можно добавить пару слов от себя.' },
   { name: 'Фото на камне', anchor: 'kamni', image: 'stone', alt: 'На сланцевом фотокамне с неровным краем — заснеженный домик с освещёнными окнами.', copy: 'Семейный портрет или зимний пейзаж напечатаем на натуральном сланце. У каждого камня свой неровный край.' },
 ];
 const gifts = [
@@ -50,9 +38,10 @@ const santaChoices = [
 ];
 const santaGifts = santaChoices.map(({ id, action }) => {
   const card = giftCards.find(item => item.id === id)!;
-  const product = findProduct('gifts', card.product)!;
-  return { action, name: card.title, image: card.image, alt: card.alt, price: product.quote(defaultSelection(product)).unit,
-    unit: id === 'noski' ? 'за пару' : 'за штуку', copy: card.copy, href: photoGiftUrl + '#' + card.id };
+  const option = card.options[0];
+  const product = findProduct('gifts', option.product)!;
+  return { action, name: card.title, image: option.image, alt: option.alt, price: product.quote(defaultSelection(product)).unit,
+    unit: id === 'noski' ? 'за пару' : 'за штуку', copy: option.copy, href: photoGiftUrl + '#' + card.id };
 });
 const mug = findProduct('mugs', 'mug')!;
 santaGifts.push({ action: 'Выбрать кружку', name: 'Кружка с фото в коробке', image: 'mug-box', alt: 'Белая кружка с еловым принтом рядом с открытой коробкой',
@@ -69,7 +58,6 @@ const familyIdeas = [
   { title: 'Худи с зимним принтом', image: 'hoodie', alt: 'Зелёное худи с небольшим еловым принтом на груди рядом со светлой футболкой',
     copy: 'Маленькая ёлка на груди или общий рисунок на спине — выберите место печати и размер принта.', href: '/pechat-na-hudi', action: 'Рассчитать худи' },
 ];
-const steps = ['Выберите подарок', 'Пришлите фото или логотип', 'Утвердите макет, цену и срок', 'Заберите в ТЦ «Экватор»'];
 ---
 <BaseLayout title={title + ' — Мастерская сувениров'} {description} {path}
   noindex={process.env.PRIVACY_PREVIEW === '1'} homeConcept
@@ -113,24 +101,7 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
         <h2 class="ob-title" id="gifts" tabindex="-1">Ёлочные шары с фото</h2>
         <a class="ob-link" href={`${photoGiftUrl}#shary`}>Посмотреть варианты шаров <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="gift-grid ornament-grid">
-        {ornaments.map(ball => <article>
-          <div class="ornament-photos">
-            {ball.photos.map(photo => <figure>
-              <img src={`${base}/img/photo-gifts/${photo.image}.webp`} width="960" height="640"
-                loading="lazy" decoding="async" alt={photo.alt} />
-              <figcaption>{photo.caption}</figcaption>
-            </figure>)}
-          </div>
-          <div class="card-copy">
-            <div class="ornament-spec"><span>{ball.detail}</span><strong>{rub(ball.price)}</strong></div>
-            <h3>{ball.name}</h3>
-            <p>{ball.copy}</p>
-            <a class="ob-button" href={site.phoneHref} data-order="" data-order-product={`${ball.name} · Новогодняя витрина`}
-              aria-label={`Заказать шар: ${ball.detail}`}>Заказать шар <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>)}
-      </div>
+      <PhotoGiftCard card={ornament} seasonal />
     </section>
     <section class="ob-shell selection" aria-labelledby="family">
       <h2 class="ob-title" id="family">Для близких</h2>
@@ -181,14 +152,7 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
         <a class="ob-button" href={site.phoneHref} data-order="" data-order-product="Новогодние подарки для класса или коллег">Рассчитать мой тираж ↗</a>
       </div>
     </section>
-    <section class="process" aria-labelledby="process-title"><div class="ob-shell">
-      <div class="section-head">
-        <h2 class="ob-title" id="process-title" tabindex="-1">Как заказать</h2>
-        <a class="ob-button" href={site.phoneHref} data-order="" data-order-product="Новогодний подарок">Прислать своё фото <span aria-hidden="true">↗</span></a>
-      </div>
-      <ol>{steps.map(step => <li>{step}</li>)}</ol>
-      <p class="pickup">Можно заказать один подарок. Мастерская находится на втором этаже ТЦ «Экватор» по адресу {site.address.street}.</p>
-    </div></section>
+    <CatalogContact headingId="process-title" title="Как заказать новогодний подарок" copy="Выберите подарок и пришлите фото или логотип. Согласуем макет, цену и срок. Готовый заказ можно забрать в ТЦ «Экватор»." product="Новогодний подарок" action="Прислать своё фото" />
   </div>
   <MerchFooter slot="footer" />
 </BaseLayout>
@@ -215,12 +179,11 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
   .cover-copy p { margin: 1.4rem 0; max-width: 28rem; color: #ddded8; }
   .cover-copy .ob-button { background: var(--merch-lime); color: var(--merch-ink); }
   .cover-copy .ob-button:hover { background: var(--ob-paper); }
-  figure { margin: 0; min-width: 0; }
   img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
   .gift-nav { display: flex; flex-wrap: wrap; gap: .1rem clamp(1rem, 3vw, 2.8rem); padding-block: .45rem; border-top: 1px solid #686963; }
   .gift-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 600; text-decoration: none; }
   .gift-nav a:hover { color: var(--merch-lime); text-decoration: underline; text-underline-offset: .25em; }
-  .selection, .process { padding-block: clamp(2.6rem, 5vw, 5rem); }
+  .selection { padding-block: clamp(2.6rem, 5vw, 5rem); }
   h2[id] { scroll-margin-top: calc(var(--merch-header-size, 5rem) + 1rem); }
   .section-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .85rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.9rem); }
   .section-head .ob-title { margin: 0; }
@@ -230,12 +193,7 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
   h3 { margin: 0; font-size: clamp(1.9rem, 3vw, 3rem); letter-spacing: -.035em; line-height: 1.14; }
   .card-copy p { margin: .7rem 0 1.15rem; max-width: 52ch; color: var(--ob-muted); }
   .card-copy a { margin-top: auto; }
-  .ornament-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-  .ornament-photos { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .75rem; }
-  .ornament-photos img, .gift-preview img { object-fit: contain; background: var(--ob-fog); }
-  .ornament-photos figcaption { margin-top: .5rem; font-size: .86rem; color: var(--ob-muted); }
-  .ornament-spec { width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .25rem .75rem; padding-bottom: .8rem; margin-bottom: .9rem; border-bottom: 1px solid var(--ob-line); color: var(--ob-muted); font-size: .9rem; }
-  .ornament-spec strong { color: var(--merch-ink); font: 650 clamp(1.6rem, 2.5vw, 2.2rem)/1 var(--ob-display); white-space: nowrap; }
+  .gift-preview img { object-fit: contain; background: var(--ob-fog); }
   .home-selection { background: var(--merch-ink); color: var(--ob-paper); }
   .home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.3rem, 3vw, 3rem); }
   .home-grid article { border: 0; }
@@ -246,19 +204,10 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
   .home-grid p { margin: .75rem 0 0; color: #ddded8; max-width: 46ch; }
   .rates { border-top: 1px solid var(--ob-line); margin-top: 2rem; padding-top: 1.25rem; display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.4rem; }
   .rates p { flex: 1 1 25rem; margin: 0; }
-  .process { background: var(--merch-lime); }
-  .process .ob-button:hover { background: var(--ob-paper); }
-  .pickup { margin: 1.4rem 0 0; }
-  ol { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
-  li { border-top: 1px solid #aeb1a6; padding-top: .8rem; counter-increment: step; font-weight: 650; }
-  li::before { content: '0' counter(step); display: block; margin-bottom: .5rem; color: #575c50; font-size: .85rem; }
   @media (max-width: 47.99rem) {
     .cover-grid { grid-template-columns: 1fr; gap: 1.35rem; padding-top: .25rem; }
     .cover-copy p { margin: 1rem 0; }
     .home-grid { grid-template-columns: 1fr; gap: 2.25rem; }
-    .ornament-grid { grid-template-columns: 1fr; }
-    ol { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 43.99rem) { .gift-grid { grid-template-columns: 1fr; } }
-  @media (max-width: 32rem) { .ornament-photos { grid-auto-flow: row; gap: 1.1rem; } }
 </style>

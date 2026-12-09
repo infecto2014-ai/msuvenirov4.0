@@ -60,6 +60,7 @@ function OptionField({ group, value, name, select, label = group.label, onChange
 type CalculatorProps = { kind: ObjectKind } | {
   kind: 'flyers' | 'cards' | 'gifts';
   products: Product[];
+  pickProduct?: (productId: string, choose: (id: string) => void) => ComponentChildren;
   preview: (product: Product, selection: Selection) => ComponentChildren;
 };
 
@@ -145,7 +146,10 @@ export default function ObjectCalculator(props: CalculatorProps) {
     };
     const [cat, wanted] = new URLSearchParams(window.location.search).get('calc')?.split(':') ?? [];
     const target = cat === kind ? products.find(item => item.id === wanted) : undefined;
-    if (target) restore({ product: target.id, qty: target.qty.default, options: {} });
+    if (target) {
+      const variant = kind === 'gifts' && new URLSearchParams(window.location.search).get('variant');
+      restore({ product: target.id, qty: target.qty.default, options: variant ? { variant } : {} });
+    }
     restore(calculatorReturnState()?.studioPreset);
     restore(takeCalcPreset(window));
     refresh();
@@ -209,7 +213,10 @@ export default function ObjectCalculator(props: CalculatorProps) {
   const descriptionId = kind === 'calendars' && selection.options.variant
     ? `${productId}:${selection.options.variant}` : mugFinish ? mugFinish.id : productId;
   return <div id="calc" class={'oc oc--' + kind} role="region" aria-label="Калькулятор стоимости" tabIndex={-1} ref={root}>
-    {products.length > 1 && <fieldset class="oc-product">
+    {'pickProduct' in props && props.pickProduct ? props.pickProduct(productId, id => {
+      const target = products.find(item => item.id === id);
+      if (target) show(target, objectSelection(target));
+    }) : products.length > 1 && <fieldset class="oc-product">
       <legend>{kind === 'badges' ? 'Крепление' : kind === 'stickers' ? 'Вид стикеров' : kind === 'flyers' ? 'Что печатаем' : 'Модель'}</legend>
       <div class="oc-choices">
         {products.map(item => <label class="oc-choice" key={item.id}>

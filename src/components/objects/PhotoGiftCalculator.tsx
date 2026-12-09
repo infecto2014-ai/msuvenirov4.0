@@ -1,17 +1,26 @@
-import { findCategory } from '@/data/pricing';
-import { giftCards, giftImage, ornaments } from '@/data/photo-gifts';
+import { findProduct } from '@/data/pricing';
+import { giftCards, giftImage, giftOption } from '@/data/photo-gifts';
 import ObjectCalculator from './ObjectCalculator';
+import CalcPicker from './CalcPicker';
 
-const products = findCategory('gifts')!.products;
+const modelIds = new Set(giftCards.flatMap(card => card.options.map(option => option.product)));
+const products = [...modelIds].map(id => findProduct('gifts', id)!);
+const choices = giftCards.map(card => ({ id: card.id, label: card.title }));
 
 export default function PhotoGiftCalculator() {
-  return <ObjectCalculator kind="gifts" products={products} preview={(product, selection) => {
-    const card = product.id.startsWith('puzzle-') ? giftCards[0]
-      : product.id === 'ball-metal' && String(selection.options.variant).startsWith('tinsel-') ? ornaments[2]
-      : [...giftCards, ...ornaments].find(item => item.product === product.id);
-    if (!card) return null;
-    const heart = product.id === 'puzzle-heart';
-    return <img src={giftImage(heart ? 'heart' : card.image)} alt={heart ? 'Фотопазл в форме сердца' : card.alt}
-      width="768" height="512" loading="lazy" decoding="async" />;
+  return <ObjectCalculator kind="gifts" products={products} pickProduct={(productId, choose) => {
+    const card = giftCards.find(item => item.options.some(option => option.product === productId))!;
+    const models = card.options.filter((option, index, list) => list.findIndex(item => item.product === option.product) === index);
+    return <div class="oc-product gift-pickers">
+      <CalcPicker groupId="gift" label="Подарок" choices={choices} value={card.id}
+        onChange={id => choose(giftCards.find(item => item.id === id)!.options[0].product)} />
+      {models.length > 1 && <CalcPicker groupId="gift-model" label={card.id === 'pazly' ? 'Форма и размер' : 'Модель шара'}
+        choices={models.map(option => ({ id: option.product, label: card.id === 'shary' && option.product === 'ball-metal' ? 'С фотовставкой, Ø80 мм' : option.label }))}
+        value={productId} onChange={choose} />}
+    </div>;
+  }} preview={(product, selection) => {
+    const option = giftOption(product.id, String(selection.options.variant ?? ''));
+    if (option) return <img src={import.meta.env.BASE_URL.replace(/\/$/, '') + giftImage(option.image)}
+      alt={option.alt} width="768" height="512" loading="lazy" decoding="async" />;
   }} />;
 }

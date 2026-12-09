@@ -32,6 +32,9 @@ export function savedCard(row: StoredRow): { variant: 's1' | 's2' } | 'retired' 
 /** For text-only rows, match the exact former catalogue titles; a custom design can have any title. */
 export function retiredItemKind(row: StoredRow): 'gift' | 'card' | undefined {
   const { calc } = row;
+  // Without a variant the former default was the withdrawn 10 × 10 cm square.
+  if (calc?.cat === 'gifts' && calc.product === 'stone' &&
+      !['square-200x200', 'semicircle-200x200', 'rect-200x300'].includes(String(calc.sel?.options?.variant))) return 'gift';
   if (calc?.cat === 'gifts' && (calc.product === 'medal' || calc.product === 'car-sticker')) return 'gift';
   if (!calc && !row.design && typeof row.title === 'string' && /^(медаль|наклейка на авто)$/i.test(row.title.trim())) return 'gift';
   if (savedCard(row) === 'retired') return 'card';

@@ -83,14 +83,14 @@
 .ob-example-list p { max-width: 44rem; }
 .ob-faq p { color: var(--ob-muted); padding: 0 1.3rem 1.15rem 0; }
 .ob-related { display: grid; justify-items: start; gap: .7rem; }
-.ob-end { background: var(--merch-lime); }
-.ob-end .ob-shell { padding-block: clamp(3.5rem,7vw,6.8rem); display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
+.object-page.ob-end { background: var(--merch-lime); }
+.ob-end .ob-shell { padding-block: clamp(3.5rem,7vw,6.8rem); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2rem; }
 .ob-end .ob-title { margin-bottom: .8rem; }
 .ob-end p { max-width: 31rem; }
 .ob-end .ob-button { margin-top: 1.4rem; }
 .ob-end .ob-button:hover { background: var(--ob-paper); }
 .ob-end address { display: grid; font-style: normal; gap: .25rem; }
-.object-calendars .ob-end address a[href^="tel:"] { white-space: nowrap; }
+.ob-end address a[href^="tel:"] { white-space: nowrap; }
 .ob-end address a { color: inherit; font-size: clamp(1.25rem,2.5vw,2.6rem); line-height: 1.2; font-weight: 680; margin-bottom: .55rem; }
 @media (max-width: 62rem) {
   .ob-headline { font-size: clamp(4.2rem,9vw,6.7rem); }
@@ -115,6 +115,6 @@
   .ob-spread h3 { font-size: 1.5rem; }
   .ob-related { margin-bottom: 1rem; }
   .ob-example-list article { grid-template-columns: minmax(0,1fr); gap: .55rem; }
-  .ob-end .ob-shell { align-items: start; flex-direction: column; }
+  .ob-end .ob-shell { grid-template-columns: minmax(0, 1fr); }
 }
 .ob-look-link { display: inline-block; margin-top: .75rem; padding-block: .3rem; color: inherit; text-underline-offset: .25em; font-weight: 600; } .ob-lookbook :focus-visible { outline-color: currentColor; }

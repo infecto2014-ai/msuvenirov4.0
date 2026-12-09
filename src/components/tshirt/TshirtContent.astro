@@ -1,4 +1,5 @@
 ---
+import CatalogContact from '@/components/CatalogContact.astro';
 import WorkPhotoDialog from '@/components/WorkPhotoDialog.astro';
 import { join } from 'node:path';
 import { tshirt } from '@/data/garments/tshirt';
@@ -216,20 +217,7 @@ const questions = [
     </div>
   </section>
 
-  <section class="tee-final" id="zayavka" aria-labelledby="tee-final-title">
-    <div class="tee-wrap tee-final-grid">
-      <div>
-        <h2 data-shirt-arrival="headline" class="merch-section-title tee-title" id="tee-final-title">Обсудим вашу футболку</h2>
-        <p class="tee-lead" data-shirt-arrival="line">К заявке можно приложить фото или макет.</p>
-        <a data-shirt-arrival="action" class="tee-button" href={site.phoneHref} data-order="" data-order-product="Футболка" data-tshirt-inquiry="">Обсудить заказ <span aria-hidden="true">↗</span></a>
-      </div>
-      <address data-shirt-arrival="row">
-        <strong>{site.address.place}</strong>
-        <p>{site.address.city}, {site.address.street}<br />{site.hours}</p>
-        <a class="tee-link" href={site.yandexMapsOrg}><span>Построить маршрут</span><span aria-hidden="true">↗</span></a>
-      </address>
-    </div>
-  </section>
+  <CatalogContact id="zayavka" headingId="tee-final-title" title="Обсудим вашу футболку" copy="К заявке можно приложить фото или макет." product="Футболка" action="Обсудить заказ" directions="Построить маршрут" tshirtInquiry />
 </div>
 
 <script is:inline type="application/ld+json" set:html={JSON.stringify(faqPage(questions))} />

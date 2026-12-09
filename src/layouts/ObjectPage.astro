@@ -1,4 +1,5 @@
 ---
+import CatalogContact from '@/components/CatalogContact.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
@@ -98,7 +99,7 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
       <div class="ob-example-list">{story.examples.map(item=><article data-page-motion="row"><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
     </div></section>
     <section class="ob-shell ob-section ob-help"><div><h2 class="ob-title" data-page-motion="heading">О заказе</h2><div class="ob-related">{story.related.map(link=><a class="ob-link" href={link.href}>{link.label}</a>)}</div></div><div class="ob-faq">{story.faq.map(item=><details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></section>
-    <section class="ob-end"><div class="ob-shell"><div><h2 class="ob-title" data-page-motion="heading">{story.ctaTitle}</h2><p>{story.ctaText}</p><a class="ob-button" href={site.phoneHref} data-order="" data-order-product={page.serviceName}>Оставить заявку<span aria-hidden="true">↗</span></a></div><address><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span></address></div></section>
+    <CatalogContact title={story.ctaTitle} copy={story.ctaText} product={page.serviceName} />
   </div>
   <PageMotion /><MerchFooter slot="footer" />
 </BaseLayout>

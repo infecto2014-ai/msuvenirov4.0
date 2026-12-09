@@ -1,4 +1,5 @@
 ---
+import CatalogContact from '@/components/CatalogContact.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
@@ -73,12 +74,6 @@ const photos = await tshirtPhotos();
     <noscript><style is:inline>.clothing-calculator{display:none}</style><p>Выберите изделие на витрине выше, чтобы посмотреть цены на его странице.</p></noscript>
   </section>
   <RelatedProducts {path} />
-  <aside class="own" aria-labelledby="own-title">
-    <div class="rail-wrap own-inner">
-      <h2 class="display" id="own-title">Есть своя вещь?</h2>
-      <a class="order-link" href={site.phoneHref} data-order="Печать на своей вещи">Обсудить заказ <span aria-hidden="true">↗</span></a>
-    </div>
-  </aside>
   <section class="rail-wrap guide" aria-labelledby="guide-title">
     <h2 class="display" id="guide-title">Как заказать печать на одежде</h2>
     <div class="notes">
@@ -96,6 +91,7 @@ const photos = await tshirtPhotos();
       </article>
     </div>
   </section>
+  <CatalogContact headingId="own-title" title="Есть своя вещь?" copy="Пришлите фото одежды и рисунок. Подскажем, где разместить принт, и рассчитаем печать на вашей вещи." product="Печать на своей вещи" action="Обсудить заказ" />
   <MerchFooter slot="footer" />
 </BaseLayout>
 
@@ -182,9 +178,6 @@ const photos = await tshirtPhotos();
   }
   .tubes i::before { left: -.2rem; }
   .tubes i::after { right: -.2rem; }
-  .own { background: #121210; color: #fafaf5; }
-  .own-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem 1.5rem; padding-block: clamp(1.35rem, 2.8vw, 3.1rem); }
-  .own h2 { font-size: clamp(2.5rem, 4.6vw, 5rem); }
   .order-link { display: inline-flex; gap: .4em; align-items: center; min-height: 44px; color: var(--merch-lime); font-size: clamp(1.25rem, 2.45vw, 2.65rem); font-weight: 650; line-height: 1.1; letter-spacing: -.045em; text-decoration: none; }
   .order-link:focus-visible { outline-color: var(--merch-lime); }
   .order-link:hover, .order-link:focus-visible { text-decoration: underline; }
@@ -213,7 +206,6 @@ const photos = await tshirtPhotos();
     .heading { margin-inline: calc(clamp(1.125rem, 4.2vw, 4.75rem) - 1.5rem); padding-block: clamp(1.5rem, 2.9vw, 3.1rem) clamp(1.6rem, 3vw, 3rem); }
     .rail { --frame-width: 16.55cqi; }
     .pieces { grid-template-columns: 18.9fr 18.9fr 19.8fr 12.7fr 8.9fr 19.8fr 19.9fr; }
-    .own-inner { padding-block: clamp(.9rem, 1.05vw, 1.15rem); }
   }
   @media (hover: hover) and (pointer: fine) {
     .piece:hover .label::after { transform: scaleX(1); }

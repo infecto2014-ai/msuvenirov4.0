@@ -1,4 +1,5 @@
 ---
+import CatalogContact from '@/components/CatalogContact.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import RelatedProducts from '@/components/RelatedProducts.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
@@ -79,7 +80,7 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
     {reviews.length>0&&<section class="catalog-wrap catalog-section catalog-testimonials"><h2 class="catalog-heading" data-page-motion="heading">Отзывы клиентов</h2><div class="catalog-reviews">{reviews.map(r=><figure data-page-motion="quote"><blockquote>«{r.text}»</blockquote><figcaption>{r.name}{r.source&&` · ${r.source}`}</figcaption></figure>)}</div></section>}
     <section class="catalog-band"><div class="catalog-wrap catalog-section"><h2 class="catalog-heading" data-page-motion="heading">Как заказать</h2><ol class="catalog-steps">{steps.map(s=><li data-page-motion="row"><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol></div></section>
     {faq.length>0&&<section class="catalog-wrap catalog-section" id="faq"><h2 class="catalog-heading" id="faq-title" data-page-motion="heading">Частые вопросы</h2><div class="catalog-faq">{faq.map(({q,a})=><details><summary data-page-motion="row">{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>}
-    <section class="catalog-contact-section" id="kontakty"><div class="catalog-wrap catalog-section catalog-contact"><div><h2 class="catalog-heading" data-page-motion="heading">{e.cta}</h2><p class="catalog-lead" data-page-motion="text">{e.orderLead}</p><a class="catalog-button" href={site.phoneHref} data-order="" data-order-product={page.serviceName}>Оставить заявку<span aria-hidden="true">↗</span></a></div><address data-page-motion="row"><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span><a href={site.yandexMapsOrg} target="_blank" rel="noopener">Как добраться<span aria-hidden="true">↗</span></a></address></div></section>
+    <CatalogContact id="kontakty" title={e.cta} copy={e.orderLead} product={page.serviceName} directions="Как добраться" />
   </div>
   <MerchFooter slot="footer"/>
   <PageMotion/>

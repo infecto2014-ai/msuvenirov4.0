@@ -6,7 +6,7 @@ describe('Фотоподарки', () => {
   it('сохраняет ID, считает тираж поштучно и отдаёт цены шаров новогодней странице', () => {
     const prices = {
       'puzzle-a3': 1140, 'puzzle-a4': 1020, 'puzzle-a5': 780, 'puzzle-heart': 1020,
-      pillow: 1450, mousepad: 900, pennant: 1100, ball: 550, 'ball-metal': 800, stone: 200, mirror: 850,
+      pillow: 1450, mousepad: 900, pennant: 1100, ball: 550, 'ball-metal': 800, stone: 1720, mirror: 850,
       'photo-magnet': 250, 'keychain-acrylic': 200, 'printed-socks': 600,
     };
     const category = findCategory('gifts')!;
@@ -16,7 +16,8 @@ describe('Фотоподарки', () => {
       const product = findProduct('gifts', id)!;
       expect(product.fromPrice, id).toBe(price);
       for (const qty of [1, 100]) {
-        expect(product.quote({ ...defaultSelection(product), qty }), id).toMatchObject({ unit: price, total: qty * price });
+        const unit = id === 'stone' ? 1940 : price;
+        expect(product.quote({ ...defaultSelection(product), qty }), id).toMatchObject({ unit, total: qty * unit });
       }
     }
     expect(photoGiftPrices.paperBall).toBe(findProduct('gifts', 'ball')!.fromPrice);
@@ -65,13 +66,10 @@ describe('Фотоподарки', () => {
     }
   });
 
-  it('сводит все десять форм и размеров камня с розничной ценой в таблице и калькуляторе', () => {
+  it('сводит три доступные формы камня с розничной ценой в таблице и калькуляторе', () => {
     const stone = findProduct('gifts', 'stone')!;
     const retail = {
-      'square-100x100': 200, 'square-150x150': 1830, 'square-200x200': 1940,
-      'semicircle-150x150': 1390, 'semicircle-200x200': 1720,
-      'rect-120x220': 2070, 'rect-150x200': 1940, 'rect-200x300': 2940,
-      'round-300x300': 1200, 'wood-110x160': 2700,
+      'square-200x200': 1940, 'semicircle-200x200': 1720, 'rect-200x300': 2940,
     };
     const choices = stone.options!.find(g => g.id === 'variant')!.choices;
     expect(choices.map(c => c.id).sort()).toEqual(Object.keys(retail).sort());
