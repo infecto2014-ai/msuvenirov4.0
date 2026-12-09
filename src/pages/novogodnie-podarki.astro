@@ -9,40 +9,40 @@ import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 const path = '/novogodnie-podarki';
-const title = 'Новогодние подарки на заказ в Калининграде';
-const description = 'Ёлочные шары с фото, семейные пазлы, подушки, фотокамни и кружки на Новый год. Выберите подарок и пришлите снимок. Самовывоз в Калининграде, ТЦ «Экватор».';
-const heroAlt = 'Две стороны белой кружки: семейное фото и надпись «Новый год дома / 2027».';
+const title = 'Новогодние подарки с фото на заказ в Калининграде';
+const description = 'Ёлочный шар с двумя фото, пазл из семейного снимка или кружки с логотипом для коллег. Пришлите фото онлайн и заберите подарок в ТЦ «Экватор» в Калининграде.';
+const heroAlt = 'Две белые кружки у ёлки. На одной семейное фото, на другой надпись «Новый год дома» и «2027».';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const imageUrl = (name: string, width: number) => `${base}/img/new-year/new-year-${name}-${width}.webp`;
 const imageSet = (name: string, widths: number[]) => widths.map(w => `${imageUrl(name, w)} ${w}w`).join(', ');
 const photoGiftUrl = `${base}/fotopodarki`;
 const ornaments = [
   {
-    name: 'Шар с двумя фото', price: photoGiftPrices.paperBall, detail: 'Ø 70 мм · Полиграфическая вставка',
-    copy: 'С одной стороны — семейный портрет, с другой — любимый кадр года. Обе фотографии входят в стоимость.',
-    photos: [{ image: 'ornaments-paper', alt: 'Прозрачный шар с фотографией внутри и красной лентой для подвеса.', caption: 'Прозрачный, с красной лентой' }],
+    name: 'Ёлочный шар с двумя фото', price: photoGiftPrices.paperBall, detail: 'Ø 70 мм · Двусторонняя вставка',
+    copy: 'Внутри прозрачного шара — двусторонняя вставка. Пришлите два снимка или выберите один, а для оборота напишите поздравление.',
+    photos: [{ image: 'ornaments-paper', alt: 'На еловой ветке висит прозрачный шар с золотым колпачком и красной лентой. Внутри фото мамы и дочки в зимних шапках.', caption: 'Прозрачный шар с двусторонним фото' }],
   },
   {
-    name: 'Шар с сублимацией', price: photoGiftPrices.metalBall, detail: 'Ø 80 мм · Сублимация',
-    copy: 'Печатаем фото на алюминиевой вставке Ø 50 мм. Пластиковый шар можно выбрать в цвет остальных игрушек или взять прозрачный с мишурой внутри. Цена одна для всех расцветок.',
+    name: 'Ёлочный шар с фото на металле', price: photoGiftPrices.metalBall, detail: 'Ø 80 мм · Алюминиевая вставка',
+    copy: 'Перенесём ваш снимок на круглый алюминиевый диск диаметром 5 см. Выберите цветной шар или прозрачный с мишурой. Цена у них одинаковая.',
     photos: [
-      { image: 'ornaments-metal', alt: 'Шары с фотографиями в красном, голубом, зелёном, золотом и серебряном цветах.', caption: 'Пять металлизированных цветов' },
-      { image: 'ornaments-tinsel', alt: 'Прозрачные шары с фотопечатью и мишурой двух цветов внутри.', caption: 'С золотой или серебряной мишурой' },
+      { image: 'ornaments-metal', alt: 'На хвое лежат пять разноцветных шаров. На круглых вставках — портреты людей и собаки.', caption: 'Пять цветов корпуса' },
+      { image: 'ornaments-tinsel', alt: 'Два прозрачных шара с круглыми фотографиями. В одном золотая мишура, в другом серебряная.', caption: 'С золотой или серебряной мишурой' },
     ],
   },
 ];
 const homeGifts = [
-  { name: 'Пазл с фото', anchor: 'pazly', image: 'puzzle', alt: 'Пазл с фотографией, напечатанной на деталях.', copy: 'Заверните пазл без подсказки. Пусть за праздничным столом угадают, какой кадр вы выбрали, пока собирают его по кусочкам.' },
-  { name: 'Подушка с фото', anchor: 'podushka', image: 'cushion', alt: 'Декоративная подушка с фотопринтом на наволочке.', copy: 'Для любимого места на диване. На наволочке 40 × 40 см поместится портрет, а на обороте можно напечатать пожелание.' },
-  { name: 'Фото на камне', anchor: 'kamni', image: 'stone', alt: 'Фотография на декоративном камне.', copy: 'Выберите кадр, который хочется оставить на виду и после праздников. Например, первый Новый год в своём доме.' },
+  { name: 'Пазл с фото', anchor: 'pazly', image: 'puzzle', alt: 'Прямоугольный пазл с зимним семейным портретом. Последняя деталь лежит рядом.', copy: 'Из любимого снимка получится подарок, который можно собрать всей семьёй. Выберите прямоугольный пазл или пазл в форме сердца.' },
+  { name: 'Подушка с фото', anchor: 'podushka', image: 'cushion', alt: 'На квадратной подушке напечатан портрет золотистого ретривера в красном шарфе.', copy: 'На съёмной наволочке 40 × 40 см напечатаем портрет близкого человека или питомца. На обороте можно добавить пару слов от себя.' },
+  { name: 'Фото на камне', anchor: 'kamni', image: 'stone', alt: 'На сланцевом фотокамне с неровным краем — заснеженный домик с освещёнными окнами.', copy: 'Семейный портрет или зимний пейзаж напечатаем на натуральном сланце. У каждого камня свой неровный край.' },
 ];
 const gifts = [
-  { name: 'Кружка с фото', image: 'hero', alt: heroAlt, copy: 'Снимок и короткая подпись, например «Новый год дома». Или имя на обороте. Для нескольких любимых кадров подойдёт коллаж.', action: 'Заказать кружку' },
-  { name: 'Кружка-хамелеон', image: 'chameleon', alt: 'Холодная тёмная кружка рядом с горячей, на которой проявился зимний домик.', copy: 'На холодной кружке рисунок скрыт тёмным покрытием. Налейте горячий чай — и проявится ваше фото или иллюстрация.', action: 'Заказать хамелеон' },
-  { name: 'Шоппер для Тайного Санты', image: 'shopper', alt: 'Светлый тканевый шоппер с ёлочкой и надписью «Секретный подарок».', copy: 'Выберите надпись для шоппера: «Секретный подарок», «Не открывать до полуночи» или «Это было в списке».', action: 'Заказать шоппер' },
-  { name: 'Кружки для команды', image: 'team', alt: 'Партия белых кружек с одинаковой зелёной елью на каждой.', copy: 'Один логотип на всей партии. Приложите его к заявке и укажите, сколько кружек нужно для вашей команды.', action: 'Рассчитать тираж' },
+  { name: 'Кружка с фото', image: 'hero', alt: heroAlt, copy: 'На одной стороне кружки можно разместить семейное фото, а на другой — имя или пожелание. Если снимков несколько, соберём коллаж.', action: 'Заказать кружку' },
+  { name: 'Кружка-хамелеон', image: 'chameleon', alt: 'Две кружки-хамелеона. Холодная кружка чёрная, на горячей виден домик среди заснеженных елей.', copy: 'На холодной кружке ваше фото скрыто под тёмным покрытием. Налейте горячий чай, и рисунок проявится.', action: 'Заказать хамелеон' },
+  { name: 'Шоппер для Тайного Санты', image: 'shopper', alt: 'Светлый тканевый шоппер с ёлочкой и надписью «Секретный подарок».', copy: 'Сложите подарок в шоппер с именем получателя или надписью «Секретный подарок». После праздников с ним можно ходить за покупками.', action: 'Заказать шоппер' },
+  { name: 'Кружки для команды', image: 'team', alt: 'Восемь белых кружек с одинаковыми зелёными ёлочками рядом с гирляндой.', copy: 'Для коллег напечатаем один рисунок или логотип на всех кружках. Приложите его к заявке и укажите, сколько человек в команде.', action: 'Рассчитать тираж' },
 ];
-const steps = ['Выберите подарок', 'Пришлите фото или логотип', 'Согласуем макет, цену и срок', 'Заберите в ТЦ «Экватор»'];
+const steps = ['Выберите подарок', 'Пришлите фото или логотип', 'Утвердите макет, цену и срок', 'Заберите в ТЦ «Экватор»'];
 ---
 <BaseLayout title={title + ' — Мастерская сувениров'} {description} {path}
   noindex={process.env.PRIVACY_PREVIEW === '1'} homeConcept
@@ -55,16 +55,15 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
         <nav class="ob-crumbs" aria-label="Хлебные крошки"><a href={`${base}/`}>Главная</a><span aria-hidden="true">/</span><span aria-current="page">Новогодние подарки</span></nav>
         <div class="cover-grid">
           <div class="cover-copy">
-            <h1>Новогодние подарки <span>на заказ в Калининграде</span></h1>
-            <p>Первый снег, семейное селфи, кот под ёлкой. Какой кадр заберёте с собой в новый год?</p>
+            <h1 class="ob-headline">Новогодние подарки <span>с фото в Калининграде</span></h1>
+            <p>Соберите на пазле любимое семейное фото, повесьте на ёлку шар с портретом внуков или подарите коллегам кружки с логотипом. Пришлите фото или рисунок — подготовим макет.</p>
             <a class="ob-button" href="#gifts">Выбрать подарок <span aria-hidden="true">↓</span></a>
           </div>
-          <figure>
+          <div class="ob-cover-art">
             <img src={imageUrl('hero', 960)} srcset={imageSet('hero', [480, 960, 1440])}
               sizes="(max-width: 47.99rem) 93vw, (min-width: 90rem) 47rem, 52vw"
               width="1440" height="960" loading="eager" fetchpriority="high" alt={heroAlt} />
-            <figcaption>Новый год дома</figcaption>
-          </figure>
+          </div>
         </div>
         <nav class="gift-nav" aria-label="Разделы новогодней подборки">
           <a href="#gifts">На ёлку</a><a href="#home-gifts">Под ёлку</a><a href="#gift-classics">Кружки и шопперы</a><a href="#process-title">Как заказать</a>
@@ -73,7 +72,7 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
     </header>
     <section class="ob-shell selection" aria-labelledby="gifts">
       <div class="section-head">
-        <h2 class="ob-title" id="gifts" tabindex="-1">Фото на ёлку</h2>
+        <h2 class="ob-title" id="gifts" tabindex="-1">Ёлочные шары с фото</h2>
         <a class="ob-link" href={`${photoGiftUrl}#shary`}>Посмотреть варианты шаров <span aria-hidden="true">↗</span></a>
       </div>
       <div class="gift-grid ornament-grid">
@@ -90,18 +89,18 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
             <h3>{ball.name}</h3>
             <p>{ball.copy}</p>
             <a class="ob-button" href={site.phoneHref} data-order="" data-order-product={`${ball.name} · Новогодняя витрина`}
-              aria-label={`Заказать ${ball.name.toLowerCase()}`}>Заказать шар <span aria-hidden="true">↗</span></a>
+              aria-label={`Заказать шар: ${ball.detail}`}>Заказать шар <span aria-hidden="true">↗</span></a>
           </div>
         </article>)}
       </div>
     </section>
     <section class="home-selection selection" aria-labelledby="home-gifts">
       <div class="ob-shell">
-        <h2 class="ob-title" id="home-gifts" tabindex="-1">Под ёлку для своих</h2>
+        <h2 class="ob-title" id="home-gifts" tabindex="-1">Фотоподарки для дома</h2>
         <div class="home-grid">
           {homeGifts.map(gift => <article>
             <a class="gift-preview" href={`${photoGiftUrl}#${gift.anchor}`}>
-              <img src={`${base}/img/photo-gifts/${gift.image}.webp`} width="960" height="640"
+              <img src={`${base}/img/new-year/new-year-${gift.image}.webp`} width="762" height="508"
                 loading="lazy" decoding="async" alt={gift.alt} />
               <h3>{gift.name} <span aria-hidden="true">↗</span></h3>
             </a>
@@ -125,7 +124,7 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
         </article>)}
       </div>
       <div class="rates">
-        <p>Узнать цену можно в калькуляторе. Доплату за сложный дизайн согласуем отдельно.</p>
+        <p>Рассчитайте стоимость кружек или шопперов для своего тиража. Если понадобится сложный макет, обсудим его стоимость отдельно.</p>
         <a class="ob-link" href={`${base}/pechat-na-kruzhkah#calc-title`}>Калькулятор кружек</a>
         <a class="ob-link" href={`${base}/pechat-na-shopperah#g-calc-title`}>Калькулятор шопперов</a>
       </div>
@@ -136,14 +135,14 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
         <a class="ob-button" href={site.phoneHref} data-order="" data-order-product="Новогодний подарок">Прислать своё фото <span aria-hidden="true">↗</span></a>
       </div>
       <ol>{steps.map(step => <li>{step}</li>)}</ol>
-      <p class="pickup">Печатаем от 1 штуки на выбранных изделиях. Самовывоз в ТЦ «Экватор». Срок подтвердим до оплаты.</p>
+      <p class="pickup">Можно заказать один подарок. Мастерская находится на втором этаже ТЦ «Экватор» по адресу {site.address.street}.</p>
     </div></section>
   </div>
   <MerchFooter slot="footer" />
 </BaseLayout>
 
 <style>
-  .gift-cover { color: var(--ob-paper); background: #232421; }
+  .gift-cover { color: var(--ob-paper); background: var(--merch-ink); }
   .gift-cover :focus-visible, .home-selection :focus-visible { outline-color: var(--merch-lime); }
   .ob-crumbs { color: #ddded8; }
   .cover-grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: clamp(1.5rem, 3.5vw, 3.5rem); padding-block: 1rem clamp(2rem, 4vw, 4rem); }
@@ -152,12 +151,9 @@ const steps = ['Выберите подарок', 'Пришлите фото и�
   h1 span { display: block; margin-top: .35em; font: 550 .47em/1.12 var(--font); letter-spacing: -.04em; }
   .cover-copy p { margin: 1.4rem 0; max-width: 28rem; color: #ddded8; }
   .cover-copy .ob-button { background: var(--merch-lime); color: var(--merch-ink); }
-  .cover-copy .ob-button:hover { background: #dcff60; }
+  .cover-copy .ob-button:hover { background: var(--ob-paper); }
   figure { margin: 0; min-width: 0; }
-  .cover-grid figure { position: relative; margin: .85rem .5rem; padding: clamp(.45rem, 1vw, .9rem); background: var(--ob-paper); transform: rotate(1.5deg); }
-  .cover-grid figure::before { content: ''; position: absolute; z-index: 1; width: 24%; height: 1.4rem; top: -.6rem; left: 38%; background: var(--merch-lime); transform: rotate(-5deg); }
   img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-  .cover-grid figcaption { margin: .4rem .25rem 0; text-align: right; color: var(--merch-ink); font: 700 clamp(1.45rem, 2.4vw, 2rem)/1.1 Caveat, var(--font); }
   .gift-nav { display: flex; flex-wrap: wrap; gap: .1rem clamp(1rem, 3vw, 2.8rem); padding-block: .45rem; border-top: 1px solid #686963; }
   .gift-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 600; text-decoration: none; }
   .gift-nav a:hover { color: var(--merch-lime); text-decoration: underline; text-underline-offset: .25em; }

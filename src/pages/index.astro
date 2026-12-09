@@ -57,9 +57,24 @@ const [heroImage, heroAvif] = await Promise.all([
   />
   <ConceptHeader slot="header" />
   <MerchHero image={heroImage} avif={heroAvif} />
-  {showNewYearBanner && <aside class="season-strip" aria-label="Сезонное предложение">
-    <a href="/novogodnie-podarki"><strong>Новогодние подарки</strong><span>Выбрать подарок <b aria-hidden="true">→</b></span></a>
-  </aside>}
+  {showNewYearBanner && (
+    <section class="season" aria-labelledby="season-title">
+      <div class="season-inner">
+        <div class="season-copy">
+          <h2 class="merch-section-title" id="season-title">Новогодние<br />подарки</h2>
+          <p>Ваше фото может стать ёлочной игрушкой, пазлом для всей семьи или любимой кружкой бабушки.</p>
+          <a class="season-link" href="/novogodnie-podarki">Выбрать подарок <span aria-hidden="true">↗</span></a>
+        </div>
+        <img
+          src="/img/photo-gifts/ornaments-paper.webp"
+          srcset="/img/new-year/new-year-ornaments-paper-480.webp 480w, /img/photo-gifts/ornaments-paper.webp 960w"
+          sizes="(max-width: 46rem) 92vw, (min-width: 90rem) 45rem, 50vw"
+          width="960" height="640" loading="lazy" decoding="async"
+          alt="Прозрачный ёлочный шар с семейным фото внутри и красной лентой"
+        />
+      </div>
+    </section>
+  )}
   <PrintSeries />
   <MerchWorks />
   <PrintStudio />
@@ -72,10 +87,41 @@ const [heroImage, heroAvif] = await Promise.all([
 </BaseLayout>
 
 <style>
-  .season-strip { background: var(--merch-lime); }
-  .season-strip a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; max-width: var(--layout-max); margin: auto; padding: .9rem clamp(1.125rem, 3.5vw, 3.9rem); color: var(--merch-ink); text-decoration: none; }
-  .season-strip strong { font: 650 clamp(1.3rem, 2vw, 2rem)/1.2 'Merch Oswald', var(--font); }
-  .season-strip span { font-size: .95rem; font-weight: 650; }
-  .season-strip a:hover span { text-decoration: underline; }
-  .season-strip a:focus-visible { outline-offset: -5px; }
+  .season { color: var(--merch-paper); background: var(--merch-ink); }
+  .season-inner {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding: clamp(2rem, 4vw, 4rem) clamp(1.125rem, 3.5vw, 3.9rem);
+    container-type: inline-size;
+  }
+  .season h2 { width: fit-content; margin: 0; color: inherit; text-transform: uppercase; }
+  .season-copy p {
+    max-width: 36ch;
+    margin: 1.15rem 0 1.5rem;
+    font-size: clamp(1rem, 1.4vw, 1.3rem);
+    line-height: 1.45;
+  }
+  .season-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.2rem;
+    min-height: 3rem;
+    padding: .65rem 1.35rem;
+    border-radius: var(--radius-pill);
+    background: var(--merch-lime);
+    color: var(--merch-ink);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .season-link:hover { background: var(--merch-paper); }
+  .season .season-link:focus-visible { outline-color: var(--merch-lime); }
+  .season img { display: block; width: 100%; height: auto; }
+  @media (max-width: 46rem) {
+    .season-inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .season h2 { font-size: clamp(2.75rem, 11vw, 4.5rem); }
+  }
 </style>
