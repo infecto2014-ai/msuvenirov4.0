@@ -11,7 +11,7 @@ import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 const path = '/fotopodarki';
-const description = 'Фотоподарки на заказ в Калининграде. Выберите пазл, подушку, коврик, вымпел, ёлочный шар, фотокамень или зеркальце и рассчитайте цену с печатью.';
+const description = 'Фотоподарки на заказ в Калининграде. Акриловые магниты двух размеров, брелоки с фото, носки с принтом, пазлы и ёлочные шары. Рассчитайте цену и пришлите снимок онлайн.';
 const coverAlt = 'Подушка с портретом собаки, фотопазл с морским пейзажем и круглое зеркальце с принтом';
 const products = findCategory('gifts')!.products;
 const priceOf = (id: string) => products.find(product => product.id === id)!.fromPrice;
@@ -51,7 +51,7 @@ const stoneTable = products.find(product => product.id === 'stone')!.table!;
       <div class="gift-grid">
         {giftCards.map(card => <article id={card.id}>
           <img src={giftImage(card.image)} alt={card.alt} width="768" height="512" loading="lazy" decoding="async" />
-          <div class="gift-heading"><h3>{card.title}</h3><span>{['pazly','kamni','podushka'].includes(card.id) ? 'от ' : ''}{rub(priceOf(card.product))}</span></div>
+          <div class="gift-heading"><h3>{card.title}</h3><span>{['pazly','kamni','podushka'].includes(card.id) ? 'от ' : ''}{rub(priceOf(card.product))}{card.product === 'printed-socks' ? ' / пара' : ''}</span></div>
           <p>{card.copy}</p>
           {card.id === 'podushka' && <p>Печать на второй стороне +{rub(secondSide)}.</p>}
           {card.id === 'pazly' && <div class="puzzle-sizes">{puzzles.map(p => <a href="#calc" data-gift={p.id}>{p.name.replace('Пазл ', '')} · {rub(p.fromPrice)}</a>)}</div>}

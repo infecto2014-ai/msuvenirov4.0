@@ -7,6 +7,7 @@ describe('Фотоподарки', () => {
     const prices = {
       'puzzle-a3': 1140, 'puzzle-a4': 1020, 'puzzle-a5': 780, 'puzzle-heart': 1020,
       pillow: 1450, mousepad: 900, pennant: 1100, ball: 550, 'ball-metal': 800, stone: 200, mirror: 850,
+      'photo-magnet': 250, 'keychain-acrylic': 200, 'printed-socks': 600,
     };
     const category = findCategory('gifts')!;
     expect(category.page).toBe('/fotopodarki');
@@ -20,6 +21,16 @@ describe('Фотоподарки', () => {
     }
     expect(photoGiftPrices.paperBall).toBe(findProduct('gifts', 'ball')!.fromPrice);
     expect(photoGiftPrices.metalBall).toBe(findProduct('gifts', 'ball-metal')!.fromPrice);
+  });
+
+  it('добавляет одну коробку к каждой кружке 330 мл и сохраняет выбор в расчёте', () => {
+    const mug = findProduct('mugs', 'mug')!;
+    const bare = applyPreset(mug, { qty: 3, options: { variant: 'white' } });
+    const packed = applyPreset(mug, { qty: 3, options: { variant: 'white', extras: ['mug-box'] } });
+    expect(mug.quote(packed).total - mug.quote(bare).total).toBe(150);
+    for (const other of findCategory('mugs')!.products.filter(p => p.id !== 'mug')) {
+      expect(other.options?.flatMap(group => group.choices).some(choice => choice.id === 'mug-box')).toBeFalsy();
+    }
   });
 
   it('отключает подстановку первого пазла вместо снятой позиции', () => {
@@ -39,6 +50,7 @@ describe('Фотоподарки', () => {
   });
 
   it.each([
+    { productId: 'photo-magnet', unit: 250, variants: ['square', 'panorama'] },
     { productId: 'pennant', unit: 1100, variants: ['gold', 'tricolor', 'blue'] },
     { productId: 'ball-metal', unit: 800, variants: ['red', 'blue', 'green', 'gold', 'silver', 'tinsel-gold', 'tinsel-silver'] },
   ])('показывает все варианты $productId и сохраняет выбранную расцветку', ({ productId, unit, variants }) => {

@@ -32,7 +32,9 @@ export const calendarDescriptions = [
   { id: 'cal-pocket', name: 'Двусторонние карманные календари', text: 'На лицевой стороне карманного календаря печатаем ваш рисунок или логотип, на обороте — сетку на весь год. Такой календарь удобно вложить в заказ или раздать на выставке. Цена включает печать с двух сторон за весь выбранный тираж.' },
 ];
 
-export const objectUnit = (id: string) => id === 'vinyl-pack'
+export const objectUnit = (id: string) => id === 'printed-socks'
+  ? { short: 'пар', per: 'за пару', label: 'Количество пар' }
+  : id === 'vinyl-pack'
   ? { short: 'л.', per: 'за лист', label: 'Количество листов' }
   : id === 'sticker-pack'
     ? { short: 'наб.', per: 'за набор', label: 'Количество наборов' }

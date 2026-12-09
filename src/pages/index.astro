@@ -59,19 +59,13 @@ const [heroImage, heroAvif] = await Promise.all([
   <MerchHero image={heroImage} avif={heroAvif} />
   {showNewYearBanner && (
     <section class="season" aria-labelledby="season-title">
-      <div class="season-inner">
-        <div class="season-copy">
-          <h2 class="merch-section-title" id="season-title">Новогодние<br />подарки</h2>
-          <p>Ваше фото может стать ёлочной игрушкой, пазлом для всей семьи или любимой кружкой бабушки.</p>
-          <a class="season-link" href="/novogodnie-podarki">Выбрать подарок <span aria-hidden="true">↗</span></a>
-        </div>
-        <img
-          src="/img/photo-gifts/ornaments-paper.webp"
-          srcset="/img/new-year/new-year-ornaments-paper-480.webp 480w, /img/photo-gifts/ornaments-paper.webp 960w"
-          sizes="(max-width: 46rem) 92vw, (min-width: 90rem) 45rem, 50vw"
-          width="960" height="640" loading="lazy" decoding="async"
-          alt="Прозрачный ёлочный шар с семейным фото внутри и красной лентой"
-        />
+      <div class="season-poster">
+        <img src="/img/new-year/campaign-1440.webp"
+          srcset="/img/new-year/campaign-640.webp 640w, /img/new-year/campaign-960.webp 960w, /img/new-year/campaign-1440.webp 1440w"
+          sizes="(min-width: 90rem) 90rem, 100vw" width="1440" height="960" loading="lazy" decoding="async"
+          alt="Шоппер с елью, кружка с лыжником, круглый фотошар и небольшие подарки на праздничном столе" />
+        <h2 class="merch-section-title" id="season-title">Подарки к Новому году</h2>
+        <a class="season-link" href="/novogodnie-podarki">Смотреть новогодние подарки <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   )}
@@ -87,41 +81,28 @@ const [heroImage, heroAvif] = await Promise.all([
 </BaseLayout>
 
 <style>
-  .season { color: var(--merch-paper); background: var(--merch-ink); }
-  .season-inner {
-    display: grid;
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 5rem);
-    align-items: center;
-    max-width: var(--layout-max);
-    margin-inline: auto;
-    padding: clamp(2rem, 4vw, 4rem) clamp(1.125rem, 3.5vw, 3.9rem);
-    container-type: inline-size;
-  }
-  .season h2 { width: fit-content; margin: 0; color: inherit; text-transform: uppercase; }
-  .season-copy p {
-    max-width: 36ch;
-    margin: 1.15rem 0 1.5rem;
-    font-size: clamp(1rem, 1.4vw, 1.3rem);
-    line-height: 1.45;
+  .season { background: #f2f0ec; color: var(--merch-ink); }
+  .season-poster { position: relative; isolation: isolate; max-width: 90rem; margin-inline: auto; overflow: hidden; }
+  .season img { display: block; width: 100%; height: auto; }
+  .season h2 {
+    position: absolute; inset: 5.5% 4% auto; margin: 0; text-align: center;
+    font-size: clamp(2.6rem, 7.8vw, 7.4rem); text-transform: none; line-height: 1;
   }
   .season-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 1.2rem;
-    min-height: 3rem;
-    padding: .65rem 1.35rem;
-    border-radius: var(--radius-pill);
-    background: var(--merch-lime);
-    color: var(--merch-ink);
-    font-weight: 650;
-    text-decoration: none;
+    position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%);
+    display: inline-flex; align-items: center; justify-content: center; gap: .85em;
+    min-height: 3.4rem; width: max-content; max-width: 94%; padding: .8rem 1.65rem;
+    color: var(--merch-ink); background: var(--merch-lime); border: 2px solid var(--merch-ink);
+    box-shadow: 0 4px 0 var(--merch-ink); border-radius: var(--radius-pill);
+    font-size: clamp(1rem, 1.7vw, 1.5rem); font-weight: 750; text-align: center; text-decoration: none;
   }
-  .season-link:hover { background: var(--merch-paper); }
-  .season .season-link:focus-visible { outline-color: var(--merch-lime); }
-  .season img { display: block; width: 100%; height: auto; }
-  @media (max-width: 46rem) {
-    .season-inner { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    .season h2 { font-size: clamp(2.75rem, 11vw, 4.5rem); }
+  .season-link:hover { color: white; background: var(--merch-ink); }
+  .season-link:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+  @media (max-width: 40rem) {
+    .season-poster { padding: 1.25rem 0 1.4rem; text-align: center; }
+    .season h2 { position: relative; inset: auto; grid-row: 1; padding-inline: 1rem; font-size: clamp(2.05rem, 9.4vw, 3.65rem); }
+    .season-poster { display: grid; }
+    .season img { grid-row: 2; margin-top: -.25rem; }
+    .season-link { position: relative; inset: auto; transform: none; justify-self: center; margin: -1rem .7rem 0; }
   }
 </style>

@@ -721,6 +721,8 @@ const textile: Category = {
 // Tiers: 1–4 / 5–9 / 10–49 / 50–199 / 200+ — price includes the mug and the print.
 const mugTiers = [1, 5, 10, 50, 200];
 
+export const mugBoxPrice = 50;
+
 const mugs: Category = {
   id: 'mugs',
   name: 'Кружки',
@@ -804,6 +806,7 @@ const mugs: Category = {
           default: 'gold',
         },
       ],
+      extras: [{ id: 'mug-box', label: 'Белая коробка для кружки', price: mugBoxPrice }],
       notes: ['Кружка для сублимации 330 мл, d=82 мм. Цена включает кружку, печать по кругу и подготовку макета.'],
     }),
     // owner, 04.11.2026
@@ -878,18 +881,18 @@ const badges: Category = {
   ],
 };
 
+const acrylicKeychain = tiered({
+  id: 'keychain-acrylic', name: 'Прямоугольный акриловый брелок',
+  short: '40 × 56 мм, фото с двух сторон', image: '/img/photo-gifts/keychain.webp',
+  qty: { min: 1, max: 1000, default: 1 },
+  variants: [{ id: 'std', label: '40 × 56 мм', tiers: [{ from: 1, price: 200 }] }],
+});
+
 const keychains: Category = {
   id: 'keychains',
   name: 'Брелоки',
   products: [
-    tiered({
-      id: 'keychain-acrylic',
-      name: 'Брелок акриловый',
-      short: '40×56 мм, печать с двух сторон',
-      image: '/portfolio/scroll/club-keychain-and-medal.webp',
-      qty: { min: 1, max: 1000, default: 1 },
-      variants: [{ id: 'std', label: '40×56 мм', tiers: tiers([1, 25, 100, 200, 300, 400, 500], [150, 130, 65, 60, 54, 49, 43]) }],
-    }),
+    acrylicKeychain,
     tiered({
       id: 'keychain-metal',
       name: 'Брелок металлический',
@@ -901,6 +904,13 @@ const keychains: Category = {
 };
 
 const magnetTiers = [100, 200, 300, 400, 500];
+
+const photoMagnet = tiered({
+  id: 'photo-magnet', name: 'Акриловый фотомагнит', variantLabel: 'Размер магнита',
+  short: 'Фото в прозрачном акриловом корпусе', image: '/img/photo-gifts/magnets.webp',
+  qty: { min: 1, max: 100, default: 1 },
+  variants: giftFinishes(250, { square: '105 × 105 мм', panorama: '133 × 60 мм' }),
+});
 
 const magnets: Category = {
   id: 'magnets',
@@ -932,7 +942,7 @@ const magnets: Category = {
         { id: 'r8055', label: '80×55 мм', tiers: tiers(magnetTiers, [130, 100, 90, 80, 75]) },
       ],
     }),
-    fixed('photo-magnet', 'Фотомагнит акриловый, 1 шт', 250, { short: 'подарок с вашим фото' }),
+    photoMagnet,
   ],
 };
 
@@ -1627,6 +1637,11 @@ const gifts: Category = {
       })),
     }),
     fixed('mirror', 'Зеркальце с фото', 850),
+    photoMagnet,
+    acrylicKeychain,
+    fixed('printed-socks', 'Пара носков с принтом', 600, {
+      short: 'Фото или логотип на верхней части носков', image: '/img/photo-gifts/socks.webp',
+    }),
   ],
 };
 

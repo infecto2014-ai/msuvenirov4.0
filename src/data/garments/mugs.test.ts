@@ -45,7 +45,8 @@ test('описания моделей и покрытия, ценовая таб
   expect(covers.find((c) => c.title === 'Глиттер')?.points).toEqual(['Серебро — золото', 'Серебро — бирюза', 'Розовый — бирюза', 'Серебро — сиреневый', 'Розовый — золото']);
   expect(covers.find((c) => c.title === 'Мрамор, зеркальное золото и серебро')?.points).toEqual(['Мрамор серый', 'Мрамор розовый', 'Мрамор голубой', 'Зеркальное золото', 'Зеркальное серебро']);
   const mugProduct = findProduct(category, 'mug')!;
-  expect(mugProduct.table?.rows).toHaveLength(6);
+  expect(mugProduct.table?.rows.filter(row => !row.label.startsWith('+'))).toHaveLength(6);
+  expect(mugProduct.table?.rows.at(-1)).toMatchObject({ label: '+ Белая коробка для кружки' });
   expect(mugs.prices.products.map((p) => p.id)).toEqual(['mug', 'mug-big', 'coffee-set', 'beer-mug']);
   for (const row of mugs.prices.products) expect(findProduct(category, row.id)?.table, row.id).toBeTruthy();
 });

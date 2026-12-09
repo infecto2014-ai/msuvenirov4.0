@@ -12,7 +12,7 @@ import PageMotion from '@/components/ui/PageMotion.astro';
 import { objectStories } from '@/data/object-stories';
 import { garmentFrom } from '@/data/garments/select';
 import type { GarmentPage } from '@/data/garments/types';
-import { findProduct } from '@/data/pricing';
+import { findProduct, mugBoxPrice, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { breadcrumbs, service, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
@@ -74,7 +74,16 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
       </details>
     </section>
     <RelatedProducts path={page.slug} />
-    {kind === 'mugs' && <MugFinishes />}
+    {kind === 'mugs' && <>
+      <section id="upakovka" class="ob-shell ob-section mug-box" aria-labelledby="box-title">
+        <img src="/img/photo-gifts/mug-box.webp" width="768" height="512" loading="lazy" decoding="async" alt="Белая картонная коробка с открытой крышкой рядом с кружкой с еловым принтом" />
+        <div><h2 id="box-title" class="ob-title">Коробка для кружки 330 мл</h2>
+          <p>Белая картонная коробка 10 × 10 × 10 см стоит {rub(mugBoxPrice)} за штуку. Чтобы упаковать тираж по отдельности, добавьте коробку к каждой кружке в калькуляторе.</p>
+          <a class="ob-link" href="#calc" data-object-preset={JSON.stringify({ product: 'mug', qty: 1, options: { variant: 'white', extras: ['mug-box'] } })}>Выбрать кружку с коробкой ↗</a>
+        </div>
+      </section>
+      <MugFinishes />
+    </>}
     <section class="ob-lookbook"><div class="ob-shell ob-section">
       <div class="ob-intro"><h2 class="ob-title" data-page-motion="heading">{story.featureTitle}</h2><p data-page-motion="text">{story.featureText}</p></div>
       <div class="ob-spread">
@@ -108,3 +117,10 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
     });
   });
 </script>
+
+<style>
+  .mug-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1rem, 5vw, 5rem); }
+  .mug-box img { width: 100%; height: auto; }
+  .mug-box p { max-width: 46ch; margin: 1rem 0; }
+  @media (max-width: 44rem) { .mug-box { grid-template-columns: 1fr; } }
+</style>
