@@ -1,0 +1,205 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import { photoGiftPrices, rub } from '@/data/pricing';
+import { site } from '@/data/site';
+import { breadcrumbs } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/object-pages.css';
+
+const path = '/novogodnie-podarki';
+const title = 'Новогодние подарки на заказ в Калининграде';
+const description = 'Ёлочные шары с фото, семейные пазлы, подушки, фотокамни и кружки на Новый год. Выберите подарок и пришлите снимок. Самовывоз в Калининграде, ТЦ «Экватор».';
+const heroAlt = 'Две стороны белой кружки: семейное фото и надпись «Новый год дома / 2027».';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const imageUrl = (name: string, width: number) => `${base}/img/new-year/new-year-${name}-${width}.webp`;
+const imageSet = (name: string, widths: number[]) => widths.map(w => `${imageUrl(name, w)} ${w}w`).join(', ');
+const photoGiftUrl = `${base}/fotopodarki`;
+const ornaments = [
+  {
+    name: 'Шар с двумя фото', price: photoGiftPrices.paperBall, detail: 'Ø 70 мм · Полиграфическая вставка',
+    copy: 'С одной стороны — семейный портрет, с другой — любимый кадр года. Обе фотографии входят в стоимость.',
+    photos: [{ image: 'ornaments-paper', alt: 'Прозрачный шар с фотографией внутри и красной лентой для подвеса.', caption: 'Прозрачный, с красной лентой' }],
+  },
+  {
+    name: 'Шар с сублимацией', price: photoGiftPrices.metalBall, detail: 'Ø 80 мм · Сублимация',
+    copy: 'Печатаем фото на алюминиевой вставке Ø 50 мм. Пластиковый шар можно выбрать в цвет остальных игрушек или взять прозрачный с мишурой внутри. Цена одна для всех расцветок.',
+    photos: [
+      { image: 'ornaments-metal', alt: 'Шары с фотографиями в красном, голубом, зелёном, золотом и серебряном цветах.', caption: 'Пять металлизированных цветов' },
+      { image: 'ornaments-tinsel', alt: 'Прозрачные шары с фотопечатью и мишурой двух цветов внутри.', caption: 'С золотой или серебряной мишурой' },
+    ],
+  },
+];
+const homeGifts = [
+  { name: 'Пазл с фото', anchor: 'pazly', image: 'puzzle', alt: 'Пазл с фотографией, напечатанной на деталях.', copy: 'Заверните пазл без подсказки. Пусть за праздничным столом угадают, какой кадр вы выбрали, пока собирают его по кусочкам.' },
+  { name: 'Подушка с фото', anchor: 'podushka', image: 'cushion', alt: 'Декоративная подушка с фотопринтом на наволочке.', copy: 'Для любимого места на диване. На наволочке 40 × 40 см поместится портрет, а на обороте можно напечатать пожелание.' },
+  { name: 'Фото на камне', anchor: 'kamni', image: 'stone', alt: 'Фотография на декоративном камне.', copy: 'Выберите кадр, который хочется оставить на виду и после праздников. Например, первый Новый год в своём доме.' },
+];
+const gifts = [
+  { name: 'Кружка с фото', image: 'hero', alt: heroAlt, copy: 'Снимок и короткая подпись, например «Новый год дома». Или имя на обороте. Для нескольких любимых кадров подойдёт коллаж.', action: 'Заказать кружку' },
+  { name: 'Кружка-хамелеон', image: 'chameleon', alt: 'Холодная тёмная кружка рядом с горячей, на которой проявился зимний домик.', copy: 'На холодной кружке рисунок скрыт тёмным покрытием. Налейте горячий чай — и проявится ваше фото или иллюстрация.', action: 'Заказать хамелеон' },
+  { name: 'Шоппер для Тайного Санты', image: 'shopper', alt: 'Светлый тканевый шоппер с ёлочкой и надписью «Секретный подарок».', copy: 'Выберите надпись для шоппера: «Секретный подарок», «Не открывать до полуночи» или «Это было в списке».', action: 'Заказать шоппер' },
+  { name: 'Кружки для команды', image: 'team', alt: 'Партия белых кружек с одинаковой зелёной елью на каждой.', copy: 'Один логотип на всей партии. Приложите его к заявке и укажите, сколько кружек нужно для вашей команды.', action: 'Рассчитать тираж' },
+];
+const steps = ['Выберите подарок', 'Пришлите фото или логотип', 'Согласуем макет, цену и срок', 'Заберите в ТЦ «Экватор»'];
+---
+<BaseLayout title={title + ' — Мастерская сувениров'} {description} {path}
+  noindex={process.env.PRIVACY_PREVIEW === '1'} homeConcept
+  shareImage={imageUrl('hero', 1440)} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={heroAlt}
+  schema={[breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Новогодние подарки', href: path }])]}>
+  <ConceptHeader slot="header" />
+  <div class="object-page gifts">
+    <header class="gift-cover">
+      <div class="ob-shell">
+        <nav class="ob-crumbs" aria-label="Хлебные крошки"><a href={`${base}/`}>Главная</a><span aria-hidden="true">/</span><span aria-current="page">Новогодние подарки</span></nav>
+        <div class="cover-grid">
+          <div class="cover-copy">
+            <h1>Новогодние подарки <span>на заказ в Калининграде</span></h1>
+            <p>Первый снег, семейное селфи, кот под ёлкой. Какой кадр заберёте с собой в новый год?</p>
+            <a class="ob-button" href="#gifts">Выбрать подарок <span aria-hidden="true">↓</span></a>
+          </div>
+          <figure>
+            <img src={imageUrl('hero', 960)} srcset={imageSet('hero', [480, 960, 1440])}
+              sizes="(max-width: 47.99rem) 93vw, (min-width: 90rem) 47rem, 52vw"
+              width="1440" height="960" loading="eager" fetchpriority="high" alt={heroAlt} />
+            <figcaption>Новый год дома</figcaption>
+          </figure>
+        </div>
+        <nav class="gift-nav" aria-label="Разделы новогодней подборки">
+          <a href="#gifts">На ёлку</a><a href="#home-gifts">Под ёлку</a><a href="#gift-classics">Кружки и шопперы</a><a href="#process-title">Как заказать</a>
+        </nav>
+      </div>
+    </header>
+    <section class="ob-shell selection" aria-labelledby="gifts">
+      <div class="section-head">
+        <h2 class="ob-title" id="gifts" tabindex="-1">Фото на ёлку</h2>
+        <a class="ob-link" href={`${photoGiftUrl}#shary`}>Посмотреть варианты шаров <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="gift-grid ornament-grid">
+        {ornaments.map(ball => <article>
+          <div class="ornament-photos">
+            {ball.photos.map(photo => <figure>
+              <img src={`${base}/img/photo-gifts/${photo.image}.webp`} width="960" height="640"
+                loading="lazy" decoding="async" alt={photo.alt} />
+              <figcaption>{photo.caption}</figcaption>
+            </figure>)}
+          </div>
+          <div class="card-copy">
+            <div class="ornament-spec"><span>{ball.detail}</span><strong>{rub(ball.price)}</strong></div>
+            <h3>{ball.name}</h3>
+            <p>{ball.copy}</p>
+            <a class="ob-button" href={site.phoneHref} data-order="" data-order-product={`${ball.name} · Новогодняя витрина`}
+              aria-label={`Заказать ${ball.name.toLowerCase()}`}>Заказать шар <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>)}
+      </div>
+    </section>
+    <section class="home-selection selection" aria-labelledby="home-gifts">
+      <div class="ob-shell">
+        <h2 class="ob-title" id="home-gifts" tabindex="-1">Под ёлку для своих</h2>
+        <div class="home-grid">
+          {homeGifts.map(gift => <article>
+            <a class="gift-preview" href={`${photoGiftUrl}#${gift.anchor}`}>
+              <img src={`${base}/img/photo-gifts/${gift.image}.webp`} width="960" height="640"
+                loading="lazy" decoding="async" alt={gift.alt} />
+              <h3>{gift.name} <span aria-hidden="true">↗</span></h3>
+            </a>
+            <p>{gift.copy}</p>
+          </article>)}
+        </div>
+      </div>
+    </section>
+    <section class="ob-shell selection" aria-labelledby="gift-classics">
+      <h2 class="ob-title" id="gift-classics" tabindex="-1">Кружки и шопперы</h2>
+      <div class="gift-grid">
+        {gifts.map(gift => <article>
+          <img src={imageUrl(gift.image, 960)} srcset={imageSet(gift.image, [480, 960])}
+            sizes="(max-width: 43.99rem) 93vw, (min-width: 90rem) 41rem, 46vw"
+            width="960" height="640" loading="lazy" decoding="async" alt={gift.alt} />
+          <div class="card-copy">
+            <h3>{gift.name}</h3>
+            <p>{gift.copy}</p>
+            <a class="ob-button" href={site.phoneHref} data-order="" data-order-product={`${gift.name} · Новогодняя витрина`}>{gift.action}<span aria-hidden="true">↗</span></a>
+          </div>
+        </article>)}
+      </div>
+      <div class="rates">
+        <p>Узнать цену можно в калькуляторе. Доплату за сложный дизайн согласуем отдельно.</p>
+        <a class="ob-link" href={`${base}/pechat-na-kruzhkah#calc-title`}>Калькулятор кружек</a>
+        <a class="ob-link" href={`${base}/pechat-na-shopperah#g-calc-title`}>Калькулятор шопперов</a>
+      </div>
+    </section>
+    <section class="process" aria-labelledby="process-title"><div class="ob-shell">
+      <div class="section-head">
+        <h2 class="ob-title" id="process-title" tabindex="-1">Как заказать</h2>
+        <a class="ob-button" href={site.phoneHref} data-order="" data-order-product="Новогодний подарок">Прислать своё фото <span aria-hidden="true">↗</span></a>
+      </div>
+      <ol>{steps.map(step => <li>{step}</li>)}</ol>
+      <p class="pickup">Печатаем от 1 штуки на выбранных изделиях. Самовывоз в ТЦ «Экватор». Срок подтвердим до оплаты.</p>
+    </div></section>
+  </div>
+  <MerchFooter slot="footer" />
+</BaseLayout>
+
+<style>
+  .gift-cover { color: var(--ob-paper); background: #232421; }
+  .gift-cover :focus-visible, .home-selection :focus-visible { outline-color: var(--merch-lime); }
+  .ob-crumbs { color: #ddded8; }
+  .cover-grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: clamp(1.5rem, 3.5vw, 3.5rem); padding-block: 1rem clamp(2rem, 4vw, 4rem); }
+  h1, h3 { font-family: var(--ob-display); }
+  h1 { margin: 0; color: inherit; font-size: clamp(3rem, 6.7vw, 6.1rem); line-height: 1.03; letter-spacing: -.045em; }
+  h1 span { display: block; margin-top: .35em; font: 550 .47em/1.12 var(--font); letter-spacing: -.04em; }
+  .cover-copy p { margin: 1.4rem 0; max-width: 28rem; color: #ddded8; }
+  .cover-copy .ob-button { background: var(--merch-lime); color: var(--merch-ink); }
+  .cover-copy .ob-button:hover { background: #dcff60; }
+  figure { margin: 0; min-width: 0; }
+  .cover-grid figure { position: relative; margin: .85rem .5rem; padding: clamp(.45rem, 1vw, .9rem); background: var(--ob-paper); transform: rotate(1.5deg); }
+  .cover-grid figure::before { content: ''; position: absolute; z-index: 1; width: 24%; height: 1.4rem; top: -.6rem; left: 38%; background: var(--merch-lime); transform: rotate(-5deg); }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  .cover-grid figcaption { margin: .4rem .25rem 0; text-align: right; color: var(--merch-ink); font: 700 clamp(1.45rem, 2.4vw, 2rem)/1.1 Caveat, var(--font); }
+  .gift-nav { display: flex; flex-wrap: wrap; gap: .1rem clamp(1rem, 3vw, 2.8rem); padding-block: .45rem; border-top: 1px solid #686963; }
+  .gift-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 600; text-decoration: none; }
+  .gift-nav a:hover { color: var(--merch-lime); text-decoration: underline; text-underline-offset: .25em; }
+  .selection, .process { padding-block: clamp(2.6rem, 5vw, 5rem); }
+  h2[id] { scroll-margin-top: calc(var(--merch-header-size, 5rem) + 1rem); }
+  .section-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .85rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.9rem); }
+  .section-head .ob-title { margin: 0; }
+  .gift-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.25rem, 4vw, 4rem) clamp(1.25rem, 3vw, 3rem); }
+  article { display: flex; flex-direction: column; border-top: 1px solid var(--ob-line); }
+  .card-copy { display: flex; flex: 1; flex-direction: column; align-items: start; padding-top: 1.1rem; }
+  h3 { margin: 0; font-size: clamp(1.9rem, 3vw, 3rem); letter-spacing: -.035em; line-height: 1.14; }
+  .card-copy p { margin: .7rem 0 1.15rem; max-width: 52ch; color: var(--ob-muted); }
+  .card-copy a { margin-top: auto; }
+  .ornament-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .ornament-photos { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .75rem; }
+  .ornament-photos img, .gift-preview img { object-fit: contain; background: var(--ob-fog); }
+  .ornament-photos figcaption { margin-top: .5rem; font-size: .86rem; color: var(--ob-muted); }
+  .ornament-spec { width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .25rem .75rem; padding-bottom: .8rem; margin-bottom: .9rem; border-bottom: 1px solid var(--ob-line); color: var(--ob-muted); font-size: .9rem; }
+  .ornament-spec strong { color: var(--merch-ink); font: 650 clamp(1.6rem, 2.5vw, 2.2rem)/1 var(--ob-display); white-space: nowrap; }
+  .home-selection { background: var(--merch-ink); color: var(--ob-paper); }
+  .home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.3rem, 3vw, 3rem); }
+  .home-grid article { border: 0; }
+  .gift-preview { color: inherit; text-decoration: none; }
+  .gift-preview h3 { display: flex; align-items: baseline; justify-content: space-between; gap: .7rem; margin-top: 1rem; }
+  .gift-preview h3 span { color: var(--merch-lime); font: 500 .65em/1 var(--font); }
+  .gift-preview:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+  .home-grid p { margin: .75rem 0 0; color: #ddded8; max-width: 46ch; }
+  .rates { border-top: 1px solid var(--ob-line); margin-top: 2rem; padding-top: 1.25rem; display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.4rem; }
+  .rates p { flex: 1 1 25rem; margin: 0; }
+  .process { background: var(--merch-lime); }
+  .process .ob-button:hover { background: var(--ob-paper); }
+  .pickup { margin: 1.4rem 0 0; }
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  li { border-top: 1px solid #aeb1a6; padding-top: .8rem; counter-increment: step; font-weight: 650; }
+  li::before { content: '0' counter(step); display: block; margin-bottom: .5rem; color: #575c50; font-size: .85rem; }
+  @media (max-width: 47.99rem) {
+    .cover-grid { grid-template-columns: 1fr; gap: 1.35rem; padding-top: .25rem; }
+    .cover-copy p { margin: 1rem 0; }
+    .home-grid { grid-template-columns: 1fr; gap: 2.25rem; }
+    .ornament-grid { grid-template-columns: 1fr; }
+    ol { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 43.99rem) { .gift-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 32rem) { .ornament-photos { grid-auto-flow: row; gap: 1.1rem; } }
+</style>

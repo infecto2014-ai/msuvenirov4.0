@@ -58,7 +58,7 @@ function OptionField({ group, value, name, select, label = group.label, onChange
 }
 
 type CalculatorProps = { kind: ObjectKind } | {
-  kind: 'flyers' | 'cards';
+  kind: 'flyers' | 'cards' | 'gifts';
   products: Product[];
   preview: (product: Product, selection: Selection) => ComponentChildren;
 };

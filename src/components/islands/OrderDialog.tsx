@@ -9,6 +9,7 @@ import {
   flyerRunError,
   getEstimate,
   hasRetiredCards,
+  hasRetiredGifts,
   removeFromEstimate,
   FILES_EVENT,
   addOrderFiles,
@@ -313,6 +314,9 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
           </div>
         ) : (
           <form method="post" action="/api/orders" onSubmit={submit} noValidate>
+            {hasRetiredGifts() && <aside class="order-card-notice" aria-label="Изменение в смете">
+              <p>Часть фотоподарков из вашей сметы снята с заказа. Эти позиции сохранены в браузере и исключены из суммы заявки.</p>
+            </aside>}
             {hasRetiredCards() && <aside class="order-card-notice" aria-label="Изменение в смете">
               <p>Прежний вариант визиток снят с заказа. Теперь визитки печатаем на матовой бумаге 300 г/м².</p>
               <div>

@@ -1,0 +1,140 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import PhotoGiftCalculator from '@/components/objects/PhotoGiftCalculator';
+import { giftCards, giftImage, ornaments } from '@/data/photo-gifts';
+import { defaultSelection, findCategory, rub } from '@/data/pricing';
+import { site } from '@/data/site';
+import { breadcrumbs } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/object-pages.css';
+
+const path = '/fotopodarki';
+const description = 'Фотоподарки на заказ в Калининграде. Выберите пазл, подушку, коврик, вымпел, ёлочный шар, фотокамень или зеркальце и рассчитайте цену с печатью.';
+const coverAlt = 'Подушка с портретом собаки, фотопазл с морским пейзажем и круглое зеркальце с принтом';
+const products = findCategory('gifts')!.products;
+const priceOf = (id: string) => products.find(product => product.id === id)!.fromPrice;
+const puzzles = products.filter(product => product.id.startsWith('puzzle-'));
+const pillow = products.find(product => product.id === 'pillow')!;
+const secondSide = pillow.quote({ ...defaultSelection(pillow), options: { extras: ['second-side'] } }).unit - pillow.fromPrice;
+const stoneTable = products.find(product => product.id === 'stone')!.table!;
+---
+<BaseLayout homeConcept {path} title="Фотоподарки с вашим фото в Калининграде — Мастерская сувениров" {description}
+  shareImage={giftImage('cover')} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={coverAlt}
+  schema={[breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Фотоподарки', href: path }])]}>
+  <ConceptHeader slot="header" />
+  <div class="object-page photo-gifts">
+    <header class="gift-hero">
+      <div class="ob-shell">
+        <nav class="ob-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Фотоподарки</span></nav>
+        <div class="gift-cover">
+          <div class="hero-copy">
+            <h1>Фото<span>подарки</span></h1>
+            <p class="ob-lead">Снимок с моря — на пазл. Портрет любимого пса — на подушку. В мастерской в Калининграде печатаем даже один экземпляр.</p>
+            <div class="ob-cover-actions">
+              <a class="ob-button" href="#katalog">Выбрать подарок <span aria-hidden="true">↓</span></a>
+              <a class="ob-link" href="#calc-title">Рассчитать цену</a>
+            </div>
+          </div>
+          <img class="cover-photo" src={giftImage('cover')} srcset={`${giftImage('cover-680')} 680w, ${giftImage('cover')} 1440w`}
+            sizes="(max-width: 46rem) 94vw, 55vw" width="1440" height="960" fetchpriority="high" alt={coverAlt} />
+        </div>
+      </div>
+    </header>
+    <section class="ob-shell ob-section" aria-labelledby="katalog">
+      <h2 class="ob-title" id="katalog">Выберите подарок</h2>
+      <nav class="gift-nav" aria-label="Виды фотоподарков">
+        {giftCards.map(card => <a href={'#' + card.id}>{card.title}</a>)}
+        <a href="#shary">Ёлочные шары</a>
+      </nav>
+      <div class="gift-grid">
+        {giftCards.map(card => <article id={card.id}>
+          <img src={giftImage(card.image)} alt={card.alt} width="768" height="512" loading="lazy" decoding="async" />
+          <div class="gift-heading"><h3>{card.title}</h3><span>{['pazly','kamni','podushka'].includes(card.id) ? 'от ' : ''}{rub(priceOf(card.product))}</span></div>
+          <p>{card.copy}</p>
+          {card.id === 'podushka' && <p>Печать на второй стороне +{rub(secondSide)}.</p>}
+          {card.id === 'pazly' && <div class="puzzle-sizes">{puzzles.map(p => <a href="#calc" data-gift={p.id}>{p.name.replace('Пазл ', '')} · {rub(p.fromPrice)}</a>)}</div>}
+          {card.id === 'kamni' && <details class="stone-rates"><summary>Формы, размеры и цены</summary>
+            <table><caption class="visually-hidden">Фотокамни с печатью, цена за штуку</caption>
+              <thead><tr><th scope="col">Форма и размер</th><th scope="col">Цена</th></tr></thead>
+              <tbody>{stoneTable.rows.map(row => <tr><th scope="row">{row.label}</th><td>{row.cells[0]}</td></tr>)}</tbody>
+            </table></details>}
+          <a class="ob-look-link" href="#calc" data-gift={card.product} aria-label={`Рассчитать стоимость: ${card.title}`}>Рассчитать стоимость <span aria-hidden="true">↗</span></a>
+        </article>)}
+      </div>
+    </section>
+    <section class="ornaments" aria-labelledby="shary"><div class="ob-shell ob-section">
+      <div class="season-heading"><h2 class="ob-title" id="shary">Ёлочные шары<br /><em>с вашим фото</em></h2>
+        <a class="ob-link" href="/novogodnie-podarki">Новогодняя витрина <span aria-hidden="true">↗</span></a></div>
+      <div class="ornament-grid">{ornaments.map(item => <article>
+        <img src={giftImage(item.image)} alt={item.alt} width="768" height="512" loading="lazy" decoding="async" />
+        <div class="gift-heading"><h3>{item.title}</h3></div><strong>{rub(priceOf(item.product))}</strong>
+        <p>{item.copy}</p>
+        <a class="ob-look-link" href="#calc" data-gift={item.product} data-variant={item.image === 'ornaments-tinsel' ? 'tinsel-gold' : undefined}>Выбрать этот шар <span aria-hidden="true">↗</span></a>
+      </article>)}</div>
+    </div></section>
+    <section class="ob-shell ob-section" aria-labelledby="calc-title"><h2 class="ob-title" id="calc-title">Рассчитать фотоподарок</h2>
+      <PhotoGiftCalculator client:visible />
+    </section>
+    <section class="ob-end"><div class="ob-shell"><div><h2 class="ob-title">Есть фото?</h2>
+      <p>Прикрепите оригинал снимка к заявке и напишите, что хотите напечатать. Согласуем макет и срок.</p>
+      <a class="ob-button" href={site.phoneHref} data-order="" data-order-product="Фотоподарки">Оставить заявку <span aria-hidden="true">↗</span></a></div>
+      <address><a href={site.phoneHref}>{site.phone}</a><span>{site.address.place}</span><span>{site.address.street}</span><span>{site.hours}</span></address>
+    </div></section>
+  </div>
+  <MerchFooter slot="footer" />
+</BaseLayout>
+<script>
+  import { CALC_APPLY_EVENT, queueCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
+  document.querySelectorAll<HTMLAnchorElement>('[data-gift]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const detail: CalcApplyDetail = { product: link.dataset.gift!, options: link.dataset.variant ? { variant: link.dataset.variant } : {}, qty: 1 };
+      queueCalcPreset(window, detail);
+      window.dispatchEvent(new CustomEvent(CALC_APPLY_EVENT, { detail }));
+    });
+  });
+</script>
+<style>
+  .photo-gifts :is([id], article) { scroll-margin-top: calc(var(--merch-header-size) + 1rem); }
+  .gift-hero { background: var(--ob-fog); }
+  .gift-cover { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); align-items:center; gap:clamp(2rem,4vw,5rem); padding-block: .6rem clamp(2.2rem,4vw,4.5rem); }
+  h1, h3 { font-family: var(--ob-display); }
+  h1 { font-size:clamp(4.5rem,8.5vw,9.5rem); line-height:.97; letter-spacing:-.05em; margin:0 0 1.4rem; }
+  h1 span { display:block; font-style:italic; font-synthesis:style; }
+  .cover-photo, article img { display:block; width:100%; height:auto; aspect-ratio:3 / 2; }
+  .cover-photo { clip-path:polygon(0 0,100% 0,100% 92%,95% 100%,0 100%); }
+  .gift-nav, .puzzle-sizes { display:flex; flex-wrap:wrap; gap:.4rem .6rem; }
+  .gift-nav { margin-block:-.3rem 2rem; }
+  .gift-nav a, .puzzle-sizes a { font-size:.94rem; padding:.4rem .8rem; border:1px solid var(--ob-line); border-radius:2rem; text-decoration:none; color:inherit; }
+  .gift-nav a:hover,.puzzle-sizes a:hover { background:var(--merch-lime); border-color:var(--merch-ink); }
+  .gift-grid,.ornament-grid { display:grid; gap:clamp(2rem,4vw,4rem) clamp(1.25rem,3vw,3rem); }
+  .gift-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .gift-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem 1rem; flex-wrap:wrap; margin:.9rem 0 .45rem; }
+  h3 { font-size:clamp(1.7rem,2.8vw,3rem); letter-spacing:-.03em; line-height:1.12; margin:0; }
+  .gift-heading span,.ornament-grid strong { font-weight:700; white-space:nowrap; }
+  article p { color:var(--ob-muted); max-width:60ch; margin:.45rem 0; }
+  .puzzle-sizes { margin-top:.8rem; }
+  .puzzle-sizes a { border-radius:0; font-size:.83rem; }
+  .stone-rates { margin-top:.85rem; }
+  .stone-rates summary { cursor:pointer; font-weight:600; text-decoration:underline; text-underline-offset:.2em; }
+  .stone-rates table { border-collapse:collapse; width:100%; font-size:.9rem; margin-block:.55rem; }
+  .stone-rates :is(th,td) { text-align:left; font-weight:inherit; border-bottom:1px solid var(--ob-line); padding:.38rem 0; }
+  .stone-rates tr > :last-child { text-align:right; white-space:nowrap; }
+  .ornaments { background:#202823; color:var(--ob-paper); }
+  .ornament-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ornament-grid h3 { font-size:clamp(1.5rem,2.4vw,2.4rem); }
+  .ornament-grid p { color:#dedfdc; }
+  .season-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:2rem; }
+  .season-heading h2 { margin:0; }
+  .season-heading em { color:var(--merch-lime); font-synthesis:style; }
+  .photo-gifts :global(.oc-preview img) { width:100%; height:auto; }
+  @media(max-width:46rem) {
+    .gift-cover,.gift-grid,.ornament-grid { grid-template-columns:minmax(0,1fr); }
+    .gift-cover { gap:1.4rem; }
+    h1 { font-size:clamp(3.3rem,12.5vw,5.7rem); margin-bottom:.75rem; }
+    h1 span { display:inline; }
+    .gift-nav { margin-bottom:1.5rem; }
+  }
+</style>

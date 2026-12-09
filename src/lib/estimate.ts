@@ -1,6 +1,6 @@
 // Client-side estimate ("смета"): several calculator lines sent as one order.
 // Stored in localStorage; every change is broadcast with a window event.
-import { ESTIMATE_EVENT, ESTIMATE_KEY, ESTIMATE_MAX_LINES, savedCard } from './estimate-count';
+import { ESTIMATE_EVENT, ESTIMATE_KEY, ESTIMATE_MAX_LINES, retiredItemKind, savedCard } from './estimate-count';
 import { editorPriceFields } from './editor-price';
 import type { EstimateDesign } from './estimate-design';
 import { readExtras, removeDesign, updateExtras, type OrderAttachment } from './editor-storage';
@@ -60,8 +60,26 @@ export function flyerRunError(item: EstimateItem) {
   }
 }
 
-// Retain the specifications of historical orders when refreshing exact-run prices.
-function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
+// Only these former fixed-price gifts changed price. An exact old title can identify a text-only line.
+const oldGiftTitles = new Map([
+  ['Ёлочный шар 70 мм', 'ball'], ['Коврик для мыши', 'mousepad'],
+  ['Пазл А3', 'puzzle-a3'], ['Пазл А4', 'puzzle-a4'], ['Пазл А5', 'puzzle-a5'], ['Пазл «Сердце»', 'puzzle-heart'],
+]);
+
+export function currentGiftPrice(item: EstimateItem): EstimateItem | undefined {
+  if (item.design) return;
+  let calc = item.calc;
+  if (!calc && !item.note && !item.from) {
+    const product = oldGiftTitles.get(item.title);
+    if (product) calc = { cat: 'gifts', product, sel: { qty: item.qty, options: {}, dims: {} } };
+  }
+  if (calc?.cat === 'gifts' && calc.sel?.options && typeof calc.sel.options === 'object') return refreshCatalogPrice(item, calc);
+}
+
+// Retain the specifications of historical orders when refreshing catalogue prices.
+function refreshEstimatePrice(item: EstimateItem, stored: boolean): EstimateItem {
+  const gift = currentGiftPrice(item);
+  if (gift) return gift;
   const shortRun = flyerRunError(item);
   let calc = item.calc;
   const card = savedCard(item);
@@ -96,6 +114,14 @@ function refreshPaperPrice(item: EstimateItem, stored: boolean): EstimateItem {
   };
 }
 
+function partitionEstimate(items: EstimateItem[]) {
+  const groups: Record<'active' | 'card' | 'gift', EstimateItem[]> = { active: [], card: [], gift: [] };
+  for (const item of items) groups[retiredItemKind(item) ?? 'active'].push(item);
+  return groups;
+}
+
+let retiredGifts: EstimateItem[] = [];
+export const hasRetiredGifts = () => retiredGifts.length > 0;
 let retiredCards: EstimateItem[] = [];
 export const hasRetiredCards = () => retiredCards.length > 0;
 
@@ -104,7 +130,11 @@ function refreshStoredPrice(item: EstimateItem): EstimateItem {
   if (design && ['tshirt', 'hoodie', 'shopper'].includes(design.productId) && Array.isArray(design.placements)) {
     return { ...item, ...editorPriceFields({ doc: design, quantity: qty, placements: design.placements }) };
   }
-  if (calc?.cat !== 'textile') return refreshPaperPrice(item, true);
+  return calc?.cat === 'textile' ? refreshCatalogPrice(item, calc) : refreshEstimatePrice(item, true);
+}
+
+function refreshCatalogPrice(item: EstimateItem, calc: NonNullable<EstimateItem['calc']>): EstimateItem {
+  const { qty } = item;
   const product = findProduct(calc.cat, calc.product);
   if (product?.id !== calc.product || !Number.isSafeInteger(qty) || qty < 1) return item;
   const sel = { ...calc.sel, qty };
@@ -116,13 +146,16 @@ function refreshStoredPrice(item: EstimateItem): EstimateItem {
 
 const read = (): EstimateItem[] => {
   retiredCards = [];
+  retiredGifts = [];
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
     const rows = parsed.filter((i): i is EstimateItem => !!i && typeof i === 'object' && typeof i.id === 'string');
-    retiredCards = rows.filter(i => savedCard(i) === 'retired').slice(0, ESTIMATE_MAX_LINES);
-    return rows.filter(i => savedCard(i) !== 'retired').slice(0, ESTIMATE_MAX_LINES)
+    const groups = partitionEstimate(rows);
+    retiredCards = groups.card.slice(0, ESTIMATE_MAX_LINES);
+    retiredGifts = groups.gift;
+    return groups.active.slice(0, ESTIMATE_MAX_LINES)
       .map(item => refreshStoredPrice(savedCard(item) ? item : sane(item)));
   } catch {
     return [];
@@ -130,17 +163,21 @@ const read = (): EstimateItem[] => {
 };
 
 const write = (items: EstimateItem[], persistent = false) => {
-  const active = items.filter(item => savedCard(item) !== 'retired');
-  const withdrawn = [...retiredCards, ...items.filter(item => savedCard(item) === 'retired')].slice(-ESTIMATE_MAX_LINES);
+  const groups = partitionEstimate(items);
+  const active = groups.active.slice(-ESTIMATE_MAX_LINES);
+  const cards = [...retiredCards, ...groups.card].slice(-ESTIMATE_MAX_LINES);
+  const gifts = [...retiredGifts, ...groups.gift];
   try {
-    localStorage.setItem(KEY, JSON.stringify([...active, ...withdrawn]));
+    localStorage.setItem(KEY, JSON.stringify([...active, ...cards, ...gifts]));
   } catch {
     if (persistent) throw new Error('Не удалось сохранить смету в браузере. Скачайте проект и освободите место.');
     /* private mode or storage full — the estimate still lives in memory for this page */
   }
-  retiredCards = withdrawn;
+  retiredCards = cards;
+  retiredGifts = gifts;
   memory = active;
   window.dispatchEvent(new CustomEvent(ESTIMATE_EVENT, { detail: active }));
+  return groups.active.slice(0, -ESTIMATE_MAX_LINES);
 };
 
 let memory: EstimateItem[] | null = null;
@@ -167,9 +204,8 @@ export function dismissRetiredCards() {
 
 export const addToEstimate = (item: Omit<EstimateItem, 'id'>, persistent = false) => {
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  const next = [...getEstimate(), refreshPaperPrice({ ...item, id }, false)];
-  write(next.slice(-30), persistent);
-  for (const stale of next.slice(0, -30)) if (stale.design) void removeDesign(stale.design.key).catch(() => {});
+  const next = [...getEstimate(), refreshEstimatePrice({ ...item, id }, false)];
+  for (const stale of write(next, persistent)) if (stale.design) void removeDesign(stale.design.key).catch(() => {});
   return id;
 };
 
@@ -178,7 +214,7 @@ export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>, p
   const index = items.findIndex(row => row.id === id);
   if (index === -1) return false;
   const next = items.slice();
-  next[index] = refreshPaperPrice({ ...item, id }, false);
+  next[index] = refreshEstimatePrice({ ...item, id }, false);
   write(next, persistent);
   return true;
 };

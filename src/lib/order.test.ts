@@ -174,3 +174,20 @@ test('отключённая форма и форма без согласия н
   expect((await sendOrder({ ...p, consent: false })).ok).toBe(false);
   expect(fetch).not.toHaveBeenCalled();
 });
+
+test('снятые фотоподарки и устаревшие цены останавливают отправку до запроса', async () => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const fetch = vi.fn(async () => ({ ok: true, json: async () => ({ success: true }) }));
+  vi.stubGlobal('fetch', fetch);
+  const base = { ...item(450), title: 'Ёлочный шар 70 мм' };
+  const gift = (product: string) => ({ ...base, calc: { cat: 'gifts', product, sel: { qty: 1, dims: {}, options: {} } } });
+  for (const row of [gift('medal'), gift('car-sticker'), { ...base, title: 'Медаль' }, { ...base, title: 'Наклейка на авто' }]) {
+    expect(await sendOrder({ ...p, items: [item(300), row] })).toMatchObject({ ok: false, message: expect.stringMatching(/снят/i) });
+  }
+  for (const row of [base, gift('ball')]) {
+    expect(await sendOrder({ ...p, items: [row] })).toMatchObject({ ok: false, message: expect.stringMatching(/цен/i) });
+  }
+  expect(fetch).not.toHaveBeenCalled();
+  expect((await sendOrder({ ...p, items: [{ ...gift('ball'), unitPrice: 550, total: 550 }] })).ok).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

@@ -5,14 +5,15 @@ export const ESTIMATE_EVENT = 'estimate:change';
 /** estimate.ts keeps at most this many lines */
 export const ESTIMATE_MAX_LINES = 30;
 
-type CardRow = {
+type StoredRow = {
+  design?: unknown;
   title?: string;
   details?: string;
   calc?: { cat?: string; product?: string; sel?: { options?: Record<string, unknown> } };
 };
 
 /** Old estimates may contain withdrawn card products or just a title and description. */
-export function savedCard(row: CardRow): { variant: 's1' | 's2' } | 'retired' | undefined {
+export function savedCard(row: StoredRow): { variant: 's1' | 's2' } | 'retired' | undefined {
   const calc = row.calc;
   if (calc?.product === 'gloss-cards') return 'retired';
   const cardTitle = /визит(?:к|ок|н)/i.test(row.title ?? '');
@@ -28,12 +29,20 @@ export function savedCard(row: CardRow): { variant: 's1' | 's2' } | 'retired' | 
   return variant === 's1' || variant === 's2' ? { variant } : 'retired';
 }
 
+/** For text-only rows, match the exact former catalogue titles; a custom design can have any title. */
+export function retiredItemKind(row: StoredRow): 'gift' | 'card' | undefined {
+  const { calc } = row;
+  if (calc?.cat === 'gifts' && (calc.product === 'medal' || calc.product === 'car-sticker')) return 'gift';
+  if (!calc && !row.design && typeof row.title === 'string' && /^(медаль|наклейка на авто)$/i.test(row.title.trim())) return 'gift';
+  if (savedCard(row) === 'retired') return 'card';
+}
+
 /** Number of lines in a stored estimate; same validity rules as estimate.ts read(): an array of objects with a string id. */
 export const countStored = (raw: string | null): number => {
   try {
     const parsed = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return 0;
-    return parsed.filter((i) => !!i && typeof i === 'object' && typeof i.id === 'string' && savedCard(i) !== 'retired').slice(0, ESTIMATE_MAX_LINES).length;
+    return parsed.filter((i) => !!i && typeof i === 'object' && typeof i.id === 'string' && !retiredItemKind(i)).slice(0, ESTIMATE_MAX_LINES).length;
   } catch {
     return 0;
   }

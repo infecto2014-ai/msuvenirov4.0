@@ -357,3 +357,59 @@ test('смета отделяет снятые визитки от матовы�
   expect(reopened.hasRetiredCards()).toBe(false);
   expect(JSON.parse(dismissed.mock.calls.at(-1)![1]).map((row: { id: string }) => row.id)).toEqual(['matte', 'text', 'other']);
 });
+
+test('старые фотоподарки пересчитываются, снятые строки сохраняются отдельно от заказа и визиток', async () => {
+  const { countStored } = await import('./estimate-count');
+  const ball = { id: 'ball', title: 'Ёлочный шар 70 мм', details: 'Фото с двух сторон', qty: 2, unitPrice: 450, total: 900,
+    calc: { cat: 'gifts', product: 'ball', sel: { qty: 2, options: {}, dims: {} } } };
+  const pillow = { ...ball, id: 'pillow', title: 'Подушка с фото', calc: { ...ball.calc, product: 'pillow',
+    sel: { ...ball.calc.sel, options: { extras: ['second-side'] } } } };
+  const puzzle = { id: 'puzzle', title: 'Пазл А3', details: '', qty: 1, unitPrice: 950, total: 950 };
+  const other = { ...puzzle, id: 'vinyl', title: 'Виниловая наклейка на авто' };
+  const card = { ...puzzle, id: 'card', title: 'Глянцевые визитки' };
+  const retired = [
+    { ...ball, id: 'medal', title: 'Персональное название', calc: { ...ball.calc, product: 'medal' }, details: 'Эскиз клиента' },
+    { ...puzzle, id: 'sticker', title: 'Наклейка на авто', from: true },
+  ];
+  const raw = JSON.stringify([ball, ...retired, card, pillow, puzzle, other]);
+  const store = await load(raw);
+  const write = vi.spyOn(localStorage, 'setItem');
+  expect(countStored(raw)).toBe(4);
+  expect(store.getEstimate().map(row => [row.id, row.total])).toEqual([
+    ['ball', 1100], ['pillow', 3900], ['puzzle', 1140], ['vinyl', 950],
+  ]);
+  expect(store.estimateTotal(store.getEstimate())).toBe(7090);
+  expect(store.getEstimate()[0]).toMatchObject({ details: ball.details, calc: ball.calc });
+  expect(store.hasRetiredCards()).toBe(true);
+  expect(store.hasRetiredGifts()).toBe(true);
+  expect(write).not.toHaveBeenCalled();
+  expect(store.setEstimateQty('medal', 2)).toBeUndefined();
+  expect(store.setEstimateQty('ball', 3)).toBe(3);
+  store.dismissRetiredCards();
+  const saved = write.mock.calls.at(-1)![1];
+  expect(countStored(saved)).toBe(4);
+  expect(JSON.parse(saved)).toEqual([...store.getEstimate(), ...retired]);
+  const reopened = await load(saved);
+  const clean = vi.spyOn(localStorage, 'setItem');
+  expect(reopened.getEstimate()[0]).toMatchObject({ id: 'ball', qty: 3, total: 1650 });
+  expect(reopened.hasRetiredCards()).toBe(false);
+  expect(reopened.hasRetiredGifts()).toBe(true);
+  reopened.clearEstimate(reopened.getEstimate());
+  const archived = clean.mock.calls.at(-1)![1];
+  expect(countStored(archived)).toBe(0);
+  expect(JSON.parse(archived)).toEqual(retired);
+});
+
+test('снятая строка не вытесняет ни одну из 30 активных позиций', async () => {
+  const { countStored, ESTIMATE_MAX_LINES } = await import('./estimate-count');
+  const rows = Array.from({ length: ESTIMATE_MAX_LINES }, (_, i) => ({
+    id: String(i), title: 'Кружка', details: '', qty: 1, unitPrice: 650, total: 650,
+  }));
+  const store = await load(JSON.stringify(rows));
+  const write = vi.spyOn(localStorage, 'setItem');
+  const retiredId = store.addToEstimate({ ...rows[0], title: 'Медаль' });
+  expect(store.getEstimate()).toEqual(rows);
+  const raw = write.mock.calls.at(-1)![1];
+  expect(countStored(raw)).toBe(ESTIMATE_MAX_LINES);
+  expect(JSON.parse(raw).at(-1)).toMatchObject({ id: retiredId, title: 'Медаль' });
+});

@@ -1,5 +1,5 @@
-import { flyerRunError, type EstimateItem } from './estimate';
-import { savedCard } from './estimate-count';
+import { currentGiftPrice, flyerRunError, type EstimateItem } from './estimate';
+import { retiredItemKind } from './estimate-count';
 import { legalVersion } from '../data/legal-version.mjs';
 import { normalizePhone, validateContact, type ContactMethod } from './order-contact';
 import { trackGoal } from './analytics';
@@ -28,8 +28,14 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
     return { ok: false, message: 'Онлайн-заявки пока недоступны. Позвоните нам.' };
   }
   if (!p.consent) return { ok: false, message: 'Подтвердите согласие на обработку персональных данных.' };
-  if (p.items.some(item => savedCard(item) === 'retired')) {
-    return { ok: false, message: 'Откройте смету заново. Сохранённый вариант визиток снят с заказа.' };
+  for (const item of p.items) {
+    const retired = retiredItemKind(item);
+    if (retired === 'card') return { ok: false, message: 'Откройте смету заново. Сохранённый вариант визиток снят с заказа.' };
+    if (retired === 'gift') return { ok: false, message: 'Фотоподарок снят с заказа. Откройте смету заново.' };
+    const gift = currentGiftPrice(item);
+    if (gift && (gift.unitPrice !== item.unitPrice || gift.total !== item.total || !!gift.note !== !!item.note)) {
+      return { ok: false, message: 'Цена фотоподарка изменилась. Обновите страницу и проверьте сумму в смете.' };
+    }
   }
   const invalidRun = p.items.map(flyerRunError).find(Boolean);
   if (invalidRun) return { ok: false, message: invalidRun };

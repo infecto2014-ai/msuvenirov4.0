@@ -68,6 +68,7 @@ export const objectStories: Record<ObjectKind, ObjectStory> = {
     faq: mugs.faq!,
     related: [
       { href: '/sublimacionnaya-pechat', label: 'Сублимационная печать' },
+      { href: '/novogodnie-podarki', label: 'Новогодние кружки и подарки' },
       { href: '/korporativnym-klientam', label: 'Заказы для компаний' },
     ],
     ctaTitle: 'Что напечатать на кружке?',
