@@ -8,6 +8,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import MobileBar from '@/components/MobileBar.astro';
 import CookieSettings from '@/components/CookieSettings.astro';
+import WorkshopChat from '@/components/WorkshopChat.astro';
 import OrderDialog from '@/components/islands/OrderDialog';
 import { localBusiness, website } from '@/lib/schema';
 import { site } from '@/data/site';
@@ -40,6 +41,8 @@ const pathname = (path ?? Astro.url.pathname).replace(/\.html$/, '').replace(/\/
 const canonical = `${site.url}${pathname === '/' ? '/' : pathname}`;
 const ogImage = new URL(shareImage, site.url).href;
 const ld = [localBusiness(), website(), ...schema];
+const chatEnabled = (import.meta.env.DEV && process.env.WORKSHOP_CHAT_LOCAL === '1')
+  || (import.meta.env.PROD && process.env.WORKSHOP_CHAT_MODE === 'inbox' && process.env.PRIVACY_PREVIEW !== '1');
 ---
 
 <!doctype html>
@@ -83,6 +86,7 @@ const ld = [localBusiness(), website(), ...schema];
     <a class="skip-link" href="#main">Перейти к содержимому</a>
     <CookieSettings analyticsPage={analytics ? canonical : undefined} productionOrigin={site.url} counter={site.metrikaId} />
     {homeConcept ? <slot name="header" /> : <Header />}
+    {chatEnabled && <WorkshopChat />}
     <main id="main" tabindex="-1">
       <slot />
       {!Astro.props.relatedAfterCalculator && <RelatedProducts path={pathname} />}

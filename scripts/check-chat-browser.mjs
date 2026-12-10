@@ -1,0 +1,353 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+
+// Two local Astro origins, started separately with and without the public flag.
+const enabled = 'http://127.0.0.1:4321';
+const disabled = 'http://127.0.0.1:4322';
+const { chromium } = createRequire(import.meta.url)(process.env.CATALOG_PLAYWRIGHT || 'playwright');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+const errors = [];
+const runId = Date.now().toString(36);
+const launch = '#workshop-chat-open';
+const panel = 'dialog#workshop-chat';
+const log = '#workshop-chat-history';
+const input = '#workshop-chat-text';
+const receipt = 'Принято имитатором Telegram';
+const ui = (page, name) => page.locator(panel).getByRole('button', { name, exact: true });
+const operator = (...args) => execFileSync(process.execPath, ['scripts/chat-operator.mjs', ...args.map(String)], { encoding: 'utf8' });
+const outgoing = (question) => JSON.parse(operator('list')).filter(message => message.text.includes(question));
+const reply = (question, text) => {
+  const messages = outgoing(question);
+  assert.equal(messages.length, 1, 'Expected one bot message per question');
+  operator('reply', messages[0].message_id, text);
+};
+
+async function visit(origin, width, path = '/') {
+  const context = await browser.newContext({
+    viewport: { width, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  page.on('pageerror', error => errors.push(error.name + ': ' + error.message));
+  const chatRequests = [];
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin || url.pathname === '/api/orders') return route.abort();
+    if (url.pathname.startsWith('/api/chat/')) chatRequests.push([route.request().method(), url.pathname]);
+    return route.continue();
+  });
+  assert.equal((await page.goto(origin + path)).status(), 200, 'Expected a local Astro page');
+  // Astro's development-only toolbar otherwise sits over the phone cookie controls.
+  await page.addStyleTag({ content: 'astro-dev-toolbar{display:none!important}' });
+  return { page, context, chatRequests };
+}
+
+async function cookies(page) {
+  await page.locator('[data-cookie-choice="off"]').click();
+  await page.locator('#cookie-settings').waitFor({ state: 'hidden' });
+}
+
+function assertInViewport(box, { width, height }) {
+  assert.ok(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= width + 1 &&
+    box.y + box.height <= height + 1, 'Control outside the visible viewport: ' + JSON.stringify(box));
+}
+
+async function calculator(page) {
+  const plus = page.getByRole('button', { name: 'Увеличить тираж', exact: true });
+  await plus.scrollIntoViewIfNeeded();
+  await page.locator('astro-island:has(.gc-quantity):not([ssr])').waitFor({state:'attached'});
+  const price = page.locator('.tc-total strong');
+  const previous = await price.innerText();
+  await plus.click();
+  await page.waitForFunction(value => document.querySelector('.tc-total strong')?.textContent !== value, previous);
+  assert.notEqual(await price.innerText(), previous);
+  await page.locator('.tc-order').click();
+  const order = page.locator('dialog.order[open]');
+  await order.waitFor();
+  assert.ok(await order.locator('.order-items').isVisible());
+  await order.getByRole('button', { name: 'Закрыть', exact: true }).click();
+  await order.waitFor({state:'hidden'});
+}
+
+async function mugCalculator(page) {
+  await page.goto(new URL('/pechat-na-kruzhkah', page.url()).href);
+  const plus = page.getByRole('button', {name:'Увеличить тираж', exact:true});
+  await plus.scrollIntoViewIfNeeded();
+  await page.locator('astro-island:has(.oc-amount):not([ssr])').waitFor({state:'attached'});
+  const price = page.locator('.oc-amount strong');
+  const previous = await price.innerText();
+  await plus.click();
+  await page.waitForFunction(value => document.querySelector('.oc-amount strong')?.textContent !== value, previous);
+  assert.notEqual(await price.innerText(), previous);
+  await page.locator('.oc-submit').click();
+  const order = page.locator('dialog.order[open]');
+  await order.waitFor();
+  assert.ok(await order.locator('.order-items').isVisible());
+  await order.getByRole('button', { name: 'Закрыть', exact: true }).click();
+}
+
+async function startChat(page) {
+  await page.locator(launch).click();
+  await page.locator(input).waitFor();
+}
+
+async function send(page, question) {
+  await page.locator(input).fill(question);
+  await ui(page, 'Отправить').click();
+}
+
+async function hasMessage(page, text) {
+  await page.locator(log).getByText(text, { exact: true }).waitFor();
+}
+
+async function disabledScenario() {
+  const { page, context, chatRequests } = await visit(disabled, 390, '/pechat-na-hudi');
+  await cookies(page);
+  assert.equal(await page.locator(launch).count(), 0);
+  await calculator(page);
+  await mugCalculator(page);
+  assert.equal(chatRequests.length, 0);
+  await context.close();
+  console.log('PASS flag off: no widget or chat traffic, calculator updates price and opens the order form');
+}
+
+async function layoutScenarios() {
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    const { page, context, chatRequests } = await visit(enabled, width);
+    const launcher = page.locator(launch);
+    const banner = page.locator('#cookie-settings');
+    await banner.waitFor();
+    if (await launcher.isVisible()) {
+      const a = await banner.boundingBox(), b = await launcher.boundingBox();
+      assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x ||
+        a.y + a.height <= b.y || b.y + b.height <= a.y, 'Cookie banner overlaps launcher');
+    }
+    await cookies(page);
+    assert.equal(chatRequests.length, 0, 'Chat opened a session before interaction');
+    await launcher.waitFor();
+    const lazyScript = () => performance.getEntriesByType('resource').filter(entry =>
+      new URL(entry.name).pathname.endsWith('/src/scripts/workshop-chat.ts')).length;
+    assert.equal(await page.evaluate(lazyScript), 0);
+    await launcher.focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    assert.ok(await launcher.evaluate(el => el.matches(':focus-visible')));
+    await page.keyboard.press('Enter');
+    await page.locator(panel).waitFor();
+    assertInViewport(await page.locator(panel).boundingBox(), page.viewportSize());
+    if (process.env.CHAT_SHOT_DIR && [390,1440].includes(width)) {
+      await page.screenshot({path:join(process.env.CHAT_SHOT_DIR, 'chat-menu-' + width + '.png')});
+    }
+    const call = page.locator(panel).getByRole('link',{name:'Позвонить в мастерскую'});
+    assert.ok((await call.getAttribute('href')).startsWith('tel:'));
+    assert.equal(await ui(page, 'Рассчитать заказ').count(), 0);
+    assert.equal(await page.locator(panel).getByText('Здравствуйте! Что вас интересует?').count(), 1);
+    assert.equal(await launcher.evaluate(el => getComputedStyle(el).position), 'fixed');
+    await page.locator(input).waitFor();
+    assert.ok(await page.evaluate(lazyScript) > 0, 'Main chat module should load after interaction');
+    assert.ok(await page.locator(panel).getByText(/Пожалуйста, не присылайте телефоны, адреса и документы/).isVisible());
+    assert.equal(await page.locator(panel).locator('input[type=file]').count(), 0);
+    if (width === 390) {
+      await page.locator(input).focus();
+      await page.setViewportSize({width, height:420});
+      for (const control of [page.locator(input), ui(page, 'Отправить'), ui(page,'Закрыть чат')]) {
+        await control.waitFor();
+        assertInViewport(await control.boundingBox(), page.viewportSize());
+      }
+      if (process.env.CHAT_SHOT_DIR) await page.screenshot({path:join(process.env.CHAT_SHOT_DIR, 'chat-keyboard-390.png')});
+    }
+    await page.keyboard.press('Escape');
+    await page.locator(panel).waitFor({state:'hidden'});
+    assert.ok(await launcher.evaluate(el => el === document.activeElement), 'Launcher should regain focus');
+    await page.setViewportSize({width, height:844});
+    await context.close();
+  }
+  console.log('PASS 360/390/768/1024/1440: banner, links, panel, keyboard controls, returned focus, simulated 390×420 keyboard viewport');
+}
+
+async function routingScenario() {
+  const a = await visit(enabled, 1440);
+  const b = await visit(enabled, 390);
+  const qA = 'Макет А ' + runId;
+  const qB = 'Макет Б ' + runId;
+  const rA = 'Ответ для А ' + runId;
+  const rB = 'Ответ для Б ' + runId;
+  for (const [site, question] of [[a, qA], [b, qB]]) {
+    await cookies(site.page);
+    await startChat(site.page);
+    await send(site.page, question);
+    await site.page.getByText(receipt, {exact:true}).first().waitFor();
+  }
+  reply(qB, rB);
+  await hasMessage(b.page, rB);
+  reply(qA, rA);
+  await hasMessage(a.page, rA);
+  for (const [site, ownQuestion, ownReply, otherQuestion, otherReply] of [[a, qA, rA, qB, rB], [b, qB, rB, qA, rA]]) {
+    await site.page.reload();
+    await startChat(site.page);
+    await hasMessage(site.page, ownQuestion);
+    await hasMessage(site.page, ownReply);
+    const history = await site.page.locator(log).innerText();
+    assert.ok(!history.includes(otherQuestion) && !history.includes(otherReply));
+  }
+  console.log('PASS A/B isolated contexts, mock replies B then A, both histories after reload');
+
+  // Headless Chromium keeps every page visible. Dispatch the Page Visibility API transition.
+  const page = b.page;
+  const countReads = () => b.chatRequests.filter(([method]) => method === 'GET').length;
+  async function visibility(hidden) {
+    await page.evaluate(hidden => {
+      Object.defineProperty(document, 'hidden', {configurable:true, value:hidden});
+      Object.defineProperty(document, 'visibilityState', {configurable:true, value:hidden ? 'hidden' : 'visible'});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  }
+  await visibility(true);
+  const before = countReads();
+  const missed = 'Ответ во время отсутствия ' + runId;
+  reply(qB, missed);
+  await page.waitForTimeout(3600);
+  assert.equal(countReads(), before);
+  assert.equal(await page.locator(log).getByText(missed, {exact:true}).count(), 0);
+  await visibility(false);
+  await page.locator(log).getByText(missed, {exact:true}).waitFor({timeout:2000});
+  await page.setViewportSize({width:390, height:500});
+  const long = 'Образец фактуры для печати. '.repeat(24);
+  reply(qB, long + 'Конец образца.');
+  await hasMessage(page, long + 'Конец образца.');
+  const scroller = page.locator(log);
+  await scroller.evaluate(el => { el.scrollTop = 0; });
+  assert.ok(await scroller.evaluate(el => el.scrollHeight - el.clientHeight > 100), 'History must scroll');
+  const newest = 'Следующий образец ' + runId;
+  reply(qB, newest);
+  await hasMessage(page, newest);
+  assert.ok(await scroller.evaluate(el => el.scrollTop <= 2), 'New reply moved a reader away from older messages');
+  await page.keyboard.press('Escape');
+  await page.locator(panel).waitFor({state:'hidden'});
+  const afterClose = countReads();
+  await page.waitForTimeout(3400);
+  assert.equal(countReads(), afterClose);
+  await a.context.close();
+  await b.context.close();
+  console.log('PASS hidden/closed polling stops, visible tab immediately catches up, old messages keep scroll position');
+}
+
+async function failureScenarios() {
+  const {page, context} = await visit(enabled, 390, '/pechat-na-hudi');
+  await cookies(page);
+  await startChat(page);
+  const bubble = (question) => page.locator(log + ' article').filter({ has: page.getByText(question, {exact:true}) });
+  const status = (question, text) => bubble(question).getByText(text, {exact:true}).waitFor();
+  const retry = question => bubble(question).getByRole('button', {name:'Повторить'});
+  const offline = 'Нет связи ' + runId;
+  // Hold a send in flight, then fail before it reaches the local API.
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  let ids = [];
+  const recordId = route => { ids.push(route.request().postDataJSON().submissionId); };
+  await page.route('**/api/chat/dialogs/*', async route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    recordId(route);
+    if (ids.length > 1) return route.fallback();
+    await pending;
+    await route.abort('internetdisconnected');
+  });
+  await send(page, offline);
+  await status(offline, 'Отправляем…');
+  release();
+  await status(offline, 'Подтверждение не получено');
+  assert.equal(outgoing(offline).length, 0);
+  await retry(offline).click();
+  await status(offline, receipt);
+  assert.deepEqual(ids, [ids[0], ids[0]]);
+  assert.equal(outgoing(offline).length, 1);
+  await page.unroute('**/api/chat/dialogs/*');
+
+  const lost = 'Потерянный ответ сервера ' + runId;
+  ids = [];
+  // Deliver the normal browser POST, discard only its HTTP response.
+  await page.route('**/api/chat/dialogs/*', async route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    recordId(route);
+    if (ids.length > 1) return route.fallback();
+    assert.equal((await route.fetch()).status(), 200);
+    await route.abort('connectionreset');
+  });
+  await send(page, lost);
+  await status(lost, 'Подтверждение не получено');
+  await retry(lost).click();
+  await status(lost, receipt);
+  assert.deepEqual(ids, [ids[0], ids[0]]);
+  assert.equal(outgoing(lost).length, 1);
+  assert.equal(await bubble(lost).count(), 1);
+  await page.unroute('**/api/chat/dialogs/*');
+
+  const missing = 'Временно отключённый маршрут ' + runId;
+  ids = [];
+  let restored = false;
+  await page.route('**/api/chat/**', async route => {
+    const url = new URL(route.request().url());
+    if (url.pathname.includes('/dialogs/') && route.request().method() === 'POST') recordId(route);
+    if (!restored) return route.fulfill({ status:404, body:'' });
+    return route.fallback();
+  });
+  await send(page, missing);
+  await page.getByText('Нет подтверждения от сервера. Проверьте соединение.', {exact:true}).waitFor();
+  assert.equal(outgoing(missing).length, 0);
+  await page.waitForResponse(response => response.url().endsWith('/api/chat/session') && response.status() === 404);
+  const sessionRecovery = page.waitForResponse(response => response.url().endsWith('/api/chat/session') && response.ok());
+  restored = true;
+  await ui(page, 'Повторить').click();
+  await sessionRecovery;
+  await status(missing, 'Подтверждение не получено');
+  await retry(missing).click();
+  await status(missing, receipt);
+  assert.deepEqual(ids, [ids[0], ids[0]]);
+  assert.equal(outgoing(missing).length, 1);
+  assert.equal(await bubble(missing).count(), 1);
+  await page.unroute('**/api/chat/**');
+
+  const rejected = 'Отказ имитатора ' + runId;
+  operator('next', 'rejected');
+  await send(page, rejected);
+  await status(rejected, 'Отправка отклонена');
+  assert.equal(outgoing(rejected).length, 0);
+  await retry(rejected).click();
+  await status(rejected, receipt);
+  assert.equal(outgoing(rejected).length, 1);
+  assert.equal(await bubble(rejected).count(), 1);
+
+  const unknown = 'Неизвестный исход ' + runId;
+  operator('next', 'unknown');
+  await send(page, unknown);
+  await status(unknown, 'Доставка не подтверждена');
+  assert.equal(await retry(unknown).count(), 0);
+  assert.ok(await page.locator('#workshop-chat-fallback').isVisible());
+  await page.reload();
+  await startChat(page);
+  await status(unknown, 'Доставка не подтверждена');
+  assert.equal(outgoing(unknown).length, 1);
+  // Keep the entire chat API unavailable throughout checkout and recalculation.
+  await page.route('**/api/chat/**', route => route.fulfill({ status:503, body:'' }));
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.getByText('Не удалось обновить переписку. Проверьте соединение.', {exact:true}).waitFor();
+  await page.keyboard.press('Escape');
+  await calculator(page);
+  await mugCalculator(page);
+  await context.close();
+  console.log('PASS network loss and retry, lost HTTP acknowledgement, explicit rejection, unknown delivery, deduplication, order form and calculator after failure');
+}
+
+try {
+  await disabledScenario();
+  if (!process.argv.includes('--flag-off-only')) {
+    await layoutScenarios();
+    await routingScenario();
+    await failureScenarios();
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,349 @@
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { open } from 'node:fs/promises';
+import { isIP } from 'node:net';
+import { isAbsolute } from 'node:path';
+
+const day = 24 * 3600_000;
+const minute = 60_000;
+const deliveryTimeout = 12_000;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const sessionCookie = 'workshop_chat';
+const hash = (value) => createHash('sha256').update(value).digest();
+const positiveId = (value) => Number.isSafeInteger(value) && value > 0;
+const validText = (text) => typeof text === 'string' && text.trim().length > 0 && text.length <= 1500;
+
+function rateAddress(request) {
+  const peer = request.socket.remoteAddress ?? '';
+  const ipv4 = peer.replace(/^::ffff:/i, '');
+  const loopback = peer === '::1' || (isIP(ipv4) === 4 && ipv4.startsWith('127.'));
+  const forwarded = request.headers['x-real-ip'];
+  return loopback && typeof forwarded === 'string' && isIP(forwarded) ? forwarded : peer;
+}
+
+class ChatError extends Error {
+  constructor(status) { super(); this.status = status; }
+}
+
+function respond(response, status, data, headers) {
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff', ...(status >= 400 && { Connection: 'close' }),
+    ...(status === 429 && { 'Retry-After': '60' }), ...headers,
+  });
+  response.end(JSON.stringify(data));
+}
+
+async function readJson(request, maxBytes) {
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] ?? '')) throw new ChatError(415);
+  if (+request.headers['content-length'] > maxBytes) throw new ChatError(413);
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+    bytes += chunk.length;
+    if (bytes > maxBytes) throw new ChatError(413);
+    chunks.push(chunk);
+  }
+  try {
+    const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+    if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+  } catch { /* Invalid JSON or UTF-8. */ }
+  throw new ChatError(400);
+}
+
+function statusOf(message) {
+  return message.retryToken ? { status: message.status, retryToken: message.retryToken } : { status: message.status };
+}
+
+export async function createChat({ mode = 'telegram', adminSecret, origin, databasePath, transport, operatorChatId, operatorUserId, botId, webhookSecret, now = Date.now }) {
+  const site = new URL(origin);
+  const secure = site.protocol === 'https:';
+  if (site.origin !== origin || (!secure && (site.protocol !== 'http:' || site.hostname !== '127.0.0.1'))) {
+    throw new Error('Для чата нужен точный origin сайта.');
+  }
+  const chatId = Number(operatorChatId), userId = Number(operatorUserId), senderId = Number(botId);
+  const inbox = mode === 'inbox';
+  if (inbox) {
+    if (typeof adminSecret !== 'string' || !/^[\x21-\x7e]{32,256}$/.test(adminSecret)) {
+      throw new Error('Проверьте серверный ключ оператора.');
+    }
+  } else if (mode !== 'telegram' || ![chatId, userId, senderId].every(positiveId) || typeof webhookSecret !== 'string' ||
+      !/^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret) || typeof transport?.sendMessage !== 'function') {
+    throw new Error('Проверьте серверные настройки чата.');
+  }
+  if (!isAbsolute(databasePath)) throw new Error('Нужен абсолютный путь к закрытой базе чата.');
+  const file = await open(databasePath, 'a', 0o600);
+  await file.close();
+  const { DatabaseSync } = await import('node:sqlite');
+  const db = new DatabaseSync(databasePath);
+  const expectedSecret = hash(inbox ? adminSecret : webhookSecret);
+  const sessionRates = new Map();
+  let activeDeliveries = 0;
+  let closed = false;
+  const schema = `
+    PRAGMA foreign_keys = ON;
+    PRAGMA busy_timeout = 3000;
+    PRAGMA secure_delete = ON;
+    PRAGMA journal_mode = DELETE;
+    CREATE TABLE IF NOT EXISTS dialogs (
+      id TEXT PRIMARY KEY, sessionHash TEXT NOT NULL UNIQUE, expiresAt INTEGER NOT NULL,
+      windowStart INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS dialog_expiry ON dialogs(expiresAt);
+    CREATE TABLE IF NOT EXISTS messages (
+      id INTEGER PRIMARY KEY, dialogId TEXT NOT NULL REFERENCES dialogs(id) ON DELETE CASCADE,
+      role TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL,
+      submissionId TEXT, retryToken TEXT, startedAt INTEGER, chatId INTEGER, messageId INTEGER, updateId INTEGER UNIQUE,
+      UNIQUE(dialogId, submissionId), UNIQUE(chatId, messageId)
+    );
+    CREATE INDEX IF NOT EXISTS message_history ON messages(dialogId, id);
+    CREATE INDEX IF NOT EXISTS message_pending ON messages(startedAt) WHERE status = 'sending';
+  `;
+
+  function transaction(work) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = work();
+      db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  function prune() {
+    const at = now();
+    db.prepare('DELETE FROM dialogs WHERE expiresAt <= ?').run(at);
+    // A worker may have died after Telegram accepted the question. Never reclaim a send for replay.
+    db.prepare("UPDATE messages SET status = 'unknown' WHERE status = 'sending' AND startedAt <= ?").run(at - deliveryTimeout);
+    for (const [key, rate] of sessionRates) if (rate.until <= at) sessionRates.delete(key);
+  }
+  try {
+    db.exec(schema);
+    prune();
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+  const timer = setInterval(() => {
+    try { prune(); } catch { console.error('Не удалось очистить истёкшие записи чата.'); }
+  }, minute);
+  timer.unref();
+
+  function getDialog(request) {
+    const cookie = (request.headers.cookie ?? '').split(';').map(part => part.trim())
+      .find(part => part.startsWith(sessionCookie + '='));
+    const token = cookie?.slice(sessionCookie.length + 1);
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) return undefined;
+    return db.prepare('SELECT id, expiresAt FROM dialogs WHERE sessionHash = ? AND expiresAt > ?')
+      .get(hash(token).toString('hex'), now());
+  }
+
+  function session(request, response) {
+    const existing = getDialog(request);
+    if (existing) return respond(response, 200, { dialogId: existing.id, expiresAt: existing.expiresAt });
+    const at = now();
+    const address = rateAddress(request);
+    const rate = sessionRates.get(address) ?? { count: 0, until: at + minute };
+    if (rate.count >= 12 || (!sessionRates.has(address) && sessionRates.size >= 10_000)) throw new ChatError(429);
+    rate.count++;
+    sessionRates.set(address, rate);
+    const token = randomBytes(32).toString('hex');
+    const dialogId = randomUUID(), expiresAt = at + day;
+    db.prepare('INSERT INTO dialogs (id, sessionHash, expiresAt) VALUES (?, ?, ?)')
+      .run(dialogId, hash(token).toString('hex'), expiresAt);
+    respond(response, 200, { dialogId, expiresAt }, {
+      'Set-Cookie': `${sessionCookie}=${token}; Path=/api/chat; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`,
+    });
+  }
+
+  function reserve(dialogId, body) {
+    const at = now();
+    const dialog = db.prepare('SELECT windowStart, attempts FROM dialogs WHERE id = ? AND expiresAt > ?').get(dialogId, at);
+    if (!dialog) throw new ChatError(404);
+    const { text, submissionId, retry, retryToken } = body;
+    if (!validText(text) || typeof submissionId !== 'string' || !uuid.test(submissionId) ||
+        (retry !== undefined && typeof retry !== 'boolean') ||
+        Object.keys(body).some(key => !['text', 'submissionId', 'retry', 'retryToken'].includes(key))) throw new ChatError(400);
+    const previous = db.prepare('SELECT id, text, status, retryToken FROM messages WHERE dialogId = ? AND submissionId = ?')
+      .get(dialogId, submissionId);
+    if (previous) {
+      if (previous.text !== text) throw new ChatError(409);
+      if (previous.status !== 'failed' || !retry || retryToken !== previous.retryToken) return { result: statusOf(previous) };
+    } else if (retry) {
+      throw new ChatError(409);
+    }
+    // Keep order intake responsive if several Telegram requests are waiting for a receipt.
+    if (!inbox && activeDeliveries >= 4) throw new ChatError(503);
+    const newWindow = at - dialog.windowStart >= minute;
+    if (!newWindow && dialog.attempts >= 6) throw new ChatError(429);
+    db.prepare('UPDATE dialogs SET windowStart = ?, attempts = ? WHERE id = ?')
+      .run(newWindow ? at : dialog.windowStart, newWindow ? 1 : dialog.attempts + 1, dialogId);
+    if (inbox) {
+      if (previous) {
+        db.prepare("UPDATE messages SET status = 'accepted', retryToken = NULL, chatId = NULL, startedAt = ? WHERE id = ?")
+          .run(at, previous.id);
+      } else {
+        db.prepare(`INSERT INTO messages (dialogId, role, text, status, submissionId, startedAt)
+          VALUES (?, 'client', ?, 'accepted', ?, ?)`).run(dialogId, text, submissionId, at);
+      }
+      return { result: { status: 'accepted' } };
+    }
+    if (previous) {
+      db.prepare("UPDATE messages SET status = 'sending', retryToken = NULL, chatId = ?, startedAt = ? WHERE id = ?")
+        .run(chatId, at, previous.id);
+    } else {
+      db.prepare(`INSERT INTO messages (dialogId, role, text, status, submissionId, startedAt, chatId)
+        VALUES (?, 'client', ?, 'sending', ?, ?, ?)`).run(dialogId, text, submissionId, at, chatId);
+    }
+    return {};
+  }
+
+  async function send(dialogId, body) {
+    const { result } = transaction(() => reserve(dialogId, body));
+    if (result) return result;
+    let delivery, timeout;
+    activeDeliveries++;
+    try {
+      const expired = new Promise((resolve) => { timeout = setTimeout(resolve, deliveryTimeout); });
+      delivery = await Promise.race([expired, transport.sendMessage({
+        chat_id: chatId, text: `Диалог ${dialogId.slice(0, 8)}\n${body.text}`,
+      })]);
+    } catch { /* The remote side may already have received the message. */ }
+    finally { clearTimeout(timeout); activeDeliveries--; }
+    const message = delivery?.result;
+    const confirmed = delivery?.ok === true && message?.chat?.type === 'private' &&
+      message.chat.id === chatId && positiveId(message.message_id);
+    const rejected = delivery?.ok === false && Number.isInteger(delivery.error_code) &&
+      delivery.error_code >= 400 && delivery.error_code < 500;
+    const status = confirmed ? 'accepted' : rejected ? 'failed' : 'unknown';
+    const retryToken = rejected ? randomUUID() : null;
+    // The pair and accepted status are committed together in one statement.
+    const saved = db.prepare(`UPDATE messages SET status = ?, retryToken = ?, chatId = ?, messageId = ?
+      WHERE dialogId = ? AND submissionId = ? AND EXISTS (SELECT 1 FROM dialogs WHERE id = ? AND expiresAt > ?)`)
+      .run(status, retryToken, confirmed ? chatId : null, confirmed ? message.message_id : null,
+        dialogId, body.submissionId, dialogId, now());
+    if (!saved.changes) throw new ChatError(404);
+    return statusOf({ status, retryToken });
+  }
+
+  function receive({ update_id: updateId, message }) {
+    const reply = message?.reply_to_message;
+    if (!positiveId(updateId) || message?.chat?.type !== 'private' || message.chat.id !== chatId ||
+        message.from?.is_bot !== false || message.from.id !== userId || !validText(message.text) ||
+        reply?.chat?.type !== 'private' || reply.chat.id !== chatId || reply.from?.is_bot !== true ||
+        reply.from.id !== senderId || !positiveId(reply.message_id)) return;
+    transaction(() => {
+      if (db.prepare('SELECT id FROM messages WHERE updateId = ?').get(updateId)) return;
+      const at = now();
+      const inserted = db.prepare(`INSERT INTO messages (dialogId, role, text, status, updateId)
+        SELECT m.dialogId, 'operator', ?, 'accepted', ? FROM messages m JOIN dialogs d ON d.id = m.dialogId
+        WHERE m.chatId = ? AND m.messageId = ? AND m.status = 'accepted' AND d.expiresAt > ?`)
+        .run(message.text, updateId, chatId, reply.message_id, at);
+      if (inserted.changes) return;
+      // Telegram can deliver a quick reply while the sendMessage receipt is still in flight.
+      // Only ask Telegram to replay the webhook. A confirmed exact pair is always required to route it.
+      const pending = db.prepare(`SELECT 1 FROM messages m JOIN dialogs d ON d.id = m.dialogId
+        WHERE m.chatId = ? AND m.status = 'sending' AND m.startedAt > ? AND d.expiresAt > ? LIMIT 1`)
+        .get(chatId, at - deliveryTimeout, at);
+      if (pending) throw new ChatError(503);
+    });
+  }
+
+  function listDialogs() {
+    const rows = db.prepare(`SELECT d.id, m.text AS lastText, m.role FROM dialogs d
+      JOIN messages m ON m.id = (SELECT id FROM messages WHERE dialogId = d.id AND status = 'accepted' ORDER BY id DESC LIMIT 1)
+      WHERE d.expiresAt > ? ORDER BY m.id DESC`).all(now());
+    return rows.map(({ id, lastText, role }) => ({ id, label: 'Диалог ' + id.slice(0, 8), lastText, needsReply: role === 'client' }));
+  }
+
+  function requireDialog(id) {
+    if (!db.prepare('SELECT 1 FROM dialogs WHERE id = ? AND expiresAt > ?').get(id, now())) throw new ChatError(404);
+  }
+
+  function reply(id, body) {
+    const { text, submissionId } = body;
+    if (!validText(text) || typeof submissionId !== 'string' || !uuid.test(submissionId) ||
+        Object.keys(body).some(key => key !== 'text' && key !== 'submissionId')) throw new ChatError(400);
+    return transaction(() => {
+      requireDialog(id);
+      // Each side owns a separate idempotency namespace, including after a restart.
+      const key = 'operator:' + submissionId;
+      const existing = db.prepare('SELECT text FROM messages WHERE dialogId = ? AND submissionId = ?').get(id, key);
+      if (existing && existing.text !== text) throw new ChatError(409);
+      if (!existing) db.prepare(`INSERT INTO messages (dialogId, role, text, status, submissionId, startedAt)
+        VALUES (?, 'operator', ?, 'accepted', ?, ?)`).run(id, text, key, now());
+      return { status: 'accepted' };
+    });
+  }
+
+  async function operatorRoute(request, response) {
+    if (request.url === '/operator/api/dialogs') {
+      if (request.method !== 'GET') throw new ChatError(405);
+      return respond(response, 200, { dialogs: listDialogs() });
+    }
+    const id = request.url.match(/^\/operator\/api\/dialogs\/([a-f0-9-]+)$/)?.[1];
+    if (!id || !uuid.test(id)) throw new ChatError(404);
+    if (request.method === 'POST') {
+      const body = await readJson(request, 16 * 1024);
+      return respond(response, 200, reply(id, body));
+    }
+    if (request.method !== 'GET') throw new ChatError(405);
+    requireDialog(id);
+    const messages = db.prepare(`SELECT id, role, text, status FROM messages
+      WHERE dialogId = ? AND status = 'accepted' ORDER BY id`).all(id);
+    return respond(response, 200, { messages });
+  }
+
+  async function handle(request, response) {
+    try {
+      const operatorRequest = request.url.startsWith('/operator/api/');
+      if (operatorRequest) {
+        if (!inbox) throw new ChatError(404);
+        const secret = request.headers['x-workshop-operator'];
+        if (typeof secret !== 'string' || !timingSafeEqual(hash(secret), expectedSecret)) throw new ChatError(403);
+      }
+      if (request.url === '/api/chat/webhook') {
+        if (inbox) throw new ChatError(404);
+        if (request.method !== 'POST') throw new ChatError(405);
+        const secret = request.headers['x-telegram-bot-api-secret-token'];
+        if (typeof secret !== 'string' || !timingSafeEqual(hash(secret), expectedSecret)) throw new ChatError(403);
+        const update = await readJson(request, 64 * 1024);
+        prune();
+        receive(update);
+        return respond(response, 200, { ok: true });
+      }
+      const siteHeader = request.headers['sec-fetch-site'];
+      const originHeader = request.headers.origin;
+      if ((siteHeader && siteHeader !== 'same-origin') || (originHeader && originHeader !== origin) ||
+          (request.method === 'POST' && originHeader !== origin)) throw new ChatError(403);
+      prune();
+      if (operatorRequest) return await operatorRoute(request, response);
+      if (request.url === '/api/chat/session') {
+        if (request.method !== 'POST') throw new ChatError(405);
+        if (Object.keys(await readJson(request, 1024)).length) throw new ChatError(400);
+        return session(request, response);
+      }
+      const dialogId = request.url.match(/^\/api\/chat\/dialogs\/([a-f0-9-]+)$/)?.[1];
+      if (!dialogId || getDialog(request)?.id !== dialogId) throw new ChatError(404);
+      if (request.method === 'GET') {
+        const rows = db.prepare('SELECT id, role, text, status, submissionId, retryToken FROM messages WHERE dialogId = ? ORDER BY id')
+          .all(dialogId);
+        return respond(response, 200, { messages: rows.map(({ id, role, text, submissionId, ...state }) =>
+          ({ id, role, text, ...statusOf(state), ...(role === 'client' && submissionId && { submissionId }) })) });
+      }
+      if (request.method !== 'POST') throw new ChatError(405);
+      const body = await readJson(request, 16 * 1024);
+      return respond(response, 200, await send(dialogId, body));
+    } catch (error) {
+      return respond(response, error instanceof ChatError ? error.status : 503, { error: 'Запрос чата не выполнен.' });
+    }
+  }
+  function close() {
+    if (closed) return;
+    closed = true;
+    clearInterval(timer);
+    db.close();
+  }
+  return { handle, close };
+}

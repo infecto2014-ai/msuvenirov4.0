@@ -1,0 +1,20 @@
+[Unit]
+Description=Workshop operator inbox (%i)
+After=network.target
+[Service]
+User=msuv-inbox-%i
+Group=msuv-inbox-%i
+EnvironmentFile=/etc/msuvenirov4/inbox/%i.env
+ExecStart=/usr/local/bin/node /srv/msuvenirov4/inbox/%i/server/inbox.mjs
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/msuvenirov4/inbox-%i
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=128M
+[Install]
+WantedBy=multi-user.target

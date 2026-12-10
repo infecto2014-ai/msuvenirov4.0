@@ -1,0 +1,138 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { createChat } from './chat.mjs';
+import { startInbox } from './inbox.mjs';
+
+const origin = 'https://workshop.example';
+const adminSecret = randomBytes(32).toString('hex');
+const operator = { 'x-workshop-operator': adminSecret };
+const list = '/operator/api/dialogs';
+let directory, databasePath, server, chat, base, now;
+
+async function start() {
+  chat = await createChat({ mode: 'inbox', origin, databasePath, adminSecret, now: () => now });
+  server = createServer(chat.handle);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  base = 'http://127.0.0.1:' + server.address().port;
+}
+
+async function stop() {
+  if (server) await new Promise(resolve => server.close(resolve));
+  server = undefined;
+  chat?.close();
+}
+
+beforeEach(async () => {
+  directory = await mkdtemp(join(await realpath(tmpdir()), 'workshop-inbox-test-'));
+  databasePath = join(directory, 'chat.sqlite');
+  now = Date.now();
+  await start();
+});
+
+afterEach(async () => {
+  await stop();
+  await rm(directory, { recursive: true, force: true });
+});
+
+const get = (path, headers) => fetch(base + path, { headers });
+const post = (path, body, headers = {}) => fetch(base + path, {
+  method: 'POST', headers: { origin, 'content-type': 'application/json', ...headers }, body: JSON.stringify(body),
+});
+const message = text => ({ text, submissionId: randomUUID() });
+
+async function session() {
+  const response = await post('/api/chat/session', {});
+  expect(response.status).toBe(200);
+  const { dialogId: id } = await response.json();
+  const cookie = response.headers.get('set-cookie').split(';')[0];
+  return { id, headers: { cookie }, client: '/api/chat/dialogs/' + id, operator: list + '/' + id };
+}
+
+test('две сессии получают свои ответы после перезапуска, повторы не дублируют сообщения', async () => {
+  const a = await session(), b = await session();
+  await session();
+  const question = message('Вопрос A'), answer = message('Ответ A');
+  for (const response of await Promise.all([post(a.client, question, a.headers), post(a.client, question, a.headers)])) {
+    expect(await response.json()).toEqual({ status: 'accepted' });
+  }
+  expect((await post(a.client, { ...question, text: 'Другой вопрос' }, a.headers)).status).toBe(409);
+  expect((await post(b.client, message('Вопрос Б'), b.headers)).status).toBe(200);
+  const dialogs = async () => (await (await get(list, operator)).json()).dialogs;
+  expect(await dialogs()).toEqual([
+    expect.objectContaining({ id: b.id, label: expect.any(String), lastText: 'Вопрос Б', needsReply: true }),
+    expect.objectContaining({ id: a.id, lastText: 'Вопрос A', needsReply: true }),
+  ]);
+  expect((await post(b.operator, message('Ответ Б'), operator)).status).toBe(200);
+  for (const response of await Promise.all([post(a.operator, answer, operator), post(a.operator, answer, operator)])) {
+    expect(await response.json()).toEqual({ status: 'accepted' });
+  }
+  expect((await post(a.operator, { ...answer, text: 'Другой ответ' }, operator)).status).toBe(409);
+  await stop();
+  await start();
+  expect(await dialogs()).toEqual([
+    expect.objectContaining({ id: a.id, lastText: 'Ответ A', needsReply: false }),
+    expect.objectContaining({ id: b.id, lastText: 'Ответ Б', needsReply: false }),
+  ]);
+  for (const [dialog, texts] of [[a, ['Вопрос A', 'Ответ A']], [b, ['Вопрос Б', 'Ответ Б']]]) {
+    for (const [path, headers] of [[dialog.client, dialog.headers], [dialog.operator, operator]]) {
+      const { messages } = await (await get(path, headers)).json();
+      expect(messages.map(m => [m.role, m.text, m.status])).toEqual([['client', texts[0], 'accepted'], ['operator', texts[1], 'accepted']]);
+      expect(messages[1]).not.toHaveProperty('submissionId');
+    }
+  }
+  expect((await get(a.client, b.headers)).status).toBe(404);
+  expect((await post(b.client, question, a.headers)).status).toBe(404);
+});
+
+test('чтение и запись требуют серверного заголовка, запись — origin и JSON', async () => {
+  const a = await session();
+  for (const headers of [{}, a.headers, { 'x-workshop-operator': 'incorrect' }]) {
+    expect((await get(list, headers)).status).toBe(403);
+    expect((await get(a.operator, headers)).status).toBe(403);
+    expect((await post(a.operator, message('Ответ'), headers)).status).toBe(403);
+  }
+  for (const value of ['', 'https://other.example']) {
+    expect((await post(a.operator, message('Ответ'), { ...operator, origin: value })).status).toBe(403);
+  }
+  expect((await post(a.operator, message('Ответ'), { ...operator, 'content-type': 'text/plain' })).status).toBe(415);
+  expect((await post(a.operator, message('а'.repeat(1501)), operator)).status).toBe(400);
+  expect((await post(a.operator, { text: 'Ответ', submissionId: 'invalid' }, operator)).status).toBe(400);
+  expect((await post('/api/chat/webhook', {}, operator)).status).toBe(404);
+  expect((await (await get(a.client, a.headers)).json()).messages).toEqual([]);
+});
+
+test('ограничивает частоту сообщений клиента и через сутки закрывает диалог обеим сторонам', async () => {
+  const a = await session();
+  for (let i = 0; i < 6; i++) expect((await post(a.client, message('Вопрос'), a.headers)).status).toBe(200);
+  expect((await post(a.client, message('Вопрос'), a.headers)).status).toBe(429);
+  expect((await post(a.operator, message('Ответ'), operator)).status).toBe(200);
+  now += 24 * 3600_000;
+  expect(await (await get(list, operator)).json()).toEqual({ dialogs: [] });
+  expect((await get(a.operator, operator)).status).toBe(404);
+  expect((await post(a.operator, message('Ответ'), operator)).status).toBe(404);
+  expect((await get(a.client, a.headers)).status).toBe(404);
+});
+
+test('отдельная служба привязывается к loopback и принимает только конфигурацию с закрытой базой', async () => {
+  const env = {
+    CHAT_ORIGIN: origin, CHAT_DATABASE_PATH: join(directory, 'service.sqlite'),
+    CHAT_ADMIN_SECRET: adminSecret, CHAT_PORT: '0',
+  };
+  await expect(startInbox({ ...env, CHAT_ADMIN_SECRET: '' })).rejects.toThrow();
+  await expect(startInbox({ ...env, CHAT_DATABASE_PATH: 'chat.sqlite' })).rejects.toThrow();
+  await expect(startInbox({ ...env, CHAT_DATABASE_PATH: join(process.cwd(), 'service.sqlite') })).rejects.toThrow();
+  await expect(startInbox({ ...env, CHAT_PORT: '65536' })).rejects.toThrow();
+  const service = await startInbox(env);
+  try {
+    expect(service.address().address).toBe('127.0.0.1');
+    const endpoint = 'http://127.0.0.1:' + service.address().port + list;
+    expect((await fetch(endpoint)).status).toBe(403);
+    expect(await (await fetch(endpoint, { headers: operator })).json()).toEqual({ dialogs: [] });
+  } finally { await new Promise(resolve => service.close(resolve)); }
+});

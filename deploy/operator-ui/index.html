@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#252622">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Диалоги · Мастерская сувениров</title>
+  <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <strong>Мастерская сувениров</strong>
+    <span>Кабинет оператора</span>
+  </header>
+  <main>
+    <section class="inbox" aria-labelledby="inbox-heading">
+      <header class="panel-head"><h1 id="inbox-heading" tabindex="-1">Диалоги</h1></header>
+      <p id="list-status" class="notice" role="status">Загружаем диалоги…</p>
+      <ul id="dialogs" aria-label="Список диалогов"></ul>
+    </section>
+    <section class="detail" aria-labelledby="dialog-heading">
+      <header class="panel-head">
+        <button id="back" class="secondary" type="button">← Диалоги</button>
+        <h2 id="dialog-heading" tabindex="-1">Выберите диалог</h2>
+      </header>
+      <p id="thread-status" class="notice" role="status"></p>
+      <div id="messages" role="log" aria-label="Сообщения диалога" aria-relevant="additions" tabindex="0"></div>
+      <form id="composer" autocomplete="off" hidden>
+        <label for="reply">Ваш ответ</label>
+        <textarea id="reply" rows="2" maxlength="1500" required></textarea>
+        <div class="compose-actions">
+          <span id="send-status" role="status"></span>
+          <button type="submit" id="send" disabled>Отправить</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <noscript>Для работы с диалогами включите JavaScript в браузере.</noscript>
+</body>
+</html>

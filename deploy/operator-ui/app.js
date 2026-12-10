@@ -1,0 +1,241 @@
+const byId = id => document.getElementById(id);
+const list = byId('dialogs');
+const log = byId('messages');
+const form = byId('composer');
+const input = byId('reply');
+const send = byId('send');
+const heading = byId('dialog-heading');
+const drafts = new Map();
+const rows = new Map();
+let selected = null;
+let listRequest;
+let threadRequest;
+let shownIds = [];
+let delivered = '';
+
+async function request(path, { controller = new AbortController(), ...options } = {}) {
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch('/operator/api/dialogs' + path, {
+      credentials: 'same-origin', cache: 'no-store', signal: controller.signal, ...options,
+    });
+    if (!response.ok) throw Object.assign(new Error(), { status: response.status });
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function problem(error, fallback) {
+  if (error.status === 401 || error.status === 403) return 'Доступ закрыт. Войдите в кабинет заново.';
+  if (error.status === 404 || error.status === 410) return 'Диалог закрыт.';
+  if (error.status === 429) return 'Слишком много запросов. Попробуйте чуть позже.';
+  return fallback;
+}
+
+function draftFor(id) {
+  if (!drafts.has(id)) drafts.set(id, { text: '', pending: null, sending: false, note: '' });
+  return drafts.get(id);
+}
+
+function showComposer() {
+  form.hidden = !selected;
+  if (!selected) {
+    input.value = '';
+    byId('send-status').textContent = '';
+    return;
+  }
+  const draft = draftFor(selected);
+  if (input.value !== draft.text) input.value = draft.text;
+  input.readOnly = draft.sending;
+  send.disabled = !draft.text.trim() || draft.sending;
+  send.textContent = draft.sending ? 'Отправляем…' : draft.pending ? 'Повторить' : 'Отправить';
+  byId('send-status').textContent = draft.note;
+}
+
+function createRow(id) {
+  const item = document.createElement('li');
+  const button = document.createElement('button');
+  const name = document.createElement('strong');
+  const badge = document.createElement('span');
+  const preview = document.createElement('span');
+  badge.className = 'badge';
+  badge.textContent = 'Нужен ответ';
+  preview.className = 'preview';
+  button.className = 'dialog';
+  button.type = 'button';
+  button.addEventListener('click', () => select(id));
+  button.append(name, badge, preview);
+  item.append(button);
+  return { item, button, name, badge, preview };
+}
+
+async function refreshList() {
+  if (listRequest || document.hidden) return;
+  const controller = new AbortController();
+  listRequest = controller;
+  try {
+    const { dialogs } = await request('', { controller });
+    if (listRequest !== controller) return;
+    const ids = new Set(dialogs.map(dialog => dialog.id));
+    for (const [id, row] of rows) {
+      if (!ids.has(id)) {
+        row.item.remove();
+        rows.delete(id);
+        drafts.delete(id);
+      }
+    }
+    for (const [index, dialog] of dialogs.entries()) {
+      const row = rows.get(dialog.id) || createRow(dialog.id);
+      rows.set(dialog.id, row);
+      row.name.textContent = dialog.label;
+      row.preview.textContent = dialog.lastText || '';
+      row.badge.hidden = !dialog.needsReply;
+      row.button.setAttribute('aria-current', String(dialog.id === selected));
+      if (list.children[index] !== row.item) list.insertBefore(row.item, list.children[index] || null);
+    }
+    byId('list-status').textContent = dialogs.length ? '' : 'Пока нет диалогов.';
+    if (selected && !ids.has(selected)) {
+      select(null);
+      byId('list-status').textContent = 'Открытый диалог завершён.';
+    }
+  } catch (error) {
+    if (listRequest === controller) byId('list-status').textContent = problem(error, 'Не удалось обновить список. Пробуем ещё раз…');
+  } finally {
+    if (listRequest === controller) listRequest = null;
+  }
+}
+
+function appendMessage(message) {
+  const article = document.createElement('article');
+  const operator = message.role === 'operator';
+  article.className = operator ? 'message operator' : 'message';
+  const author = document.createElement('strong');
+  author.textContent = operator ? 'Вы' : 'Посетитель';
+  const text = document.createElement('p');
+  text.textContent = message.text;
+  article.append(author, text);
+  log.append(article);
+}
+
+async function refreshThread() {
+  if (!selected || threadRequest || document.hidden) return;
+  const id = selected;
+  const controller = new AbortController();
+  threadRequest = controller;
+  try {
+    const { messages } = await request('/' + encodeURIComponent(id), { controller });
+    if (threadRequest !== controller || selected !== id) return;
+    byId('thread-status').textContent = messages.length ? '' : 'Сообщений пока нет.';
+    const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+    if (!shownIds.every((oldId, i) => oldId === messages[i]?.id)) {
+      log.replaceChildren();
+      shownIds = [];
+    }
+    for (const message of messages.slice(shownIds.length)) {
+      appendMessage(message);
+      shownIds.push(message.id);
+    }
+    if (nearBottom || delivered === id) log.scrollTop = log.scrollHeight;
+    delivered = '';
+  } catch (error) {
+    if (threadRequest === controller) byId('thread-status').textContent = problem(error, 'Не удалось загрузить переписку. Пробуем ещё раз…');
+  } finally {
+    if (threadRequest === controller) threadRequest = null;
+  }
+}
+
+function select(id) {
+  const previous = selected;
+  threadRequest?.abort();
+  threadRequest = null;
+  rows.get(previous)?.button.setAttribute('aria-current', 'false');
+  selected = id;
+  log.replaceChildren();
+  shownIds = [];
+  delivered = '';
+  byId('thread-status').textContent = id ? 'Загружаем переписку…' : '';
+  const row = rows.get(id);
+  row?.button.setAttribute('aria-current', 'true');
+  heading.textContent = row ? row.name.textContent : 'Выберите диалог';
+  document.body.classList.toggle('has-dialog', Boolean(id));
+  showComposer();
+  if (id) {
+    heading.focus();
+    void refreshThread();
+  } else {
+    (rows.get(previous)?.button || byId('inbox-heading')).focus();
+  }
+}
+
+input.addEventListener('input', () => {
+  if (!selected) return;
+  const draft = draftFor(selected);
+  draft.text = input.value;
+  if (draft.pending?.text !== draft.text.trim()) draft.pending = null;
+  draft.note = '';
+  showComposer();
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const id = selected;
+  if (!id) return;
+  const draft = draftFor(id);
+  const text = draft.text.trim();
+  if (!text || draft.sending) return;
+  draft.pending ??= { text, submissionId: crypto.randomUUID() };
+  draft.sending = true;
+  draft.note = '';
+  showComposer();
+  try {
+    await request('/' + encodeURIComponent(id), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(draft.pending),
+    });
+    draft.pending = null;
+    draft.text = '';
+    draft.note = 'Ответ отправлен.';
+    if (selected === id) {
+      delivered = id;
+      threadRequest?.abort();
+      threadRequest = null;
+      void refreshThread();
+    }
+    void refreshList();
+  } catch (error) {
+    draft.note = problem(error, 'Не удалось подтвердить отправку. Нажмите «Повторить».');
+  } finally {
+    draft.sending = false;
+    if (selected === id) showComposer();
+  }
+});
+
+byId('back').addEventListener('click', () => select(null));
+function poll() {
+  if (!document.hidden) {
+    void refreshList();
+    void refreshThread();
+  }
+}
+function stopReading() {
+  listRequest?.abort();
+  threadRequest?.abort();
+  listRequest = threadRequest = null;
+}
+document.addEventListener('visibilitychange', () => document.hidden ? stopReading() : poll());
+window.addEventListener('pagehide', () => {
+  stopReading();
+  drafts.clear();
+  rows.clear();
+  list.replaceChildren();
+  select(null);
+});
+window.addEventListener('pageshow', poll);
+window.addEventListener('online', poll);
+window.setInterval(poll, 4000);
+poll();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
+}

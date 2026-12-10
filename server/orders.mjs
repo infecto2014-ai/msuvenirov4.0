@@ -192,7 +192,7 @@ const under = (base, target) => {
   return difference === '' || (!difference.startsWith('..') && !isAbsolute(difference));
 };
 
-export async function createOrderServer({ origin, dataDir, retentionDays, mailer }) {
+export async function createOrderServer({ origin, dataDir, retentionDays, mailer, chat }) {
   const parsed = new URL(origin);
   const local = parsed.protocol === 'http:' && parsed.hostname === '127.0.0.1';
   if (parsed.origin !== origin || (parsed.protocol !== 'https:' && !local)) {
@@ -301,6 +301,7 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
   }
 
   const server = createServer({ requestTimeout: 45_000, headersTimeout: 10_000 }, async (request, response) => {
+    if (chat && request.url.startsWith('/api/chat/')) return chat.handle(request, response);
     if (request.method === 'GET' && request.url === '/api/orders/health') {
       const available = ready && !!mailer &&
         await access(dir, 2).then(() => true, () => false) &&
@@ -365,7 +366,10 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
       active--;
     }
   });
-  server.on('close', () => clearInterval(timer));
+  server.on('close', () => {
+    clearInterval(timer);
+    chat?.close();
+  });
   server.maxConnections = 24;
   return server;
 }
@@ -387,11 +391,21 @@ export function installOrderShutdown(server, signals = process) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { createOrderMailer } = await import('./order-mail.mjs');
+  let chat;
+  if (process.env.WORKSHOP_CHAT_MODE === 'telegram') {
+    try {
+      const { createConfiguredChat } = await import('./chat-telegram.mjs');
+      chat = await createConfiguredChat(process.env);
+    } catch {
+      console.error('Модуль чата недоступен.');
+    }
+  }
   const server = await createOrderServer({
     origin: process.env.ORDER_ORIGIN,
     dataDir: process.env.ORDER_DATA_DIR,
     retentionDays: Number(process.env.ORDER_RETENTION_DAYS),
     mailer: createOrderMailer(process.env),
+    chat,
   });
   server.listen(Number(process.env.ORDER_PORT ?? 4310), '127.0.0.1');
   installOrderShutdown(server);
