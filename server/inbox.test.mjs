@@ -1,9 +1,10 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { createChat } from './chat.mjs';
 import { startInbox } from './inbox.mjs';
@@ -120,19 +121,69 @@ test('ограничивает частоту сообщений клиента 
 });
 
 test('отдельная служба привязывается к loopback и принимает только конфигурацию с закрытой базой', async () => {
+  const password = randomBytes(32).toString('hex');
+  await writeFile(join(directory, 'operator-password'), password + '\n', { mode: 0o600 });
   const env = {
-    CHAT_ORIGIN: origin, CHAT_DATABASE_PATH: join(directory, 'service.sqlite'),
+    CREDENTIALS_DIRECTORY: directory, CHAT_ORIGIN: origin, CHAT_DATABASE_PATH: join(directory, 'service.sqlite'),
     CHAT_ADMIN_SECRET: adminSecret, CHAT_PORT: '0',
   };
   await expect(startInbox({ ...env, CHAT_ADMIN_SECRET: '' })).rejects.toThrow();
   await expect(startInbox({ ...env, CHAT_DATABASE_PATH: 'chat.sqlite' })).rejects.toThrow();
   await expect(startInbox({ ...env, CHAT_DATABASE_PATH: join(process.cwd(), 'service.sqlite') })).rejects.toThrow();
   await expect(startInbox({ ...env, CHAT_PORT: '65536' })).rejects.toThrow();
-  const service = await startInbox(env);
+  await expect(startInbox({ ...env, CREDENTIALS_DIRECTORY: undefined })).rejects.toThrow();
+  let service = await startInbox(env);
+  const state = new DatabaseSync(env.CHAT_DATABASE_PATH);
+  const api = (path, method, data, headers) => fetch('http://127.0.0.1:' + service.address().port + '/operator/api/' + path, {
+    method, headers: { origin, 'content-type': 'application/json', ...headers },
+    body: data && JSON.stringify(data),
+  });
+  const login = (data, headers) => api('login', 'POST', data, headers);
+  const credentials = { username: 'pavel', password };
+  const cookieOf = response => response.headers.get('set-cookie').split(';')[0];
+  const restart = async () => {
+    await new Promise(resolve => service.close(resolve));
+    service = await startInbox(env);
+  };
   try {
     expect(service.address().address).toBe('127.0.0.1');
-    const endpoint = 'http://127.0.0.1:' + service.address().port + list;
-    expect((await fetch(endpoint)).status).toBe(403);
-    expect(await (await fetch(endpoint, { headers: operator })).json()).toEqual({ dialogs: [] });
-  } finally { await new Promise(resolve => service.close(resolve)); }
+    for (const path of ['dialogs', 'dialogs/' + randomUUID() + '/photos/1', 'push']) {
+      const guest = await api(path, 'GET', null, operator);
+      expect(guest.status).toBe(401);
+      expect(guest.headers.get('www-authenticate')).toBeNull();
+      expect(guest.headers.get('cache-control')).toBe('no-store');
+    }
+    expect((await login(credentials, { origin: 'https://other.example' })).status).toBe(403);
+    expect((await login(credentials, { 'content-type': 'text/plain' })).status).toBe(415);
+    expect((await login({ username: 'unknown', password })).status).toBe(401);
+    expect((await login({ username: 'pavel', password: 'wrong' })).status).toBe(401);
+    const success = await login(credentials);
+    expect(success.status).toBe(200);
+    expect(success.headers.get('set-cookie')).toMatch(/Path=\/operator; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict/);
+    const device = { cookie: cookieOf(success) };
+    const second = { cookie: cookieOf(await login(credentials)) };
+    await restart();
+    expect(await (await api('dialogs', 'GET', null, device)).json()).toEqual({ dialogs: [] });
+    expect((await api('logout', 'POST', null, { ...device, origin: 'https://other.example' })).status).toBe(403);
+    const endpoints = ['https://fcm.googleapis.com/current-test', 'https://fcm.googleapis.com/other-test'];
+    const seed = state.prepare('INSERT INTO push_subscriptions(endpoint,p256dh,auth,vapidKey,expiresAt) VALUES(?,?,?,?,?)');
+    for (const endpoint of endpoints) seed.run(endpoint, 'test', 'test', 'test', Date.now() + 60000);
+    const bye = await api('logout', 'POST', { endpoint: endpoints[0] }, device);
+    expect(state.prepare('SELECT endpoint FROM push_subscriptions').all().map(row => row.endpoint)).toEqual([endpoints[1]]);
+    expect(bye.status).toBe(200);
+    expect(bye.headers.get('set-cookie')).toContain('Max-Age=0');
+    expect((await api('dialogs', 'GET', null, device)).status).toBe(401);
+    expect((await api('dialogs', 'GET', null, second)).status).toBe(200);
+    state.prepare('UPDATE operator_sessions SET expiresAt=?').run(Date.now() - 1);
+    expect((await api('dialogs', 'GET', null, second)).status).toBe(401);
+    const beforeRotation = { cookie: cookieOf(await login(credentials)) };
+    await writeFile(join(directory, 'operator-password'), randomBytes(32).toString('hex'));
+    await restart();
+    expect((await api('dialogs', 'GET', null, beforeRotation)).status).toBe(401);
+    for (let i = 0; i < 8; i++) expect((await login(credentials)).status).toBe(401);
+    expect((await login(credentials)).status).toBe(429);
+  } finally {
+    state.close();
+    await new Promise(resolve => service.close(resolve));
+  }
 });

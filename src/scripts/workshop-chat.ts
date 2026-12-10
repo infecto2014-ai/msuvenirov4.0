@@ -1,3 +1,4 @@
+import { chatReadKey, forgetChat, readChatState, rememberChat } from '../lib/chat-unread';
 import { readChatDraft, storeChatDraft, type ChatDraft, type ChatSession } from '../lib/chat-draft';
 
 type Delivery = 'sending' | 'accepted' | 'unknown' | 'failed';
@@ -22,7 +23,7 @@ async function request<T>(url: string, body?: object, photoId?: string): Promise
   const response = await fetch(url, {
     method: body ? 'POST' : 'GET',
     headers: file && photoId ? { 'Content-Type': file.type, 'X-Submission-Id': photoId }
-      : body ? { 'Content-Type': 'application/json' } : {},
+      : body ? { 'Content-Type': 'application/json', ...(url === '/api/chat/session' && { 'X-Chat-History': '1' }) } : {},
     body: file ?? (body ? JSON.stringify(body) : undefined),
     credentials: 'same-origin',
     redirect: 'error',
@@ -35,6 +36,9 @@ async function request<T>(url: string, body?: object, photoId?: string): Promise
 
 function bindChat() {
   const dialog = document.querySelector<HTMLDialogElement>('#workshop-chat')!;
+  const launcher = document.querySelector<HTMLButtonElement>('#workshop-chat-open')!;
+  const badge = document.getElementById('workshop-chat-unread')!;
+  const launchLabel = launcher.getAttribute('aria-label')!;
   const labels: Record<Delivery, string> = {
     sending: 'Отправляем…', accepted: dialog.dataset.acceptedLabel!,
     unknown: 'Доставка не подтверждена', failed: 'Отправка отклонена',
@@ -63,6 +67,8 @@ function bindChat() {
   let reading = false;
   let revision = 0;
   let timer: number | undefined;
+  let checkingReplies = false;
+  let lastCount: { dialogId: string; replies: number } | null = null;
   let expiryTimer: number | undefined;
   let connectionWarning = '';
   let draftStatus = 'Подтверждение не получено';
@@ -136,13 +142,66 @@ function bindChat() {
     submit.disabled = writing || verifySession || !session || !!local || (!field.value.trim() && !selectedPhoto);
   }
 
+  function showUnread() {
+    const tracked = readChatState();
+    const unread = tracked && lastCount?.dialogId === tracked.dialogId ? Math.max(0, lastCount.replies - tracked.seen) : 0;
+    badge.hidden = !unread;
+    badge.textContent = unread ? String(unread) : '';
+    const label = unread ? launchLabel + '. Непрочитанных ответов: ' + unread : launchLabel;
+    launcher.setAttribute('aria-label', label);
+    launcher.title = label;
+  }
+
+  function countReplies(dialogId: string, replies: number) {
+    // An earlier background read can finish after a more recent open-panel history.
+    lastCount = { dialogId, replies: Math.max(replies, lastCount?.dialogId === dialogId ? lastCount.replies : 0) };
+    showUnread();
+  }
+
   function schedule() {
     clearTimeout(timer);
-    if (active()) timer = window.setTimeout(sync, 3000);
+    if (active()) {
+      timer = window.setTimeout(sync, 3000);
+      return;
+    }
+    const tracked = readChatState();
+    if (!tracked) { showUnread(); return; }
+    const remaining = tracked.expiresAt - Date.now();
+    timer = window.setTimeout(wake, document.hidden ? remaining : Math.min(12000, remaining));
+  }
+
+  async function checkReplies() {
+    const tracked = readChatState();
+    showUnread();
+    if (!tracked || document.hidden || dialog.open || checkingReplies) return;
+    checkingReplies = true;
+    try {
+      const { replies } = await request<{ replies: number }>(path(tracked) + '/replies');
+      if (readChatState()?.dialogId === tracked.dialogId && Number.isSafeInteger(replies) && replies >= 0) {
+        countReplies(tracked.dialogId, replies);
+      }
+    } catch (error) {
+      if (error instanceof HttpError && [403, 404, 410].includes(error.status)) forgetChat(tracked.dialogId);
+    } finally {
+      checkingReplies = false;
+      if (!active()) schedule();
+    }
+  }
+
+  function wake() {
+    clearTimeout(timer);
+    if (active()) void sync();
+    else {
+      schedule();
+      void checkReplies();
+    }
   }
 
   function reset() {
     clearTimeout(expiryTimer);
+    if (session) forgetChat(session.dialogId);
+    lastCount = null;
+    showUnread();
     session = null;
     selectedPhoto = null;
     photoNote = '';
@@ -170,7 +229,9 @@ function bindChat() {
       draft = null;
       storeChatDraft(null);
     }
-    session = current;
+    const tracked = readChatState();
+    if (tracked && tracked.dialogId !== current.dialogId) forgetChat(tracked.dialogId);
+    session = { dialogId: current.dialogId, expiresAt: current.expiresAt };
     verifySession = false;
     clearTimeout(expiryTimer);
     expiryTimer = window.setTimeout(expire, Math.max(0, current.expiresAt - Date.now()));
@@ -191,13 +252,18 @@ function bindChat() {
     reading = true;
     try {
       if (session && session.expiresAt <= Date.now()) reset();
-      if (!session || verifySession) acceptSession(await request<ChatSession>('/api/chat/session', {}));
+      let snapshot: Message[] | undefined;
+      if (!session || verifySession) {
+        const opened = await request<ChatSession & { messages?: Message[] }>('/api/chat/session', {});
+        acceptSession(opened);
+        snapshot = opened.messages;
+      }
       const current = session!;
-      if (!active()) return;
+      if (!active() && !snapshot) return;
       const version = revision;
-      const result = await request<{ messages: Message[] }>(path(current));
+      const history = snapshot ?? (await request<{ messages: Message[] }>(path(current))).messages;
       if (version !== revision || writing) return;
-      messages = result.messages;
+      messages = history;
       if (selectedPhoto && messages.some(m => m.photo && m.submissionId === selectedPhoto!.submissionId)) {
         selectedPhoto = null;
         photoNote = '';
@@ -207,6 +273,12 @@ function bindChat() {
         storeChatDraft(null);
       }
       connectionWarning = '';
+      if (messages.length) {
+        show();
+        const replies = messages.filter(message => message.role === 'operator').length;
+        rememberChat(current, active() ? replies : 0);
+        countReplies(current.dialogId, replies);
+      }
     } catch (error) {
       checkSessionAfter(error);
       connectionWarning = 'Не удалось обновить переписку. Проверьте соединение.';
@@ -222,6 +294,7 @@ function bindChat() {
     if (!current || verifySession || item.dialogId !== current.dialogId || writing) return;
     if (current.expiresAt <= Date.now()) { expire(); return; }
     writing = true;
+    rememberChat(current);
     revision++;
     clearTimeout(timer);
     connectionWarning = '';
@@ -263,6 +336,7 @@ function bindChat() {
     if (!current || verifySession || current.dialogId !== photo.dialogId || writing || selectedPhoto !== photo) return;
     if (current.expiresAt <= Date.now()) { expire(); return; }
     writing = true;
+    rememberChat(current);
     revision++;
     clearTimeout(timer);
     connectionWarning = '';
@@ -338,10 +412,19 @@ function bindChat() {
     field.style.height = Math.max(44, field.scrollHeight) + 'px';
     submit.disabled = writing || verifySession || !session || !!draft || (!field.value.trim() && !selectedPhoto);
   });
-  dialog.addEventListener('close', () => clearTimeout(timer));
-  document.addEventListener('visibilitychange', sync);
-  window.addEventListener('focus', sync);
-  window.addEventListener('online', sync);
+  dialog.addEventListener('close', schedule);
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('focus', wake);
+  window.addEventListener('online', wake);
+  window.addEventListener('pageshow', event => { if (event.persisted) wake(); });
+  window.addEventListener('storage', event => {
+    if (event.key !== chatReadKey && event.key !== null) return;
+    const tracked = readChatState();
+    showUnread();
+    if (!active() && tracked && lastCount?.dialogId !== tracked.dialogId) void checkReplies();
+    schedule();
+  });
+  if (!dialog.open) wake();
   const viewport = window.visualViewport;
   function sizePanel() {
     if (!viewport) return;

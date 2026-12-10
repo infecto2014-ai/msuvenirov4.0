@@ -3,6 +3,7 @@ import { lstat, realpath } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createOperatorAuth } from './operator-auth.mjs';
 import { createChat } from './chat.mjs';
 import { createPush, unavailablePush } from './push.mjs';
 
@@ -38,11 +39,14 @@ export async function startInbox(env) {
     mode: 'inbox', origin: env.CHAT_ORIGIN, adminSecret: env.CHAT_ADMIN_SECRET,
     databasePath, push: { request: (method, body) => push.request(method, body) },
   });
+  let auth;
+  try { auth = await createOperatorAuth(env, databasePath, endpoint => push.request('DELETE', { endpoint })); }
+  catch (error) { chat.close(); throw error; }
   // Install the outbox triggers after the chat schema exists and before accepting traffic.
   try { push = await createPush(databasePath, env); }
   catch { console.error('Уведомления отключены. Проверьте закрытую базу очереди.'); }
-  const server = createServer(chat.handle);
-  const close = () => { push.close(); chat.close(); };
+  const server = createServer((request, response) => auth.handle(request, response, chat.handle));
+  const close = () => { push.close(); auth.close(); chat.close(); };
   server.once('close', close);
   try {
     server.listen(Number(port), '127.0.0.1');

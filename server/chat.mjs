@@ -13,7 +13,7 @@ const hash = (value) => createHash('sha256').update(value).digest();
 const positiveId = (value) => Number.isSafeInteger(value) && value > 0;
 const validText = (text) => typeof text === 'string' && text.trim().length > 0 && text.length <= 1500;
 
-function rateAddress(request) {
+export function rateAddress(request) {
   const peer = request.socket.remoteAddress ?? '';
   const ipv4 = peer.replace(/^::ffff:/i, '');
   const loopback = peer === '::1' || (isIP(ipv4) === 4 && ipv4.startsWith('127.'));
@@ -25,7 +25,7 @@ class ChatError extends Error {
   constructor(status) { super(); this.status = status; }
 }
 
-function respond(response, status, data, headers) {
+export function respond(response, status, data, headers) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff', ...(status >= 400 && { Connection: 'close' }),
@@ -34,7 +34,7 @@ function respond(response, status, data, headers) {
   response.end(JSON.stringify(data));
 }
 
-async function readJson(request, maxBytes) {
+export async function readJson(request, maxBytes) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] ?? '')) throw new ChatError(415);
   if (+request.headers['content-length'] > maxBytes) throw new ChatError(413);
   const chunks = [];
@@ -144,9 +144,19 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
       .get(hash(token).toString('hex'), now());
   }
 
+  function visitorHistory(dialogId) {
+    const rows = db.prepare(`SELECT m.id, m.role, m.text, m.status, m.submissionId, m.retryToken, p.messageId AS photo
+      FROM messages m LEFT JOIN chat_photos p ON p.messageId = m.id WHERE m.dialogId = ? ORDER BY m.id`)
+      .all(dialogId);
+    return rows.map(({ id, role, text, submissionId, photo, ...state }) =>
+      ({ id, role, text, ...statusOf(state), ...(photo && { photo: true }), ...(role === 'client' && submissionId && { submissionId }) }));
+  }
+
   function session(request, response) {
     const existing = getDialog(request);
-    if (existing) return respond(response, 200, { dialogId: existing.id, expiresAt: existing.expiresAt });
+    const withHistory = request.headers['x-chat-history'] === '1';
+    if (existing) return respond(response, 200, { dialogId: existing.id, expiresAt: existing.expiresAt,
+      ...(withHistory && { messages: visitorHistory(existing.id) }) });
     const at = now();
     const address = rateAddress(request);
     const rate = sessionRates.get(address) ?? { count: 0, until: at + minute };
@@ -157,7 +167,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     const dialogId = randomUUID(), expiresAt = at + day;
     db.prepare('INSERT INTO dialogs (id, sessionHash, expiresAt) VALUES (?, ?, ?)')
       .run(dialogId, hash(token).toString('hex'), expiresAt);
-    respond(response, 200, { dialogId, expiresAt }, {
+    respond(response, 200, { dialogId, expiresAt, ...(withHistory && { messages: [] }) }, {
       'Set-Cookie': `${sessionCookie}=${token}; Path=/api/chat; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`,
     });
   }
@@ -343,9 +353,14 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
         if (Object.keys(await readJson(request, 1024)).length) throw new ChatError(400);
         return session(request, response);
       }
-      const route = request.url.match(/^\/api\/chat\/dialogs\/([a-f0-9-]+)(?:\/(photo)|\/photos\/([1-9][0-9]{0,15}))?$/);
+      const route = request.url.match(/^\/api\/chat\/dialogs\/([a-f0-9-]+)(?:\/(photo|replies)|\/photos\/([1-9][0-9]{0,15}))?$/);
       const dialogId = route?.[1];
       if (!dialogId || getDialog(request)?.id !== dialogId) throw new ChatError(404);
+      if (route[2] === 'replies') {
+        if (request.method !== 'GET') throw new ChatError(405);
+        const count = db.prepare("SELECT COUNT(*) AS replies FROM messages WHERE dialogId = ? AND role = 'operator'").get(dialogId);
+        return respond(response, 200, count);
+      }
       if (route[2] || route[3]) {
         if (!photos) throw new ChatError(404);
         if (route[3]) {
@@ -358,13 +373,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
         await photos.upload(dialogId, submissionId, request);
         return respond(response, 200, { status: 'accepted' });
       }
-      if (request.method === 'GET') {
-        const rows = db.prepare(`SELECT m.id, m.role, m.text, m.status, m.submissionId, m.retryToken, p.messageId AS photo
-          FROM messages m LEFT JOIN chat_photos p ON p.messageId = m.id WHERE m.dialogId = ? ORDER BY m.id`)
-          .all(dialogId);
-        return respond(response, 200, { messages: rows.map(({ id, role, text, submissionId, photo, ...state }) =>
-          ({ id, role, text, ...statusOf(state), ...(photo && { photo: true }), ...(role === 'client' && submissionId && { submissionId }) })) });
-      }
+      if (request.method === 'GET') return respond(response, 200, { messages: visitorHistory(dialogId) });
       if (request.method !== 'POST') throw new ChatError(405);
       const body = await readJson(request, 16 * 1024);
       return respond(response, 200, await send(dialogId, body));

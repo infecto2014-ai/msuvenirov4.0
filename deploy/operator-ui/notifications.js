@@ -34,7 +34,9 @@ function matchesServerKey(current) {
   return stored.length === expected.length && stored.every((byte, i) => byte === expected[i]);
 }
 
-async function start() {
+export async function start() {
+  enrolled = false;
+  button.disabled = true;
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
     button.hidden = true;
     pushStatus.textContent = 'Для уведомлений на iPhone добавьте кабинет на экран «Домой» и откройте с иконки. На Android откройте кабинет в браузере с поддержкой уведомлений.';
@@ -44,8 +46,8 @@ async function start() {
     await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
     registration = await navigator.serviceWorker.ready;
     ({ publicKey } = await api('GET'));
-    subscription = await registration.pushManager.getSubscription();
-    if (subscription && publicKey && matchesServerKey(subscription) && Notification.permission === 'granted') {
+    subscription = Notification.permission === 'granted' ? await registration.pushManager.getSubscription() : null;
+    if (subscription && publicKey && matchesServerKey(subscription)) {
       await api('POST', subscription.toJSON());
       enrolled = true;
     }
@@ -84,4 +86,3 @@ button.addEventListener('click', async () => {
     render('Не удалось изменить настройку уведомлений. Проверьте связь и повторите.');
   }
 });
-void start();

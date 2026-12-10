@@ -85,11 +85,34 @@ test('два диалога получают ответы по исходным 
   await Promise.all([webhook(update(1, 1, 'Ответ A')), webhook(update(1, 1, 'Ответ A'))]);
   await stop();
   await start();
-  expect(await (await post('/session', {}, { cookie: a.cookie })).json()).toEqual({ dialogId: a.dialogId, expiresAt: now + 24 * 3600_000 });
+  expect(await (await post('/session', {}, { cookie: a.cookie, 'x-chat-history': '1' })).json()).toEqual({
+    dialogId: a.dialogId, expiresAt: now + 24 * 3600_000, messages: await history(a),
+  });
   expect((await history(a)).map(m => m.text)).toEqual(['Вопрос A', 'Ответ A']);
   expect((await history(b)).map(m => m.text)).toEqual(['Вопрос B', 'Ответ B']);
   expect(await (await send(a, first)).json()).toMatchObject({ status: 'accepted' });
   expect(sendMessage).toHaveBeenCalledTimes(2);
+});
+
+test('счётчик посетителя возвращает только число ответов в его действующем диалоге', async () => {
+  await start();
+  const a = await session();
+  const b = await session();
+  const path = a.path + '/replies';
+  const read = headers => fetch(base + path, { headers });
+  await send(a, question());
+  expect(await (await read({ cookie: a.cookie })).json()).toEqual({ replies: 0 });
+  await webhook(update(17, 1));
+  await webhook(update(17, 1));
+  const result = await read({ cookie: a.cookie });
+  expect(result.headers.get('cache-control')).toBe('no-store');
+  expect(await result.json()).toEqual({ replies: 1 });
+  expect((await read({})).status).toBe(404);
+  expect((await read({ cookie: b.cookie })).status).toBe(404);
+  expect((await read({ cookie: a.cookie, origin: 'https://other.example' })).status).toBe(403);
+  expect((await post(path, {}, { cookie: a.cookie })).status).toBe(405);
+  now += 24 * 3600_000;
+  expect((await read({ cookie: a.cookie })).status).toBe(404);
 });
 
 test('проверяет владельца, origin, секрет webhook и принадлежность исходного сообщения боту', async () => {

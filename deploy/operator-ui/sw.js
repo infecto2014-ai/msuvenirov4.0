@@ -45,11 +45,3 @@ self.addEventListener('notificationclick', event => {
     await self.clients.openWindow(url.href);
   })());
 });
-
-// Authenticated data always travels over the network.
-self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-  if (url.origin === self.location.origin && url.pathname.startsWith('/operator/') && event.request.method === 'GET') {
-    event.respondWith(fetch(event.request, { cache: 'no-store' }));
-  }
-});

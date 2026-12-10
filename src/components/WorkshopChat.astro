@@ -1,25 +1,28 @@
 ---
 import Icon from './ui/Icon.astro';
-import Logo from './Logo.astro';
 import { site } from '@/data/site';
 ---
 
 <div class="workshop-chat">
   <button type="button" class="chat-launch" id="workshop-chat-open" aria-label="Чат с Павлом" title="Чат с Павлом" aria-haspopup="dialog" aria-controls="workshop-chat" hidden>
     <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 18.7a9.9 9.9 0 1 0-17.8-1.6L3.5 24l6.6-2a10 10 0 0 0 12.4-3.3Z"/><path d="M9 10.4h9m-9 4.1h5.5"/></svg>
+    <span id="workshop-chat-unread" class="chat-unread" aria-hidden="true" hidden></span>
   </button>
   <dialog id="workshop-chat" aria-labelledby="workshop-chat-title" data-accepted-label={import.meta.env.DEV ? 'Принято имитатором Telegram' : 'Получено мастерской'}>
     <header class="chat-head">
-      <div class="chat-identity">
-        <div class="chat-brand" role="img" aria-label="Мастерская сувениров"><Logo inverse size={26} /></div>
-        <h2 id="workshop-chat-title">Менеджер Павел</h2>
-      </div>
+      <h2 id="workshop-chat-title">Менеджер Павел</h2>
+      <a class="chat-about" href="/privacy#workshop-chat" target="_blank" rel="noopener">О чате</a>
       <button type="button" class="chat-control" id="workshop-chat-close" aria-label="Закрыть чат" autofocus><Icon name="x" size={22} /></button>
     </header>
     <div id="workshop-chat-thread">
-      <div id="workshop-chat-history" role="log" aria-label="Переписка с мастерской" aria-relevant="additions text" tabindex="0">
-        <p class="chat-greeting">Здравствуйте! Что вас интересует?</p>
-        <div id="workshop-chat-messages"></div>
+      <div class="chat-stream">
+        <div class="chat-intro">
+          <img class="chat-brand" src="/img/logo-white.svg" width="136" height="36" alt="Мастерская сувениров" decoding="async" loading="lazy" />
+          <p class="chat-greeting">Здравствуйте! Что вас интересует?</p>
+        </div>
+        <div id="workshop-chat-history" role="log" aria-label="Переписка с мастерской" aria-relevant="additions text" tabindex="0">
+          <div id="workshop-chat-messages"></div>
+        </div>
       </div>
       <form id="workshop-chat-form">
         <div class="chat-note" role="status" id="workshop-chat-note"></div>
@@ -32,6 +35,10 @@ import { site } from '@/data/site';
           <span id="workshop-chat-filename"></span>
           <button type="button" class="chat-control" id="workshop-chat-remove" aria-label="Убрать фото" title="Убрать фото"><Icon name="x" size={17} /></button>
         </div>
+        <div class="chat-guidance">
+          <p>Никому не сообщайте свои персональные данные.</p>
+          <p>Хотите обсудить заказ? <a id="workshop-chat-order" href="/#zakaz" data-order="">Оставить заявку</a></p>
+        </div>
         <div class="chat-composer">
           <input type="file" id="workshop-chat-file" accept="image/jpeg,image/png,image/webp" hidden />
           <button type="button" class="chat-control chat-attach" id="workshop-chat-attach" aria-label="Прикрепить фото" title="Прикрепить фото" disabled>
@@ -41,25 +48,31 @@ import { site } from '@/data/site';
           <a class="chat-control chat-call" href={site.phoneHref} aria-label="Позвонить в мастерскую" title="Позвонить в мастерскую"><Icon name="phone" size={19} /></a>
           <button type="submit" class="chat-control chat-send" aria-label="Отправить" title="Отправить" disabled><Icon name="send" size={19}/></button>
         </div>
-        <a class="chat-about" href="/privacy#workshop-chat" target="_blank" rel="noopener">О чате</a>
       </form>
     </div>
   </dialog>
 </div>
 
 <script>
+  import { watchExistingChat } from '@/lib/chat-unread';
   import { pruneChatDraft } from '@/lib/chat-draft';
 
   const launcher = document.querySelector<HTMLButtonElement>('#workshop-chat-open');
   if (launcher) {
     pruneChatDraft();
+    const loadConversation = () => import('@/scripts/workshop-chat');
+    watchExistingChat(() => loadConversation().then(({ prepareChat }) => prepareChat()));
+    function warmConversation() { void loadConversation().catch(() => {}); }
+    launcher.addEventListener('pointerenter', warmConversation, { once: true });
+    launcher.addEventListener('pointerdown', warmConversation, { once: true });
+    launcher.addEventListener('focus', warmConversation, { once: true });
     const dialog = document.querySelector<HTMLDialogElement>('#workshop-chat')!;
     const note = document.getElementById('workshop-chat-note')!;
     const fallback = document.getElementById('workshop-chat-fallback')!;
     const refresh = document.getElementById('workshop-chat-refresh')!;
     async function openThread() {
       try {
-        const { openConversation } = await import('@/scripts/workshop-chat');
+        const { openConversation } = await loadConversation();
         refresh.removeEventListener('click', openThread);
         if (dialog.open) openConversation();
       } catch {
@@ -74,6 +87,7 @@ import { site } from '@/data/site';
       dialog.showModal();
       void openThread();
     });
+    document.getElementById('workshop-chat-order')!.addEventListener('click', () => dialog.close());
     document.getElementById('workshop-chat-close')!.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', () => {
@@ -92,6 +106,11 @@ import { site } from '@/data/site';
     border: 1px solid var(--graphite); border-radius: 50%; background: var(--lime);
     box-shadow: 0 4px 16px rgb(0 0 0 / .18); cursor: pointer;
   }
+  .chat-unread {
+    position: absolute; right: -3px; top: -4px; display: grid; place-items: center;
+    min-width: 22px; height: 22px; padding: 0 4px; border: 2px solid white;
+    border-radius: 2rem; background: #22231f; color: white; font: 700 .72rem/1 var(--font);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .chat-launch { animation: chat-nudge .55s ease-out 1.5s 1; }
     @keyframes chat-nudge { 35% { transform: translateY(-3px) rotate(-4deg); } 70% { transform: translateY(-1px) rotate(2deg); } }
@@ -100,40 +119,49 @@ import { site } from '@/data/site';
     position: fixed; inset: auto max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) auto;
     margin: 0; padding: 0; width: min(25rem, calc(100% - 1rem)); height: min(33rem, calc(var(--chat-visible-height, 100dvh) - 2.5rem));
     max-width: none; max-height: none; overflow: auto; overscroll-behavior: contain;
-    border: 1px solid var(--graphite); border-radius: 1.25rem; background: var(--paper); box-shadow: 0 16px 48px rgb(0 0 0 / .22);
+    border: 1px solid #dedfd8; border-radius: 1rem; background: white; box-shadow: 0 12px 40px rgb(0 0 0 / .18);
   }
   #workshop-chat[open] { display: flex; flex-direction: column; }
   #workshop-chat::backdrop { background: rgb(16 16 16 / .20); }
-  .workshop-chat :is(button, a, textarea, [tabindex]):focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
-  .chat-head { display: flex; align-items: center; gap: .2rem; flex: none; padding: .5rem .65rem .5rem 1rem; background: var(--graphite); color: white; }
-  .chat-identity { margin-right: auto; padding: .2rem 0; }
-  .chat-brand { display: flex; align-items: center; }
-  .chat-control { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
-  .chat-head .chat-control:focus-visible { outline-color: var(--lime); }
-  .chat-call { border: 1px solid #707070; }
+  .workshop-chat :is(button, a, textarea, [tabindex]):focus-visible { outline: 2px solid #305e99; outline-offset: -2px; }
+  .chat-head { display: flex; align-items: center; flex: none; gap: .55rem; padding: .35rem .5rem .35rem 1rem; background: white; border-bottom: 1px solid #e8e8e2; }
+  #workshop-chat-title { margin: 0 auto 0 0; color: var(--graphite); font: 650 1.05rem/1.3 var(--font); letter-spacing: -.025em; }
+  .chat-control { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: .7rem; background: transparent; color: inherit; cursor: pointer; }
+  .chat-call { border-radius: 50%; }
   #workshop-chat-thread { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .chat-stream { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); flex: 1; min-height: 3rem; background: #f7f8f4; }
+  #workshop-chat-history, .chat-intro { grid-area: 1 / 1; }
   #workshop-chat-history {
-    flex: 1; min-height: 3rem; padding: 1.1rem 1rem .7rem; overflow-y: auto;
-    overscroll-behavior: contain; scrollbar-gutter: stable; font-size: .95rem;
+    display: flex; flex-direction: column; flex: 1; min-height: 3rem; padding: .9rem 1rem;
+    overflow-y: auto; overscroll-behavior: contain; font-size: .95rem;
   }
-  #workshop-chat-title { margin: .4rem 0 0; color: var(--white); font: 600 1rem/1.3 var(--font); letter-spacing: -.025em; }
-  .chat-greeting, #workshop-chat-history :global(article) { width: fit-content; max-width: 90%; margin: 0 0 .6rem; padding: .6rem .8rem; background: white; border: 1px solid #deded7; border-radius: .2rem 1rem 1rem; }
+  .chat-intro { z-index: 1; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: .9rem; margin: auto; padding: 1rem 0; text-align: center; color: var(--graphite); }
+  .chat-brand { width: 8.5rem; height: auto; filter: brightness(0); }
+  .chat-greeting { max-width: 14rem; margin: 0; font: 550 1.1rem/1.45 var(--font); text-wrap: balance; }
+  .chat-stream:has(#workshop-chat-messages:not(:empty)) .chat-intro { display: none; }
+  #workshop-chat-history :global(article) { width: fit-content; max-width: 90%; margin: 0 0 .6rem; padding: .6rem .8rem; background: white; border: 1px solid #deded7; border-radius: .2rem 1rem 1rem; }
   #workshop-chat-history :global(article[data-role="client"]) { margin-left: auto; background: #e8f5c2; border-color: #d3e2ab; border-radius: 1rem 1rem .2rem 1rem; }
   #workshop-chat-history :global(article p) { margin: .15rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   #workshop-chat-history :global(article img) { display: block; width: 12rem; height: 9rem; max-width: 100%; margin: .25rem 0; border-radius: .45rem; object-fit: contain; }
   #workshop-chat-history :global(small), #workshop-chat-history :global(strong) { display: block; color: #41443d; font-size: .75rem; line-height: 1.4; }
   #workshop-chat-history :global(button), .chat-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .2rem; border: 0; background: transparent; color: inherit; font: 600 .85rem/1.3 var(--font); text-decoration: underline; cursor: pointer; }
-  #workshop-chat-form { display: grid; grid-template-columns: minmax(0, 1fr); flex: none; padding: .65rem .75rem .2rem; border-top: 1px solid #deded7; background: white; }
-  .chat-composer { display: flex; align-items: end; gap: .2rem; padding: .2rem; border: 1px solid #aaa9a1; border-radius: 1.55rem; }
-  #workshop-chat-text { flex: 1; min-width: 0; height: 44px; max-height: 5rem; padding: .7rem 0; border: 0; background: transparent; color: var(--graphite); font: 1rem/1.35 var(--font); resize: none; }
+  #workshop-chat-form { display: grid; grid-template-columns: minmax(0, 1fr); flex: none; padding: 0 .55rem .55rem; background: white; }
+  .chat-guidance { padding: .45rem .15rem .5rem; color: #585b52; text-align: center; font-size: .74rem; line-height: 1.4; }
+  .chat-guidance p { margin: 0; }
+  .chat-guidance a, .chat-about { color: #373b30; text-decoration: underline; text-underline-offset: .15em; }
+  .chat-composer { display: flex; align-items: end; gap: .2rem; }
+  #workshop-chat-text { flex: 1; min-width: 0; height: 44px; max-height: 5rem; padding: .65rem .6rem; border: 0; border-radius: .7rem; background: #f1f2ed; color: var(--graphite); font: 1rem/1.35 var(--font); resize: none; }
+  #workshop-chat-text:focus-visible { outline: none; box-shadow: inset 0 -2px #4f6e2b; }
   .chat-send { background: var(--lime); color: var(--graphite); }
-  .chat-control:disabled { opacity: .5; cursor: default; }
+  .chat-control:disabled { color: #6b6d64; cursor: default; }
+  .chat-send:disabled { background: #edefe8; }
   .chat-selection { display: flex; align-items: center; gap: .5rem; margin-bottom: .35rem; padding-left: .55rem; border-radius: .65rem; background: var(--paper); font-size: .85rem; }
   #workshop-chat-filename { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .chat-note { color: #414141; padding: .2rem; font-size: .85rem; line-height: 1.35; }
   .chat-note:empty { display: none; }
   .chat-recovery { display: flex; gap: .75rem; }
-  .chat-about { justify-self: end; display: inline-flex; align-items: center; min-height: 24px; padding-inline: .4rem; color: #55554e; font-size: .75rem; text-decoration: underline; text-underline-offset: .15em; }
+  .chat-about { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .25rem; font-size: .75rem; }
+  @media (forced-colors: active) { #workshop-chat-text:focus-visible { outline: 2px solid Highlight; } }
   @media (max-width: 900px) {
     :global(body:has(.mbar)) .chat-launch { bottom: calc(var(--mobilebar-h, 74px) + env(safe-area-inset-bottom) + .5rem); }
     :global(body:has(#cookie-settings:not([hidden]))) .chat-launch { visibility: hidden; }

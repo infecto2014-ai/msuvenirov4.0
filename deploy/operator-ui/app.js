@@ -12,6 +12,87 @@ let listRequest;
 let threadRequest;
 let shownIds = [];
 let delivered = '';
+let access = 'checking';
+let pushStarted = false;
+
+function showLogin() {
+  stopReading();
+  access = 'locked';
+  pushStarted = false;
+  byId('workspace').hidden = byId('logout').hidden = byId('entry-status').hidden = true;
+  byId('login-form').hidden = false;
+  drafts.clear();
+  rows.clear();
+  list.replaceChildren();
+  select(null);
+}
+
+function showWorkspace() {
+  if (access === 'open') return;
+  access = 'open';
+  byId('workspace').hidden = byId('logout').hidden = false;
+  byId('login-form').hidden = byId('entry-status').hidden = true;
+  const id = new URL(location.href).searchParams.get('dialog');
+  if (id) setLinkedDialog(id);
+  if (!pushStarted) {
+    pushStarted = true;
+    void import('./notifications.js').then(module => module.start()).catch(() => {
+      byId('push-status').textContent = 'Не удалось загрузить настройки уведомлений.';
+    });
+  }
+}
+
+byId('login-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = byId('login-submit');
+  if (button.disabled) return;
+  button.disabled = true;
+  byId('login-status').textContent = 'Входим…';
+  try {
+    const response = await fetch('/operator/api/login', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15000),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: byId('username').value, password: byId('password').value }),
+    });
+    if (response.ok) {
+      byId('password').value = '';
+      byId('login-status').textContent = '';
+      byId('login-form').hidden = true;
+      byId('entry-status').textContent = 'Открываем кабинет…';
+      byId('entry-status').hidden = false;
+      access = 'checking';
+      poll();
+      return;
+    }
+    byId('login-status').textContent = response.status === 401 ? 'Проверьте логин и пароль.'
+      : response.status === 429 ? 'Слишком много попыток. Попробуйте через 15 минут.' : 'Не удалось войти. Повторите попытку.';
+  } catch {
+    byId('login-status').textContent = 'Проверьте соединение и попробуйте ещё раз.';
+  } finally { button.disabled = false; }
+});
+
+byId('logout').addEventListener('click', async () => {
+  const button = byId('logout');
+  button.disabled = true;
+  try {
+    let subscription;
+    if (window.Notification?.permission === 'granted') {
+      const registration = await navigator.serviceWorker?.getRegistration('./').catch(() => null);
+      subscription = await registration?.pushManager?.getSubscription().catch(() => null);
+    }
+    const response = await fetch('/operator/api/logout', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15000),
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: subscription?.endpoint }),
+    });
+    if (!response.ok) throw new Error();
+    showLogin();
+    await subscription?.unsubscribe().catch(() => {});
+    location.replace(location.pathname);
+  } catch {
+    byId('entry-status').textContent = 'Не удалось выйти. Проверьте соединение и повторите.';
+    byId('entry-status').hidden = false;
+  } finally { button.disabled = false; }
+});
 
 async function request(path, { controller = new AbortController(), ...options } = {}) {
   const timeout = setTimeout(() => controller.abort(), 15000);
@@ -19,6 +100,7 @@ async function request(path, { controller = new AbortController(), ...options } 
     const response = await fetch('/operator/api/dialogs' + path, {
       credentials: 'same-origin', cache: 'no-store', signal: controller.signal, ...options,
     });
+    if (response.status === 401 && !controller.signal.aborted) showLogin();
     if (!response.ok) throw Object.assign(new Error(), { status: response.status });
     return await response.json();
   } finally {
@@ -71,12 +153,13 @@ function createRow(id) {
 }
 
 async function refreshList() {
-  if (listRequest || document.hidden) return;
+  if (access === 'locked' || listRequest || document.hidden) return;
   const controller = new AbortController();
   listRequest = controller;
   try {
     const { dialogs } = await request('', { controller });
     if (listRequest !== controller) return;
+    showWorkspace();
     const ids = new Set(dialogs.map(dialog => dialog.id));
     for (const [id, row] of rows) {
       if (!ids.has(id)) {
@@ -101,7 +184,10 @@ async function refreshList() {
       byId('list-status').textContent = 'Открытый диалог завершён.';
     }
   } catch (error) {
-    if (listRequest === controller) byId('list-status').textContent = problem(error, 'Не удалось обновить список. Пробуем ещё раз…');
+    if (listRequest === controller) {
+      const status = byId(access === 'open' ? 'list-status' : 'entry-status');
+      status.textContent = problem(error, 'Не удалось обновить список. Пробуем ещё раз…');
+    }
   } finally {
     if (listRequest === controller) listRequest = null;
   }
@@ -132,7 +218,7 @@ function appendMessage(message) {
 }
 
 async function refreshThread() {
-  if (!selected || threadRequest || document.hidden) return;
+  if (access !== 'open' || !selected || threadRequest || document.hidden) return;
   const id = selected;
   const controller = new AbortController();
   threadRequest = controller;
@@ -231,7 +317,7 @@ function setLinkedDialog(id) {
   if (valid) url.searchParams.set('dialog', valid);
   else url.searchParams.delete('dialog');
   history.replaceState(null, '', url);
-  select(valid);
+  if (access === 'open') select(valid);
 }
 navigator.serviceWorker?.addEventListener('message', event => {
   if (event.data?.type === 'open-dialog') {
@@ -253,17 +339,12 @@ function stopReading() {
 }
 document.addEventListener('visibilitychange', () => document.hidden ? stopReading() : poll());
 window.addEventListener('pagehide', () => {
-  stopReading();
-  drafts.clear();
-  rows.clear();
-  list.replaceChildren();
-  select(null);
+  showLogin();
+  access = 'checking';
+  byId('login-form').hidden = true;
+  byId('entry-status').hidden = false;
 });
-window.addEventListener('pageshow', () => {
-  const id = new URL(location.href).searchParams.get('dialog');
-  if (id && id !== selected) setLinkedDialog(id);
-  poll();
-});
+window.addEventListener('pageshow', poll);
 window.addEventListener('online', poll);
 window.setInterval(poll, 4000);
 poll();

@@ -4,6 +4,7 @@ After=network.target
 [Service]
 User=msuv-inbox-%i
 Group=msuv-inbox-%i
+LoadCredential=operator-password:/etc/msuvenirov4/inbox/operator-password
 EnvironmentFile=/etc/msuvenirov4/inbox/%i.env
 ExecStart=/usr/local/bin/node /srv/msuvenirov4/inbox/%i/server/inbox.mjs
 Restart=on-failure

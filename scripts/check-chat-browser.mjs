@@ -155,6 +155,16 @@ async function layoutScenarios() {
     assert.ok(await page.locator(panel).getByRole('heading', {name:'Менеджер Павел'}).isVisible());
     assert.ok(await ui(page, 'Прикрепить фото').isVisible());
     assert.equal(await page.locator(panel).getByRole('link', {name:'О чате'}).getAttribute('href'), '/privacy#workshop-chat');
+    assert.ok(await page.locator(panel).getByText('Никому не сообщайте свои персональные данные.', {exact:true}).isVisible());
+    const requestOrder = page.locator(panel).getByRole('link', {name:'Оставить заявку', exact:true});
+    assert.ok(await requestOrder.isVisible());
+    if (width === 360) {
+      await requestOrder.click();
+      await page.locator('dialog.order[open]').waitFor();
+      assert.equal(await page.locator(panel).isVisible(), false);
+      await page.locator('dialog.order[open]').getByRole('button', {name:'Закрыть', exact:true}).click();
+      await startChat(page);
+    }
     assert.equal(await page.locator(panel).locator('input[type=file]').getAttribute('accept'), 'image/jpeg,image/png,image/webp');
     const bar = page.locator('.mbar');
     if (await bar.isVisible()) assert.ok(size.y + size.height <= (await bar.boundingBox()).y);
@@ -192,6 +202,7 @@ async function photoScenario() {
   await page.route('**/api/chat/**', async route => {
     const req = route.request(), path = new URL(req.url()).pathname;
     if (path === '/api/chat/session') return route.fulfill({ json:{dialogId, expiresAt:Date.now() + 600000} });
+    if (path === base + '/replies' && req.method() === 'GET') return route.fulfill({ json:{replies:0} });
     if (path === base && req.method() === 'GET') return route.fulfill({ json:{messages:messages.filter(m => !m.photo || acknowledged)} });
     if (path === base && req.method() === 'POST') {
       const { submissionId, text } = req.postDataJSON();
@@ -310,9 +321,26 @@ async function routingScenario() {
   const afterClose = countReads();
   await page.waitForTimeout(3400);
   assert.equal(countReads(), afterClose);
+  const closedReply = 'Ответ для закрытого чата ' + runId;
+  reply(qB, closedReply);
+  const marker = '#workshop-chat-unread';
+  await page.locator(marker).waitFor({ timeout: 20000 });
+  assert.equal(await page.locator(marker).textContent(), '1');
+  const previousSessions = b.chatRequests.filter(([, path]) => path === '/api/chat/session').length;
+  await page.goto(enabled + '/pechat-na-hudi');
+  await page.locator(marker).waitFor();
+  assert.equal(await page.locator(marker).textContent(), '1');
+  assert.equal(b.chatRequests.filter(([, path]) => path === '/api/chat/session').length, previousSessions);
+  const otherTab = await b.context.newPage();
+  await otherTab.goto(enabled + '/');
+  await otherTab.locator(marker).waitFor();
+  await startChat(otherTab);
+  await hasMessage(otherTab, closedReply);
+  await page.locator(marker).waitFor({ state: 'hidden' });
+  assert.equal(await page.locator(panel).isVisible(), false);
   await a.context.close();
   await b.context.close();
-  console.log('PASS hidden/closed polling stops, visible tab immediately catches up, old messages keep scroll position');
+  console.log('PASS visible history, hidden-tab pause, private unread count across pages and tabs');
 }
 
 async function failureScenarios() {
