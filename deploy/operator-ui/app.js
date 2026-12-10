@@ -5,6 +5,27 @@ const form = byId('composer');
 const input = byId('reply');
 const send = byId('send');
 const heading = byId('dialog-heading');
+const photoViewer = byId('photo-viewer');
+const fullPhoto = byId('photo-full');
+const photoError = byId('photo-error');
+let photoOpener;
+
+byId('photo-close').addEventListener('click', () => photoViewer.close());
+photoViewer.addEventListener('click', event => {
+  if (event.target === photoViewer) photoViewer.close();
+});
+photoViewer.addEventListener('close', () => {
+  if (photoViewer.open) return;
+  fullPhoto.removeAttribute('src');
+  if (photoOpener?.isConnected) photoOpener.focus({ preventScroll: true });
+  photoOpener = null;
+});
+fullPhoto.addEventListener('error', () => {
+  if (!photoViewer.open || !fullPhoto.hasAttribute('src')) return;
+  fullPhoto.hidden = true;
+  photoError.hidden = false;
+});
+
 const drafts = new Map();
 const rows = new Map();
 let selected = null;
@@ -203,16 +224,24 @@ function appendMessage(message) {
   text.textContent = message.text;
   article.append(author, text);
   if (message.photo) {
-    const link = document.createElement('a');
-    link.href = '/operator/api/dialogs/' + encodeURIComponent(selected) + '/photos/' + encodeURIComponent(message.id);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    const thumbnail = document.createElement('button');
+    thumbnail.type = 'button';
+    thumbnail.className = 'photo-thumbnail';
+    thumbnail.setAttribute('aria-haspopup', 'dialog');
+    thumbnail.setAttribute('aria-controls', 'photo-viewer');
     const image = document.createElement('img');
-    image.src = link.href;
+    image.src = '/operator/api/dialogs/' + encodeURIComponent(selected) + '/photos/' + encodeURIComponent(message.id);
     image.alt = 'Открыть фотографию посетителя';
     image.loading = 'lazy';
-    link.append(image);
-    article.append(link);
+    thumbnail.addEventListener('click', () => {
+      photoOpener = thumbnail;
+      fullPhoto.hidden = false;
+      photoError.hidden = true;
+      fullPhoto.src = image.src;
+      photoViewer.showModal();
+    });
+    thumbnail.append(image);
+    article.append(thumbnail);
   }
   log.append(article);
 }
@@ -245,6 +274,7 @@ async function refreshThread() {
 }
 
 function select(id) {
+  if (photoViewer.open) photoViewer.close();
   const previous = selected;
   threadRequest?.abort();
   threadRequest = null;

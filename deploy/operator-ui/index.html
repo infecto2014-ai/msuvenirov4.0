@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#252622">
+  <meta name="theme-color" content="#171717">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <title>Диалоги · Мастерская сувениров</title>
@@ -15,8 +15,8 @@
 </head>
 <body>
   <header class="masthead">
-    <strong>Мастерская сувениров</strong>
-    <span>Кабинет оператора</span>
+    <img class="wordmark" src="./brand/logo-white.svg" width="136" height="36" alt="Мастерская сувениров">
+    <span>Кабинет Павла</span>
     <button id="logout" type="button" class="secondary" hidden>Выйти</button>
   </header>
   <p id="entry-status" class="notice" role="status">Открываем кабинет…</p>
@@ -53,6 +53,16 @@
       </form>
     </section>
   </main>
+  <dialog id="photo-viewer" aria-labelledby="photo-title">
+    <div class="photo-toolbar">
+      <h2 id="photo-title">Фото посетителя</h2>
+      <button id="photo-close" class="secondary" type="button" autofocus><span aria-hidden="true">×</span> Закрыть</button>
+    </div>
+    <div class="photo-stage">
+      <img id="photo-full" alt="Фотография из переписки">
+      <p id="photo-error" role="status" hidden>Не удалось загрузить фото. Закройте его и попробуйте ещё раз.</p>
+    </div>
+  </dialog>
   <noscript>Для работы с диалогами включите JavaScript в браузере.</noscript>
 </body>
 </html>
