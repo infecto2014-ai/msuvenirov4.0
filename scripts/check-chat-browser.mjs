@@ -114,7 +114,7 @@ async function disabledScenario() {
 }
 
 async function layoutScenarios() {
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const { page, context, chatRequests } = await visit(enabled, width);
     const launcher = page.locator(launch);
     const banner = page.locator('#cookie-settings');
@@ -146,13 +146,26 @@ async function layoutScenarios() {
     assert.equal(await page.locator(panel).getByText('Здравствуйте! Что вас интересует?').count(), 1);
     assert.equal(await launcher.evaluate(el => getComputedStyle(el).position), 'fixed');
     await page.locator(input).waitFor();
-    assert.ok(await page.evaluate(lazyScript) > 0, 'Main chat module should load after interaction');
-    assert.ok(await page.locator(panel).getByText(/Пожалуйста, не присылайте телефоны, адреса и документы/).isVisible());
-    assert.equal(await page.locator(panel).locator('input[type=file]').count(), 0);
+    await page.waitForFunction(lazyScript);
+    assert.equal(await launcher.textContent().then(text => text.trim()), '');
+    const size = await launcher.boundingBox();
+    assert.equal(size.width, size.height);
+    assert.equal(await launcher.evaluate(el => getComputedStyle(el).animationName), 'none');
+    assert.ok(await page.locator(panel).getByRole('img', {name:'Мастерская сувениров'}).isVisible());
+    assert.ok(await page.locator(panel).getByRole('heading', {name:'Менеджер Павел'}).isVisible());
+    assert.ok(await ui(page, 'Прикрепить фото').isVisible());
+    assert.equal(await page.locator(panel).getByRole('link', {name:'О чате'}).getAttribute('href'), '/privacy#workshop-chat');
+    assert.equal(await page.locator(panel).locator('input[type=file]').getAttribute('accept'), 'image/jpeg,image/png,image/webp');
+    const bar = page.locator('.mbar');
+    if (await bar.isVisible()) assert.ok(size.y + size.height <= (await bar.boundingBox()).y);
+    for (const control of [call, ui(page, 'Прикрепить фото'), ui(page, 'Отправить')]) {
+      assertInViewport(await control.boundingBox(), page.viewportSize());
+    }
+    assert.ok(await page.locator(panel).evaluate(el => el.scrollWidth <= el.clientWidth), 'Horizontal overflow inside chat');
     if (width === 390) {
       await page.locator(input).focus();
       await page.setViewportSize({width, height:420});
-      for (const control of [page.locator(input), ui(page, 'Отправить'), ui(page,'Закрыть чат')]) {
+      for (const control of [page.locator(input), ui(page, 'Отправить'), ui(page,'Прикрепить фото'), ui(page,'Закрыть чат')]) {
         await control.waitFor();
         assertInViewport(await control.boundingBox(), page.viewportSize());
       }
@@ -164,7 +177,75 @@ async function layoutScenarios() {
     await page.setViewportSize({width, height:844});
     await context.close();
   }
-  console.log('PASS 360/390/768/1024/1440: banner, links, panel, keyboard controls, returned focus, simulated 390×420 keyboard viewport');
+  console.log('PASS 320/360/390/768/1024/1440: banner, links, panel, keyboard controls, returned focus, simulated 390×420 keyboard viewport');
+}
+
+async function photoScenario() {
+  const { page, context } = await visit(enabled, 390);
+  await cookies(page);
+  // A synthetic inbox supplies the authenticated photo contract without sending any real files.
+  const dialogId = 'local-photo';
+  const base = '/api/chat/dialogs/' + dialogId;
+  const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=', 'base64');
+  const messages = [], photoIds = [];
+  let acknowledged = false;
+  await page.route('**/api/chat/**', async route => {
+    const req = route.request(), path = new URL(req.url()).pathname;
+    if (path === '/api/chat/session') return route.fulfill({ json:{dialogId, expiresAt:Date.now() + 600000} });
+    if (path === base && req.method() === 'GET') return route.fulfill({ json:{messages:messages.filter(m => !m.photo || acknowledged)} });
+    if (path === base && req.method() === 'POST') {
+      const { submissionId, text } = req.postDataJSON();
+      messages.push({ id:1, submissionId, role:'client', text, status:'accepted' });
+      return route.fulfill({ json:{status:'accepted'} });
+    }
+    if (path === base + '/photo') {
+      const id = req.headers()['x-submission-id'];
+      assert.match(id, /^[0-9a-f-]{36}$/);
+      assert.equal(req.headers()['content-type'], 'image/png');
+      assert.deepEqual(req.postDataBuffer(), bytes);
+      photoIds.push(id);
+      if (photoIds.length === 1) {
+        messages.push({ id:2, submissionId:id, role:'client', text:'', photo:true, status:'accepted' });
+        return route.abort('connectionreset');
+      }
+      acknowledged = true;
+      return route.fulfill({ json:{status:'accepted'} });
+    }
+    if (path === base + '/photos/2') return route.fulfill({contentType:'image/png', body:bytes});
+    throw new Error('Unexpected chat request');
+  });
+  await startChat(page);
+  const picker = page.locator('input[type=file]#workshop-chat-file');
+  const chooser = page.waitForEvent('filechooser');
+  await ui(page, 'Прикрепить фото').click();
+  await (await chooser).setFiles({name:'invalid.txt', mimeType:'text/plain', buffer:Buffer.from('test')});
+  await page.getByText('Выберите изображение JPG, PNG или WebP до 8 МБ.').waitFor();
+  await picker.setInputFiles({name:'too-large.png', mimeType:'image/png', buffer:Buffer.alloc(8 * 1024 * 1024 + 1)});
+  assert.equal(await page.locator('#workshop-chat-selection').isVisible(), false);
+  const file = {name:'sample.png', mimeType:'image/png', buffer:bytes};
+  await picker.setInputFiles(file);
+  await ui(page, 'Убрать фото').click();
+  assert.equal(await page.locator('#workshop-chat-selection').isVisible(), false);
+  await picker.setInputFiles(file);
+  const phone = '+7 (000) 000-00-00';
+  await send(page, phone);
+  await hasMessage(page, phone);
+  await page.getByText('Получение фото не подтверждено. Можно повторить отправку.').waitFor();
+  await page.getByText(file.name, {exact:true}).waitFor();
+  await ui(page, 'Отправить').click();
+  const image = page.locator(log + ' img');
+  await image.waitFor();
+  assert.deepEqual(photoIds, [photoIds[0], photoIds[0]]);
+  await page.waitForFunction(() => document.querySelector('#workshop-chat-history img')?.naturalWidth > 0);
+  assert.equal(await image.getAttribute('src'), enabled + base + '/photos/2');
+  await page.reload();
+  await startChat(page);
+  await image.waitFor();
+  await hasMessage(page, phone);
+  assert.equal(await image.count(), 1);
+  assert.equal(messages.length, 2);
+  await context.close();
+  console.log('PASS photo composer: file selection, limits, text with a phone, retry after lost acknowledgement, protected history after reload');
 }
 
 async function routingScenario() {
@@ -344,6 +425,7 @@ try {
   await disabledScenario();
   if (!process.argv.includes('--flag-off-only')) {
     await layoutScenarios();
+    await photoScenario();
     await routingScenario();
     await failureScenarios();
   }

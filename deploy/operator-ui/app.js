@@ -64,7 +64,7 @@ function createRow(id) {
   preview.className = 'preview';
   button.className = 'dialog';
   button.type = 'button';
-  button.addEventListener('click', () => select(id));
+  button.addEventListener('click', () => setLinkedDialog(id));
   button.append(name, badge, preview);
   item.append(button);
   return { item, button, name, badge, preview };
@@ -89,6 +89,7 @@ async function refreshList() {
       const row = rows.get(dialog.id) || createRow(dialog.id);
       rows.set(dialog.id, row);
       row.name.textContent = dialog.label;
+      if (dialog.id === selected) heading.textContent = dialog.label;
       row.preview.textContent = dialog.lastText || '';
       row.badge.hidden = !dialog.needsReply;
       row.button.setAttribute('aria-current', String(dialog.id === selected));
@@ -115,6 +116,18 @@ function appendMessage(message) {
   const text = document.createElement('p');
   text.textContent = message.text;
   article.append(author, text);
+  if (message.photo) {
+    const link = document.createElement('a');
+    link.href = '/operator/api/dialogs/' + encodeURIComponent(selected) + '/photos/' + encodeURIComponent(message.id);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const image = document.createElement('img');
+    image.src = link.href;
+    image.alt = 'Открыть фотографию посетителя';
+    image.loading = 'lazy';
+    link.append(image);
+    article.append(link);
+  }
   log.append(article);
 }
 
@@ -157,7 +170,7 @@ function select(id) {
   byId('thread-status').textContent = id ? 'Загружаем переписку…' : '';
   const row = rows.get(id);
   row?.button.setAttribute('aria-current', 'true');
-  heading.textContent = row ? row.name.textContent : 'Выберите диалог';
+  heading.textContent = row ? row.name.textContent : id ? 'Диалог посетителя' : 'Выберите диалог';
   document.body.classList.toggle('has-dialog', Boolean(id));
   showComposer();
   if (id) {
@@ -211,7 +224,22 @@ form.addEventListener('submit', async event => {
   }
 });
 
-byId('back').addEventListener('click', () => select(null));
+const idPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+function setLinkedDialog(id) {
+  const valid = typeof id === 'string' && idPattern.test(id) ? id : null;
+  const url = new URL(location.href);
+  if (valid) url.searchParams.set('dialog', valid);
+  else url.searchParams.delete('dialog');
+  history.replaceState(null, '', url);
+  select(valid);
+}
+navigator.serviceWorker?.addEventListener('message', event => {
+  if (event.data?.type === 'open-dialog') {
+    setLinkedDialog(event.data.dialogId);
+    event.ports[0]?.postMessage('opened');
+  }
+});
+byId('back').addEventListener('click', () => setLinkedDialog(null));
 function poll() {
   if (!document.hidden) {
     void refreshList();
@@ -231,11 +259,11 @@ window.addEventListener('pagehide', () => {
   list.replaceChildren();
   select(null);
 });
-window.addEventListener('pageshow', poll);
+window.addEventListener('pageshow', () => {
+  const id = new URL(location.href).searchParams.get('dialog');
+  if (id && id !== selected) setLinkedDialog(id);
+  poll();
+});
 window.addEventListener('online', poll);
 window.setInterval(poll, 4000);
 poll();
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
-}

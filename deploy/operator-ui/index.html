@@ -12,6 +12,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="stylesheet" href="./app.css">
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./notifications.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -21,6 +22,7 @@
   <main>
     <section class="inbox" aria-labelledby="inbox-heading">
       <header class="panel-head"><h1 id="inbox-heading" tabindex="-1">Диалоги</h1></header>
+      <div class="push-settings"><button id="push-toggle" type="button" class="secondary" disabled>Включить уведомления</button><span id="push-status" role="status"></span></div>
       <p id="list-status" class="notice" role="status">Загружаем диалоги…</p>
       <ul id="dialogs" aria-label="Список диалогов"></ul>
     </section>

@@ -27,6 +27,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - run: npm ci --prefix server/photo-runtime --omit=dev --no-audit --no-fund
+      - run: npm ci --prefix server/push-runtime --omit=dev --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run build:preview
         env:

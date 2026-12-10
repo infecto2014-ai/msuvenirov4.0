@@ -15,6 +15,6 @@ ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/var/lib/msuvenirov4/inbox-%i
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-MemoryMax=128M
+MemoryMax=256M
 [Install]
 WantedBy=multi-user.target

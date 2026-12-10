@@ -88,6 +88,8 @@ case ${1:-update} in
             export NODE_OPTIONS=--max-old-space-size=640
             export UV_THREADPOOL_SIZE=1
             npm ci --no-audit --no-fund
+            npm ci --prefix server/photo-runtime --omit=dev --no-audit --no-fund
+            npm ci --prefix server/push-runtime --omit=dev --ignore-scripts --no-audit --no-fund
             npm test -- --maxWorkers=1 --minWorkers=1
             npm run build
             npm run check:links' || die 'Build or checks failed; active site unchanged.'

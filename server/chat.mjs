@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { open } from 'node:fs/promises';
 import { isIP } from 'node:net';
 import { isAbsolute } from 'node:path';
+import { createPhotos, photoSchema, PhotoError } from './photo.mjs';
 
 const day = 24 * 3600_000;
 const minute = 60_000;
@@ -54,7 +55,7 @@ function statusOf(message) {
   return message.retryToken ? { status: message.status, retryToken: message.retryToken } : { status: message.status };
 }
 
-export async function createChat({ mode = 'telegram', adminSecret, origin, databasePath, transport, operatorChatId, operatorUserId, botId, webhookSecret, now = Date.now }) {
+export async function createChat({ mode = 'telegram', adminSecret, origin, databasePath, transport, operatorChatId, operatorUserId, botId, webhookSecret, push, now = Date.now }) {
   const site = new URL(origin);
   const secure = site.protocol === 'https:';
   if (site.origin !== origin || (!secure && (site.protocol !== 'http:' || site.hostname !== '127.0.0.1'))) {
@@ -120,6 +121,8 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
   }
   try {
     db.exec(schema);
+    // Older databases and Telegram installations also use the shared history queries.
+    db.exec(photoSchema);
     prune();
   } catch (error) {
     db.close();
@@ -129,6 +132,8 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     try { prune(); } catch { console.error('Не удалось очистить истёкшие записи чата.'); }
   }, minute);
   timer.unref();
+
+  const photos = inbox && createPhotos({ db, now, transaction, requireDialog, reserve });
 
   function getDialog(request) {
     const cookie = (request.headers.cookie ?? '').split(';').map(part => part.trim())
@@ -165,10 +170,11 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     if (!validText(text) || typeof submissionId !== 'string' || !uuid.test(submissionId) ||
         (retry !== undefined && typeof retry !== 'boolean') ||
         Object.keys(body).some(key => !['text', 'submissionId', 'retry', 'retryToken'].includes(key))) throw new ChatError(400);
-    const previous = db.prepare('SELECT id, text, status, retryToken FROM messages WHERE dialogId = ? AND submissionId = ?')
+    const previous = db.prepare(`SELECT m.id, m.text, m.status, m.retryToken, p.messageId AS photo
+      FROM messages m LEFT JOIN chat_photos p ON p.messageId = m.id WHERE m.dialogId = ? AND m.submissionId = ?`)
       .get(dialogId, submissionId);
     if (previous) {
-      if (previous.text !== text) throw new ChatError(409);
+      if (previous.photo || previous.text !== text) throw new ChatError(409);
       if (previous.status !== 'failed' || !retry || retryToken !== previous.retryToken) return { result: statusOf(previous) };
     } else if (retry) {
       throw new ChatError(409);
@@ -278,6 +284,18 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
   }
 
   async function operatorRoute(request, response) {
+    if (request.url === '/operator/api/push') {
+      if (!['GET', 'POST', 'DELETE'].includes(request.method)) throw new ChatError(405);
+      const body = request.method === 'GET' ? undefined : await readJson(request, 4096);
+      const { status, data } = push ? await push.request(request.method, body)
+        : { status: 503, data: { error: 'Уведомления недоступны.' } };
+      return respond(response, status, data);
+    }
+    const photo = request.url.match(/^\/operator\/api\/dialogs\/([a-f0-9-]+)\/photos\/([1-9][0-9]{0,15})$/);
+    if (photo) {
+      if (request.method !== 'GET') throw new ChatError(405);
+      return photos.download(photo[1], photo[2], response);
+    }
     if (request.url === '/operator/api/dialogs') {
       if (request.method !== 'GET') throw new ChatError(405);
       return respond(response, 200, { dialogs: listDialogs() });
@@ -290,9 +308,10 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     }
     if (request.method !== 'GET') throw new ChatError(405);
     requireDialog(id);
-    const messages = db.prepare(`SELECT id, role, text, status FROM messages
-      WHERE dialogId = ? AND status = 'accepted' ORDER BY id`).all(id);
-    return respond(response, 200, { messages });
+    const messages = db.prepare(`SELECT m.id, m.role, m.text, m.status, p.messageId AS photo
+      FROM messages m LEFT JOIN chat_photos p ON p.messageId = m.id
+      WHERE m.dialogId = ? AND m.status = 'accepted' ORDER BY m.id`).all(id);
+    return respond(response, 200, { messages: messages.map(({ photo, ...message }) => ({ ...message, ...(photo && { photo: true }) })) });
   }
 
   async function handle(request, response) {
@@ -316,7 +335,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
       const siteHeader = request.headers['sec-fetch-site'];
       const originHeader = request.headers.origin;
       if ((siteHeader && siteHeader !== 'same-origin') || (originHeader && originHeader !== origin) ||
-          (request.method === 'POST' && originHeader !== origin)) throw new ChatError(403);
+          (['POST', 'DELETE'].includes(request.method) && originHeader !== origin)) throw new ChatError(403);
       prune();
       if (operatorRequest) return await operatorRoute(request, response);
       if (request.url === '/api/chat/session') {
@@ -324,19 +343,33 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
         if (Object.keys(await readJson(request, 1024)).length) throw new ChatError(400);
         return session(request, response);
       }
-      const dialogId = request.url.match(/^\/api\/chat\/dialogs\/([a-f0-9-]+)$/)?.[1];
+      const route = request.url.match(/^\/api\/chat\/dialogs\/([a-f0-9-]+)(?:\/(photo)|\/photos\/([1-9][0-9]{0,15}))?$/);
+      const dialogId = route?.[1];
       if (!dialogId || getDialog(request)?.id !== dialogId) throw new ChatError(404);
+      if (route[2] || route[3]) {
+        if (!photos) throw new ChatError(404);
+        if (route[3]) {
+          if (request.method !== 'GET') throw new ChatError(405);
+          return photos.download(dialogId, route[3], response);
+        }
+        if (request.method !== 'POST') throw new ChatError(405);
+        const submissionId = request.headers['x-submission-id'];
+        if (!uuid.test(submissionId ?? '')) throw new ChatError(400);
+        await photos.upload(dialogId, submissionId, request);
+        return respond(response, 200, { status: 'accepted' });
+      }
       if (request.method === 'GET') {
-        const rows = db.prepare('SELECT id, role, text, status, submissionId, retryToken FROM messages WHERE dialogId = ? ORDER BY id')
+        const rows = db.prepare(`SELECT m.id, m.role, m.text, m.status, m.submissionId, m.retryToken, p.messageId AS photo
+          FROM messages m LEFT JOIN chat_photos p ON p.messageId = m.id WHERE m.dialogId = ? ORDER BY m.id`)
           .all(dialogId);
-        return respond(response, 200, { messages: rows.map(({ id, role, text, submissionId, ...state }) =>
-          ({ id, role, text, ...statusOf(state), ...(role === 'client' && submissionId && { submissionId }) })) });
+        return respond(response, 200, { messages: rows.map(({ id, role, text, submissionId, photo, ...state }) =>
+          ({ id, role, text, ...statusOf(state), ...(photo && { photo: true }), ...(role === 'client' && submissionId && { submissionId }) })) });
       }
       if (request.method !== 'POST') throw new ChatError(405);
       const body = await readJson(request, 16 * 1024);
       return respond(response, 200, await send(dialogId, body));
     } catch (error) {
-      return respond(response, error instanceof ChatError ? error.status : 503, { error: 'Запрос чата не выполнен.' });
+      return respond(response, error instanceof ChatError || error instanceof PhotoError ? error.status : 503, { error: 'Запрос чата не выполнен.' });
     }
   }
   function close() {

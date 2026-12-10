@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createChat } from './chat.mjs';
+import { createPush, unavailablePush } from './push.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 
@@ -31,23 +32,29 @@ async function privateDatabasePath(path) {
 export async function startInbox(env) {
   const port = env.CHAT_PORT ?? '4332';
   if (!/^\d{1,5}$/.test(port) || Number(port) > 65535) throw new Error('Проверьте локальный порт чата.');
+  const databasePath = await privateDatabasePath(env.CHAT_DATABASE_PATH);
+  let push = unavailablePush;
   const chat = await createChat({
     mode: 'inbox', origin: env.CHAT_ORIGIN, adminSecret: env.CHAT_ADMIN_SECRET,
-    databasePath: await privateDatabasePath(env.CHAT_DATABASE_PATH),
+    databasePath, push: { request: (method, body) => push.request(method, body) },
   });
+  // Install the outbox triggers after the chat schema exists and before accepting traffic.
+  try { push = await createPush(databasePath, env); }
+  catch { console.error('Уведомления отключены. Проверьте закрытую базу очереди.'); }
   const server = createServer(chat.handle);
-  server.once('close', chat.close);
+  const close = () => { push.close(); chat.close(); };
+  server.once('close', close);
   try {
     server.listen(Number(port), '127.0.0.1');
     await once(server, 'listening');
     return server;
   } catch (error) {
-    chat.close();
+    close();
     throw error;
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && (await realpath(process.argv[1]).catch(() => null)) === (await realpath(fileURLToPath(import.meta.url)))) {
   try {
     const server = await startInbox(process.env);
     const stop = () => server.close();

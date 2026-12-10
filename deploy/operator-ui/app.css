@@ -50,6 +50,9 @@ textarea { display: block; resize: vertical; min-height: 44px; max-height: 25dvh
 .compose-actions { display: flex; gap: .6rem; justify-content: space-between; align-items: center; }
 #send-status { font-size: .85rem; color: var(--muted); }
 #send { flex: none; border: 1px solid var(--ink); border-radius: 2rem; background: var(--lime); padding-inline: 1rem; font-weight: 650; }
+.push-settings { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .5rem 1rem; border-bottom: 1px solid var(--line); }
+#push-status { color: var(--muted); font-size: .85rem; }
+.message img { display: block; max-width: min(100%, 22rem); max-height: 45vh; object-fit: contain; }
 @media (min-width: 48rem) {
   main { grid-template-columns: minmax(16rem, 32%) minmax(0, 1fr); }
   .inbox, body.has-dialog .inbox { display: flex; border-right: 1px solid var(--line); }

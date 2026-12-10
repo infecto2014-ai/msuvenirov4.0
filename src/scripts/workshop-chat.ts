@@ -8,21 +8,26 @@ type Message = {
   text: string;
   status: Delivery;
   retryToken?: string;
+  photo?: boolean;
 };
+
+type SelectedPhoto = { file: File; submissionId: string; dialogId: string };
 
 class HttpError extends Error {
   constructor(readonly status: number) { super(); }
 }
 
-async function request<T>(url: string, body?: object): Promise<T> {
+async function request<T>(url: string, body?: object, photoId?: string): Promise<T> {
+  const file = body instanceof File ? body : null;
   const response = await fetch(url, {
     method: body ? 'POST' : 'GET',
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
+    headers: file && photoId ? { 'Content-Type': file.type, 'X-Submission-Id': photoId }
+      : body ? { 'Content-Type': 'application/json' } : {},
+    body: file ?? (body ? JSON.stringify(body) : undefined),
     credentials: 'same-origin',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(file ? 60000 : 10000),
   });
   if (!response.ok) throw new HttpError(response.status);
   return response.json();
@@ -37,7 +42,13 @@ function bindChat() {
   const fallback = document.getElementById('workshop-chat-fallback')!;
   const thread = document.getElementById('workshop-chat-thread')!;
   const history = document.getElementById('workshop-chat-history')!;
+  const rowsContainer = document.getElementById('workshop-chat-messages')!;
   const note = document.getElementById('workshop-chat-note')!;
+  const fileInput = document.querySelector<HTMLInputElement>('#workshop-chat-file')!;
+  const attach = document.querySelector<HTMLButtonElement>('#workshop-chat-attach')!;
+  const selection = document.getElementById('workshop-chat-selection')!;
+  const filename = document.getElementById('workshop-chat-filename')!;
+  const remove = document.querySelector<HTMLButtonElement>('#workshop-chat-remove')!;
   const refreshButton = document.querySelector<HTMLButtonElement>('#workshop-chat-refresh')!;
   const form = document.querySelector<HTMLFormElement>('#workshop-chat-form')!;
   const field = document.querySelector<HTMLTextAreaElement>('#workshop-chat-text')!;
@@ -46,6 +57,8 @@ function bindChat() {
   let verifySession = true;
   let messages: Message[] = [];
   let draft = readChatDraft();
+  let selectedPhoto: SelectedPhoto | null = null;
+  let photoNote = '';
   let writing = false;
   let reading = false;
   let revision = 0;
@@ -64,7 +77,7 @@ function bindChat() {
       visible.push({ id: local.submissionId, submissionId: local.submissionId, role: 'client', text: local.text, status: 'sending' });
     }
     // Keep each existing bubble and its focused retry button when polling adds a reply.
-    const rows = new Map(Array.from(history.children, el => [(el as HTMLElement).dataset.key, el as HTMLElement]));
+    const rows = new Map(Array.from(rowsContainer.children, el => [(el as HTMLElement).dataset.key, el as HTMLElement]));
     visible.forEach((message, index) => {
       const key = message.submissionId || String(message.id);
       let row = rows.get(key);
@@ -77,6 +90,19 @@ function bindChat() {
         body.textContent = message.text;
         const state = document.createElement('small');
         row.append(author, body, state);
+        if (message.photo && session) {
+          const link = document.createElement('a');
+          link.href = path(session) + '/photos/' + encodeURIComponent(String(message.id));
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.setAttribute('aria-label', 'Открыть фотографию в новой вкладке');
+          const image = document.createElement('img');
+          image.alt = message.role === 'client' ? 'Фото от посетителя' : 'Фото от Павла';
+          image.loading = 'lazy';
+          image.src = link.href;
+          link.append(image);
+          row.insertBefore(link, state);
+        }
         row.dataset.role = message.role;
       }
       rows.delete(key);
@@ -95,14 +121,19 @@ function bindChat() {
       }
       if (retry && !retryable) retry.remove();
       else if (retry) retry.disabled = writing;
-      if (history.children[index] !== row) history.insertBefore(row, history.children[index] ?? null);
+      if (rowsContainer.children[index] !== row) rowsContainer.insertBefore(row, rowsContainer.children[index] ?? null);
     });
     for (const row of rows.values()) row.remove();
     if (nearBottom) history.scrollTop = history.scrollHeight;
-    if (note.textContent !== connectionWarning) note.textContent = connectionWarning;
+    const notice = [connectionWarning, photoNote].filter(Boolean).join(' ');
+    if (note.textContent !== notice) note.textContent = notice;
+    selection.hidden = !selectedPhoto;
+    filename.textContent = selectedPhoto?.file.name ?? '';
+    attach.disabled = writing || verifySession || !session;
+    remove.disabled = writing;
     fallback.hidden = !connectionWarning && !visible.some(m => m.status === 'failed' || m.status === 'unknown');
     refreshButton.hidden = !connectionWarning || !!local;
-    submit.disabled = writing || verifySession || !session || !!local;
+    submit.disabled = writing || verifySession || !session || !!local || (!field.value.trim() && !selectedPhoto);
   }
 
   function schedule() {
@@ -113,6 +144,8 @@ function bindChat() {
   function reset() {
     clearTimeout(expiryTimer);
     session = null;
+    selectedPhoto = null;
+    photoNote = '';
     messages = [];
     draft = null;
     storeChatDraft(null);
@@ -128,7 +161,11 @@ function bindChat() {
   }
 
   function acceptSession(current: ChatSession) {
-    if (session && session.dialogId !== current.dialogId) field.value = '';
+    if (session && session.dialogId !== current.dialogId) {
+      field.value = '';
+      selectedPhoto = null;
+      photoNote = '';
+    }
     if (draft && (draft.dialogId !== current.dialogId || draft.expiresAt <= Date.now())) {
       draft = null;
       storeChatDraft(null);
@@ -161,6 +198,10 @@ function bindChat() {
       const result = await request<{ messages: Message[] }>(path(current));
       if (version !== revision || writing) return;
       messages = result.messages;
+      if (selectedPhoto && messages.some(m => m.photo && m.submissionId === selectedPhoto!.submissionId)) {
+        selectedPhoto = null;
+        photoNote = '';
+      }
       if (draft && messages.some(m => m.submissionId === draft!.submissionId)) {
         draft = null;
         storeChatDraft(null);
@@ -203,6 +244,7 @@ function bindChat() {
         draft = null;
         storeChatDraft(null);
       }
+      return result.status === 'accepted';
     } catch (error) {
       if (current !== session) return;
       checkSessionAfter(error);
@@ -216,6 +258,59 @@ function bindChat() {
     }
   }
 
+  async function sendPhoto(photo: SelectedPhoto) {
+    const current = session;
+    if (!current || verifySession || current.dialogId !== photo.dialogId || writing || selectedPhoto !== photo) return;
+    if (current.expiresAt <= Date.now()) { expire(); return; }
+    writing = true;
+    revision++;
+    clearTimeout(timer);
+    connectionWarning = '';
+    photoNote = 'Отправляем фото…';
+    show();
+    try {
+      await request(path(current) + '/photo', photo.file, photo.submissionId);
+      if (session !== current) return;
+      selectedPhoto = null;
+      photoNote = '';
+    } catch (error) {
+      if (session !== current) return;
+      checkSessionAfter(error);
+      if (error instanceof HttpError && [400, 409, 413, 415, 422].includes(error.status)) {
+        selectedPhoto = null;
+        photoNote = 'Фото не принято. Выберите другое изображение JPG, PNG или WebP до 8 МБ.';
+      } else if (error instanceof HttpError && error.status === 429) {
+        photoNote = 'Достигнут лимит. Отправьте выбранное фото позже.';
+      } else {
+        photoNote = 'Получение фото не подтверждено. Можно повторить отправку.';
+      }
+    } finally {
+      writing = false;
+      show();
+      schedule();
+    }
+    if (!selectedPhoto && !photoNote && active()) void sync();
+  }
+
+  attach.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = '';
+    if (!file || !session || writing) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || !file.size || file.size > 8 * 1024 * 1024) {
+      photoNote = 'Выберите изображение JPG, PNG или WebP до 8 МБ.';
+    } else {
+      selectedPhoto = { file, dialogId: session.dialogId, submissionId: crypto.randomUUID() };
+      photoNote = '';
+    }
+    show();
+  });
+  remove.addEventListener('click', () => {
+    selectedPhoto = null;
+    photoNote = '';
+    show();
+    attach.focus();
+  });
   history.addEventListener('click', event => {
     const id = (event.target as Element).closest<HTMLButtonElement>('button[data-submission]')?.dataset.submission;
     if (!id || !session) return;
@@ -224,20 +319,25 @@ function bindChat() {
     if (failed?.retryToken) void send({ ...session, submissionId: id, text: failed.text }, failed.retryToken);
   });
   refreshButton.addEventListener('click', sync);
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (!session || verifySession || draft || writing) return;
+    if (session.expiresAt <= Date.now()) { expire(); return; }
     const text = field.value.trim();
-    if (!text) {
-      field.setCustomValidity('Введите вопрос.');
-      field.reportValidity();
-      return;
+    const photo = selectedPhoto;
+    if (text) {
+      field.value = '';
+      field.style.height = '';
+      const accepted = await send({ ...session, submissionId: crypto.randomUUID(), text });
+      if (!accepted) return;
     }
-    if (!session || draft || writing) return;
-    const item = { ...session, submissionId: crypto.randomUUID(), text };
-    field.value = '';
-    void send(item);
+    if (photo) await sendPhoto(photo);
   });
-  field.addEventListener('input', () => field.setCustomValidity(''));
+  field.addEventListener('input', () => {
+    field.style.height = '44px';
+    field.style.height = Math.max(44, field.scrollHeight) + 'px';
+    submit.disabled = writing || verifySession || !session || !!draft || (!field.value.trim() && !selectedPhoto);
+  });
   dialog.addEventListener('close', () => clearTimeout(timer));
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('focus', sync);
@@ -255,7 +355,7 @@ function bindChat() {
 
   return () => {
     show();
-    field.focus({ preventScroll: true });
+    if (matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true });
     void sync();
   };
 }
