@@ -89,9 +89,8 @@ export function createProps(app, root) {
         if (locked) return;
         const k = v * 10 / box()[axis];
         if (S.ui.keepRatio || !single || e.rotation) return actions.resize(k);
-        const target = Math.min(v * 10, frame[axis]);
-        const coord = axis === 'w' ? 'x' : 'y';
-        const props = { [axis]: target, [coord]: Math.min(frame[coord] + frame[axis] - target / 2, Math.max(frame[coord] + target / 2, e[coord])) };
+        const target = v * 10;
+        const props = { [axis]: target };
         if (e.type === 'text') {
           const factor = target / e[axis];
           if (axis === 'w') props.stretchX = (e.stretchX || 1) * factor;
@@ -121,7 +120,7 @@ export function createProps(app, root) {
       root.classList.toggle('is-comparing', !!trial);
       message.textContent = [
         trial && `Сейчас ${dimensions(original)}. Примерка ${dimensions(trial)}.`,
-        !next && !area.surface && `Максимум для зоны «${area.title}» · ${dimensions(area)}.`,
+        !next && !area.surface && `Печатная область «${area.title}» · ${dimensions(area)}.`,
         !prev && 'Меньшего печатного формата для этой зоны нет.',
       ].filter(Boolean).join(' ');
     });

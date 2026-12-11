@@ -439,6 +439,9 @@ export async function createApp(root, options = {}) {
       if (S.doc) await flushSave();
       await Promise.all(doc.elements.flatMap(e => e.type === 'photoPrint' ? photoFonts(e).map(f => ensureFont(f, e.word + e.caption + e.date, f === 'Dela Gothic One' ? 400 : 700)) : e.type === 'text' ? [ensureFont(e.font, e.text, e.weight)] : []));
       store.load(p, doc);
+      if (p.id === 'cap' && (doc.elements.some(e => e.side === 'back') || doc.backgrounds['back:back'])) {
+        notify('В этом проекте был принт над застёжкой. Эта зона больше не входит в эскиз и смету.', 'warn');
+      }
       if (persisted && doc.id) {
         markCurrent(doc);
         saved.textContent = 'Сохранено';

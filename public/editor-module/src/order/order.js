@@ -39,9 +39,11 @@ function applicationsIn(doc, sideId, area) {
   const ids = new Set(doc.elements.filter(e => !e.hidden && e.side === sideId && e.area === area.id)
     .map(e => e.placement || defaultId));
   if (doc.backgrounds[defaultId]) ids.add(defaultId);
-  return [...ids].map(id => {
+  return [...ids].flatMap(id => {
+    const box = designBox(doc, sideId, area, id);
+    if (!box) return [];
     const first = doc.elements.find(e => !e.hidden && e.side === sideId && e.area === area.id && (e.placement || defaultId) === id);
-    return { id, name: first?.placementName || area.title, ...designBox(doc, sideId, area, id) };
+    return [{ id, name: first?.placementName || area.title, ...box }];
   });
 }
 

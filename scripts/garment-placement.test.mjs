@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import tshirt from '../public/editor-module/src/products/apparel/tshirt.js';
+import magnet from '../public/editor-module/src/products/souvenirs/magnet.js';
 import cap from '../public/editor-module/src/products/apparel/cap.js';
 import { createDoc, createStore } from '../public/editor-module/src/core/store.js';
 import { projectFromFile, projectToBlob } from '../public/editor-module/src/core/storage.js';
@@ -33,7 +34,7 @@ describe('Размещение на изделии', () => {
     store.select([e.id]);
     createActions(store).moveTo('x', -32);
     expect(e.x).toBeCloseTo(-32);
-    expect(scaleElements([e], 1.2, a)[0].x).toBeCloseTo(-32);
+    expect(scaleElements([e], 1.2)[0].x).toBeCloseTo(-32);
     const moved = estimatePayload(doc, tshirt, 1).placements[0];
     expect([moved.w, moved.h]).toEqual([before.w, before.h]);
     expect(moved.applications).toHaveLength(1);
@@ -45,6 +46,37 @@ describe('Размещение на изделии', () => {
     expect(proof).toContain('translate(-32 200)');
     store.undo();
     expect(store.state.doc.elements[0].x).toBe(a.w / 2);
+  });
+
+  it('кадрирует увеличенный принт на магните и сохраняет исходные координаты проекта', async () => {
+    const doc = createDoc(magnet), side = magnet.sides[0], a = side.areas[0];
+    const e = { ...shape(side, a, 1), rotation: 0 };
+    doc.elements = [e];
+    const store = createStore();
+    store.load(magnet, doc);
+    store.select([e.id]);
+    const actions = createActions(store);
+    actions.resize(20);
+    actions.moveTo('x', -50);
+    expect(e).toMatchObject({ x: -50, w: 840, h: 520 });
+    expect(estimatePayload(doc, magnet, 100).placements[0]).toMatchObject({ w: a.w, h: a.h });
+    expect(await areaSVG(doc, magnet, side.id, a.id)).toContain('clip-path="url(#clip)"');
+    expect((await projectFromFile(projectToBlob(doc))).elements).toEqual([e]);
+    actions.moveTo('x', -900);
+    expect(estimatePayload(doc, magnet, 100).placements).toEqual([]);
+    store.undo();
+    expect(store.selected()[0].x).toBe(-50);
+  });
+
+  it('оставляет три зоны кепки, на старом проекте пропускает нанесение над застёжкой', () => {
+    const doc = createDoc(cap);
+    doc.elements = [shape({ id: 'back' }, { id: 'back', w: 76, h: 30 }, 0)];
+    doc.backgrounds['back:back'] = '#ff00ff';
+    createStore().load(cap, doc);
+    expect(cap.sides.map(s => s.id)).toEqual(['front', 'left-panel', 'right-panel']);
+    expect(cap.sides[0].areas[0]).toMatchObject({ x: 45, y: 55, w: 110, h: 60 });
+    expect(estimatePayload(doc, cap, 1).placements).toEqual([]);
+    expect(doc.elements).toHaveLength(1);
   });
 
   it('показывает встречный наклон на левом и правом боках бейсболки и сохраняет направление рисунка', async () => {

@@ -2,7 +2,7 @@
 // новые кнопки и горячие клавиши, не трогая отрисовку.
 
 import { uid, elementAABB, unionBox, isDarkColor } from '../core/util.js';
-import { bounds, placementFrame, scaleElements } from './geometry.js';
+import { bounds, scaleElements } from './geometry.js';
 import { productColor } from './canvas.js';
 import { createText, measureText, textStyleProps } from '../elements/text.js';
 import { createShape } from '../elements/shapes.js';
@@ -74,7 +74,7 @@ export function createActions(store, notify) {
     resize(scale, trial = false) {
       const selected = store.selected();
       if (!selected.length || !Number.isFinite(scale) || scale <= 0 || selected.some((e) => e.locked)) return;
-      const result = scaleElements(selected, scale, store.area());
+      const result = scaleElements(selected, scale);
       if (trial) return store.setUI({ trial: result }, 'trial');
       store.change(() => result.forEach((e) => Object.assign(store.el(e.id), e)));
     },
@@ -86,8 +86,6 @@ export function createActions(store, notify) {
       const selected = store.selected();
       if (!selected.length || selected.some((e) => e.locked)) return;
       const b = bounds(selected);
-      const frame = placementFrame(store.area()), span = axis === 'x' ? b.w : b.h, limit = axis === 'x' ? frame.w : frame.h;
-      value = Math.max(frame[axis] + span / 2, Math.min(frame[axis] + limit - span / 2, value));
       const delta = value - (axis === 'x' ? (b.x + b.x2) / 2 : (b.y + b.y2) / 2);
       store.change(() => selected.forEach((e) => { e[axis] += delta; }));
     },
@@ -123,16 +121,6 @@ export function createActions(store, notify) {
       const e = original ? { ...original } : place(structuredClone(draft));
       if (original) {
         for (const key of ['layout', 'word', 'caption', 'date', 'ink', 'mono', 'slots', 'typeface', 'captionFont', 'codeKind', 'codeValue', 'w', 'h']) e[key] = structuredClone(draft[key]);
-        if (e.w !== original.w || e.h !== original.h) {
-          const area = placementFrame(store.area(e.side, e.area));
-          let b = elementAABB(e);
-          const scale = Math.min(1, area.w / (b.x2 - b.x), area.h / (b.y2 - b.y));
-          e.w *= scale;
-          e.h *= scale;
-          b = elementAABB(e);
-          e.x += Math.max(0, area.x - b.x) - Math.max(0, b.x2 - area.x - area.w);
-          e.y += Math.max(0, area.y - b.y) - Math.max(0, b.y2 - area.y - area.h);
-        }
       }
       store.change((d) => {
         Object.assign(d.assets, newAssets);
@@ -209,7 +197,7 @@ export function createActions(store, notify) {
     },
     paste() {
       if (!clipboard?.elements.length) return;
-      const a = placementFrame(store.area()), assets = {}, mapped = new Map();
+      const assets = {}, mapped = new Map();
       const copies = copyElements(clipboard.elements).map((e) => {
         for (const holder of assetHolders(e)) {
           if (!clipboard.assets[holder.asset]) continue;
@@ -226,8 +214,7 @@ export function createActions(store, notify) {
           delete e.placement;
           delete e.placementName;
         }
-        return { ...e, side: S.ui.side, area: S.ui.area,
-          x: Math.max(a.x, Math.min(e.x, a.x + a.w)), y: Math.max(a.y, Math.min(e.y, a.y + a.h)) };
+        return { ...e, side: S.ui.side, area: S.ui.area };
       });
       store.change((d) => { Object.assign(d.assets, assets); d.elements.push(...copies); });
       store.select(copies.map((e) => e.id));
@@ -320,7 +307,7 @@ export function createActions(store, notify) {
       const b = elementAABB(e);
       const k = Math.min(a.w / (b.x2 - b.x), a.h / (b.y2 - b.y));
       if (e.locked) return;
-      store.change(() => Object.assign(e, scaleElements(sel, k, a)[0], { x: a.w / 2, y: a.h / 2 }));
+      store.change(() => Object.assign(e, scaleElements(sel, k)[0], { x: a.w / 2, y: a.h / 2 }));
     },
 
     nudge(dx, dy) {

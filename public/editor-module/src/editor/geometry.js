@@ -1,4 +1,4 @@
-import { elementAABB, unionBox, clamp } from '../core/util.js';
+import { elementAABB, unionBox } from '../core/util.js';
 
 export const bounds = (elements) => {
   const box = unionBox(elements.map(elementAABB));
@@ -7,19 +7,15 @@ export const bounds = (elements) => {
 export const cm = (mm) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(mm / 10);
 export const dimensions = (box) => `${cm(box.w)} × ${cm(box.h)} см`;
 
-/** Пределы перемещения в локальных координатах области (мм). */
+/** Габариты поверхности в локальных координатах области (мм). */
 export const placementFrame = (area) => area.surface || { x: 0, y: 0, w: area.w, h: area.h };
 
 // Сохраняем измеренный контур текста и положение всех слоёв относительно центра.
-export function scaleElements(elements, scale, area) {
+export function scaleElements(elements, k) {
   const box = bounds(elements);
-  const frame = placementFrame(area);
-  const k = Math.min(scale, frame.w / box.w, frame.h / box.h);
   const cx = (box.x + box.x2) / 2, cy = (box.y + box.y2) / 2;
-  const x = clamp(cx, frame.x + box.w * k / 2, frame.x + frame.w - box.w * k / 2);
-  const y = clamp(cy, frame.y + box.h * k / 2, frame.y + frame.h - box.h * k / 2);
   return elements.map((e) => ({
-    ...scaled(e, k), x: x + (e.x - cx) * k, y: y + (e.y - cy) * k,
+    ...scaled(e, k), x: cx + (e.x - cx) * k, y: cy + (e.y - cy) * k,
   }));
 }
 

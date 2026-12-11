@@ -8,6 +8,7 @@ import { elementMarkup, areaShapeMarkup, areaTransform, garmentMask } from '../e
 import { photoFonts } from '../elements/photo-template.js';
 import { embeddedFontCSS } from '../fonts/fonts.js';
 import { isDarkColor, loadImage, elementAABB, unionBox, blobToDataURL } from '../core/util.js';
+import { placementFrame } from '../editor/geometry.js';
 import { productColor } from '../editor/canvas.js';
 import { assetHolders, projectSnapshot } from '../core/storage.js';
 
@@ -24,11 +25,18 @@ export function usedAreas(doc, product) {
   const out = [];
   for (const s of product.sides) {
     for (const a of s.areas) {
-      const n = areaEls(doc, s.id, a.id).length;
+      const n = areaEls(doc, s.id, a.id).filter(e => visibleBox(e, placementFrame(a))).length;
       if (n || doc.backgrounds[s.id + ':' + a.id]) out.push({ side: s, area: a, count: n });
     }
   }
   return out;
+}
+
+function visibleBox(element, frame) {
+  const b = elementAABB(element);
+  const x = Math.max(frame.x, b.x), y = Math.max(frame.y, b.y);
+  const x2 = Math.min(frame.x + frame.w, b.x2), y2 = Math.min(frame.y + frame.h, b.y2);
+  return x < x2 && y < y2 ? { x, y, x2, y2 } : null;
 }
 
 /** Габариты дизайна в области (мм), обрезанные границей области */
@@ -37,13 +45,11 @@ export function designBox(doc, sideId, area, application) {
   const defaultId = sideId + ':' + area.id;
   const background = (!application || application === defaultId) && doc.backgrounds[defaultId];
   const list = application ? els.filter(e => (e.placement || defaultId) === application) : els;
-  const boxes = list.map(elementAABB);
+  const frame = placementFrame(area);
+  const boxes = list.map(e => visibleBox(e, frame)).filter(Boolean);
   if (background) boxes.push({ x: 0, y: 0, x2: area.w, y2: area.h });
   const b = unionBox(boxes);
-  if (!b) return null;
-  if (area.surface) return { x: b.x, y: b.y, w: b.x2 - b.x, h: b.y2 - b.y };
-  const x = Math.max(0, b.x), y = Math.max(0, b.y), x2 = Math.min(area.w, b.x2), y2 = Math.min(area.h, b.y2);
-  return { x, y, w: Math.max(0, x2 - x), h: Math.max(0, y2 - y) };
+  return b && { x: b.x, y: b.y, w: b.x2 - b.x, h: b.y2 - b.y };
 }
 
 /** У перенесённого принта свой печатный лист, без полей размером со всю одежду. */
@@ -55,8 +61,10 @@ export function printFrame(doc, sideId, area) {
   // Запас сохраняет обводку на краю рисунка. Формат тарифа по-прежнему берём из designBox.
   const layers = areaEls(doc, sideId, area.id);
   const pad = Math.max(1, ...layers.map(e => Math.max(e.strokeWidth || 0, e.border?.width || 0)));
-  const x = Math.floor(box.x - pad), y = Math.floor(box.y - pad);
-  return { x, y, w: Math.ceil(box.x + box.w + pad) - x, h: Math.ceil(box.y + box.h + pad) - y };
+  const frame = area.surface;
+  const x = Math.max(frame.x, Math.floor(box.x - pad)), y = Math.max(frame.y, Math.floor(box.y - pad));
+  return { x, y, w: Math.min(frame.x + frame.w, Math.ceil(box.x + box.w + pad)) - x,
+    h: Math.min(frame.y + frame.h, Math.ceil(box.y + box.h + pad)) - y };
 }
 
 function fontsOf(els) {
@@ -76,10 +84,12 @@ export async function areaSVG(doc, product, sideId, areaId) {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${f.w}mm" height="${f.h}mm" viewBox="${f.x} ${f.y} ${f.w} ${f.h}">` +
     `<title>${product.title} — ${side.title}, ${a.title}: ${f.w}×${f.h} мм</title>` +
     (css ? `<style>${css}</style>` : '') +
-    (a.surface ? '<g>' : `<defs><clipPath id="clip">${areaShapeMarkup(a)}</clipPath></defs><g clip-path="url(#clip)">`) +
+    (a.surface
+      ? `<defs>${garmentMask(side, 'fabric')}</defs><g transform="translate(${-a.x} ${-a.y})" mask="url(#fabric)"><g transform="${areaTransform(a)}">`
+      : `<defs><clipPath id="clip">${areaShapeMarkup(a)}</clipPath></defs><g clip-path="url(#clip)">`) +
     (bg ? `<rect width="${a.w}" height="${a.h}" fill="${bg}"/>` : '') +
     els.map((e) => elementMarkup(e, doc.assets)).join('') +
-    `</g></svg>`
+    (a.surface ? '</g></g>' : '</g>') + '</svg>'
   );
 }
 

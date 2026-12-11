@@ -21,7 +21,7 @@ export function editorForSelection(product: string, options: Record<string, stri
   const color = options.color;
   if (!model || options.blank === 'own' || typeof color !== 'string') return null;
   const supported = findProduct('textile', product)?.options?.find(group => group.id === 'color')?.choices.some(c => c.id === color);
-  if (!supported || placement?.side === 'hood') return null;
+  if (!supported || placement?.side === 'hood' || (model === 'cap' && placement?.side === 'back')) return null;
   const url = editorUrl(model, color, quantity);
   if (!placement?.side) return url;
   const side = model === 'cap' && placement.side === 'side' ? 'left-panel' :

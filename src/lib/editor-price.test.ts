@@ -124,6 +124,7 @@ test('бейсболка использует цвет, тираж и до че�
     placements: boxes.map(box => ({ ...box, proofOnly: true })) })).toMatchObject({ total: product.quote(sel).total, printSizes: [] });
   expect(quote('cap', 9, boxes, 'blue')).toBeNull();
   expect(quote('cap', 10, [...boxes, boxes[0]], 'blue')).toBeNull();
+  expect(editorForSelection('cap', sel.options, 10, { side: 'back', format: 'a6' })).toBeNull();
   expect(editorForSelection('cap', sel.options, 10, { side: 'side', format: 'a6' })).toContain('side=left-panel');
 });
 
