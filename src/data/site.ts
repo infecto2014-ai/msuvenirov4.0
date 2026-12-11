@@ -33,13 +33,13 @@ export const site = {
   twoGis: 'https://2gis.ru/kaliningrad/firm/70000001042531447/tab/reviews',
   avito: 'https://www.avito.ru/brands/i75765968/all/predlozheniya_uslug',
   /**
-   * Ratings on review platforms — update by hand (checked by the owner 01.11.2026).
+   * Ratings on review platforms — update by hand (Яндекс Карты и 2ГИС сверены 11.12.2026, Авито — 01.11.2026).
    * Shown as text with links; NOT put into AggregateRating markup (self-published ratings are not allowed there).
    */
   ratings: [
     { platform: 'Авито', rating: 5.0, count: 84, unit: 'отзыва', href: 'https://www.avito.ru/brands/i75765968/all/predlozheniya_uslug' },
-    { platform: 'Яндекс Карты', rating: 4.9, count: 22, unit: 'оценки', href: 'https://yandex.ru/maps/org/105530576058/reviews/' },
-    { platform: '2ГИС', rating: 4.6, count: 31, unit: 'оценка', href: 'https://2gis.ru/kaliningrad/firm/70000001042531447/tab/reviews' },
+    { platform: 'Яндекс Карты', rating: 4.9, count: 25, unit: 'оценок', href: 'https://yandex.ru/maps/org/105530576058/reviews/' },
+    { platform: '2ГИС', rating: 4.7, count: 33, unit: 'оценки', href: 'https://2gis.ru/kaliningrad/firm/70000001042531447/tab/reviews' },
   ],
   metrikaId: 108361089,
 } as const;
