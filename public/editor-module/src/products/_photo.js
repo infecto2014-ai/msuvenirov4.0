@@ -1,6 +1,8 @@
+import { editorAsset } from '../asset-url.js';
+
 /** Чистые WebP лежат рядом с приложением, включая размещение под /konstruktor/. */
 export function photo(name, [x, y, w, h], color = '#ffffff', flip = false) {
-  const href = new URL('../../assets/products/' + name + '.webp', import.meta.url).href;
+  const href = editorAsset('../assets/products/' + name + '.webp');
   const rgb = /^#[0-9a-f]{6}$/i.test(color) ? color.slice(1).toLowerCase() : 'ffffff';
   // Отдельный фильтр для каждого цвета, в том числе если открыты несколько редакторов.
   const id = 'cloth-' + rgb;

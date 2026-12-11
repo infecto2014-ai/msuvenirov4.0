@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { privacyRelease } from './scripts/privacy-release.mjs';
+import { editorBundle } from './scripts/editor-bundle.mjs';
 import { sitemap } from './scripts/sitemap.mjs';
 import { layoutUnits } from './scripts/layout-units.mjs';
 import preact from '@astrojs/preact';
@@ -15,6 +16,6 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'auto' },
   outDir: process.env.PRIVACY_PREVIEW === '1' ? './preview-dist' : './dist',
-  integrations: [preact(), privacyRelease(), sitemap(site)],
+  integrations: [preact(), editorBundle(), privacyRelease(), sitemap(site)],
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
 });

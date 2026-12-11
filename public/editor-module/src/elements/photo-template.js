@@ -1,3 +1,5 @@
+import { editorAsset } from '../asset-url.js';
+
 // Фотопринт хранит кадрирование каждого снимка. Один и тот же SVG используется
 // в мастере, на изделии и в производственном файле.
 import { uid, esc, clamp } from '../core/util.js';
@@ -94,7 +96,7 @@ function demoPhoto(e,i) {
   else if (/МАМА|MAMA/.test(e.word)) name = ['mother','family-3','mother','family-4'][i%4];
   else if (/БАБУШКА/.test(e.word)) name = ['grandma','family-3','grandma','family-4'][i%4];
   else name = family[i%family.length];
-  return { src:new URL('../../assets/photo-templates/'+name+'.webp',import.meta.url).href, w:508, h:508 };
+  return { src:editorAsset('../assets/photo-templates/' + name + '.webp'), w:508, h:508 };
 }
 function fittedPhoto(box, asset, slot) {
   const zoom = clamp(slot?.zoom || 1, slot?.free ? LETTER_MIN_ZOOM : 1, PHOTO_MAX_ZOOM);

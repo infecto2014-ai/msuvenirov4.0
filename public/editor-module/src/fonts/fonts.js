@@ -1,3 +1,5 @@
+import { editorAsset } from '../asset-url.js';
+
 // Шрифты для надписей. Файлы лежат рядом (woff2, кириллица + латиница)
 // и подгружаются только когда шрифт реально выбран.
 // Чтобы добавить шрифт: положите woff2 в эту папку и допишите строку в FONTS.
@@ -80,7 +82,7 @@ export const FONTS = [
 
 export const DEFAULT_FONT = 'Rubik';
 
-const url = (file) => new URL('./' + file, import.meta.url).href;
+const url = (file) => editorAsset('./fonts/' + file);
 
 /** Описание @font-face для шрифта: [{weight, subset, file, range}] */
 function faces(f) {

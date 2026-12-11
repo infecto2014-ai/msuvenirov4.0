@@ -1,3 +1,5 @@
+import { editorAsset } from '../asset-url.js';
+
 // Каркас интерфейса «студия»: изделие на весь экран, вокруг плавают острова —
 // инструменты слева, настройки справа, области печати и масштаб снизу.
 // На телефоне инструменты уезжают вниз, панели — в шторки.
@@ -46,7 +48,7 @@ export async function createApp(root, options = {}) {
   const top = h('header', { class: 'kz-top' },
     h('div', { class: 'kz-isle kz-isle-l' },
       options.returnUrl ? h('a', { href: options.returnUrl, class: 'kz-back', 'aria-label': 'Вернуться на сайт', title: 'Вернуться на сайт', html: icon('back', 20) }) : null,
-      !options.returnUrl ? h('img', { class: 'kz-logo', src: new URL('../../styles/logo.svg', import.meta.url).href, alt: 'Мастерская сувениров' }) : null,
+      !options.returnUrl ? h('img', { class: 'kz-logo', src: editorAsset('../styles/logo.svg'), alt: 'Мастерская сувениров' }) : null,
       productChip),
     h('div', { class: 'kz-isle kz-isle-c' }, sideTabs),
     h('div', { class: 'kz-isle kz-isle-r' }, saved, undoB, redoB, previewB, doneB));
