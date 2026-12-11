@@ -1,275 +1,170 @@
 ---
 import type { getImage } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
 import { site } from '@/data/site';
 
-interface Props {
-  image: Awaited<ReturnType<typeof getImage>>;
-  avif: Awaited<ReturnType<typeof getImage>>;
+type ImageResult = Awaited<ReturnType<typeof getImage>>;
+interface GiftImages {
+  avif: ImageResult;
+  webp: ImageResult;
+  sizes: string;
 }
-
-const { image, avif } = Astro.props;
+interface Props {
+  desktop: GiftImages;
+  mobile: GiftImages;
+}
+const { desktop, mobile } = Astro.props;
 ---
 
-<section class="hero" aria-labelledby="merch-title" data-merch-hero>
+<section class="gift-hero" aria-labelledby="gift-title">
   <script is:inline>
-    (() => {
-      if (!matchMedia('(width >= 50rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
-      const hero = document.currentScript.parentElement;
-      hero.dataset.heroFlight = 'preparing';
-      // The final frame is still usable if the image, font or animation module stalls.
-      setTimeout(() => {
-        if (hero.dataset.heroFlight === 'preparing') delete hero.dataset.heroFlight;
-      }, 1500);
-    })();
+    // Enable the one-shot entrance only for a desktop pointer on initial page load.
+    if (matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+      document.currentScript.parentElement.dataset.printEntrance = '';
+    }
   </script>
-  <div class="hero-stage">
-    <picture class="hero-art">
-      <source type="image/avif" srcset={avif.srcSet.attribute} sizes={avif.attributes.sizes} />
-      <img src={image.src} srcset={image.srcSet.attribute} {...image.attributes} />
-    </picture>
-    <div class="merch-flight" aria-hidden="true">
-      <div class="merch-title">
-        <span class="merch-shadow">МЕРЧ</span>
-        <span class="merch-word">МЕРЧ</span>
+  <div class="gift-stage">
+    <div class="gift-copy">
+      <h1 id="gift-title">Подарки<br />с вашим <span>фото</span></h1>
+      <div class="gift-actions">
+        <a class="gift-primary" href={site.constructorUrl}>
+          Открыть конструктор <Icon name="arrow-right" size={23} />
+        </a>
+        <a class="gift-secondary" href={site.phoneHref} data-order="">Оставить заявку</a>
       </div>
     </div>
-    <div class="hero-copy">
-      <span class="hero-strike" aria-hidden="true"></span>
-      <h1 id="merch-title">Печать на одежде и сувенирах в Калининграде</h1>
-      <a class="hero-order" href={site.phoneHref} data-order="">
-        Обсудить заказ<span aria-hidden="true">↗</span>
-      </a>
+
+    <div class="gift-scene">
+      <picture>
+        <source media="(width < 48rem)" type="image/avif" srcset={mobile.avif.srcSet.attribute} sizes={mobile.sizes} />
+        <source media="(width < 48rem)" type="image/webp" srcset={mobile.webp.srcSet.attribute} sizes={mobile.sizes} />
+        <source type="image/avif" srcset={desktop.avif.srcSet.attribute} sizes={desktop.sizes} />
+        <img src={desktop.webp.src} srcset={desktop.webp.srcSet.attribute} sizes={desktop.sizes}
+          width="1448" height="1086" loading="eager" fetchpriority="high"
+          alt="Футболка с надписью «ПАПА» и кружка с одним фото отца и сына. Рядом — исходный снимок." />
+      </picture>
     </div>
   </div>
 </section>
 
-<script>
-  import '@/scripts/merch-hero';
-</script>
-
 <style>
-  .hero {
-    --edge: clamp(1.125rem, 4.2vw, 4.75rem);
-
+  .gift-hero {
+    background: #181818;
+    color: var(--merch-paper);
+    overflow: clip;
+  }
+  .gift-stage {
+    display: grid;
     max-width: var(--layout-max);
     margin-inline: auto;
-    color: var(--merch-ink);
-    container-type: inline-size;
   }
-
-  .hero-stage {
-    position: relative;
-    min-height: clamp(34rem, 114cqi + 8rem, 43rem);
-    isolation: isolate;
-    overflow: clip;
+  .gift-copy {
+    z-index: 1;
+    align-self: center;
+    padding: clamp(1.65rem, 5vw, 2.75rem) clamp(1.125rem, 4.2vw, 4.75rem) 1.15rem;
   }
-
-  .hero-art {
+  .gift-copy h1 {
+    margin: 0;
+    font: 650 clamp(2.85rem, 10.8vw, 4.75rem)/1.07 'Merch Oswald', Impact, sans-serif;
+    letter-spacing: -.037em;
+    text-transform: uppercase;
+  }
+  .gift-copy h1 span { position: relative; white-space: nowrap; }
+  .gift-copy h1 span::after {
+    content: '';
     position: absolute;
-    inset: 0 auto 8.75rem -7%;
-    width: 92%;
-    overflow: clip;
-  }
-
-  .hero-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-    filter: drop-shadow(12px 12px 15px rgb(16 16 16 / .12));
-  }
-
-  .merch-flight {
-    position: absolute;
-    inset: auto 6% calc(9rem + 24cqi) auto;
-    width: max-content;
-    font-family: 'Merch Oswald', Impact, 'Arial Narrow', sans-serif;
-    font-size: clamp(6.7rem, 36.1cqi, 15.1rem);
-    font-weight: 700;
-    line-height: .92;
-    letter-spacing: -.038em;
-    white-space: nowrap;
-    transform-origin: 0 0;
-    pointer-events: none;
-  }
-
-  .merch-title {
-    position: relative;
-    font: inherit;
-    letter-spacing: inherit;
-    transform: skew(-13deg, -12deg) scaleY(1.18);
-    transform-origin: right center;
-  }
-
-  .merch-word {
-    position: relative;
-    display: block;
-  }
-
-  .merch-shadow {
-    position: absolute;
-    inset: 0;
-    color: var(--merch-ink);
-    opacity: var(--merch-type-shadow-opacity);
-    filter: blur(7px);
-    mask-image: linear-gradient(90deg, transparent 8%, rgb(0 0 0 / .18) 32%, black 88%);
-    transform: translate(1.1%, 4%) skewY(2deg) scaleY(.97);
-    transform-origin: 0 60%;
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .hero[data-hero-flight='preparing'] :is(.merch-flight, .hero-strike) {
-      opacity: 0;
-    }
-
-    .hero[data-hero-flight='playing'] .merch-flight {
-      mix-blend-mode: multiply;
-    }
-  }
-
-  .hero-copy {
-    position: absolute;
-    inset: auto var(--edge) 1.5rem auto;
-    display: grid;
-    gap: .85rem;
-    width: min(23rem, calc(100% - var(--edge) * 2));
-  }
-
-  .hero-strike {
-    position: absolute;
-    inset: auto 1% calc(100% + .4rem) 0;
-    height: clamp(2.6rem, 6.7cqi, 6.4rem);
+    inset: auto -.015em -.08em .015em;
+    height: .058em;
     background: var(--merch-lime);
-    clip-path: polygon(0 97%, 7% 78%, 19% 57%, 35% 39%, 54% 23%, 74% 10%, 99% 4%, 95% 11%, 100% 11%, 96% 18%, 98% 20%, 91% 27%, 82% 39%, 71% 48%, 80% 34%, 62% 41%, 44% 51%, 27% 65%, 12% 85%, 5% 97%, 6% 91%);
-    transform-origin: left bottom;
-    pointer-events: none;
+    transform: rotate(-2deg);
+    border-radius: 65% 35% 45% 50%;
   }
-
-  .hero-copy h1 {
-    padding-inline: .5rem;
-    letter-spacing: inherit;
-    font-size: clamp(1.0625rem, 2.35cqi, 1.75rem);
-    font-weight: 500;
-    line-height: 1.2;
-    text-wrap: wrap;
+  .gift-actions {
+    display: grid;
+    justify-items: start;
+    gap: .6rem;
+    margin-top: clamp(1.55rem, 3.3vw, 3.25rem);
   }
-
-  .hero-order {
-    display: flex;
+  .gift-actions a {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(.55rem, 1.2cqi, 1.15rem);
-    min-height: clamp(3.35rem, 6.2cqi, 5.35rem);
-    padding: .55rem 1rem;
-    border: 0;
-    border-radius: 100vmax;
-    background: var(--merch-lime);
-    color: var(--merch-ink);
-    font-size: clamp(1.25rem, 2.8cqi, 2.55rem);
-    font-weight: 650;
-    line-height: 1.15;
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    line-height: 1.2;
     text-decoration: none;
   }
-
-  .hero-order span {
-    font-size: 1.3em;
-    font-weight: 500;
-    line-height: 1;
+  .gift-actions .gift-primary {
+    gap: clamp(.85rem, 1.8vw, 1.8rem);
+    padding: .85em 1.32em;
+    color: var(--merch-ink);
+    background: var(--merch-lime);
+    font-size: clamp(1.05rem, 1.55vw, 1.45rem);
+    font-weight: 750;
   }
-
-  .hero-order:hover {
-    background: #b9ed00;
+  .gift-primary:hover { background: #dcff5c; }
+  .gift-actions .gift-secondary {
+    padding: .62em 1.42em;
+    border: 1px solid #aaa9a5;
+    color: inherit;
+    font-weight: 600;
+    font-size: clamp(1rem, 1.15vw, 1.12rem);
   }
+  .gift-secondary:hover { background: #333; border-color: white; }
+  .gift-actions a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 
-  .hero-order:focus-visible {
-    border-radius: 100vmax;
+  .gift-scene {
+    position: relative;
+    aspect-ratio: 1080 / 710;
+    mask-image: linear-gradient(to bottom, transparent, black 7%);
   }
+  .gift-scene picture, .gift-scene img { display: block; width: 100%; height: 100%; }
 
-  @media (width < 45rem) and (orientation: portrait) {
-    .hero-stage {
-      min-height: min(clamp(34rem, 114cqi + 8rem, 43rem), max(30.5rem, calc(100svh - var(--merch-header-size))));
-    }
-
-    .merch-flight {
-      inset-block-end: calc(9rem + 24cqi + clamp(0px, 37.5rem - 100svh, .65rem));
-    }
-  }
-
-  @media (min-width: 45rem) {
-    .hero-stage {
-      --hero-available: max(32rem, calc(100svh - var(--merch-header-size)));
-      --hero-height: min(clamp(34rem, 55.5cqi, 53rem), var(--hero-available));
-      /* The tilted title needs room above its font box. */
-      --hero-unit: min(.965cqi, calc((var(--hero-height) - 8.5rem) / 48));
-      min-height: var(--hero-height);
-    }
-
-    .hero-art {
-      inset: 0 auto 0 -2.5%;
-      width: 62%;
-    }
-
-    .hero-art img {
-      object-fit: cover;
-      object-position: center top;
-      transform: rotate(3deg) scale(1.03);
-      transform-origin: 50% 15%;
-    }
-
-    .merch-flight {
-      inset: auto 9% calc(8.5rem + 13 * var(--hero-unit)) auto;
-      font-size: clamp(12rem, 27 * var(--hero-unit), 27rem);
-    }
-
-    .merch-title {
-      transform: perspective(4em) rotateY(-23deg) skew(-15deg, -10deg) scaleY(1.26);
-      transform-origin: 53% 72%;
-    }
-
-    .hero-copy {
-      inset-block-end: clamp(1.8rem, 3.4 * var(--hero-unit), 4.2rem);
-      gap: clamp(.9rem, 1.5cqi, 1.35rem);
-      width: min(39%, 34rem);
-    }
-
-    .hero-copy h1 {
-      padding-inline: clamp(.75rem, 1.8cqi, 1.7rem) .25rem;
+  @media (min-width: 48rem) {
+    .gift-stage { grid-template-columns: 38% 62%; align-items: center; }
+    .gift-copy { width: max-content; padding-block: 2rem; }
+    .gift-copy h1 { font-size: clamp(3.35rem, 5.85vw, 5.3rem); }
+    .gift-scene {
+      aspect-ratio: 4 / 3;
+      mask-image: linear-gradient(to right, transparent, black 13%);
     }
   }
-
-  @media (min-width: 56rem) {
-    .hero {
-      display: grid;
-      align-content: center;
-      min-height: max(29rem, calc(100dvh - var(--merch-header-size)));
+  @media (min-width: 90rem) {
+    .gift-scene { mask-image: linear-gradient(to right, transparent, black 13% 96%, transparent); }
+  }
+  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    /* Both crops register to the desktop photograph. The underlying image is the final frame. */
+    .gift-hero[data-print-entrance] .gift-scene::before,
+    .gift-hero[data-print-entrance] .gift-scene::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      background-size: 100% 100%;
     }
-
-    .hero-stage {
-      --hero-height: max(29rem, calc(min(100dvh, 56.25rem) - var(--merch-header-size)));
+    .gift-scene::before {
+      inset: 26.519% auto auto 22.445%;
+      width: 57.182%;
+      height: 71.823%;
+      background-image: url('../../assets/merch/photo-gifts-fabric.webp');
+      mask-image: linear-gradient(to right, transparent, black 3% 96%, transparent),
+                  linear-gradient(to bottom, transparent, black 3% 98%, transparent);
+      mask-composite: intersect;
+      animation: develop-print .7s ease-out .12s backwards;
     }
-
-    .merch-flight {
-      inset: auto 10.7% calc(12.5% + 14 * var(--hero-unit) + clamp(0px, 42rem - 100dvh, 1.8rem)) auto;
-      font-size: max(11rem, 26 * var(--hero-unit));
+    .gift-scene::after {
+      inset: 73.573% auto auto 23.757%;
+      width: 16.989%;
+      height: 23.573%;
+      background-image: url('../../assets/merch/photo-gifts-card.webp');
+      clip-path: polygon(0 15.6%, 68% 0, 100% 83%, 27% 100%);
+      animation: settle-card .78s cubic-bezier(.2,.7,.25,1) backwards;
     }
-
-    .hero-copy {
-      inset-block-end: clamp(1.8rem, 5%, 4.5rem);
-      width: min(38%, 45rem);
-    }
-
-    .hero-copy h1 {
-      font-size: clamp(1.25rem, 2.05 * var(--hero-unit), 2.35rem);
-    }
-
-    .hero-strike {
-      height: clamp(3.5rem, 6.1 * var(--hero-unit), 8.75rem);
-    }
-
-    .hero-order {
-      min-height: clamp(3.5rem, 5.9 * var(--hero-unit), 6.75rem);
-      font-size: clamp(1.35rem, 2.9 * var(--hero-unit), 3.3rem);
+    @keyframes develop-print { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes settle-card {
+      from { opacity: 0; transform: translate(-7px, 5px) rotate(-2deg); }
+      30%, to { opacity: 1; }
+      to { transform: none; }
     }
   }
 </style>
