@@ -339,14 +339,14 @@ describe('pricing', () => {
     ['cap', 10, 'Цветные бейсболки'],
   ];
 
-  it('white and black from 1 pc; coloured from the product minimum', () => {
+  it('applies the product-specific minimum for each colour', () => {
     expect(COLOR_FREE).toEqual(['white', 'black']);
     for (const [id, min] of MINS) {
       const at = (color: string) => {
         const { p, s } = sel('textile', id, { options: { color } });
         return p.minQty!(s);
       };
-      expect([at('white'), at('black'), at('red'), at('lilac')], id).toEqual([1, 1, min, min]);
+      expect([at('white'), at('black'), at('red'), at('lilac')], id).toEqual([id === 'shopper' ? 5 : 1, 1, min, min]);
     }
   });
 
@@ -379,8 +379,10 @@ describe('pricing', () => {
     expect(GARMENT_COLORS.map((c) => c.swatch)).toEqual(['#ffffff', '#1b1b1d', '#ffe000', '#0a7d4a', '#7e4e2a', '#e31e36', '#ff6a2a', '#f2bccb', '#8c8c8c', '#2e5fd8', '#6a64a8']);
     for (const [id, min] of MINS) {
       const ch = findProduct('textile', id)!.options!.find((g) => g.id === 'color')!.choices;
-      expect(ch.map((c) => c.id), id).toEqual(GARMENT_COLORS.map((c) => c.id));
-      expect(ch.map((c) => c.hint), id).toEqual([undefined, undefined, ...Array(9).fill(`от ${min} шт`)]);
+      const common = GARMENT_COLORS.map(c => c.id);
+      expect(ch.map(c => c.id), id).toEqual(id === 'shopper' ? ['natural', ...common] : common);
+      const hints = id === 'shopper' ? [undefined, 'от 5 шт', undefined] : [undefined, undefined];
+      expect(ch.map(c => c.hint), id).toEqual([...hints, ...Array(9).fill(`от ${min} шт`)]);
     }
   });
 
@@ -392,7 +394,7 @@ describe('pricing', () => {
       };
       expect(err('red', min - 1), id).toBe(`${noun} — от ${min} шт`);
       expect(err('red', min), id).toBeUndefined();
-      expect(err('white', 1), id).toBeUndefined();
+      expect(err('white', 1), id).toBe(id === 'shopper' ? 'Белые шопперы — от 5 шт' : undefined);
       expect(err('black', 1), id).toBeUndefined();
     }
   });
@@ -543,12 +545,12 @@ describe('colorChoices: цвета изделия и их минимум — и�
       expect(c.filter((x) => x.min > 1).map((x) => x.min), id).toEqual(Array(9).fill(5));
     }
   });
-  it('шоппер и бейсболка: 11 цветов, белый и чёрный с 1 шт, остальные — от 10 шт; «другого цвета» нет', () => {
+  it('цвета шоппера и бейсболки имеют свои минимальные тиражи', () => {
     for (const id of ['shopper', 'cap']) {
       const c = colorChoices('textile', id);
-      expect(c, id).toHaveLength(11);
+      expect(c, id).toHaveLength(id === 'shopper' ? 12 : 11);
       expect(c.some((x) => x.id === 'other'), id).toBe(false);
-      expect(c.filter((x) => x.min > 1).map((x) => x.min), id).toEqual(Array(9).fill(10));
+      expect(c.filter((x) => x.min > 1).map((x) => x.min), id).toEqual([...(id === 'shopper' ? [5] : []), ...Array(9).fill(10)]);
     }
   });
   it('у изделия без цветов — пусто', () => {

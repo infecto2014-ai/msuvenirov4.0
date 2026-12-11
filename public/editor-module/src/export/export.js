@@ -4,7 +4,7 @@
 //  • изображение изделия — превью для клиента и менеджера.
 // Всё строится из модели документа, а не из скриншота экрана.
 
-import { elementMarkup, areaShapeMarkup, areaTransform } from '../elements/index.js';
+import { elementMarkup, areaShapeMarkup, areaTransform, garmentMask } from '../elements/index.js';
 import { photoFonts } from '../elements/photo-template.js';
 import { embeddedFontCSS } from '../fonts/fonts.js';
 import { isDarkColor, loadImage, elementAABB, unionBox, blobToDataURL } from '../core/util.js';
@@ -35,12 +35,28 @@ export function usedAreas(doc, product) {
 export function designBox(doc, sideId, area, application) {
   const els = areaEls(doc, sideId, area.id);
   const defaultId = sideId + ':' + area.id;
-  if ((!application || application === defaultId) && doc.backgrounds[defaultId]) return { x: 0, y: 0, w: area.w, h: area.h };
+  const background = (!application || application === defaultId) && doc.backgrounds[defaultId];
   const list = application ? els.filter(e => (e.placement || defaultId) === application) : els;
-  const b = unionBox(list.map(elementAABB));
+  const boxes = list.map(elementAABB);
+  if (background) boxes.push({ x: 0, y: 0, x2: area.w, y2: area.h });
+  const b = unionBox(boxes);
   if (!b) return null;
+  if (area.surface) return { x: b.x, y: b.y, w: b.x2 - b.x, h: b.y2 - b.y };
   const x = Math.max(0, b.x), y = Math.max(0, b.y), x2 = Math.min(area.w, b.x2), y2 = Math.min(area.h, b.y2);
   return { x, y, w: Math.max(0, x2 - x), h: Math.max(0, y2 - y) };
+}
+
+/** У перенесённого принта свой печатный лист, без полей размером со всю одежду. */
+export function printFrame(doc, sideId, area) {
+  const original = { x: 0, y: 0, w: area.w, h: area.h };
+  if (!area.surface) return original;
+  const box = designBox(doc, sideId, area);
+  if (!box || (box.x >= 0 && box.y >= 0 && box.x + box.w <= area.w && box.y + box.h <= area.h)) return original;
+  // Запас сохраняет обводку на краю рисунка. Формат тарифа по-прежнему берём из designBox.
+  const layers = areaEls(doc, sideId, area.id);
+  const pad = Math.max(1, ...layers.map(e => Math.max(e.strokeWidth || 0, e.border?.width || 0)));
+  const x = Math.floor(box.x - pad), y = Math.floor(box.y - pad);
+  return { x, y, w: Math.ceil(box.x + box.w + pad) - x, h: Math.ceil(box.y + box.h + pad) - y };
 }
 
 function fontsOf(els) {
@@ -53,14 +69,15 @@ export async function areaSVG(doc, product, sideId, areaId) {
   const a = side.areas.find((x) => x.id === areaId);
   if (a.proofOnly) throw new Error('Для этой зоны мастер должен уточнить размеры перед печатью.');
   const els = areaEls(doc, sideId, areaId);
+  const f = printFrame(doc, sideId, a);
   const css = await embeddedFontCSS(fontsOf(els));
   const bg = doc.backgrounds[sideId + ':' + areaId];
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${a.w}mm" height="${a.h}mm" viewBox="0 0 ${a.w} ${a.h}">` +
-    `<title>${product.title} — ${side.title}, ${a.title}: ${a.w}×${a.h} мм</title>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${f.w}mm" height="${f.h}mm" viewBox="${f.x} ${f.y} ${f.w} ${f.h}">` +
+    `<title>${product.title} — ${side.title}, ${a.title}: ${f.w}×${f.h} мм</title>` +
     (css ? `<style>${css}</style>` : '') +
-    `<defs><clipPath id="clip">${areaShapeMarkup(a)}</clipPath></defs>` +
-    `<g clip-path="url(#clip)">${bg ? `<rect width="${a.w}" height="${a.h}" fill="${bg}"/>` : ''}` +
+    (a.surface ? '<g>' : `<defs><clipPath id="clip">${areaShapeMarkup(a)}</clipPath></defs><g clip-path="url(#clip)">`) +
+    (bg ? `<rect width="${a.w}" height="${a.h}" fill="${bg}"/>` : '') +
     els.map((e) => elementMarkup(e, doc.assets)).join('') +
     `</g></svg>`
   );
@@ -78,12 +95,14 @@ export async function mockupSVG(doc, product, sideId) {
     const list = areaEls(doc, sideId, a.id);
     const bg = doc.backgrounds[sideId + ':' + a.id];
     if (!list.length && !bg) continue;
-    areas +=
-      `<g transform="${areaTransform(a)}"><clipPath id="c-${a.id}">${areaShapeMarkup(a)}</clipPath><g clip-path="url(#c-${a.id})">` +
+    areas += `<g transform="${areaTransform(a)}">` +
+      (a.surface ? '<g>' : `<clipPath id="c-${a.id}">${areaShapeMarkup(a)}</clipPath><g clip-path="url(#c-${a.id})">`) +
       (bg ? `<rect width="${a.w}" height="${a.h}" fill="${bg}"/>` : '') +
       list.map((e) => elementMarkup(e, doc.assets)).join('') +
       `</g></g>`;
   }
+  if (side.areas[0]?.surface) areas = garmentMask(side, 'fabric') + '<g mask="url(#fabric)">' + areas + '</g>';
+  if (m.printClip) areas = '<defs><clipPath id="paper">' + m.printClip + '</clipPath></defs><g clip-path="url(#paper)">' + areas + '</g>';
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side.width} ${side.height}" width="${side.width}" height="${side.height}">` +
     (css ? `<style>${css}</style>` : '') +
@@ -211,11 +230,12 @@ let lastPrint, lastThumbnail;
 /** Печатный PNG области: { blob, dpi, px:[w,h] } */
 export async function printPNG(doc, product, sideId, areaId, dpi = PRINT_DPI) {
   const a = product.sides.find((s) => s.id === sideId).areas.find((x) => x.id === areaId);
-  const real = feasibleDpi(a, dpi);
+  const frame = printFrame(doc, sideId, a);
+  const real = feasibleDpi(frame, dpi);
   const key = artwork(doc, product, areaEls(doc, sideId, areaId), [sideId, a, real, doc.backgrounds[sideId + ':' + areaId]]);
   if (sameArtwork(lastPrint, key)) return lastPrint.result;
   const snapshot = projectSnapshot(doc);
-  const w = (a.w / 25.4) * real, h = (a.h / 25.4) * real;
+  const w = (frame.w / 25.4) * real, h = (frame.h / 25.4) * real;
   key.result = (async () => {
     const c = await rasterize(await areaSVG(snapshot, product, sideId, areaId), w, h);
     const px = [c.width, c.height];

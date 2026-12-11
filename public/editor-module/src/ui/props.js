@@ -1,7 +1,7 @@
 // Правая панель: настройки выбранного элемента или области печати.
 
 import { h, uid, round } from '../core/util.js';
-import { bounds, comparisonSizes, dimensions, cm } from '../editor/geometry.js';
+import { bounds, comparisonSizes, dimensions, cm, placementFrame } from '../editor/geometry.js';
 import { icon } from './icons.js';
 import { createBinder, field, num, range, color, seg, iconBtn } from './controls.js';
 import { FONTS, FONT_CATS, ensureFont, fontStack } from '../fonts/fonts.js';
@@ -46,8 +46,9 @@ export function createProps(app, root) {
     if (!a) return [];
     const bgKey = side.id + ':' + a.id;
     const out = [
-      section('Область печати', h('strong', null, a.title + ' · ' + (a.proofOnly ? 'эскиз для сверки' : dimensions(a))),
-        h('p', { class: 'kz-note' }, a.proofOnly ? 'Размеры на эскизе ориентировочные. Мастер проверит поле печати по заготовке.' : a.bleed ? `Вылет по краям · ${cm(a.bleed)} см` :
+      section('Область печати', h('strong', null, a.surface ? a.title : a.title + ' · ' + (a.proofOnly ? 'эскиз для сверки' : dimensions(a))),
+        h('p', { class: 'kz-note' }, a.surface ? 'Перемещайте принт по всей видимой ткани. Размещение на швах и у края мастер проверит по эскизу.' :
+          a.proofOnly ? 'Размеры на эскизе ориентировочные. Мастер проверит поле печати по заготовке.' : a.bleed ? `Вылет по краям · ${cm(a.bleed)} см` :
           S.product.preview?.type === 'mug' ? 'Штриховка обозначает поля у ручки. Разместите рисунок внутри рамки.' : 'Рамка на изделии показывает границу печати.'),
         S.product.measurementNote ? h('p', { class: 'kz-note' }, S.product.measurementNote) : null),
       section('Фон области', color(binder, { get: () => S.doc.backgrounds[bgKey] || 'none', set: (v) => actions.setBackground(v === 'none' ? null : v), allowNone: true, gesture: gest }))
@@ -81,15 +82,16 @@ export function createProps(app, root) {
         single ? iconBtn('fit', 'Вписать в область печати', () => actions.fitToArea()) : null));
     const box = () => bounds(store.selected());
     const area = store.area();
+    const frame = placementFrame(area);
     const sizeInput = (axis) => num(binder, {
       get: () => box()[axis] / 10, min: .01, step: .1, unit: 'см', digits: 2,
       set: (v) => {
         if (locked) return;
         const k = v * 10 / box()[axis];
         if (S.ui.keepRatio || !single || e.rotation) return actions.resize(k);
-        const target = Math.min(v * 10, area[axis]);
+        const target = Math.min(v * 10, frame[axis]);
         const coord = axis === 'w' ? 'x' : 'y';
-        const props = { [axis]: target, [coord]: Math.min(area[axis] - target / 2, Math.max(target / 2, e[coord])) };
+        const props = { [axis]: target, [coord]: Math.min(frame[coord] + frame[axis] - target / 2, Math.max(frame[coord] + target / 2, e[coord])) };
         if (e.type === 'text') {
           const factor = target / e[axis];
           if (axis === 'w') props.stretchX = (e.stretchX || 1) * factor;
@@ -119,7 +121,7 @@ export function createProps(app, root) {
       root.classList.toggle('is-comparing', !!trial);
       message.textContent = [
         trial && `Сейчас ${dimensions(original)}. Примерка ${dimensions(trial)}.`,
-        !next && `Максимум для зоны «${area.title}» · ${dimensions(area)}.`,
+        !next && !area.surface && `Максимум для зоны «${area.title}» · ${dimensions(area)}.`,
         !prev && 'Меньшего печатного формата для этой зоны нет.',
       ].filter(Boolean).join(' ');
     });
@@ -130,8 +132,8 @@ export function createProps(app, root) {
     const position = section('Положение',
       h('div', { class: 'kz-grid2' },
         ...[['x', 'Центр X'], ['y', 'Центр Y']].map(([axis, title]) =>
-          field(title, num(binder, { get: () => (box()[axis] + box()[axis + '2']) / 20,
-            set: (v) => actions.moveTo(axis, v * 10), step: .1, unit: 'см' })))),
+          field(title, num(binder, { get: () => (box()[axis] + box()[axis + '2'] - 2 * frame[axis]) / 20,
+            set: (v) => actions.moveTo(axis, v * 10 + frame[axis]), step: .1, unit: 'см' })))),
       single ? field('Поворот', range(binder, { get: () => round(e.rotation || 0, 0), set: setter('rotation'), min: -180, max: 180, step: 1, fmt: (v) => v + '°', gesture: gest })) : null);
     if (single) arrange.append(field('Прозрачность', range(binder, { get: () => round((e.opacity ?? 1) * 100, 0), set: setter('opacity', (v) => v / 100), min: 0, max: 100, step: 1, fmt: (v) => v + '%', gesture: gest })));
     const name = h('input', { class: 'kz-in', type: 'text', maxlength: 52, value: e.placementName || '', placeholder: 'Например, знак клуба', 'aria-label': 'Имя нанесения' });

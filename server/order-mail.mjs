@@ -20,7 +20,6 @@ const channels = new Map([
 const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const money = value => `${number.format(value)} ₽`;
 const dimensions = p => `${number.format(p.w)} × ${number.format(p.h)} мм`;
-const offset = p => `слева ${number.format(p.x)} мм, сверху ${number.format(p.y)} мм`;
 const date = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Kaliningrad', dateStyle: 'long', timeStyle: 'short' });
 
 function base64Lines(bytes) {
@@ -50,11 +49,13 @@ function formatOrder(order, attachments, attachFiles) {
   const items = [];
   const prints = [];
   const proofs = [];
+  const previews = new Map();
   const printNames = new Map();
   order.estimate.forEach((row, i) => {
     const price = row.individual ? row.qty + ' шт. · индивидуальный расчёт'
       : row.qty + ' шт. × ' + money(row.unitPrice) + ' = ' + money(row.total);
     items.push([`${i + 1}. ${row.title}`, row.details, price].filter(Boolean).join('\n'));
+    if (row.preview) previews.set(row.preview, { displayName: 'Превью ' + (i + 1) + '.jpg', title: row.title });
     (row.proofs ?? []).forEach((p, j) => {
       const file = 'Эскиз ' + (i + 1) + '-' + (j + 1) + '.png';
       printNames.set(p.file, file);
@@ -66,41 +67,30 @@ function formatOrder(order, attachments, attachFiles) {
       const lines = [
         row.title + ' · ' + p.side + ' / ' + p.area,
         'Файл: ' + file,
-        'Размер рисунка: ' + dimensions(p) + '. Отступ от края зоны: ' + offset(p) + '.',
+        'Размер рисунка: ' + dimensions(p) + '.',
         'Зона печати: ' + dimensions({ w: p.zoneW, h: p.zoneH }) + ', ' + number.format(p.dpi) + ' точек на дюйм.',
       ];
-      const names = new Map();
       for (const [k, a] of (p.applications ?? []).entries()) {
         const name = a.name || 'Нанесение ' + (k + 1);
-        names.set(a.id, name);
-        lines.push(name + ': ' + dimensions(a) + ', ' + offset(a) + '.');
-      }
-      const groups = new Map();
-      for (const o of p.objects) {
-        const parts = [o.label + ': ' + dimensions(o), 'центр: ' + offset(o)];
-        if (o.rotation) parts.push('поворот ' + number.format(o.rotation) + '°');
-        if (o.placement) parts.push('нанесение «' + names.get(o.placement) + '»');
-        if (o.group) {
-          if (!groups.has(o.group)) groups.set(o.group, groups.size + 1);
-          parts.push('группа ' + groups.get(o.group));
-        }
-        lines.push(parts.join(', ') + '.');
+        lines.push(name + ': ' + dimensions(a) + '.');
       }
       prints.push(lines.join('\n'));
     });
   });
   if (items.length) sections.push(['Состав заказа', items]);
+  if (previews.size) sections.push(['Превью изделий со всех сторон', [...previews.values()].map(p => p.title + ' — ' + p.displayName)]);
 
   const files = attachments.map((file, i) => ({
-    ...file, displayName: printNames.get(file.name) ?? ('Файл ' + (i + 1) + file.storedAs.slice(file.storedAs.lastIndexOf('.'))),
+    ...file, preview: previews.has(file.name),
+    displayName: previews.get(file.name)?.displayName ?? printNames.get(file.name) ?? ('Файл ' + (i + 1) + file.storedAs.slice(file.storedAs.lastIndexOf('.'))),
   }));
   if (files.length) {
-    const lines = files.map(f => {
+    const lines = files.filter(f => !f.preview).map(f => {
       const label = printNames.has(f.name) ? f.displayName : `${f.displayName} — ${f.name}`;
       return attachFiles ? label : `${label} (на сервере: ${f.storedAs})`;
     });
     if (!attachFiles) {
-      lines.unshift('Общий размер файлов превышает 15 МиБ. Они сохранены на сервере в папке заявки.');
+      lines.unshift('Общий размер файлов превышает 15 МиБ. Оригиналы сохранены на сервере в папке заявки.');
       lines.push('Папка заявки: ' + basename(dirname(files[0].path)));
     }
     lines.push('Хранятся на сервере до ' + date.format(new Date(order.expiresAt)) + ' по Калининграду.');
@@ -117,10 +107,10 @@ function formatOrder(order, attachments, attachFiles) {
       '<h2 style="margin:0 0 6px;font-size:17px">' + heading + '</h2>' +
       paragraphs.map(p => '<p style="margin:0 0 8px">' + escapeHtml(p) + '</p>').join('') + '</div>').join('') +
     '</div></body></html>';
-  return { subject, plain, html, files };
+  return { subject, plain, html, files: attachFiles ? files : files.filter(f => f.preview) };
 }
 
-async function* messageParts(from, { subject, plain, html, files }, attachFiles) {
+async function* messageParts(from, { subject, plain, html, files }) {
   yield [
     `From: ${from}`,
     `To: ${recipient}`,
@@ -128,7 +118,7 @@ async function* messageParts(from, { subject, plain, html, files }, attachFiles)
     `Date: ${new Date().toUTCString()}`,
     'MIME-Version: 1.0',
   ].join(crlf) + crlf;
-  if (attachFiles) {
+  if (files.length) {
     yield `Content-Type: multipart/mixed; boundary="${boundary}"${crlf}${crlf}--${boundary}${crlf}`;
   }
   yield `Content-Type: multipart/alternative; boundary="${alternatives}"${crlf}${crlf}`;
@@ -137,11 +127,11 @@ async function* messageParts(from, { subject, plain, html, files }, attachFiles)
     yield base64Lines(Buffer.from(content.replace(/\r\n?|\n/g, crlf)));
   }
   yield `--${alternatives}--${crlf}`;
-  if (!attachFiles) return;
+  if (!files.length) return;
   for (const file of files) {
     yield [
       `--${boundary}`,
-      'Content-Type: application/octet-stream',
+      'Content-Type: ' + (file.preview ? 'image/jpeg' : 'application/octet-stream'),
       `Content-Disposition: attachment; filename*=UTF-8''${encodeURIComponent(file.displayName)}`,
       'Content-Transfer-Encoding: base64',
       '',
@@ -204,7 +194,7 @@ export function createOrderMailer(env, { spawnProcess = spawn, timeout = 10_000 
       child.once('close', (code) => code === 0 ? resolve() : reject(new Error('Ненулевой код завершения.')));
     });
     try {
-      await Promise.all([accepted, pipeline(messageParts(from, message, attachFiles), child.stdin)]);
+      await Promise.all([accepted, pipeline(messageParts(from, message), child.stdin)]);
     } catch {
       // Before our cleanup below, only the spawn timeout can have killed this child.
       if (child.killed) {

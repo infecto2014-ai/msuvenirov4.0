@@ -30,13 +30,28 @@ export function renderProductColors(container, product, selected, choose) {
     container.setAttribute('aria-label', product.colorLabel || 'Цвет изделия');
     container.replaceChildren(...product.colors.map(color => h('button', {
       type: 'button', class: 'kz-swatch', style: `--sw:${color.hex}`,
-      title: color.name, 'aria-label': color.name, onclick: () => choose(color.id),
+      title: color.label || color.name, 'aria-label': color.label || color.name, onclick: () => choose(color.id),
     })));
+    if (product.bindings) {
+      const position = h('select', { class: 'kz-binding', 'aria-label': 'Положение пружины' },
+        product.bindings.map(binding => h('option', { value: binding.id }, binding.name)));
+      position.onchange = () => {
+        const current = product.colors.find(f => f.id === container.dataset.selected);
+        const next = product.colors.find(f => f.wire === current.wire && f.binding === position.value);
+        if (next) choose(next.id);
+      };
+      container.append(position);
+    }
+  }
+  const finish = product.colors.find(color => color.id === selected) || product.colors[0];
+  if (product.bindings) {
+    container.dataset.selected = finish.id;
+    container.querySelector('select').value = finish.binding;
   }
   product.colors.forEach((color, index) => {
     const button = container.children[index];
     const active = color.id === selected;
-    button.hidden = Boolean(color.legacy && !active);
+    button.hidden = Boolean((color.legacy && !active) || (color.binding && color.binding !== finish.binding));
     button.classList.toggle('is-on', active);
     button.setAttribute('aria-pressed', String(active));
   });

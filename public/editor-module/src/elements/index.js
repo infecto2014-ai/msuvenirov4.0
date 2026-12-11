@@ -59,3 +59,8 @@ export function areaShapeMarkup(a, attrs = '') {
 }
 
 export const areaTransform = (a) => `translate(${a.x} ${a.y})${a.rotate ? ` rotate(${a.rotate} ${a.w / 2} ${a.h / 2})` : ''}`;
+
+/** Альфа-канал той же заготовки ограничивает рисунок видимой тканью. */
+export function garmentMask(side, id) {
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${side.width}" height="${side.height}" style="mask-type:alpha">${side.mockup({ color: '#ffffff' }).under}</mask>`;
+}

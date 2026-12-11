@@ -1,4 +1,4 @@
-import { COLOR_MIN, extraPrintFactor } from '../pricing';
+import { shopperAvailability, extraPrintFactor } from '../pricing';
 import type { GarmentPage, GarmentPreset } from './types';
 
 // two-sided one was black
@@ -62,7 +62,7 @@ export const shopper: GarmentPage = {
   slug: '/pechat-na-shopperah',
   title: 'Печать на шопперах в Калининграде — сумки с вашим рисунком',
   description:
-    'Печатаем фото и логотипы на шопперах с одной или двух сторон. Белые и чёрные хлопковые сумки печатаем по одной. Цветные и модели для сублимации — от десяти штук.',
+    'Печатаем фото и логотипы на шопперах с одной или двух сторон. Натуральные и чёрные хлопковые сумки печатаем по одной, белые — от пяти штук. Остальные цвета и шопперы для сублимации — от десяти.',
   h1: 'Печать на шопперах в Калининграде',
   accent: 'от 1 штуки',
   crumbs: [
@@ -83,7 +83,7 @@ export const shopper: GarmentPage = {
     lead: 'Выберите шоппер и укажите размер рисунка для каждой стороны. Посмотрите, сколько стоит одна сумка и весь заказ.',
   },
   presets,
-  colors: { product: 'shopper', sub: `Хлопковый: белый и чёрный — в наличии, остальные — от ${COLOR_MIN.shopper} шт` },
+  colors: { product: 'shopper', sub: `Натуральный хлопок цвета льна и чёрный есть в наличии. ${shopperAvailability}` },
   extra: [
     {
       id: 'kinds',
@@ -96,7 +96,7 @@ export const shopper: GarmentPage = {
           tag: 'от 1 штуки',
           rows: [
             { label: 'Материал', value: '100% хлопок, саржа, 240 г/м²' },
-            { label: 'Цвет', value: `11 цветов: белый и чёрный — с 1 шт, цветные — от ${COLOR_MIN.shopper} шт` },
+            { label: 'Цвет', value: shopperAvailability },
             { label: 'Размер', value: '38 × 42 см' },
             { label: 'Ручки', value: 'высота 35 см, ширина 3 см, укреплены строчкой' },
             { label: 'Печать', value: 'DTF, любые цвета' },
@@ -170,7 +170,7 @@ export const shopper: GarmentPage = {
       { id: 'shopper-sub', title: 'Шоппер для сублимации' },
     ],
     rules: [
-      { icon: 'palette', text: `Цветные шопперы — от ${COLOR_MIN.shopper} шт. Белые и чёрные — с 1 шт.` },
+      { icon: 'palette', text: shopperAvailability },
       { icon: 'layers', text: `На хлопковом шоппере второй принт — со скидкой −${extraOff}%. Шоппер для сублимации — от 10 шт, каждая сторона — по полной цене.` },
     ],
   },

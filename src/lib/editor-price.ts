@@ -1,4 +1,4 @@
-import { defaultSelection, dtfPrint, findProduct, GARMENT_COLORS } from '@/data/pricing';
+import { defaultSelection, dtfPrint, findProduct } from '@/data/pricing';
 import { editorVariants } from './editor-catalog';
 
 interface Application { id: string; name?: string; x: number; y: number; w: number; h: number }
@@ -30,8 +30,9 @@ const textileModels: Record<string, string> = { tshirt: 'tshirt-unisex', hoodie:
 
 export function calculatorPrintReference(model: string, color: string | null, quantity: number, formats: string[]) {
   if (!formats.length || !Object.hasOwn(textileModels, model) || !color ||
-    !Number.isSafeInteger(quantity) || quantity < 1 || !GARMENT_COLORS.some(c => c.id === color)) return null;
+    !Number.isSafeInteger(quantity) || quantity < 1) return null;
   const product = findProduct('textile', textileModels[model])!;
+  if (!product.options?.find(group => group.id === 'color')?.choices.some(choice => choice.id === color)) return null;
   const sel = defaultSelection(product);
   sel.qty = quantity;
   sel.options.color = color;
@@ -66,7 +67,7 @@ export function editorQuote({ doc, quantity, placements }: EditorQuoteInput) {
   } else if (doc.productId === 'magnet') {
     sel.options.variant = 'r10570';
   } else if (textile) {
-    if (!GARMENT_COLORS.some(color => color.id === doc.color)) return null;
+    if (!product.options?.find(group => group.id === 'color')?.choices.some(choice => choice.id === doc.color)) return null;
     sel.options.color = doc.color!;
     const prints = product.options!.filter(group => /^print\d+$/.test(group.id));
     const applications = placements.flatMap(p => (p.applications?.length ? p.applications : [p])

@@ -1,7 +1,7 @@
 // Смета 4.0 получает проект, состав нанесений и отдельный PNG каждой зоны.
 // Для автономного редактора сохранён прежний маршрут скачивания файлов.
 
-import { usedAreas, designBox, printPNG, mockupPNG, fileBase, feasibleDpi } from '../export/export.js';
+import { usedAreas, designBox, printFrame, printPNG, mockupPNG, fileBase, feasibleDpi } from '../export/export.js';
 import { projectToBlob } from '../core/storage.js';
 import { elementLabel } from '../elements/index.js';
 import { round } from '../core/util.js';
@@ -61,7 +61,7 @@ export function estimate(doc, product, quantity = 1) {
   const lines = [{ title: product.title, price: p.base[tierIndex(p.tiers, quantity)] }];
   if (p.print === 'dtf') {
     if (!product.colors?.some(c => c.id === doc.color && !c.legacy)) return null;
-    if (!['white','black'].includes(doc.color) && quantity < (product.id === 'shopper' ? 10 : 5)) return null;
+    if (quantity < (product.colorMinimum?.(doc.color) ?? (['white', 'black'].includes(doc.color) ? 1 : 5))) return null;
     const prints = [];
     for (const { side, area } of areas) {
       for (const box of applicationsIn(doc, side.id, area)) {
@@ -86,7 +86,8 @@ export function estimate(doc, product, quantity = 1) {
 export function estimatePayload(doc, product, quantity) {
   const placements = usedAreas(doc, product).map(({ side, area }) => {
     const { x, y, w, h } = designBox(doc, side.id, area);
-    const dpi = area.proofOnly ? null : feasibleDpi(area);
+    const frame = printFrame(doc, side.id, area);
+    const dpi = area.proofOnly ? null : feasibleDpi(frame);
     const suffix = area.proofOnly ? 'eskiz_dlya_sverki' : dpi + 'dpi';
     const fileName = `${fileBase(product,side,area)}_${doc.id}_${suffix}.png`;
     const objects = doc.elements.filter(e => !e.hidden && e.side === side.id && e.area === area.id)
@@ -97,7 +98,7 @@ export function estimatePayload(doc, product, quantity) {
       }));
     return { sideId: side.id, areaId: area.id, sideTitle: side.title, areaTitle: area.title,
       ...(area.proofOnly && { proofOnly: true }),
-      x: round(x), y: round(y), w: round(w), h: round(h), zoneW: area.w, zoneH: area.h, applications: applicationsIn(doc, side.id, area), objects, fileName, dpi };
+      x: round(x), y: round(y), w: round(w), h: round(h), zoneW: frame.w, zoneH: frame.h, applications: applicationsIn(doc, side.id, area), objects, fileName, dpi };
   });
   const color = product.colors?.find(c => c.id === doc.color)?.name || '';
   const colorName = color && product.colorLabel ? product.colorLabel + ': ' + color : color;
@@ -126,7 +127,8 @@ export async function buildFiles(doc, product, onProgress = () => {}) {
     if (area.proofOnly) continue;
     onProgress(`Печатный макет: ${area.title}`, i++ / (used.length + 2));
     const r = await printPNG(doc, product, side.id, area.id);
-    files.push({ kind: 'print', name: `${fileBase(product, side, area)}_${r.dpi}dpi.png`, blob: r.blob, meta: { side: side.id, area: area.id, mm: [area.w, area.h], dpi: r.dpi } });
+    const frame = printFrame(doc, side.id, area);
+    files.push({ kind: 'print', name: `${fileBase(product, side, area)}_${r.dpi}dpi.png`, blob: r.blob, meta: { side: side.id, area: area.id, mm: [frame.w, frame.h], dpi: r.dpi } });
   }
   onProgress('Изображение изделия', i++ / (used.length + 2));
   const sides = new Set(used.map((u) => u.side.id));

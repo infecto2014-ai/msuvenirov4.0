@@ -24,9 +24,17 @@ export function garment({ id, body, fabric, chest, back, neck, sleeve }) {
     id: key, title, width, height, areas,
     mockup: ({ color }) => photo(id + '-' + key, fabric, color),
   });
-  return [
+  const sides = [
     torso('front', 'Спереди', [centered('chest', 'Грудь', chest)]),
     torso('back', 'Сзади', [centered('back', 'Спина', back), centered('neck','Под воротом',neck)]),
     ...sleeveSides(id, sleeve),
   ];
+  // Координаты слоёв остаются в мм от прежней зоны, в том числе у старых проектов.
+  // Предел перемещения теперь соответствует всей стороне изделия.
+  for (const side of sides) {
+    for (const a of side.areas) {
+      a.surface = { x: -a.x, y: -a.y, w: side.width, h: side.height };
+    }
+  }
+  return sides;
 }

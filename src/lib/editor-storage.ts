@@ -3,6 +3,7 @@ import type { EditorDoc, Placement } from './editor-price';
 export interface DesignRecord {
   doc: EditorDoc;
   files: File[];
+  preview?: Blob;
   placements: Placement[];
 }
 

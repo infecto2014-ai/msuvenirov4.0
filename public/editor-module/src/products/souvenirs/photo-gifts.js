@@ -38,7 +38,7 @@ export const mousepad = {
   sides: [flatSide('front', 'Лицевая сторона', [242, 202], 'mousepad', [1, 1, 240, 200, { shape: 'round', radius: 20 }], {
     // В превью кант виден поверх печати. Для печатного файла используется весь формат 20 × 24 см.
     overlay: under => '<defs><mask id="mousepad-rim"><rect width="242" height="202" fill="white"/>' +
-      '<rect x="3.8" y="4" width="234.4" height="194" rx="13" fill="black"/></mask></defs>' +
+      '<rect x="5.1" y="5.6" width="231.8" height="190.8" rx="15.5" fill="black"/></mask></defs>' +
       '<g mask="url(#mousepad-rim)">' + under + '</g>',
   })],
 };

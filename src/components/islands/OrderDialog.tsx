@@ -7,6 +7,8 @@ import {
   estimateTotal,
   flyerOrderMinimum,
   flyerRunError,
+  shopperOrderMinimum,
+  shopperRunError,
   getEstimate,
   hasRetiredCards,
   hasRetiredGifts,
@@ -202,7 +204,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
     calc?.cat === 'textile' && (calc.product === 'tshirt-unisex' || calc.product === 'tshirt-kids'));
   const showTshirtHint = direction === undefined && (product === '' || product === 'Футболка') &&
     (hasEstimate ? tshirtsOnly : product === 'Футболка');
-  const fixRun = items.some(item => flyerDrafts[item.id] !== undefined || flyerRunError(item));
+  const fixRun = items.some(item => flyerDrafts[item.id] !== undefined || flyerRunError(item) || shopperRunError(item));
   useEffect(() => {
     const summary = dialog.current?.querySelector<HTMLDetailsElement>('.order-items');
     if (fixRun && summary) summary.open = true;
@@ -339,12 +341,13 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                       </span>
                     ))}
                   </span>
-                  {fixRun && <span class="order-item-note">Исправьте тираж листовок или удалите позицию перед отправкой.</span>}
+                  {fixRun && <span class="order-item-note">Проверьте минимальный тираж позиции перед отправкой.</span>}
                 </summary>
                 {items.map((i) => {
                   const p = i.calc ? findProduct(i.calc.cat, i.calc.product) : undefined;
-                  const rules = i.design ? { min: 1, max: 1_000_000, default: 1 } : p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
-                  const minQty = rules && i.calc ? Math.max(rules.orderMin ?? rules.min, p?.minQty?.(i.calc.sel) ?? 0) : undefined;
+                  const shopperMin = shopperOrderMinimum(i);
+                  const rules = i.design ? { min: shopperMin ?? 1, max: 1_000_000, default: 1 } : p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
+                  const minQty = rules && i.calc ? Math.max(rules.orderMin ?? rules.min, p?.minQty?.(i.calc.sel) ?? 0) : shopperMin;
                   const flyerMin = flyerOrderMinimum(i);
                   const draft = flyerDrafts[i.id];
                   const shortRun = flyerRunError(i);
@@ -366,6 +369,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                           {!i.note && (fixedRun ? ' · Цена за тираж' : ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : packs ? 'набор' : 'шт'}`)}
                         </span>
                         {i.note && <span class="order-item-note">{i.note}</span>}
+                        {shopperMin && i.qty < shopperMin && <button class="order-run-fix" type="button" onClick={() => changeQty(shopperMin)}>Установить {shopperMin} шт.</button>}
                         {draft !== undefined && <span class="order-item-note">Введите целый тираж от {flyerMin} шт.</span>}
                         {(shortRun || draft !== undefined) && flyerMin !== undefined && (
                           rules ? <button class="order-run-fix" type="button" onClick={() => changeQty(flyerMin)}>Установить {flyerMin} шт.</button> :
@@ -428,6 +432,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
               </details>
             )}
 
+            {items.some(i => i.design && !i.note) && <p class="order-hint">Цена предварительная. Менеджер подтвердит итоговую стоимость после проверки макета. Она может быть ниже.</p>}
             <label class="order-contact">
               <span class="order-label">Телефон или email</span>
               <input
@@ -558,7 +563,9 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
             )}
 
             <ConsentField id="order-consent" checked={consent} invalid={touched && !consent} onChange={setConsent} />
-            {!orderIntakeEnabled && <p class="order-legal">Онлайн-заявки пока недоступны. <a href={site.phoneHref}>Позвоните нам</a>.</p>}
+            {!orderIntakeEnabled && (import.meta.env.PUBLIC_ORDER_DEMO === 'true' && items.some(i => i.design)
+              ? <p class="order-legal">Это демонстрационная версия. Для переноса выберите «Редактировать макет», затем «Оформить заявку» и «Скачать проект». На основном сайте файл можно открыть в разделе «Проекты». <a href="https://msuvenirov.ru/konstruktor">Открыть рабочий конструктор</a>.</p>
+              : <p class="order-legal">Онлайн-заявки пока недоступны. <a href={site.phoneHref}>Позвоните нам</a>.</p>)}
             <button type="submit" class="order-btn" disabled={!orderIntakeEnabled || status.kind === 'sending' || fixRun}>
               {status.kind === 'sending' ? 'Отправляем…' : <>Отправить заявку <span aria-hidden="true">↗</span></>}
             </button>

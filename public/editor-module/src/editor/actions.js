@@ -2,7 +2,7 @@
 // новые кнопки и горячие клавиши, не трогая отрисовку.
 
 import { uid, elementAABB, unionBox, isDarkColor } from '../core/util.js';
-import { bounds, scaleElements } from './geometry.js';
+import { bounds, placementFrame, scaleElements } from './geometry.js';
 import { productColor } from './canvas.js';
 import { createText, measureText, textStyleProps } from '../elements/text.js';
 import { createShape } from '../elements/shapes.js';
@@ -14,7 +14,7 @@ export function createActions(store, notify) {
   const S = store.state;
   let clipboard = null;
 
-  const place = (e) => {
+  const place = (e, at) => {
     const selection = store.selected();
     const target = selection[0];
     if (target?.placement && selection.every((item) => item.placement === target.placement)) {
@@ -23,6 +23,8 @@ export function createActions(store, notify) {
     }
     e.side = S.ui.side;
     e.area = S.ui.area;
+    const area = store.area();
+    if (area.bottomInset != null && !at) e.y = Math.max(e.h / 2, area.h - area.bottomInset - e.h / 2);
     return e;
   };
 
@@ -84,8 +86,8 @@ export function createActions(store, notify) {
       const selected = store.selected();
       if (!selected.length || selected.some((e) => e.locked)) return;
       const b = bounds(selected);
-      const area = store.area(), span = axis === 'x' ? b.w : b.h, limit = axis === 'x' ? area.w : area.h;
-      value = Math.max(span / 2, Math.min(limit - span / 2, value));
+      const frame = placementFrame(store.area()), span = axis === 'x' ? b.w : b.h, limit = axis === 'x' ? frame.w : frame.h;
+      value = Math.max(frame[axis] + span / 2, Math.min(frame[axis] + limit - span / 2, value));
       const delta = value - (axis === 'x' ? (b.x + b.x2) / 2 : (b.y + b.y2) / 2);
       store.change(() => selected.forEach((e) => { e[axis] += delta; }));
     },
@@ -122,14 +124,14 @@ export function createActions(store, notify) {
       if (original) {
         for (const key of ['layout', 'word', 'caption', 'date', 'ink', 'mono', 'slots', 'typeface', 'captionFont', 'codeKind', 'codeValue', 'w', 'h']) e[key] = structuredClone(draft[key]);
         if (e.w !== original.w || e.h !== original.h) {
-          const area = store.area(e.side, e.area);
+          const area = placementFrame(store.area(e.side, e.area));
           let b = elementAABB(e);
           const scale = Math.min(1, area.w / (b.x2 - b.x), area.h / (b.y2 - b.y));
           e.w *= scale;
           e.h *= scale;
           b = elementAABB(e);
-          e.x += Math.max(0, -b.x) - Math.max(0, b.x2 - area.w);
-          e.y += Math.max(0, -b.y) - Math.max(0, b.y2 - area.h);
+          e.x += Math.max(0, area.x - b.x) - Math.max(0, b.x2 - area.x - area.w);
+          e.y += Math.max(0, area.y - b.y) - Math.max(0, b.y2 - area.y - area.h);
         }
       }
       store.change((d) => {
@@ -145,7 +147,7 @@ export function createActions(store, notify) {
       try {
         const asset = await prepareImage(file);
         const id = uid('a');
-        const e = place(createImage(id, asset, store.area(), at));
+        const e = place(createImage(id, asset, store.area(), at), at);
         store.change((d) => {
           d.assets[id] = asset;
           d.elements.push(e);
@@ -207,7 +209,7 @@ export function createActions(store, notify) {
     },
     paste() {
       if (!clipboard?.elements.length) return;
-      const a = store.area(), assets = {}, mapped = new Map();
+      const a = placementFrame(store.area()), assets = {}, mapped = new Map();
       const copies = copyElements(clipboard.elements).map((e) => {
         for (const holder of assetHolders(e)) {
           if (!clipboard.assets[holder.asset]) continue;
@@ -224,7 +226,8 @@ export function createActions(store, notify) {
           delete e.placement;
           delete e.placementName;
         }
-        return { ...e, side: S.ui.side, area: S.ui.area, x: Math.min(e.x, a.w), y: Math.min(e.y, a.h) };
+        return { ...e, side: S.ui.side, area: S.ui.area,
+          x: Math.max(a.x, Math.min(e.x, a.x + a.w)), y: Math.max(a.y, Math.min(e.y, a.y + a.h)) };
       });
       store.change((d) => { Object.assign(d.assets, assets); d.elements.push(...copies); });
       store.select(copies.map((e) => e.id));
@@ -340,6 +343,8 @@ export function createActions(store, notify) {
 
     setColor(id) {
       store.change((d) => (d.color = id), { what: 'color' });
+      const warning = S.product.finishWarning?.(S.doc);
+      if (warning) notify(warning);
     },
   };
 

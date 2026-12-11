@@ -83,6 +83,8 @@ import { site } from '@/data/site';
       const siteRoot = new URL('.', new URL(site.constructorUrl, location.href)).pathname;
       const fromSite = previous && previous.origin === location.origin && previous.pathname.startsWith(siteRoot) && previous.pathname !== location.pathname;
       await mountKonstruktor(root, {
+        demo: import.meta.env.PUBLIC_ORDER_DEMO === 'true',
+        liveEditor: 'https://msuvenirov.ru/konstruktor',
         initialDoc,
         product: model,
         side,

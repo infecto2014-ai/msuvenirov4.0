@@ -1,5 +1,6 @@
 import { workshopColors } from '../apparel/_garment.js';
 import { area } from '../_lib.js';
+import { naturalCotton, shopperMinimum } from './shopper-stock.js';
 import { photo } from '../_photo.js';
 
 function side(id, title) {
@@ -15,8 +16,9 @@ export default {
   title: 'Шоппер',
   measurementNote: 'Хлопковый шоппер 38 × 42 см. Предельный формат DTF по каталогу — А4. Мастер сверит поля у швов и ручек.',
   category: 'souvenirs',
-  colors: [...workshopColors.filter(c => !c.legacy), { id: 'natural', name: 'натуральный', hex: '#efe6d2', legacy: true }],
-  defaultColor: 'white',
+  colors: [{ id: naturalCotton.id, name: 'натуральный', hex: naturalCotton.swatch }, ...workshopColors.filter(c => !c.legacy)],
+  defaultColor: naturalCotton.id,
+  colorMinimum: shopperMinimum,
   sizes: null,
   // Шоппер по прайсу: 450 / 350 / 250 ₽; печать DTF считается отдельно (до А4).
   price: { tiers: [1, 5, 20], base: [450, 350, 250], print: 'dtf' },

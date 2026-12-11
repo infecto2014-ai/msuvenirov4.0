@@ -1,9 +1,10 @@
-import { currentGiftPrice, flyerRunError, type EstimateItem } from './estimate';
+import { currentGiftPrice, flyerRunError, shopperRunError, type EstimateItem } from './estimate';
 import { retiredItemKind } from './estimate-count';
 import { legalVersion } from '../data/legal-version.mjs';
 import { normalizePhone, validateContact, type ContactMethod } from './order-contact';
 import { trackGoal } from './analytics';
 import type { Placement } from './editor-price';
+import { previewName } from './order-files';
 export { ACCEPT, IMAGE_ACCEPT, MAX_FILES, validateFiles } from './order-files';
 export type { ContactMethod } from './order-contact';
 
@@ -54,7 +55,7 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
       return { ok: false, message: 'Цена фотоподарка изменилась. Обновите страницу и проверьте сумму в смете.' };
     }
   }
-  const invalidRun = p.items.map(flyerRunError).find(Boolean);
+  const invalidRun = p.items.map(item => flyerRunError(item) ?? shopperRunError(item)).find(Boolean);
   if (invalidRun) return { ok: false, message: invalidRun };
   if (!validateContact(p.contactMethod, p.contact)) {
     return { ok: false, message: 'Проверьте контакт для связи.' };
@@ -81,6 +82,7 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
           total: i.note ? 0 : i.total,
           ...(i.note ? { individual: true } : {}),
           ...(i.design && designFiles(i.design.placements)),
+          ...(i.design && { preview: previewName(i.design.key) }),
         })),
     );
     if (estimate.length > 64 * 1024) {

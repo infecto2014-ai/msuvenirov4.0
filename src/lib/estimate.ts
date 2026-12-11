@@ -54,6 +54,19 @@ export function flyerOrderMinimum(item: EstimateItem): number | undefined {
   return product.qtyFor!({ options: { format: format === 'euro' ? format : 'a' + format }, qty: item.qty, dims: {} }).orderMin;
 }
 
+export function shopperOrderMinimum(item: EstimateItem): number | undefined {
+  const product = findProduct('textile', 'shopper')!;
+  if (item.design?.productId === 'shopper') {
+    return product.minQty!({ qty: item.qty, options: { color: item.design.color || 'natural' }, dims: {} });
+  }
+  if (item.calc?.cat === 'textile' && item.calc.product === 'shopper') return product.minQty!(item.calc.sel);
+}
+
+export function shopperRunError(item: EstimateItem) {
+  const min = shopperOrderMinimum(item);
+  if (min && item.qty < min) return `Для шоппера этого цвета минимальный тираж — ${min} шт.`;
+}
+
 export function flyerRunError(item: EstimateItem) {
   const minimum = flyerOrderMinimum(item);
   if (minimum !== undefined && (!Number.isSafeInteger(item.qty) || item.qty < minimum)) {
@@ -130,7 +143,8 @@ function refreshStoredPrice(item: EstimateItem): EstimateItem {
   const { calc, design, qty } = item;
   if (design && Array.isArray(design.placements) && (['tshirt', 'hoodie', 'shopper', 'cap'].includes(design.productId) ||
       editorVariants.some(variant => variant.model === design.productId))) {
-    return { ...item, ...editorPriceFields({ doc: design, quantity: qty, placements: design.placements }) };
+    const price = editorPriceFields({ doc: design, quantity: qty, placements: design.placements });
+    return { ...item, ...price, note: shopperRunError(item) ?? price.note };
   }
   return calc?.cat === 'textile' ? refreshCatalogPrice(item, calc) : refreshEstimatePrice(item, true);
 }
@@ -242,6 +256,7 @@ export const setEstimateQty = (id: string, qty: number) => {
   const it = items.find((i) => i.id === id);
   if (it?.design) {
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > 1_000_000) return;
+    qty = Math.max(qty, shopperOrderMinimum(it) ?? 1);
     const price = editorPriceFields({ doc: it.design, quantity: qty, placements: it.design.placements });
     return updateEstimateItem(id, { ...it, ...price, qty }, true) ? qty : undefined;
   }

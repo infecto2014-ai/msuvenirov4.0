@@ -1,9 +1,10 @@
 // Подготовка макета к заявке. Печатные PNG передаются только в смету мастерской.
-import { h } from '../core/util.js';
+import { h, download } from '../core/util.js';
 import { icon } from './icons.js';
 import { usedAreas } from '../export/export.js';
 import { estimate, estimatePayload, estimateFiles } from '../order/order.js';
-import { projectSnapshot } from '../core/storage.js';
+import { projectSnapshot, projectToBlob } from '../core/storage.js';
+import { orderPreview } from '../order/preview.js';
 import { dimensions } from '../editor/geometry.js';
 
 const rub = n => n.toLocaleString('ru-RU') + ' ₽';
@@ -32,8 +33,8 @@ export function openFinish(app) {
   document.addEventListener('keydown', onKey);
 
   const colored = doc.color && !['white', 'black'].includes(doc.color);
-  const colorMinimum = { tshirt: 5, hoodie: 5, shopper: 10, cap: 10 };
-  const minQty = (colored && colorMinimum[product.id]) || product.minQty || 1;
+  const colorMinimum = { tshirt: 5, hoodie: 5, cap: 10 };
+  const minQty = product.colorMinimum?.(doc.color) ?? ((colored && colorMinimum[product.id]) || product.minQty || 1);
   const form = {
     quantity: Math.max(minQty, doc.order?.quantity || 1),
     size: doc.order?.size || product.sizes?.[2] || null,
@@ -60,7 +61,7 @@ export function openFinish(app) {
     priceBox.append(
       h('ul', null, est.lines.map(l => h('li', null, h('span', null, l.title), h('b', null, rub(l.price))))),
       h('div', { class: 'kz-price-t' }, h('span', null, `По макету, ${est.quantity} шт.`), h('b', null, rub(est.total))),
-      h('small', null, 'Точную цену подтвердит мастерская после проверки макета'));
+      h('small', null, 'Цена предварительная. Итоговую стоимость подтвердит менеджер после проверки макета. Она может быть ниже.'));
     if (minQty > 1) priceBox.append(h('small', null, `Минимальный тираж для этого варианта — ${minQty} шт.`));
   };
   const quantity = h('input', { class: 'kz-in', type: 'number', min: minQty, inputmode: 'numeric', value: form.quantity });
@@ -100,6 +101,8 @@ export function openFinish(app) {
       snapshot.order = { size: form.size, quantity: form.quantity };
       const payload = estimatePayload(snapshot, product, form.quantity);
       payload.files = await estimateFiles(payload, product, title => { status.textContent = 'Подготовка макета · ' + title; });
+      status.textContent = 'Готовим превью всех сторон изделия…';
+      payload.preview = await orderPreview(snapshot, product);
       await app.options.onEstimate(payload);
       status.textContent = 'Макет прикреплён к заявке';
     } catch (error) {
@@ -117,7 +120,12 @@ export function openFinish(app) {
     h('header', null, h('h3', null, 'Заявка в мастерскую'), h('button', { class: 'kz-ib', 'aria-label': 'Закрыть', html: icon('close', 20), onclick: close })),
     h('div', { class: 'kz-finish-body' },
       h('section', { class: 'kz-sec kz-order' },
-        h('p', { class: 'kz-note' }, 'Макет прикрепится к заявке автоматически. На следующем шаге оставьте телефон или email.'),
+        h('p', { class: 'kz-note' }, 'К заявке приложим макет и превью изделия со всех сторон.'),
+        app.options.demo && h('div', { class: 'kz-note' },
+          h('p', null, 'Это демонстрационная версия. Для заказа скачайте проект и откройте его на основном сайте через «Проекты» → «Открыть файл проекта».'),
+          h('button', { type: 'button', class: 'kz-btn kz-btn-ghost', onclick: () =>
+            download(projectToBlob({ ...doc, order: form }), product.id + '.msuv.json') }, 'Скачать проект'),
+          h('a', { href: app.options.liveEditor, target: '_blank', rel: 'noopener noreferrer' }, 'Открыть рабочий конструктор ↗')),
         used.some(({ area }) => area.proofOnly) && h('p', { class: 'kz-note' }, 'Для зон с ориентировочными размерами приложим эскиз. Мастер сверит границы нанесения перед печатью.'),
         h('div', { class: 'kz-grid2' },
           size && h('label', { class: 'kz-f' }, h('span', { class: 'kz-f-l' }, 'Размер'), size),

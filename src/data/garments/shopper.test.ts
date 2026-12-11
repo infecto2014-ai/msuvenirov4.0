@@ -72,11 +72,12 @@ test('шоппер для сублимации ниже 10 шт — без це�
   expect(applyPreset(sub, { qty: 1 }).qty).toBe(10);
 });
 
-test('цвета хлопкового: 11 цветов, белый и чёрный в наличии, цветные — от 10 шт; без «светлого» и «от 20»', () => {
+test('цвета хлопкового: натуральный и чёрный в наличии, белый от пяти; без «светлого» и «от 20»', () => {
   const c = garmentColors(shopper);
-  expect(c).toHaveLength(11);
-  expect(c.filter((x) => x.free).map((x) => x.id)).toEqual(['white', 'black']);
-  expect(c.filter((x) => !x.free).every((x) => x.note === 'от 10 шт')).toBe(true);
+  expect(c).toHaveLength(12);
+  expect(c.filter((x) => x.free).map((x) => x.id)).toEqual(['natural', 'black']);
+  expect(c.find(x => x.id === 'white')?.note).toBe('от 5 шт');
+  expect(c.filter(x => !x.free && x.id !== 'white').every(x => x.note === 'от 10 шт')).toBe(true);
   const all = JSON.stringify(shopper);
   expect(all).not.toMatch(/как лён|от 20 шт|светлый \(|или чёрный;/i);
 });
@@ -88,7 +89,7 @@ test('«Подробнее»: два вида шоппера и «DTF или с�
   expect(kinds.map((k) => k.title)).toEqual(['Хлопковый шоппер', 'Светлый шоппер цвета льна']);
   const row = (i: number, label: string) => kinds[i].rows!.find((r) => r.label === label)!.value;
   expect(row(0, 'Материал')).toBe('100% хлопок, саржа, 240 г/м²');
-  expect(row(0, 'Цвет')).toBe('11 цветов: белый и чёрный — с 1 шт, цветные — от 10 шт');
+  expect(row(0, 'Цвет')).toBe('Натуральные и чёрные — от 1 шт., белые — от 5 шт., остальные — от 10 шт.');
   expect(row(0, 'Размер')).toBe('38 × 42 см');
   expect(row(1, 'Цвет')).toBe('небелёный лён');
   expect(row(1, 'Ручки')).toBe('70 см');
@@ -138,7 +139,7 @@ test('таблица цен «Цена печати на шопперах» — 
   expect(`${shopper.prices.title} ${shopper.prices.accent}`).toBe('Цена печати на шопперах');
   expect(shopper.prices.products.map((p) => p.id)).toEqual(['shopper', 'shopper-sub']);
   for (const p of shopper.prices.products) expect(findProduct(cat, p.id)?.table, p.id).toBeTruthy();
-  expect(shopper.prices.rules[0].text).toBe('Цветные шопперы — от 10 шт. Белые и чёрные — с 1 шт.');
+  expect(shopper.prices.rules[0].text).toBe('Натуральные и чёрные — от 1 шт., белые — от 5 шт., остальные — от 10 шт.');
 });
 
 test('заголовок, акцент и адрес в данных каталога', () => {

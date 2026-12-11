@@ -127,3 +127,19 @@ test('бейсболка использует цвет, тираж и до че�
   expect(editorForSelection('cap', sel.options, 10, { side: 'side', format: 'a6' })).toContain('side=left-panel');
 });
 
+
+test.each([
+  ['natural', 1, true], ['black', 1, true], ['white', 1, false], ['white', 4, false],
+  ['white', 5, true], ['red', 9, false], ['red', 10, true],
+] as const)('шоппер %s, %i шт. — калькулятор, переход и макет', (color, qty, allowed) => {
+  const product = findProduct('textile', 'shopper')!;
+  const sel = defaultSelection(product);
+  expect(sel.options.color).toBe('natural');
+  Object.assign(sel.options, { color, print1: 'a6' });
+  sel.qty = qty;
+  expect(editorForSelection('shopper', sel.options, qty)).toContain('color=' + color);
+  const fromEditor = quote('shopper', qty, undefined, color);
+  expect(!!product.quote(sel).error).toBe(!allowed);
+  expect(fromEditor?.total ?? null).toBe(allowed ? product.quote(sel).total : null);
+  expect(calculatorPrintReference('shopper', color, qty, ['a6'])?.total).toBe(fromEditor?.total ?? null);
+});

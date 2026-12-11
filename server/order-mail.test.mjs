@@ -94,11 +94,28 @@ describe('order mail', () => {
     expect(decoded).toContain('Файлы на сервере');
     expect(decoded).toContain(attachment.storedAs);
     expect(decoded).not.toContain('badge-1');
-    for (const text of ['example@example.test', 'Рукав / Левый', '10 × 20 мм', '80 × 360 мм', '300 точек на дюйм', 'Нашивка', 'Звезда', 'нанесение «Нашивка»', 'индивидуальный расчёт']) {
+    expect(decoded).not.toMatch(/слева|сверху|поворот|центр:/);
+    for (const text of ['example@example.test', 'Рукав / Левый', '10 × 20 мм', '80 × 360 мм', '300 точек на дюйм', 'Нашивка', 'индивидуальный расчёт']) {
       expect(decoded).toContain(text);
     }
     expect(decoded).not.toContain('0,00');
     expect(decoded).not.toContain(dir);
+  });
+
+  it('delivers the labelled JPEG even when large originals stay in private storage', async () => {
+    const preview = { name: 'preview-id.jpg', storedAs: 'attachment-2.jpg', path: join(dir, 'attachment-2.jpg') };
+    const jpeg = Buffer.from('ffd8ffe000', 'hex');
+    await writeFile(preview.path, jpeg);
+    const estimate = [{ ...order.estimate[0], preview: preview.name }];
+    await createOrderMailer(env, { spawnProcess: captureTransport }).send({ ...order, estimate }, [
+      { ...attachment, size: 16 * 1024 * 1024 }, { ...preview, size: jpeg.length },
+    ]);
+    const message = await readFile(output, 'utf8');
+    expect(bodyPart(message, 'plain')).toContain('Футболка — Превью 1.jpg');
+    expect(bodyPart(message, 'plain')).toContain('attachment-1.png');
+    expect(message).toContain('Content-Type: image/jpeg');
+    expect(message).toContain("filename*=UTF-8''" + encodeURIComponent('Превью 1.jpg'));
+    expect(message).toContain(jpeg.toString('base64'));
   });
 
   it('keeps a compact request readable with escaped multiline customer text', async () => {

@@ -68,6 +68,7 @@ export function createStore() {
       doc.assets ??= {};
       doc.order ??= { size: product.sizes ? 'M' : null, quantity: 1 };
       migrateAreas(product, doc);
+      product.prepareDocument?.(doc);
       const side = product.sides[0];
       Object.assign(state.ui, { side: side.id, area: side.areas[0]?.id, selection: [], crop: null, view: 'edit', trial: null, keepRatio: true });
       past = [];

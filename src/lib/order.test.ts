@@ -86,6 +86,7 @@ test('эскиз связан с файлом и не содержит прои�
   const form = fetch.mock.calls[0][1].body as FormData;
   const [submitted] = JSON.parse(String(form.get('estimate')));
   expect(submitted.prints).toBeUndefined();
+  expect(submitted.preview).toBe('preview-id.jpg');
   expect(submitted.proofs).toEqual([{ side: 'Лицевая сторона', area: 'Вставка', file: 'insert-proof.png' }]);
 });
 

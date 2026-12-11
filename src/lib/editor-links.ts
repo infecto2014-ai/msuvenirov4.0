@@ -1,5 +1,5 @@
 import { site } from '@/data/site';
-import { GARMENT_COLORS } from '@/data/pricing';
+import { findProduct } from '@/data/pricing';
 import { editorVariants } from './editor-catalog';
 
 export function editorUrl(product: string, color?: string, quantity?: number) {
@@ -20,7 +20,7 @@ export function editorForSelection(product: string, options: Record<string, stri
   const model = { 'tshirt-unisex': 'tshirt', hoodie: 'hoodie', shopper: 'shopper', cap: 'cap' }[product];
   const color = options.color;
   if (!model || options.blank === 'own' || typeof color !== 'string') return null;
-  const supported = GARMENT_COLORS.some(c => c.id === color);
+  const supported = findProduct('textile', product)?.options?.find(group => group.id === 'color')?.choices.some(c => c.id === color);
   if (!supported || placement?.side === 'hood') return null;
   const url = editorUrl(model, color, quantity);
   if (!placement?.side) return url;

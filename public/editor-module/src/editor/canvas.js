@@ -4,7 +4,7 @@
 
 import { SVGNS, isDarkColor, uid, round, elementAABB, unionBox } from '../core/util.js';
 import { bounds, cm, dimensions } from './geometry.js';
-import { innerMarkup, transformOf, contentSig, areaShapeMarkup, areaTransform } from '../elements/index.js';
+import { innerMarkup, transformOf, contentSig, areaShapeMarkup, areaTransform, garmentMask } from '../elements/index.js';
 import { imageMarkup } from '../elements/image.js';
 
 const svgEl = (tag, attrs = {}) => {
@@ -26,6 +26,8 @@ export function createCanvas(store, host) {
   host.append(wrap);
 
   const L = {};
+  const defs = svgEl('defs');
+  svg.append(defs);
   for (const n of ['under', 'areas', 'over', 'guides', 'overlay']) {
     L[n] = svgEl('g', { class: 'kz-' + n });
     svg.append(L[n]);
@@ -112,21 +114,27 @@ export function createCanvas(store, host) {
     sideKey = product.id + ':' + side.id;
     L.areas.replaceChildren();
     L.guides.replaceChildren();
+    const maskId = key + '-fabric';
+    const freePlacement = !!side.areas[0]?.surface;
+    defs.innerHTML = freePlacement ? garmentMask(side, maskId) : '';
+    if (freePlacement) L.areas.setAttribute('mask', `url(#${maskId})`);
+    else L.areas.removeAttribute('mask');
     areaNodes.clear();
     nodes.clear();
     for (const a of side.areas) {
       const g = svgEl('g', { class: 'kz-area', 'data-area': a.id, transform: areaTransform(a) });
       const clipId = `${key}-${side.id}-${a.id}`;
-      g.innerHTML = `<clipPath id="${clipId}">${areaShapeMarkup(a)}</clipPath>`;
-      const clipped = svgEl('g', { 'clip-path': `url(#${clipId})` });
+      if (!a.surface) g.innerHTML = `<clipPath id="${clipId}">${areaShapeMarkup(a)}</clipPath>`;
+      const clipped = svgEl('g', a.surface ? {} : { 'clip-path': `url(#${clipId})` });
       const bg = svgEl('rect', { width: a.w, height: a.h, fill: 'transparent', class: 'kz-area-bg', 'data-area-bg': a.id });
       const els = svgEl('g');
+      if (a.surface) bg.setAttribute('pointer-events', 'none');
       clipped.append(bg, els);
       g.append(clipped);
       L.areas.append(g);
 
       const guide = svgEl('g', { class: 'kz-guide', 'data-guide': a.id, transform: areaTransform(a) });
-      let gm = areaShapeMarkup(a, 'class="kz-guide-line" vector-effect="non-scaling-stroke"');
+      let gm = a.surface ? '' : areaShapeMarkup(a, 'class="kz-guide-line" vector-effect="non-scaling-stroke"');
       if (a.bleed) {
         // линия реза и безопасная зона для полиграфии
         const b = a.bleed, s = b + (a.safe || 0);
@@ -150,6 +158,16 @@ export function createCanvas(store, host) {
     const m = side.mockup({ color, colorId: doc.color, isDark: isDarkColor(color) });
     L.under.innerHTML = m.under || '';
     L.over.innerHTML = m.over || '';
+    if (m.printClip) {
+      const clipId = key + '-paper';
+      defs.innerHTML = `<clipPath id="${clipId}">${m.printClip}</clipPath>`;
+      L.areas.setAttribute('clip-path', `url(#${clipId})`);
+      const guide = areaNodes.get(side.areas[0].id).guide;
+      guide.removeAttribute('transform');
+      guide.innerHTML = m.printClip.replace('<rect ', '<rect class="kz-guide-line" vector-effect="non-scaling-stroke" ');
+    } else {
+      L.areas.removeAttribute('clip-path');
+    }
   }
 
   // --- элементы ---

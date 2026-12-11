@@ -2,6 +2,7 @@
 // качества для печати. Сюда же подключаются внешние обработчики (удаление фона).
 
 import { uid, round, clamp, blobToDataURL, loadImage } from '../core/util.js';
+import { placementFrame } from '../editor/geometry.js';
 import { shapePath } from './library.js';
 
 export const ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -52,12 +53,13 @@ export async function prepareImageFile(file) {
 /** Новый элемент-картинка, вписанный в область (или в точку сброса) */
 export function createImage(assetId, asset, area, at) {
   const fit = Math.min((area.w * 0.8) / asset.w, (area.h * 0.8) / asset.h);
+  const frame = placementFrame(area);
   return {
     id: uid(),
     type: 'image',
     asset: assetId,
-    x: at ? clamp(at.x, asset.w * fit / 2, area.w - asset.w * fit / 2) : area.w / 2,
-    y: at ? clamp(at.y, asset.h * fit / 2, area.h - asset.h * fit / 2) : area.h / 2,
+    x: at ? clamp(at.x, frame.x + asset.w * fit / 2, frame.x + frame.w - asset.w * fit / 2) : area.w / 2,
+    y: at ? clamp(at.y, frame.y + asset.h * fit / 2, frame.y + frame.h - asset.h * fit / 2) : area.h / 2,
     w: asset.w * fit,
     h: asset.h * fit,
     rotation: 0,

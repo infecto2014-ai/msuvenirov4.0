@@ -2,6 +2,10 @@
 // Calculators, price tables, "от N ₽" labels and JSON-LD offers are all derived from this file.
 // Prices are in rubles. A tier `{ from, price }` applies when qty >= from.
 
+import { coloredShopperMinimum, naturalCotton, shopperMinimum, whiteShopperMinimum } from '../../public/editor-module/src/products/souvenirs/shopper-stock.js';
+
+export const shopperAvailability = `Натуральные и чёрные — от 1 шт., белые — от ${whiteShopperMinimum} шт., остальные — от ${coloredShopperMinimum} шт.`;
+
 export interface Tier {
   from: number;
   price: number;
@@ -301,12 +305,9 @@ export function textilePrintPrice(base: number, own: boolean, discountFactor = 1
   return Math.round(base * percent * discountedPercent / (100 * 100 * 5)) * 5;
 }
 
-/**
- * Coloured garments (anything but white and black) are ordered from this many pcs — set per product
- * (owner, 16.11.2026): T-shirts and hoodies from 5, cotton shoppers and caps from 10. Also quoted in the page texts.
- */
-export const COLOR_MIN = { tshirt: 5, polo: 5, hoodie: 5, shopper: 10, cap: 10 } as const;
-/** colours that are in stock and have no minimum */
+/** Default minimum for coloured blanks. The shopper's natural and white cotton have their own rules. */
+export const COLOR_MIN = { tshirt: 5, polo: 5, hoodie: 5, shopper: coloredShopperMinimum, cap: 10 } as const;
+/** Standard stock colours for clothing other than cotton shoppers. */
 export const COLOR_FREE = ['white', 'black'];
 
 /** The owner's 11 garment colours (T-shirts, hoodies, cotton shoppers, caps), swatches from the owner's list. */
@@ -344,10 +345,7 @@ function garment(args: {
   formats: Format[];
   /** max number of print places */
   places: number;
-  /**
-   * colour choice: the owner's GARMENT_COLORS; white and black (COLOR_FREE) from 1 pc, any other colour from `min`
-   * pcs, worded as «`noun` — от `min` шт» (e.g. «Цветные худи — от 5 шт»)
-   */
+  /** Minimum and wording for colours ordered in batches. */
   colors?: { min: number; noun: string };
   /** priced up to this quantity, more — individually (default GARMENT_MAX) */
   max?: number;
@@ -374,14 +372,17 @@ function garment(args: {
   }
   const isOwn = (sel: Selection) => !args.blank || (!!args.own && one(sel, 'blank', 'ours') === 'own');
   const colors = args.colors;
+  const palette = args.id === 'shopper' ? [naturalCotton, ...GARMENT_COLORS] : GARMENT_COLORS;
+  const colorMinimum = (id: string) => args.id === 'shopper' ? shopperMinimum(id) :
+    COLOR_FREE.includes(id) ? 1 : colors?.min ?? 1;
   if (colors) {
     options.push({
       ...(args.own ? { hideWhen: { group: 'blank', value: 'own' } } : {}),
       id: 'color',
       label: 'Цвет изделия',
       type: 'one',
-      choices: GARMENT_COLORS.map((c) => (COLOR_FREE.includes(c.id) ? c : { ...c, hint: `от ${colors.min} шт` })),
-      default: GARMENT_COLORS[0].id,
+      choices: palette.map(c => colorMinimum(c.id) === 1 ? c : { ...c, hint: `от ${colorMinimum(c.id)} шт` }),
+      default: palette[0].id,
     });
   }
   for (let i = 0; i < args.places; i++) {
@@ -421,12 +422,14 @@ function garment(args: {
     args.blank?.forEach((t) => set.add(t.from));
     return [...set].sort((a, b) => a - b).map((from) => ({ from, price: unitAt(sel, from) }));
   };
-  /** the colour's own minimum: white and black from 1 pc, coloured garments from colors.min */
+  /** Selection-specific minimum for blanks supplied by the workshop. */
   const colourRule = (sel: Selection): { min: number; note: string } | undefined => {
     if (!colors || isOwn(sel)) return undefined;
-    // any colour outside COLOR_FREE counts as coloured — also old estimate lines («other», cap «khaki», shopper «light»)
-    const color = one(sel, 'color', GARMENT_COLORS[0].id);
-    return COLOR_FREE.includes(color) ? undefined : { min: colors.min, note: `${colors.noun} — от ${colors.min} шт` };
+    // Old «other», cap «khaki» and shopper «light» retain the standard coloured minimum.
+    const color = one(sel, 'color', palette[0].id);
+    const min = colorMinimum(color);
+    const noun = args.id === 'shopper' && color === 'white' ? 'Белые шопперы' : colors.noun;
+    return min === 1 ? undefined : { min, note: `${noun} — от ${min} шт` };
   };
   /** smallest run for the selected colour; 1 without a colour minimum */
   const minQtyOf = (sel: Selection): number => colourRule(sel)?.min ?? 1;
@@ -656,7 +659,6 @@ const textile: Category = {
       // owner, 16.11.2026: up to 2 prints, up to А4
       formats: ['a6', 'a5', 'a4'],
       places: 2,
-      // owner, 16.11.2026: all 11 colours, white and black from 1 pc, coloured from 10 pcs (was: light / black, other sewn from 20)
       colors: { min: COLOR_MIN.shopper, noun: 'Цветные шопперы' },
       // spec 2026-11-16-shoppers-caps: the «Свой шоппер» tile — the customer's shopper, only the print
       own: 'шоппер',

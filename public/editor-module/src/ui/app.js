@@ -268,6 +268,8 @@ export async function createApp(root, options = {}) {
     colorsBar.hidden = !p.colors;
     if (!p.colors) { root.dataset.tone = 'light'; return; }
     renderProductColors(colorsBar, p, S.doc.color, actions.setColor);
+    const minimum = p.colorMinimum?.(S.doc.color);
+    if (minimum && (S.doc.order?.quantity || 1) < minimum) notify(`Этот цвет доступен от ${minimum} шт.`);
     const catalogColors = panelBody.querySelector('.kz-swatches');
     if (catalogColors) renderProductColors(catalogColors, p, S.doc.color, actions.setColor);
     // фон студии подстраивается под изделие, чтобы и белое, и чёрное смотрелось контрастно
@@ -507,7 +509,9 @@ export async function createApp(root, options = {}) {
     if (areaEl) store.setUI({ area: areaEl.dataset.area }, 'area');
     const a = store.area();
     const p = canvas.toArea(S.ui.area, e.clientX, e.clientY);
-    const inside = areaEl && p.x >= 0 && p.y >= 0 && p.x <= a.w && p.y <= a.h;
+    const f = a.surface;
+    const inside = f ? e.target.closest('.kz-stage') && p.x >= f.x && p.y >= f.y && p.x <= f.x + f.w && p.y <= f.y + f.h
+      : areaEl && p.x >= 0 && p.y >= 0 && p.x <= a.w && p.y <= a.h;
     addFiles([...e.dataTransfer.files], inside ? p : null);
   });
   document.addEventListener('paste', (e) => {

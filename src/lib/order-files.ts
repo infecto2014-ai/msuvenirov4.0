@@ -1,4 +1,5 @@
 export const MAX_FILES = 10;
+export const previewName = (designKey: string) => 'preview-' + designKey + '.jpg';
 export const MAX_FILE_MB = 20;
 export const MAX_TOTAL_MB = 50;
 export const IMAGE_ACCEPT = '.png,.jpg,.jpeg,.webp,.heic,.tif,.tiff';

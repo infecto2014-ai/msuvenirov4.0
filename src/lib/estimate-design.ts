@@ -1,7 +1,8 @@
 import { addToEstimate, getEstimate, savedOrderFiles, updateEstimateItem, type EstimateItem } from './estimate';
 import { editorPriceFields, type EditorDoc, type Placement } from './editor-price';
 import { readDesign, removeDesign, writeDesign } from './editor-storage';
-import { validateFiles } from './order-files';
+import { previewName, validateFiles } from './order-files';
+import { site } from '@/data/site';
 
 export interface EditorPayload {
   doc: EditorDoc;
@@ -10,6 +11,7 @@ export interface EditorPayload {
   quantity: number;
   placements: Placement[];
   files: File[];
+  preview: Blob;
 }
 
 // localStorage contains only the estimate summary. The full document, placements and PNGs share an IndexedDB record.
@@ -21,16 +23,24 @@ export interface EstimateDesign {
 }
 
 export async function getDesignFiles(items: EstimateItem[]) {
-  const bundles = await Promise.all(items.map(async item => {
-    if (!item.design) return [];
+  const files: File[] = [];
+  for (const item of items) {
+    if (!item.design) continue;
     const saved = await readDesign(item.design.key);
     if (!saved || saved.files.length !== item.design.placements.length ||
       !item.design.placements.every((p, index) => saved.files[index]?.name === p.fileName)) {
       throw new Error('Не удалось восстановить макет позиции «' + item.title + '». Откройте её и добавьте проект в смету ещё раз.');
     }
-    return saved.files;
-  }));
-  return bundles.flat();
+    let preview = saved.preview;
+    if (!preview) {
+      const editor = new URL(site.constructorUrl, location.href);
+      const moduleUrl = new URL('editor-module/src/order/preview.js', editor).href;
+      const { orderPreview } = await import(/* @vite-ignore */ moduleUrl);
+      preview = await orderPreview(saved.doc) as Blob;
+    }
+    files.push(...saved.files, new File([preview], previewName(item.design.key), { type: 'image/jpeg' }));
+  }
+  return files;
 }
 
 export async function saveEstimateDesign(payload: EditorPayload, itemId: string | null, oldKey?: string) {
@@ -38,6 +48,8 @@ export async function saveEstimateDesign(payload: EditorPayload, itemId: string 
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1_000_000) throw new Error('Проверьте тираж.');
   if (!placements.length || placements.length !== files.length) throw new Error('Для каждой заполненной зоны нужен файл PNG.');
   const key = crypto.randomUUID();
+  if (!payload.preview?.size || payload.preview.type !== 'image/jpeg') throw new Error('Не удалось подготовить превью изделия.');
+  const preview = new File([payload.preview], previewName(key), { type: 'image/jpeg' });
   const storedFiles = placements.map((p, index) => {
     const file = files.find(f => f.name === p.fileName);
     if (!file || !file.name.toLowerCase().endsWith('.png')) throw new Error('Не найден файл PNG для зоны «' + p.areaTitle + '».');
@@ -63,9 +75,9 @@ export async function saveEstimateDesign(payload: EditorPayload, itemId: string 
     }
     if (!itemId && items.length >= 30) throw new Error('В смете уже 30 позиций. Удалите лишнюю позицию или оформите заказ.');
     const others = await getDesignFiles(items.filter(i => i.id !== itemId));
-    const error = validateFiles([...await savedOrderFiles(), ...others, ...storedFiles]);
+    const error = validateFiles([...await savedOrderFiles(), ...others, ...storedFiles, preview]);
     if (error) throw new Error(error + ' Разделите смету на несколько заявок или позвоните в мастерскую.');
-    await writeDesign(key, { doc, placements: mapped, files: storedFiles });
+    await writeDesign(key, { doc, placements: mapped, files: storedFiles, preview });
     try {
       const latest = getEstimate(true);
       if (JSON.stringify(latest) !== JSON.stringify(items)) throw new Error('Смета изменилась в другой вкладке. Проверьте позиции и повторите сохранение.');

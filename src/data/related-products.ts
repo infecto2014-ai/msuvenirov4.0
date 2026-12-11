@@ -38,7 +38,7 @@ const selections: Record<string, string[]> = {
   '/otzyvy': [],
   '/portfolio': [],
   '/dlya-svoih': [shirt, bag, badge],
-  '/konstruktor': [shirt, hoodie, bag, mug],
+  '/konstruktor': [],
 };
 
 const defaultSelection = [shirt, mug, bag, sticker];
