@@ -2,7 +2,7 @@ import { garment, workshopColors, SIZES } from './_garment.js';
 
 const sides = garment({
   id: 'tshirt', body: [832,752], fabric: [16,16,800,720],
-  chest: [134,300,400], back: [115,300,400], neck: [55,80,40], sleeve: [360,392,91,169,90,90],
+  chest: [134,300,400], back: [115,300,400], neck: [55,80,40], sleeve: [295,740,106,135,90,90],
 });
 
 export default {

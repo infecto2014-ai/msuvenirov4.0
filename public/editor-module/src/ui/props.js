@@ -18,6 +18,7 @@ export function createProps(app, root) {
   let key = '', previousElement = null;
 
   const one = () => store.selected()[0];
+  const proofQuality = 'Размер печати уточнит мастер по заготовке.';
 
   let fio;
   /** Подгрузить кириллицу шрифта, когда его строка появилась в списке */
@@ -45,8 +46,8 @@ export function createProps(app, root) {
     if (!a) return [];
     const bgKey = side.id + ':' + a.id;
     const out = [
-      section('Область печати', h('strong', null, a.title + ' · ' + dimensions(a)),
-        h('p', { class: 'kz-note' }, a.bleed ? `Вылет по краям · ${cm(a.bleed)} см` :
+      section('Область печати', h('strong', null, a.title + ' · ' + (a.proofOnly ? 'эскиз для сверки' : dimensions(a))),
+        h('p', { class: 'kz-note' }, a.proofOnly ? 'Размеры на эскизе ориентировочные. Мастер проверит поле печати по заготовке.' : a.bleed ? `Вылет по краям · ${cm(a.bleed)} см` :
           S.product.preview?.type === 'mug' ? 'Штриховка обозначает поля у ручки. Разместите рисунок внутри рамки.' : 'Рамка на изделии показывает границу печати.'),
         S.product.measurementNote ? h('p', { class: 'kz-note' }, S.product.measurementNote) : null),
       section('Фон области', color(binder, { get: () => S.doc.backgrounds[bgKey] || 'none', set: (v) => actions.setBackground(v === 'none' ? null : v), allowNone: true, gesture: gest }))
@@ -122,10 +123,10 @@ export function createProps(app, root) {
         !prev && 'Меньшего печатного формата для этой зоны нет.',
       ].filter(Boolean).join(' ');
     });
-    const geo = section('Размер',
+    const geo = section(area.proofOnly ? 'Размер на эскизе' : 'Размер',
       h('div', { class: 'kz-grid2' }, field('Ширина', sizeInput('w')), field('Высота', sizeInput('h'))),
       single && !e.rotation ? h('label', { class: 'kz-ratio' }, ratio, ' Сохранять пропорции') : null,
-      h('div', { class: 'kz-compare' }, smaller, larger, message, accept, cancel));
+      !area.proofOnly && h('div', { class: 'kz-compare' }, smaller, larger, message, accept, cancel));
     const position = section('Положение',
       h('div', { class: 'kz-grid2' },
         ...[['x', 'Центр X'], ['y', 'Центр Y']].map(([axis, title]) =>
@@ -227,7 +228,10 @@ export function createProps(app, root) {
     const e = () => one();
     const q = h('div', { class: 'kz-dpi' });
     const suggested = h('button', { class: 'kz-btn kz-btn-ghost' });
-    binder.add(() => {
+    if (store.area().proofOnly) {
+      q.textContent = proofQuality;
+      suggested.hidden = true;
+    } else binder.add(() => {
       const d = imageDpi(e(), S.doc.assets);
       const v = dpiVerdict(d);
       const img = e(), asset = S.doc.assets[img.asset], crop = img.crop || asset;
@@ -316,7 +320,8 @@ export function createProps(app, root) {
             onclick: () => app.editPhotoPrint(one().layout, one()) }, 'Редактировать фотопринт');
           kids.splice(1, 0, edit);
           const quality = h('p', { class: 'kz-note' });
-          binder.add(() => {
+          if (store.area().proofOnly) quality.textContent = proofQuality;
+          else binder.add(() => {
             const dpi = photoTemplateDpi(one(), S.doc.assets);
             quality.textContent = 'Наименьшее разрешение кадра при этом размере — ' + dpi + ' dpi. ' + dpiVerdict(dpi).text;
           });
@@ -328,7 +333,7 @@ export function createProps(app, root) {
       const categories = new Map();
       for (const item of kids.filter((node) => node.tagName === 'SECTION')) {
         const title = item.querySelector('h4')?.textContent || '';
-        const name = title === 'Размер' || title === 'Качество печати' ? 'Размер'
+        const name = ['Размер', 'Размер на эскизе', 'Качество печати'].includes(title) ? 'Размер'
           : ['Положение', 'Расположение', 'Нанесение'].includes(title) ? 'Положение'
           : ['Заливка', 'Контур', 'Линия', 'Скругление', 'Лучей', 'Углов'].includes(title) ? 'Цвет'
           : sel[0].type === 'text' ? 'Текст' : 'Фото';

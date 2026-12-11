@@ -14,7 +14,7 @@ const svgEl = (tag, attrs = {}) => {
 };
 
 export function productColor(product, doc) {
-  return product.colors?.find((c) => c.id === doc.color)?.hex || product.colors?.[0]?.hex || '#ffffff';
+  return product.printSurface || product.colors?.find((c) => c.id === doc.color)?.hex || product.colors?.[0]?.hex || '#ffffff';
 }
 
 export function createCanvas(store, host) {
@@ -147,7 +147,7 @@ export function createCanvas(store, host) {
     const side = store.side();
     const color = productColor(product, doc);
     drawnColor = doc.color;
-    const m = side.mockup({ color, isDark: isDarkColor(color) });
+    const m = side.mockup({ color, colorId: doc.color, isDark: isDarkColor(color) });
     L.under.innerHTML = m.under || '';
     L.over.innerHTML = m.over || '';
   }

@@ -2,6 +2,7 @@
 // Stored in localStorage; every change is broadcast with a window event.
 import { ESTIMATE_EVENT, ESTIMATE_KEY, ESTIMATE_MAX_LINES, retiredItemKind, savedCard } from './estimate-count';
 import { editorPriceFields } from './editor-price';
+import { editorVariants } from './editor-catalog';
 import type { EstimateDesign } from './estimate-design';
 import { readExtras, removeDesign, updateExtras, type OrderAttachment } from './editor-storage';
 export type { OrderAttachment } from './editor-storage';
@@ -127,7 +128,8 @@ export const hasRetiredCards = () => retiredCards.length > 0;
 
 function refreshStoredPrice(item: EstimateItem): EstimateItem {
   const { calc, design, qty } = item;
-  if (design && ['tshirt', 'hoodie', 'shopper'].includes(design.productId) && Array.isArray(design.placements)) {
+  if (design && Array.isArray(design.placements) && (['tshirt', 'hoodie', 'shopper', 'cap'].includes(design.productId) ||
+      editorVariants.some(variant => variant.model === design.productId))) {
     return { ...item, ...editorPriceFields({ doc: design, quantity: qty, placements: design.placements }) };
   }
   return calc?.cat === 'textile' ? refreshCatalogPrice(item, calc) : refreshEstimatePrice(item, true);

@@ -2,7 +2,7 @@ import { garment, pickColors, SIZES } from './_garment.js';
 
 const sides = garment({
   id: 'longsleeve', body: [858,752], fabric: [16,16,826,720],
-  chest: [136,300,400], back: [110,300,400], neck: [62,80,40], sleeve: [228,716,47,154,80,380],
+  chest: [136,300,400], back: [110,300,400], neck: [62,80,40], sleeve: [277,736,94,153,80,380],
 });
 
 export default {

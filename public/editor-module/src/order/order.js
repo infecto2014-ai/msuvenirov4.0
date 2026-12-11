@@ -82,12 +82,13 @@ export function estimate(doc, product, quantity = 1) {
   return { perItem, total: Math.round(perItem * quantity), quantity, lines, unit: p.priceUnit || null, note: product.priceNote || null, approx: true };
 }
 
-/** Снимок для общей сметы. Одна запись соответствует одному печатному PNG. */
+/** Снимок для общей сметы. Каждой зоне соответствует одно вложение. */
 export function estimatePayload(doc, product, quantity) {
   const placements = usedAreas(doc, product).map(({ side, area }) => {
     const { x, y, w, h } = designBox(doc, side.id, area);
-    const dpi = feasibleDpi(area);
-    const fileName = `${fileBase(product,side,area)}_${doc.id}_${dpi}dpi.png`;
+    const dpi = area.proofOnly ? null : feasibleDpi(area);
+    const suffix = area.proofOnly ? 'eskiz_dlya_sverki' : dpi + 'dpi';
+    const fileName = `${fileBase(product,side,area)}_${doc.id}_${suffix}.png`;
     const objects = doc.elements.filter(e => !e.hidden && e.side === side.id && e.area === area.id)
       .map(e => ({
         label: e.type === 'image' ? doc.assets[e.asset]?.name || 'Изображение' : elementLabel(e),
@@ -95,9 +96,11 @@ export function estimatePayload(doc, product, quantity) {
         placement: e.placement || (side.id + ':' + area.id),
       }));
     return { sideId: side.id, areaId: area.id, sideTitle: side.title, areaTitle: area.title,
+      ...(area.proofOnly && { proofOnly: true }),
       x: round(x), y: round(y), w: round(w), h: round(h), zoneW: area.w, zoneH: area.h, applications: applicationsIn(doc, side.id, area), objects, fileName, dpi };
   });
-  const colorName = product.colors?.find(c => c.id === doc.color)?.name || '';
+  const color = product.colors?.find(c => c.id === doc.color)?.name || '';
+  const colorName = color && product.colorLabel ? product.colorLabel + ': ' + color : color;
   return { doc, quantity, productTitle: product.title, colorName, placements };
 }
 
@@ -105,8 +108,10 @@ export async function estimateFiles(payload, product, onProgress) {
   const files = [];
   for (const placement of payload.placements) {
     onProgress(placement.areaTitle);
-    const result = await printPNG(payload.doc, product, placement.sideId, placement.areaId);
-    files.push(new File([result.blob], placement.fileName, { type: 'image/png' }));
+    const blob = placement.proofOnly
+      ? await mockupPNG(payload.doc, product, placement.sideId)
+      : (await printPNG(payload.doc, product, placement.sideId, placement.areaId)).blob;
+    files.push(new File([blob], placement.fileName, { type: 'image/png' }));
   }
   return files;
 }
@@ -115,8 +120,10 @@ export async function estimateFiles(payload, product, onProgress) {
 export async function buildFiles(doc, product, onProgress = () => {}) {
   const files = [];
   const used = usedAreas(doc, product);
+  const proofSides = new Set(used.filter(({ area }) => area.proofOnly).map(({ side }) => side.id));
   let i = 0;
   for (const { side, area } of used) {
+    if (area.proofOnly) continue;
     onProgress(`Печатный макет: ${area.title}`, i++ / (used.length + 2));
     const r = await printPNG(doc, product, side.id, area.id);
     files.push({ kind: 'print', name: `${fileBase(product, side, area)}_${r.dpi}dpi.png`, blob: r.blob, meta: { side: side.id, area: area.id, mm: [area.w, area.h], dpi: r.dpi } });
@@ -125,7 +132,8 @@ export async function buildFiles(doc, product, onProgress = () => {}) {
   const sides = new Set(used.map((u) => u.side.id));
   for (const s of product.sides) {
     if (!sides.has(s.id)) continue;
-    files.push({ kind: 'mockup', name: `${fileBase(product, s)}_mockup.png`, blob: await mockupPNG(doc, product, s.id) });
+    const suffix = proofSides.has(s.id) ? 'eskiz_dlya_sverki' : 'mockup';
+    files.push({ kind: 'mockup', name: `${fileBase(product, s)}_${suffix}.png`, blob: await mockupPNG(doc, product, s.id) });
   }
   if (product.preview?.type === 'mug' && used.length) {
     for (const view of ['right', 'left']) {
@@ -146,11 +154,14 @@ export function orderSummary(doc, product, form) {
   return {
     product: { id: product.id, title: product.title },
     color: color ? color.name : null,
+    colorLabel: product.colorLabel,
     size: form.size || null,
     quantity: form.quantity,
     customer: { name: form.name, contact: form.contact },
     comment: form.comment || '',
-    areas: usedAreas(doc, product).map(({ side, area }) => ({ side: side.title, area: area.title, mm: [area.w, area.h] })),
+    areas: usedAreas(doc, product).map(({ side, area }) => ({
+      side: side.title, area: area.title, ...(area.proofOnly ? { proofOnly: true } : { mm: [area.w, area.h] }),
+    })),
     estimate: est && { perItem: est.perItem, total: est.total, unit: est.unit },
     projectId: doc.id,
     created: new Date().toISOString(),
@@ -160,10 +171,10 @@ export function orderSummary(doc, product, form) {
 export function summaryText(s) {
   const lines = [
     `Заявка из конструктора: ${s.product.title}`,
-    s.color && `Цвет: ${s.color}`,
+    s.color && `${s.colorLabel || 'Цвет'}: ${s.color}`,
     s.size && `Размер: ${s.size}`,
     `Количество: ${s.quantity}`,
-    `Печать: ${s.areas.map((a) => `${a.side} — ${a.area}`).join('; ')}`,
+    `Печать: ${s.areas.map((a) => a.side + ' — ' + a.area + (a.proofOnly ? ' (эскиз для сверки)' : '')).join('; ')}`,
     s.estimate && `Предварительно: ${s.estimate.total.toLocaleString('ru-RU')} ₽${s.estimate.unit ? ' (' + s.estimate.unit + ')' : ''}`,
     `Имя: ${s.customer.name}`,
     `Контакт: ${s.customer.contact}`,

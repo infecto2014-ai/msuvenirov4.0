@@ -86,8 +86,17 @@ function estimateRows(value) {
       !Number.isSafeInteger(qty) || qty < 1 || qty > 1_000_000 ||
       ![unitPrice, total].every((amount) => Number.isFinite(amount) && amount >= 0 && amount <= 1_000_000_000)) throw invalid();
     if (row.individual !== undefined && row.individual !== true) throw invalid();
-    return { title, details, qty, unitPrice, total, ...(row.individual ? { individual: true } : {}),
-      ...(row.prints === undefined ? {} : { prints: printAreas(row.prints) }) };
+    const prints = row.prints === undefined ? undefined : printAreas(row.prints);
+    let proofs;
+    if (row.proofs !== undefined) {
+      if (!Array.isArray(row.proofs) || !row.proofs.length || row.proofs.length + (prints?.length ?? 0) > 10) throw invalid();
+      proofs = row.proofs.map(p => {
+        if (!p || !label(p.side, 100) || !label(p.area, 100) || !label(p.file, 180) || !/\.png$/i.test(p.file)) throw invalid();
+        return { side: p.side, area: p.area, file: p.file };
+      });
+    }
+    return { title, details, qty, unitPrice, total, ...(row.individual && { individual: true }),
+      ...(prints && { prints }), ...(proofs && { proofs }) };
   });
 }
 
@@ -114,7 +123,7 @@ function validateOrder(form) {
     /[\u0000-\u001f\u007f/\\]/.test(file.name))) throw invalid();
   const fileError = validateFiles(files);
   if (fileError) throw new RequestError(400, fileError);
-  const linked = estimate.flatMap(row => (row.prints ?? []).map(p => p.file));
+  const linked = estimate.flatMap(row => [...(row.prints ?? []), ...(row.proofs ?? [])].map(p => p.file));
   if (new Set(linked).size !== linked.length || linked.some(name => files.filter(f => f.name === name).length !== 1)) {
     throw new RequestError(400, 'Для каждой зоны печати нужен соответствующий файл PNG.');
   }

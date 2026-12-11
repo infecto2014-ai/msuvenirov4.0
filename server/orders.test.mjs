@@ -201,6 +201,20 @@ test('связывает каждый печатный PNG с нанесение
   expect((await send(url, fd)).status).toBe(400);
 });
 
+test('проверяет связь эскиза с вложением и сохраняет сторону без размеров печати', async () => {
+  const url = await start();
+  const proof = { side: 'Спереди', area: 'Вставка', file: 'front-proof.png' };
+  const row = { title: 'Брелок', details: 'Эскиз для сверки', qty: 1, total: 200, unitPrice: 200, proofs: [proof] };
+  const form = order({ kind: 'estimate', estimate: JSON.stringify([row]) });
+  expect((await send(url, form)).status).toBe(400);
+  form.append('files', new File([Buffer.from('89504e470d0a1a0a', 'hex')], proof.file));
+  expect((await send(url, form)).status).toBe(201);
+  const [saved] = await readdir(dir);
+  expect(JSON.parse(await readFile(join(dir, saved, 'order.json'), 'utf8')).estimate).toEqual([row]);
+  form.set('estimate', JSON.stringify([{ ...row, proofs: [proof, proof] }]));
+  expect((await send(url, form)).status).toBe(400);
+});
+
 test('требует ровно один корректный контакт и согласие', async () => {
   const url = await start();
   expect((await send(url, order({ contact_method: null }))).status).toBe(400);

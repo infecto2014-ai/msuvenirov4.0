@@ -1283,7 +1283,7 @@ const notebookPrint = fixedPrintProduct(
     { label: 'А5, цветная обложка', choices: { variant: 'a5' }, rates: printRates(notebookRuns, [150, 110, 100, 95, 80]) },
     { label: 'А6, цветная обложка', choices: { variant: 'a6' }, rates: printRates(notebookRuns, [85, 75, 70, 65, 60]) },
   ],
-  [`Внутри ${NOTEBOOK_SHEETS} листов бумаги 80 г/м². Подложка 240 г/м² без печати. Другие тиражи и печать на внутренних листах рассчитываем индивидуально.`],
+  [`Внутри ${NOTEBOOK_SHEETS} листов бумаги 80 г/м². В цену входит печать спереди. Печать сзади на подложке 240 г/м², печать на внутренних листах и другие тиражи рассчитываем индивидуально.`],
   sel => notebookStockError(sel.options),
 );
 

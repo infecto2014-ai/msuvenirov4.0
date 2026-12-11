@@ -20,8 +20,9 @@ try {
     page.on('response', r => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
     await page.goto(base + '/pechat-na-futbolkah');
     await page.locator('[data-cookie-choice="off"]').click();
-    const tee = page.getByRole('link', { name: /Открыть конструктор/ });
+    const tee = page.getByRole('link', { name: 'Примерить дизайн' });
     await page.locator('astro-island:not([ssr]) #tshirt-calc').waitFor();
+    await page.locator('[data-group="shirt-color"] summary').click();
     const black = page.getByRole('button', { name: 'Чёрный', exact: true });
     if (width < 768) await black.tap(); else await black.click();
     assert.equal(new URL(await tee.getAttribute('href'), base).searchParams.get('color'), 'black');
@@ -41,12 +42,13 @@ try {
     assert.equal(new URL(productReturn, base).href, base + '/pechat-na-futbolkah');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto(base + '/pechat-na-kruzhkah');
-    await page.locator('astro-island:not([ssr]) [data-group="variant"] select').waitFor();
-    const select = page.locator('[data-group="variant"] select');
-    const mug = page.getByRole('link', { name: /Открыть конструктор/ });
-    await select.selectOption('glitter');
+    const variant = page.locator('astro-island:not([ssr]) details[data-group="variant"]');
+    const mug = page.getByRole('link', { name: 'Примерить дизайн' });
+    await variant.locator('summary').click();
+    await variant.locator('button[value="glitter"]').click();
     assert.equal(await mug.count(), 0);
-    await select.selectOption('white');
+    await variant.locator('summary').click();
+    await variant.locator('button[value="white"]').click();
     await mug.click();
     await page.locator('#konstruktor.kz .kz-prodchip').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('product'), 'mug');
@@ -65,6 +67,15 @@ try {
       assert.equal(await form.locator('.order-item').count(), 0);
       await form.locator('.order-close').click();
       await page.locator('#konstruktor.kz .kz-prodchip').waitFor();
+      await page.goto(base + '/konstruktor?product=notebook-a5&color=black');
+      await page.getByRole('button', { name: 'Задняя обложка', exact: true }).click();
+      const cover = page.locator('.kz-svg image[href$="/notebook-black.webp"]').first();
+      await cover.waitFor();
+      await cover.evaluate(async el => {
+        const image = new Image();
+        image.src = el.getAttribute('href');
+        await image.decode();
+      });
     }
     assert.deepEqual(errors, []);
     await context.close();

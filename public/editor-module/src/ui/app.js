@@ -71,7 +71,7 @@ export async function createApp(root, options = {}) {
   const focusB = h('button', { class: 'kz-chip kz-focus', title: 'Переключить: область печати крупно / всё изделие' });
   const zoomBox = h('div', { class: 'kz-zoom' }, zoomOut, zoomV, zoomIn);
   const bottom = h('div', { class: 'kz-bottom' }, h('div', { class: 'kz-isle kz-isle-b' }, areaChips, viewSeg, focusB, zoomBox));
-  const colorsBar = h('div', { class: 'kz-isle kz-colorsbar', role: 'group', 'aria-label': 'Цвет изделия' });
+  const colorsBar = h('div', { class: 'kz-isle kz-colorsbar', role: 'group' });
 
   const stageHost = h('div', { class: 'kz-stagehost' });
   const mugHost = h('div', { class: 'kz-mughost', hidden: true });
@@ -612,7 +612,7 @@ export async function createApp(root, options = {}) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && saved.textContent === 'Сохраняю…') flushSave(); });
 
   // ---------- старт ----------
-  const startId = options.product && products.some((p) => p.id === options.product) ? options.product : null;
+  const startId = options.product === 'keychain' || products.some((p) => p.id === options.product) ? options.product : null;
   const params = new URLSearchParams(location.search);
   const requested = params.get('project');
   const last = requested || (!startId && !itemId && !options.initialDoc && lastProjectId());

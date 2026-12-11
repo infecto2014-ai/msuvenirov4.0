@@ -1,5 +1,6 @@
 import { site } from '@/data/site';
 import { GARMENT_COLORS } from '@/data/pricing';
+import { editorVariants } from './editor-catalog';
 
 export function editorUrl(product: string, color?: string, quantity?: number) {
   const params = new URLSearchParams({ product });
@@ -14,14 +15,17 @@ export function editorForSelection(product: string, options: Record<string, stri
     if (options.variant === 'chameleon') return editorUrl('mug-chameleon', undefined, quantity);
     return null;
   }
-  const model = { 'tshirt-unisex': 'tshirt', hoodie: 'hoodie', shopper: 'shopper' }[product];
+  const gift = editorVariants.find(item => item.product === product && (!item.variant || item.variant === options.variant));
+  if (gift) return editorUrl(gift.model, gift.color, quantity);
+  const model = { 'tshirt-unisex': 'tshirt', hoodie: 'hoodie', shopper: 'shopper', cap: 'cap' }[product];
   const color = options.color;
   if (!model || options.blank === 'own' || typeof color !== 'string') return null;
   const supported = GARMENT_COLORS.some(c => c.id === color);
   if (!supported || placement?.side === 'hood') return null;
   const url = editorUrl(model, color, quantity);
   if (!placement?.side) return url;
-  const side = ({ both: 'left', sleeve: 'left', 'right-sleeve': 'right' } as Record<string, string>)[placement.side] ?? placement.side;
+  const side = model === 'cap' && placement.side === 'side' ? 'left-panel' :
+    ({ both: 'left', sleeve: 'left', 'right-sleeve': 'right' } as Record<string, string>)[placement.side] ?? placement.side;
   const params = new URLSearchParams({ side });
   if (placement.format) {
     params.set('format', placement.format);

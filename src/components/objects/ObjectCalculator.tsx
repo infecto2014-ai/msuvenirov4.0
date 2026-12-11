@@ -96,7 +96,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
     result.status === 'below' ? 'Минимальный тираж — ' + formatNumber(rules.orderMin ?? rules.min) + ' ' + unit.short :
     result.status === 'above' ? 'Максимальный тираж в калькуляторе — ' + formatNumber(rules.max) + ' ' + unit.short : '';
   const orderable = qty !== undefined && !invalidDims;
-  const editor = kind === 'mugs' && orderable && editorForSelection(productId, selection.options, qty!);
+  const editor = orderable && editorForSelection(productId, selection.options, qty!);
   const currentOptions = JSON.stringify(selection.options);
   const currentDims = JSON.stringify(selection.dims);
   const matches = (item: EstimateItem) => item.id === savedId && item.qty === qty &&
@@ -231,8 +231,8 @@ export default function ObjectCalculator(props: CalculatorProps) {
       <div class="oc-preview">
         {'preview' in props ? props.preview(product, selection) :
           <ObjectPreview key={productId} kind={props.kind} product={product} selection={selection} />}
-        {productId === 'mug' && <PrintStudioLink class="oc-studio" href={editor}
-          remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />}
+        <PrintStudioLink class="oc-studio" href={editor}
+          remember={() => ({ studioPreset: { product: productId, ...selection, qty, itemId: editingId } })} />
       </div>
       <div class="oc-controls">
         <div class="oc-copy">

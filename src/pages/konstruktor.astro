@@ -45,6 +45,7 @@ import { site } from '@/data/site';
   import { site } from '@/data/site';
   import { getEstimate } from '@/lib/estimate';
   import { editDesignUrl } from '@/lib/editor-links';
+  import { editorVariants } from '@/lib/editor-catalog';
   import { readDesign } from '@/lib/editor-storage';
   import { calculatorPrintReference, editorQuote, type EditorDoc } from '@/lib/editor-price';
   import { saveEstimateDesign, type EditorPayload } from '@/lib/estimate-design';
@@ -58,7 +59,9 @@ import { site } from '@/data/site';
     const root = document.querySelector<HTMLElement>('#konstruktor')!;
     const params = new URLSearchParams(location.search);
     const itemId = params.get('item');
-    const pages: Record<string, string> = { tshirt: '/pechat-na-futbolkah', hoodie: '/pechat-na-hudi', shopper: '/pechat-na-shopperah', mug: '/pechat-na-kruzhkah', 'mug-chameleon': '/pechat-na-kruzhkah' };
+    const pages: Record<string, string> = { tshirt: '/pechat-na-futbolkah', hoodie: '/pechat-na-hudi', shopper: '/pechat-na-shopperah', cap: '/pechat-na-kepkah', mug: '/pechat-na-kruzhkah', 'mug-chameleon': '/pechat-na-kruzhkah',
+      ...Object.fromEntries(editorVariants.map(({ model, product }) => [model, product === 'notebook' ? '/bloknoty' : '/fotopodarki'])),
+    };
     const item = itemId && getEstimate().find(i => i.id === itemId);
     let initialDoc: EditorDoc | undefined;
     try {

@@ -51,6 +51,8 @@ export function duplicateOf(e, offset = 6) {
 
 /** Форма области печати в её собственных координатах */
 export function areaShapeMarkup(a, attrs = '') {
+  // Контуры заготовок заданы в координатах 0–1 относительно области печати.
+  if (a.outline) return `<path d="${a.outline}" transform="scale(${a.w} ${a.h})" ${attrs}/>`;
   if (a.shape === 'ellipse') return `<ellipse cx="${a.w / 2}" cy="${a.h / 2}" rx="${a.w / 2}" ry="${a.h / 2}" ${attrs}/>`;
   const r = a.shape === 'round' ? a.radius || 0 : 0;
   return `<rect width="${a.w}" height="${a.h}" rx="${r}" ${attrs}/>`;

@@ -221,6 +221,19 @@ test('тираж позиции конструктора меняет цену �
   expect(getEstimate()[0]).toMatchObject({ qty: 301, total: 0, note: expect.any(String), design });
 });
 
+test('загруженная смета блокнота учитывает формат, тираж и сохранённый оборот', async () => {
+  const design = { productId: 'notebook-a6', key: 'saved', color: 'black', placements: [{ sideId: 'front', w: 60, h: 40 }] };
+  const row = { id: 'front', title: 'Блокнот А6', details: 'Чёрная пружина', qty: 20, unitPrice: 1, total: 20, design };
+  const back = { ...row, id: 'back', design: { ...design, placements: [{ ...design.placements[0], sideId: 'back' }] } };
+  const { getEstimate, setEstimateQty } = await load(JSON.stringify([row, back]));
+  expect(getEstimate()[0]).toMatchObject({ total: 1700, design });
+  expect(getEstimate()[1]).toMatchObject({ total: 0, note: expect.any(String), design: back.design });
+  setEstimateQty('front', 21);
+  expect(getEstimate()[0]).toMatchObject({ total: 0, note: expect.any(String), design });
+  setEstimateQty('front', 50);
+  expect(getEstimate()[0]).toMatchObject({ total: 3750, design });
+});
+
 test('успешная отправка очищает только неизменившиеся отправленные строки', async () => {
   const row = { id: 'm', title: 'Кружка', details: '', qty: 1, unitPrice: 650, total: 650 };
   const { clearEstimate, getEstimate, updateEstimateItem } = await load(JSON.stringify([row, { ...row, id: 'n' }]));

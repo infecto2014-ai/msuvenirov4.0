@@ -72,3 +72,58 @@ test('ссылка точно соответствует выбранной мо
   expect(editorForSelection('mug', { variant: 'white' }, 50)).toBe('/konstruktor?product=mug&quantity=50');
 });
 
+test.each([
+  ['keychain-acrylic', 'keychain-acrylic', 'std'],
+  ...['puzzle-a5', 'puzzle-a4', 'puzzle-a3', 'puzzle-heart', 'mousepad', 'ball'].map(id => [id, id, '']),
+  ...['gold', 'tricolor', 'blue'].map(color => ['pennant', 'pennant', color, color]),
+  ...['red', 'blue', 'green', 'gold', 'silver'].map(color => ['ball-colored', 'ball-metal', color, color]),
+  ...['tinsel-gold', 'tinsel-silver'].map(color => ['ball-tinsel', 'ball-metal', color, color]),
+  ['stone-square', 'stone', 'square-200x200'], ['stone-arch', 'stone', 'semicircle-200x200'],
+  ['stone-rectangle', 'stone', 'rect-200x300'],
+])('%s / %s / %s переносит выбор из калькулятора в конструктор и считает тот же тираж', (model, id, variant, color) => {
+  const product = findProduct('gifts', id)!;
+  const sel = defaultSelection(product);
+  sel.qty = 3;
+  if (variant) sel.options.variant = variant;
+  const params = new URL(editorForSelection(id, sel.options, sel.qty)!, 'https://example.test').searchParams;
+  expect(params.get('product')).toBe(model);
+  expect(params.get('color')).toBe(color ?? null);
+  expect(quote(model, sel.qty, undefined, color)?.total).toBe(product.quote(sel).total);
+  expect(quote(model, product.qty.max + 1, undefined, color)).toBeNull();
+});
+
+test('исполнение шара и вымпела должно существовать в прайсе', () => {
+  expect(quote('ball-colored', 1, undefined, 'tinsel-gold')).toBeNull();
+  expect(quote('ball-tinsel', 1, undefined, 'gold')).toBeNull();
+  expect(quote('pennant', 1, undefined, 'silver')).toBeNull();
+});
+
+test.each(['a5', 'a6'])('формат блокнота %s, тираж и сторона печати', variant => {
+  const product = findProduct('flyers', 'notebook')!;
+  const sel = { ...defaultSelection(product), qty: 20, options: { variant } };
+  const model = 'notebook-' + variant;
+  expect(editorForSelection('notebook', sel.options, 20)).toBe('/konstruktor?product=' + model + '&quantity=20');
+  const box = { sideId: 'front', w: 70, h: 30 };
+  for (const color of ['white', 'black']) {
+    const doc = { productId: model, color };
+    expect(editorQuote({ doc, quantity: 20, placements: [box] })?.total).toBe(product.quote(sel).total);
+    expect(editorQuote({ doc, quantity: 21, placements: [box] })).toBeNull();
+    expect(editorPriceFields({ doc, quantity: 20, placements: [{ ...box, sideId: 'back' }] }).note).toBeTruthy();
+    expect(editorQuote({ doc, quantity: 20, placements: [box, { ...box, sideId: 'back' }] })).toBeNull();
+  }
+});
+
+test('бейсболка использует цвет, тираж и до четырёх нанесений по А6', () => {
+  const product = findProduct('textile', 'cap')!;
+  const sel = defaultSelection(product);
+  Object.assign(sel.options, { color: 'blue', print1: 'a6', print2: 'a6', print3: 'a6', print4: 'a6' });
+  sel.qty = 10;
+  const boxes = Array(4).fill({ w: 90, h: 40 });
+  expect(quote('cap', 10, boxes, 'blue')?.total).toBe(product.quote(sel).total);
+  expect(editorQuote({ doc: { productId: 'cap', color: 'blue' }, quantity: 10,
+    placements: boxes.map(box => ({ ...box, proofOnly: true })) })).toMatchObject({ total: product.quote(sel).total, printSizes: [] });
+  expect(quote('cap', 9, boxes, 'blue')).toBeNull();
+  expect(quote('cap', 10, [...boxes, boxes[0]], 'blue')).toBeNull();
+  expect(editorForSelection('cap', sel.options, 10, { side: 'side', format: 'a6' })).toContain('side=left-panel');
+});
+

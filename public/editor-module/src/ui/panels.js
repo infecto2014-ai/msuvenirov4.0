@@ -27,6 +27,7 @@ export const PANELS = [
 export function renderProductColors(container, product, selected, choose) {
   if (container.dataset.product !== product.id) {
     container.dataset.product = product.id;
+    container.setAttribute('aria-label', product.colorLabel || 'Цвет изделия');
     container.replaceChildren(...product.colors.map(color => h('button', {
       type: 'button', class: 'kz-swatch', style: `--sw:${color.hex}`,
       title: color.name, 'aria-label': color.name, onclick: () => choose(color.id),
@@ -43,7 +44,7 @@ export function renderProductColors(container, product, selected, choose) {
 
 function thumbSVG(p, side) {
   const color = p.colors?.find((c) => c.id === p.defaultColor)?.hex || p.colors?.[0]?.hex || '#ffffff';
-  const m = p.preview?.type === 'mug' ? p.preview.body({ hot: !p.chameleon }) : side.mockup({ color, isDark: isDarkColor(color) });
+  const m = p.preview?.type === 'mug' ? p.preview.body({ hot: !p.chameleon }) : side.mockup({ color, colorId: p.defaultColor, isDark: isDarkColor(color) });
   // Та же заготовка, фильтры и геометрия, но в разрешении карточки.
   const artwork = (m.under + m.over).replaceAll('/assets/products/', '/assets/products/catalog/');
   return `<svg viewBox="0 0 ${m.width || side.width} ${m.height || side.height}" aria-hidden="true">${artwork}</svg>`;
@@ -92,9 +93,9 @@ export function createPanels(app) {
       PALETTE.map((c) => h('button', { class: 'kz-sw' + (S.doc.backgrounds[bgKey()] === c ? ' is-on' : ''), style: `--sw:${c}`, title: c, onclick: () => { actions.setBackground(c); catalog(body); } })));
     const colors = [];
     if (cur.colors) {
-      const palette = h('div', { class: 'kz-swatches', role: 'group', 'aria-label': 'Цвет изделия' });
+      const palette = h('div', { class: 'kz-swatches', role: 'group' });
       renderProductColors(palette, cur, S.doc.color, actions.setColor);
-      colors.push(h('h4', null, 'Цвет изделия'), palette);
+      colors.push(h('h4', null, cur.colorLabel || 'Цвет изделия'), palette);
     }
     body.replaceChildren(...colors, ...(cur.measurementNote ? [h('p', { class: 'kz-note' }, cur.measurementNote)] : []), list, h('h4', null, 'Фон области печати'), bg, h('p', { class: 'kz-note' }, 'Заливает выбранную область целиком — удобно для подушек, магнитов и брелоков.'));
   }
@@ -265,7 +266,7 @@ export function createPanels(app) {
         if (title !== row.name.textContent) row.name.textContent = title;
         const box = background ? area : bounds(elements);
         if (row.width !== box.w || row.height !== box.h || row.areaTitle !== area.title) {
-          const size = area.title + ' · ' + dimensions(box);
+          const size = area.title + ' · ' + (area.proofOnly ? 'эскиз для сверки' : dimensions(box));
           if (size !== row.detail.textContent) row.detail.textContent = size;
           row.width = box.w;
           row.height = box.h;

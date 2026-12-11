@@ -16,7 +16,7 @@ export function createDoc(product) {
     elements: [],
     backgrounds: {}, // 'side:area' → '#hex'
     assets: {}, // id → { src, w, h, name }
-    order: { size: product.sizes ? 'M' : null, quantity: 1 },
+    order: { size: product.sizes ? 'M' : null, quantity: product.defaultQuantity || 1 },
     updated: Date.now(),
   };
 }

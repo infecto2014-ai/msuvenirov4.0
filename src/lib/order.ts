@@ -3,6 +3,7 @@ import { retiredItemKind } from './estimate-count';
 import { legalVersion } from '../data/legal-version.mjs';
 import { normalizePhone, validateContact, type ContactMethod } from './order-contact';
 import { trackGoal } from './analytics';
+import type { Placement } from './editor-price';
 export { ACCEPT, IMAGE_ACCEPT, MAX_FILES, validateFiles } from './order-files';
 export type { ContactMethod } from './order-contact';
 
@@ -22,6 +23,22 @@ export interface OrderPayload {
 }
 
 export const phoneDigits = (s: string) => s.replace(/\D/g, '');
+
+function designFiles(placements: Placement[]) {
+  const proofs = placements.filter(p => p.proofOnly).map(p => ({ side: p.sideTitle, area: p.areaTitle, file: p.fileName }));
+  const prints = placements.filter(p => !p.proofOnly).map(p => ({
+    side: p.sideTitle, area: p.areaTitle, x: p.x, y: p.y, w: p.w, h: p.h, zoneW: p.zoneW, zoneH: p.zoneH,
+    dpi: p.dpi, file: p.fileName, applications: p.applications?.map(a => ({
+      id: a.id, name: a.name?.replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 80) || undefined,
+      x: a.x, y: a.y, w: a.w, h: a.h,
+    })), objects: p.objects.map(o => ({
+      label: (o.label || 'Объект').replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 80), x: o.x, y: o.y, w: o.w, h: o.h,
+      rotation: o.rotation, group: o.group || undefined, placement: o.placement,
+    })),
+  }));
+  // Older intake servers accept the proof PNGs as regular attachments.
+  return { ...(prints.length > 0 && { prints }), ...(proofs.length > 0 && { proofs }) };
+}
 
 export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: false; message: string }> {
   if (import.meta.env.PUBLIC_ORDER_INTAKE_ENABLED !== 'true') {
@@ -63,16 +80,7 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
           unitPrice: i.note ? 0 : i.unitPrice,
           total: i.note ? 0 : i.total,
           ...(i.note ? { individual: true } : {}),
-          ...(i.design ? { prints: i.design.placements.map(p => ({
-            side: p.sideTitle, area: p.areaTitle, x: p.x, y: p.y, w: p.w, h: p.h, zoneW: p.zoneW, zoneH: p.zoneH,
-            dpi: p.dpi, file: p.fileName, applications: p.applications?.map(a => ({
-              id: a.id, name: a.name?.replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 80) || undefined,
-              x: a.x, y: a.y, w: a.w, h: a.h,
-            })), objects: p.objects.map(o => ({
-              label: (o.label || 'Объект').replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, 80), x: o.x, y: o.y, w: o.w, h: o.h,
-              rotation: o.rotation, group: o.group || undefined, placement: o.placement,
-            })),
-          })) } : {}),
+          ...(i.design && designFiles(i.design.placements)),
         })),
     );
     if (estimate.length > 64 * 1024) {

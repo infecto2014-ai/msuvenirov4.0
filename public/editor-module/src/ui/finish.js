@@ -32,8 +32,8 @@ export function openFinish(app) {
   document.addEventListener('keydown', onKey);
 
   const colored = doc.color && !['white', 'black'].includes(doc.color);
-  const minQty = colored && ['tshirt', 'hoodie', 'shopper'].includes(product.id)
-    ? (product.id === 'shopper' ? 10 : 5) : product.minQty || 1;
+  const colorMinimum = { tshirt: 5, hoodie: 5, shopper: 10, cap: 10 };
+  const minQty = (colored && colorMinimum[product.id]) || product.minQty || 1;
   const form = {
     quantity: Math.max(minQty, doc.order?.quantity || 1),
     size: doc.order?.size || product.sizes?.[2] || null,
@@ -118,6 +118,7 @@ export function openFinish(app) {
     h('div', { class: 'kz-finish-body' },
       h('section', { class: 'kz-sec kz-order' },
         h('p', { class: 'kz-note' }, 'Макет прикрепится к заявке автоматически. На следующем шаге оставьте телефон или email.'),
+        used.some(({ area }) => area.proofOnly) && h('p', { class: 'kz-note' }, 'Для зон с ориентировочными размерами приложим эскиз. Мастер сверит границы нанесения перед печатью.'),
         h('div', { class: 'kz-grid2' },
           size && h('label', { class: 'kz-f' }, h('span', { class: 'kz-f-l' }, 'Размер'), size),
           h('label', { class: 'kz-f' }, h('span', { class: 'kz-f-l' }, 'Количество'), quantity)),

@@ -111,6 +111,18 @@ describe('order mail', () => {
     expect(bodyPart(message, 'plain')).toContain('Первая строка\r\n<пример> & текст');
   });
 
+  it('identifies proof attachments without reporting production dimensions', async () => {
+    const estimate = [{ ...order.estimate[0], proofs: [{ side: 'Спереди', area: 'Вставка', file: attachment.name }] }];
+    const png = Buffer.from('89504e470d0a1a0a', 'hex');
+    await writeFile(attachment.path, png);
+    const mailer = createOrderMailer(env, { spawnProcess: captureTransport });
+    await mailer.send({ ...order, estimate }, [{ ...attachment, size: png.length }]);
+    const plain = bodyPart(await readFile(output, 'utf8'), 'plain');
+    expect(plain).toContain('Эскизы для сверки с заготовкой');
+    expect(plain).toContain('Спереди / Вставка — Эскиз 1-1.png');
+    expect(plain).not.toMatch(/Зона печати|точек на дюйм|Размер рисунка/);
+  });
+
   it('rejects unavailable transports and unsafe sender configuration', async () => {
     for (const config of [
       { ...env, ORDER_SENDMAIL_PATH: 'sendmail' },

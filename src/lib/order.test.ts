@@ -72,6 +72,23 @@ test('отправляет согласие и позиции сметы на т
   expect(rows[1]).toMatchObject({ details: 'индивидуально · А4', total: 0, unitPrice: 0 });
 });
 
+test('эскиз связан с файлом и не содержит производственных размеров в заявке', async () => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async () => ({ success: true }) }));
+  vi.stubGlobal('fetch', fetch);
+  const row: EstimateItem = { ...item(200), details: 'Эскиз для сверки', design: {
+    key: 'id', productId: 'keychain-acrylic', color: null, placements: [{
+      sideId: 'front', areaId: 'insert', sideTitle: 'Лицевая сторона', areaTitle: 'Вставка',
+      proofOnly: true, dpi: null, fileName: 'insert-proof.png', x: 1, y: 1, w: 12, h: 12, zoneW: 40, zoneH: 50, objects: [],
+    }],
+  } };
+  expect((await sendOrder({ ...p, items: [row] })).ok).toBe(true);
+  const form = fetch.mock.calls[0][1].body as FormData;
+  const [submitted] = JSON.parse(String(form.get('estimate')));
+  expect(submitted.prints).toBeUndefined();
+  expect(submitted.proofs).toEqual([{ side: 'Лицевая сторона', area: 'Вставка', file: 'insert-proof.png' }]);
+});
+
 test.each([
   [true, { success: true }, 1],
   [true, { success: false }, 0],

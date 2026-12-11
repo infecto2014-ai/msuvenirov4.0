@@ -1,11 +1,12 @@
 import { defaultSelection, dtfPrint, findProduct, GARMENT_COLORS } from '@/data/pricing';
+import { editorVariants } from './editor-catalog';
 
 interface Application { id: string; name?: string; x: number; y: number; w: number; h: number }
 
 export interface Placement {
   sideId: string; areaId: string; sideTitle: string; areaTitle: string;
   x: number; y: number; w: number; h: number; zoneW: number; zoneH: number;
-  fileName: string; dpi: number;
+  fileName: string; dpi: number | null; proofOnly?: boolean;
   applications?: Application[];
   objects: { label: string; x: number; y: number; w: number; h: number; rotation: number; group?: string | null; placement?: string }[];
 }
@@ -18,14 +19,14 @@ export interface EditorDoc {
 export interface EditorQuoteInput {
   doc: Pick<EditorDoc, 'productId' | 'color'>;
   quantity: number;
-  placements: (Pick<Placement, 'w' | 'h' | 'applications'> & { areaId?: string })[];
+  placements: (Pick<Placement, 'w' | 'h' | 'applications' | 'proofOnly'> & { areaId?: string; sideId?: string })[];
 }
 
 const formatSize = Object.entries(dtfPrint).map(([id, format]) => ({
   id, label: format.label, mm: format.size.replace(' см', '').split('×').map(cm => Number(cm.replace(',', '.')) * 10),
 }));
 
-const textileModels: Record<string, string> = { tshirt: 'tshirt-unisex', hoodie: 'hoodie', shopper: 'shopper' };
+const textileModels: Record<string, string> = { tshirt: 'tshirt-unisex', hoodie: 'hoodie', shopper: 'shopper', cap: 'cap' };
 
 export function calculatorPrintReference(model: string, color: string | null, quantity: number, formats: string[]) {
   if (!formats.length || !Object.hasOwn(textileModels, model) || !color ||
@@ -48,14 +49,19 @@ export function calculatorPrintReference(model: string, color: string | null, qu
 
 export function editorQuote({ doc, quantity, placements }: EditorQuoteInput) {
   const mug = doc.productId === 'mug' || doc.productId === 'mug-chameleon';
-  const textile = textileModels[doc.productId];
+  const textile = Object.hasOwn(textileModels, doc.productId) && textileModels[doc.productId];
+  const variant = editorVariants.find(item => item.model === doc.productId && (!item.color || item.color === doc.color));
+  if (variant?.product === 'notebook' && (!placements.length || placements.some(p => p.sideId !== 'front'))) return null;
   const product = mug ? findProduct('mugs', 'mug') : textile ? findProduct('textile', textile)
+    : variant ? findProduct(variant.category, variant.product)
     : doc.productId === 'magnet' ? findProduct('magnets', 'magnet-acrylic')
     : doc.productId === 'pillow' && placements.length === 1 ? findProduct('gifts', 'pillow') : undefined;
   if (!product || !Number.isSafeInteger(quantity) || quantity < product.qty.min || quantity > product.qty.max) return null;
   const sel = { ...defaultSelection(product), qty: quantity };
   const printSizes: { w: number; h: number; format: string }[] = [];
-  if (mug) {
+  if (variant?.variant) {
+    sel.options.variant = variant.variant;
+  } else if (mug) {
     sel.options.variant = doc.productId === 'mug' ? 'white' : 'chameleon';
   } else if (doc.productId === 'magnet') {
     sel.options.variant = 'r10570';
@@ -64,15 +70,15 @@ export function editorQuote({ doc, quantity, placements }: EditorQuoteInput) {
     sel.options.color = doc.color!;
     const prints = product.options!.filter(group => /^print\d+$/.test(group.id));
     const applications = placements.flatMap(p => (p.applications?.length ? p.applications : [p])
-      .map(({ w, h }) => ({ w, h, areaId: p.areaId })));
+      .map(({ w, h }) => ({ w, h, areaId: p.areaId, proofOnly: p.proofOnly })));
     if (!applications.length || applications.length > prints.length) return null;
-    for (const [index, { w, h, areaId }] of applications.entries()) {
+    for (const [index, { w, h, areaId, proofOnly }] of applications.entries()) {
       const short = Math.min(w, h), long = Math.max(w, h);
       const format = formatSize.find(({ id, mm }) => short > 0 && short <= mm[0] + 1e-6 && long <= mm[1] + 1e-6 &&
         prints[index].choices.some(choice => choice.id === id));
       if (!format || (doc.productId === 'tshirt' && areaId?.includes('sleeve') && format.id !== 'a6')) return null;
       sel.options[prints[index].id] = format.id;
-      printSizes.push({ w, h, format: format.label });
+      if (!proofOnly) printSizes.push({ w, h, format: format.label });
     }
   }
   const quote = product.quote(sel);

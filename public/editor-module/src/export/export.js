@@ -51,6 +51,7 @@ function fontsOf(els) {
 export async function areaSVG(doc, product, sideId, areaId) {
   const side = product.sides.find((s) => s.id === sideId);
   const a = side.areas.find((x) => x.id === areaId);
+  if (a.proofOnly) throw new Error('Для этой зоны мастер должен уточнить размеры перед печатью.');
   const els = areaEls(doc, sideId, areaId);
   const css = await embeddedFontCSS(fontsOf(els));
   const bg = doc.backgrounds[sideId + ':' + areaId];
@@ -69,7 +70,7 @@ export async function areaSVG(doc, product, sideId, areaId) {
 export async function mockupSVG(doc, product, sideId) {
   const side = product.sides.find((s) => s.id === sideId);
   const color = productColor(product, doc);
-  const m = side.mockup({ color, isDark: isDarkColor(color) });
+  const m = side.mockup({ color, colorId: doc.color, isDark: isDarkColor(color) });
   const els = doc.elements.filter((e) => e.side === sideId && !e.hidden);
   const css = await embeddedFontCSS(fontsOf(els));
   let areas = '';

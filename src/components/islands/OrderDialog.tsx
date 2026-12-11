@@ -374,7 +374,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                         {i.design && <>
                           {i.design.placements.map(p => <span key={p.fileName}>
                             {p.sideTitle} · {p.areaTitle}
-                            {(p.applications?.length ? p.applications : [p]).map((a, index) =>
+                            {p.proofOnly ? <span>Эскиз для сверки с заготовкой</span> : (p.applications?.length ? p.applications : [p]).map((a, index) =>
                               <span key={index}>{'name' in a && a.name ? a.name : 'Нанесение ' + (index + 1)} · {Number((a.w / 10).toFixed(2))} × {Number((a.h / 10).toFixed(2))} см
                                 {' · '}{p.objects.filter(o => !('id' in a) || o.placement === a.id).map(o => o.label).join(', ') || 'Фон зоны'}
                               </span>)}

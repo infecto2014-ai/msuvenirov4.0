@@ -49,11 +49,17 @@ function formatOrder(order, attachments, attachFiles) {
 
   const items = [];
   const prints = [];
+  const proofs = [];
   const printNames = new Map();
   order.estimate.forEach((row, i) => {
     const price = row.individual ? row.qty + ' шт. · индивидуальный расчёт'
       : row.qty + ' шт. × ' + money(row.unitPrice) + ' = ' + money(row.total);
     items.push([`${i + 1}. ${row.title}`, row.details, price].filter(Boolean).join('\n'));
+    (row.proofs ?? []).forEach((p, j) => {
+      const file = 'Эскиз ' + (i + 1) + '-' + (j + 1) + '.png';
+      printNames.set(p.file, file);
+      proofs.push(row.title + ' · ' + p.side + ' / ' + p.area + ' — ' + file);
+    });
     (row.prints ?? []).forEach((p, j) => {
       const file = 'Макет ' + (i + 1) + '-' + (j + 1) + '.png';
       printNames.set(p.file, file);
@@ -101,6 +107,7 @@ function formatOrder(order, attachments, attachFiles) {
     sections.push([attachFiles ? 'Вложения' : 'Файлы на сервере', lines]);
   }
   if (prints.length) sections.push(['Параметры для печати', prints]);
+  if (proofs.length) sections.push(['Эскизы для сверки с заготовкой', proofs]);
   const plain = [subject, ...sections.map(([heading, paragraphs]) => heading + '\n' + paragraphs.join('\n\n'))].join('\n\n');
   if (Buffer.byteLength(plain) > 256 * 1024) throw new Error('Превышен размер текста заявки для почты.');
   const html = '<!doctype html><html lang="ru"><meta charset="utf-8"><body style="margin:0;background:#f4f5f2;color:#20251d;font:16px/1.5 Arial,sans-serif">' +

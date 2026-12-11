@@ -36,11 +36,11 @@ export async function getDesignFiles(items: EstimateItem[]) {
 export async function saveEstimateDesign(payload: EditorPayload, itemId: string | null, oldKey?: string) {
   const { doc, quantity, placements, files } = payload;
   if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1_000_000) throw new Error('Проверьте тираж.');
-  if (!placements.length || placements.length !== files.length) throw new Error('Для каждой заполненной зоны нужен печатный PNG.');
+  if (!placements.length || placements.length !== files.length) throw new Error('Для каждой заполненной зоны нужен файл PNG.');
   const key = crypto.randomUUID();
   const storedFiles = placements.map((p, index) => {
     const file = files.find(f => f.name === p.fileName);
-    if (!file || !file.name.toLowerCase().endsWith('.png')) throw new Error('Не найден печатный PNG для зоны «' + p.areaTitle + '».');
+    if (!file || !file.name.toLowerCase().endsWith('.png')) throw new Error('Не найден файл PNG для зоны «' + p.areaTitle + '».');
     return new File([file], key + '-' + (index + 1) + '-' + file.name.slice(-128), { type: 'image/png' });
   });
   const mapped = placements.map((p, index) => ({ ...p, fileName: storedFiles[index].name }));
@@ -51,8 +51,8 @@ export async function saveEstimateDesign(payload: EditorPayload, itemId: string 
   const item = {
     title: ({ mug: 'Кружка белая 330 мл', 'mug-chameleon': 'Кружка-хамелеон 330 мл', tshirt: 'Футболка унисекс' }[doc.productId])
       || payload.productTitle || doc.productId,
-    details: [doc.name && doc.name !== payload.productTitle ? doc.name : null, payload.colorName, doc.order.size,
-      ...placements.map(p => p.sideTitle + ' · ' + p.areaTitle)].filter(Boolean).join(', '),
+    details: [payload.colorName, doc.order.size, placements.some(p => p.proofOnly) && 'Эскиз для сверки № ' + key.slice(0, 8),
+      ...placements.map(p => p.sideTitle + ' · ' + p.areaTitle), doc.name && doc.name !== payload.productTitle ? doc.name : null].filter(Boolean).join(', '),
     qty: quantity, ...editorPriceFields(payload), design,
   };
   const commit = async () => {
