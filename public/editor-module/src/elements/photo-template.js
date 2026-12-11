@@ -2,7 +2,7 @@
 // в мастере, на изделии и в производственном файле.
 import { uid, esc, clamp } from '../core/util.js';
 
-import { PHOTO_TYPEFACES, letterScene } from './photo-lettering.js';
+import { letterScene } from './photo-lettering.js';
 import { printCodeMarkup } from './print-codes.js';
 
 export const PHOTO_MAX_ZOOM = 8;
@@ -13,24 +13,20 @@ export const PHOTO_LAYOUTS = {
   poster: { title: 'Коллаж с заголовком', word: 'BEST DAD' },
 };
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789';
-// Ширины оттисков Dela Gothic One при кегле 100 единиц. Фиксированные метрики
-// дают одинаковую раскладку до загрузки шрифта и в автономном печатном SVG.
-const widths = [95,83,88,83,80,80,86,86,60,82,85,74,103,86,91,83,91,82,86,88,86,91,103,88,95,80,
-  95,80,83,73,94,80,80,104,82,86,86,85,84,103,86,91,83,83,88,88,81,91,88,87,82,93,97,89,108,80,88,107,82,
-  85,55,77,82,86,82,79,74,81,79];
-const capFont = 'Dela Gothic One';
+export const PHOTO_TYPEFACES = ['Rubik Mono One', 'Oswald', 'Russo One', 'Roboto Condensed'];
 const posterFont = 'Oswald';
 const serifFont = 'Playfair Display';
 export const CAPTION_FONTS = ['Montserrat', ...PHOTO_TYPEFACES];
 export function headingFont(e) {
-  return e.typeface || (e.layout === 'letters' ? capFont : e.layout === 'poster' ? posterFont : serifFont);
+  return e.typeface || (e.layout === 'poster' ? posterFont : serifFont);
 }
 export function availableTypefaces(e) {
-  if (e.layout === 'letters') return e.typeface && e.typeface !== capFont ? PHOTO_TYPEFACES : [capFont, ...PHOTO_TYPEFACES];
+  if (e.layout === 'letters') return [];
   return [...new Set([e.layout === 'poster' ? posterFont : serifFont, ...PHOTO_TYPEFACES])];
 }
 export function photoFonts(e) {
-  const fonts = e.layout === 'letters' && e.typeface && e.typeface !== capFont ? [] : [headingFont(e)];
+  if (e.layout === 'letters') return [];
+  const fonts = [headingFont(e)];
   if (e.caption || e.date) fonts.push(e.captionFont || CAPTION_FONTS[0]);
   return [...new Set(fonts)];
 }
@@ -44,32 +40,13 @@ export function photoSlots(layout, word) {
 }
 
 function composition(e) {
-  if (e.layout === 'letters') {
-    if (e.typeface && e.typeface !== capFont) return letterScene(e.word, e.typeface);
-    // Для проектов первой версии сохраняем прежние метрики до смены шрифта.
-    const chars = Array.from(e.word.toUpperCase());
-    const baseline = chars.includes('Й') || chars.includes('Ё') ? 94 : chars.includes('Ф') || chars.includes('Ы') ? 79 : 76;
-    const bottom = chars.some(ch => 'ЦЩQД'.includes(ch)) ? 21 : chars.includes('У') ? 10 : 3;
-    let x = 0;
-    const boxes = [], hyphens = [];
-    for (const ch of chars) {
-      const i = alphabet.indexOf(ch);
-      if (i < 0) {
-        if (ch === '-') hyphens.push({ x: x + 2, y: baseline - 39 });
-        x += 35;
-        continue;
-      }
-      const w = widths[i] + 2;
-      boxes.push({ x, y:0, w, h:baseline + bottom, ch, baseline });
-      x += w + 4;
-    }
-    return { w: Math.max(1,x-4), h: baseline+bottom, boxes, hyphens };
-  }
+  if (e.layout === 'letters') return letterScene(e.word, e.outlineWidth);
   if (e.layout === 'archive') return { w: 360, h: 400, boxes: [{x:36,y:70,w:288,h:330}] };
   if (e.layout === 'strip') return { w: 360, h: 226, boxes: Array.from({length:4}, (_,i)=>({x:i*91,y:84,w:87,h:142})) };
   return { w: 360, h: 410, boxes: [{x:111,y:123,w:249,h:287}, ...[0,1,2].map(i=>({x:0,y:123+i*97,w:107,h:93}))] };
 }
 function footerHeight(e, w) {
+  if (e.layout === 'letters') return 0;
   if (e.layout === 'poster' && e.codeKind && e.codeKind !== 'none') return w * (e.codeKind === 'qr' ? .26 : .18);
   return e.caption || e.date ? w * .078 : 0;
 }
@@ -80,11 +57,24 @@ export function fitPhotoTemplate(e, area, width=e.w) {
   e.h = e.w * aspect;
   return e;
 }
+// У старых фотобукв другая геометрия и мог быть нижний текст. Вписываем
+// новое слово в прежние габариты, сохраняя центр, кадрирование и фотографии.
+export function upgradePhotoLetters(e) {
+  if (e.type !== 'photoPrint' || e.layout !== 'letters') return;
+  if (e.outlineWidth === undefined) {
+    e.outlineWidth = 0;
+    fitPhotoTemplate(e, { w: e.w, h: e.h });
+  }
+  e.caption = e.date = '';
+  delete e.typeface;
+  delete e.captionFont;
+}
+
 export function createPhotoTemplate(layout, area, word = PHOTO_LAYOUTS[layout].word) {
   const e = { id:uid(), type:'photoPrint', layout, word, caption:'', date:'', mono:layout !== 'letters', ink:'#171717',
     slots:photoSlots(layout,word).map(()=>({asset:null,zoom:1,x:.5,y:.5})),
     x:area.w/2,y:area.h/2,rotation:0,opacity:1 };
-  if (layout === 'letters') e.typeface = PHOTO_TYPEFACES[0];
+  if (layout === 'letters') e.outlineWidth = 0;
   if (layout === 'poster' && ['GIRLFRIEND', 'BOYFRIEND'].includes(word)) {
     e.caption = 'ONLY YOU';
     e.codeKind = 'barcode';
@@ -142,8 +132,10 @@ export function photoTemplateMarkup(e,assets,{demo=false, editable=false}={}) {
     for (let i=0;i<3;i++) markup+=heading(e.word,headingFont(e),0,38+i*38,360,49,ink,i>0);
   }
   if (e.mono) markup+=`<defs><filter id="${key}-bw" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter></defs>`;
+  const stroke = e.layout === 'letters' && e.outlineWidth
+    ? ` stroke="${ink}" stroke-width="${e.outlineWidth}" stroke-linejoin="round"` : '';
   for (const mark of scene.hyphens || []) {
-    markup += '<rect x="' + mark.x + '" y="' + mark.y + '" width="' + (mark.w ?? 28) + '" height="' + (mark.h ?? 10) + '" fill="' + ink + '"/>';
+    markup += `<path d="${mark.path}" transform="${mark.transform}" fill="${ink}"${stroke}/>`;
   }
   const sources = new Map();
   scene.boxes.forEach((b,i) => {
@@ -159,13 +151,12 @@ export function photoTemplateMarkup(e,assets,{demo=false, editable=false}={}) {
     const filter = e.mono ? ` filter="url(#${key}-bw)"` : '';
     const marker = editable ? ` data-photo-slot="${i}"` : '';
     let image = `<svg${marker} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" viewBox="${photoCropViewBox(b,asset,slot)}" preserveAspectRatio="none" overflow="hidden"><use href="#${sources.get(source)}"${filter}/></svg>`;
-    if (b.path || b.ch) {
+    if (b.path) {
       const clip = key + '-' + i;
-      const mask = b.path
-        ? `<path d="${b.path}" transform="${b.transform || ''}"/>`
-        : `<text x="${b.x+b.w/2}" y="${b.baseline}" text-anchor="middle" font-family="${capFont}" font-size="100">${b.ch}</text>`;
-      markup += `<defs><clipPath id="${clip}">${mask}</clipPath></defs>`;
-      image=`<g clip-path="url(#${clip})">${image}</g>`;
+      const shape = `d="${b.path}" transform="${b.transform}"`;
+      markup += `<defs><clipPath id="${clip}"><path ${shape}/></clipPath></defs>`;
+      image = `<g clip-path="url(#${clip})">${image}</g>`;
+      if (stroke) image += `<path ${shape} fill="none"${stroke}/>`;
     }
     markup+=image;
   });

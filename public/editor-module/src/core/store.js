@@ -3,6 +3,7 @@
 // документа — картинки лежат в doc.assets и в снимки не попадают.
 
 import { clone } from './util.js';
+import { upgradePhotoLetters } from '../elements/photo-template.js';
 
 const HISTORY_LIMIT = 100;
 
@@ -67,6 +68,7 @@ export function createStore() {
       doc.backgrounds ??= {};
       doc.assets ??= {};
       doc.order ??= { size: product.sizes ? 'M' : null, quantity: 1 };
+      doc.elements.forEach(upgradePhotoLetters);
       migrateAreas(product, doc);
       product.prepareDocument?.(doc);
       const side = product.sides[0];

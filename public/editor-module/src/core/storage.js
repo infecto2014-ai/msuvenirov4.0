@@ -1,7 +1,8 @@
 // Хранение проектов в браузере (IndexedDB): картинки занимают мегабайты,
 // localStorage для этого мал.
 
-import { availableTypefaces, CAPTION_FONTS, PHOTO_LAYOUTS, PHOTO_MAX_ZOOM, photoSlots } from '../elements/photo-template.js';
+import { OUTLINE_WIDTHS } from '../elements/photo-lettering.js';
+import { upgradePhotoLetters, PHOTO_TYPEFACES, availableTypefaces, CAPTION_FONTS, PHOTO_LAYOUTS, PHOTO_MAX_ZOOM, photoSlots } from '../elements/photo-template.js';
 
 import { printCodeError } from '../elements/print-codes.js';
 
@@ -173,7 +174,9 @@ export async function projectFromFile(file) {
           e.word.length > (e.layout === 'letters' ? 20 : 40) || e.w <= 0 || e.h <= 0 ||
           typeof e.caption !== 'string' || e.caption.length > 80 || typeof e.date !== 'string' || e.date.length > 24 ||
           typeof e.mono !== 'boolean' || !/^#[0-9a-f]{6}$/i.test(e.ink)) invalid();
-      if (e.typeface !== undefined && !availableTypefaces(e).includes(e.typeface)) invalid();
+      if (e.outlineWidth !== undefined && (e.layout !== 'letters' || !OUTLINE_WIDTHS.includes(e.outlineWidth))) invalid();
+      const typefaces = e.layout === 'letters' ? ['Dela Gothic One', ...PHOTO_TYPEFACES] : availableTypefaces(e);
+      if (e.typeface !== undefined && !typefaces.includes(e.typeface)) invalid();
       if (e.captionFont !== undefined && !CAPTION_FONTS.includes(e.captionFont)) invalid();
       if (e.codeKind !== undefined || e.codeValue !== undefined) {
         if (e.layout !== 'poster' || !['none','barcode','qr'].includes(e.codeKind) || typeof e.codeValue !== 'string' ||
@@ -187,6 +190,7 @@ export async function projectFromFile(file) {
             ![slot.x, slot.y].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) invalid();
       }
     }
+    upgradePhotoLetters(e);
     if (e.font && !/^[\p{L}0-9 -]+$/u.test(e.font)) invalid();
   }
   delete data.format;

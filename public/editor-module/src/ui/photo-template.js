@@ -1,5 +1,6 @@
 import { h, uid, SVGNS, isDarkColor, blobToDataURL } from '../core/util.js';
 import { ensureFont } from '../fonts/fonts.js';
+import { OUTLINE_WIDTHS } from '../elements/photo-lettering.js';
 import { printCodeError } from '../elements/print-codes.js';
 import { productColor } from '../editor/canvas.js';
 import { ACCEPT, prepareImageFile } from '../elements/image.js';
@@ -19,6 +20,7 @@ export function openPhotoTemplate(app, layout, existing) {
   const initialLayout = existing?.layout || (typeof layout === 'string' ? layout : layout.layout);
   const doc = store.state.doc, area = store.area();
   const draft = existing ? structuredClone(existing) : createPhotoTemplate(initialLayout, area, layout.word);
+  const letters = draft.layout === 'letters';
   const sideId = existing?.side || store.state.ui?.side;
   const areaId = existing?.area || area.id;
   const baseColor = doc.backgrounds[sideId + ':' + areaId] || productColor(store.state.product, doc);
@@ -62,12 +64,6 @@ export function openPhotoTemplate(app, layout, existing) {
   const preview = h('div', { class: 'kz-photo-preview' }, svg, example);
   preview.style.setProperty('--photo-paper', baseColor);
   const status = h('p', { role: 'status', class: 'kz-photo-status', 'aria-live': 'polite' });
-  const typeface = h('select', { 'aria-label': 'Шрифт заголовка', onchange: () => {
-    draft.typeface = typeface.value;
-    fit();
-    redraw();
-  } }, availableTypefaces(draft).map(name => option(name, name)));
-  typeface.value = headingFont(draft);
   const titleInput = h('input', { type: 'text', autocomplete: 'off', oninput: () => {
     draft.word = titleInput.value;
     fit();
@@ -75,19 +71,12 @@ export function openPhotoTemplate(app, layout, existing) {
     drawSlots();
     redraw();
   } });
-  const caption = h('input', { type: 'text', maxlength: 80, 'aria-label': 'Подпись', oninput: () => { draft.caption = caption.value; fit(); redraw(); } });
-  const date = h('input', { type: 'text', maxlength: 24, placeholder: '12.08.2026', 'aria-label': 'Дата', oninput: () => { draft.date = date.value; fit(); redraw(); } });
-  const ink = h('input', { type: 'color', 'aria-label': 'Цвет надписи', oninput: () => { draft.ink = ink.value; redraw(); } });
+  const inkTitle = letters ? 'Цвет обводки' : 'Цвет надписи';
+  const ink = h('input', { type: 'color', 'aria-label': inkTitle, oninput: () => { draft.ink = ink.value; redraw(); } });
   const effect = h('select', { 'aria-label': 'Обработка фото', onchange: () => { draft.mono = effect.value === 'mono'; redraw(); } },
     option('color', 'Цветные'), option('mono', 'Чёрно-белые'));
-  const inkLabel = field('Цвет надписи', ink);
+  const inkLabel = field(inkTitle, ink);
   const titleLabel = field('Слово', titleInput);
-  const captionFont = h('select', { 'aria-label': 'Шрифт подписи', onchange: () => {
-    draft.captionFont = captionFont.value;
-    redraw();
-  } }, CAPTION_FONTS.map(name => option(name, name)));
-  captionFont.value = draft.captionFont || CAPTION_FONTS[0];
-  const captionFontLabel = field('Шрифт подписи', captionFont);
   const codeKind = h('select', { 'aria-label': 'Код внизу', onchange: () => {
     draft.codeKind = codeKind.value;
     updateCode();
@@ -116,8 +105,37 @@ export function openPhotoTemplate(app, layout, existing) {
   codeKind.value = draft.codeKind || 'none';
   codeValue.value = draft.codeValue || '';
   updateCode();
-  const textFields = h('div', { class: 'kz-photo-grid' }, titleLabel, field('Шрифт заголовка', typeface),
-    field('Подпись', caption), field('Дата', date), field('Обработка фото', effect), inkLabel, captionFontLabel);
+  const textFields = h('div', { class: 'kz-photo-grid' }, titleLabel);
+  const effectField = field('Обработка фото', effect);
+  let captionFontLabel;
+  if (letters) {
+    const widths = ['Без обводки', 'Тонкая', 'Средняя', 'Толстая'];
+    const outline = h('select', { 'aria-label': 'Обводка букв', onchange: () => {
+      draft.outlineWidth = Number(outline.value);
+      fit(); redraw();
+    } }, OUTLINE_WIDTHS.map((width, i) => option(width, widths[i])));
+    outline.value = draft.outlineWidth ?? 0;
+    textFields.append(effectField, field('Обводка букв', outline), inkLabel);
+  } else {
+    const typeface = h('select', { 'aria-label': 'Шрифт заголовка', onchange: () => {
+      draft.typeface = typeface.value;
+      fit();
+      redraw();
+    } }, availableTypefaces(draft).map(name => option(name, name)));
+    typeface.value = headingFont(draft);
+    const caption = h('input', { type: 'text', maxlength: 80, 'aria-label': 'Подпись', oninput: () => { draft.caption = caption.value; fit(); redraw(); } });
+    const date = h('input', { type: 'text', maxlength: 24, placeholder: '12.08.2026', 'aria-label': 'Дата', oninput: () => { draft.date = date.value; fit(); redraw(); } });
+    const captionFont = h('select', { 'aria-label': 'Шрифт подписи', onchange: () => {
+      draft.captionFont = captionFont.value;
+      redraw();
+    } }, CAPTION_FONTS.map(name => option(name, name)));
+    captionFont.value = draft.captionFont || CAPTION_FONTS[0];
+    caption.value = draft.caption || '';
+    date.value = draft.date || '';
+    captionFontLabel = field('Шрифт подписи', captionFont);
+    textFields.append(field('Шрифт заголовка', typeface), field('Подпись', caption),
+      field('Дата', date), effectField, inkLabel, captionFontLabel);
+  }
   if (draft.layout === 'poster') textFields.append(field('Код внизу', codeKind), codeField);
 
   const files = h('input', { type: 'file', accept: ACCEPT, multiple: true, hidden: true, 'aria-label': 'Загрузить несколько фото' });
@@ -236,14 +254,11 @@ export function openPhotoTemplate(app, layout, existing) {
   }
   function drawForm() {
     syncSlots();
-    const letters = draft.layout === 'letters';
     const label = letters ? 'Слово' : draft.layout === 'archive' ? 'Отчество' : 'Заголовок';
     titleInput.setAttribute('aria-label', label);
     titleLabel.firstElementChild.textContent = label;
     titleInput.maxLength = letters ? 20 : 40;
     titleInput.value = draft.word || '';
-    caption.value = draft.caption || '';
-    date.value = draft.date || '';
     ink.value = draft.ink || '#101010';
     effect.value = draft.mono ? 'mono' : 'color';
     status.textContent = '';
@@ -282,8 +297,8 @@ export function openPhotoTemplate(app, layout, existing) {
     }
   }
   function redraw() {
-    captionFontLabel.hidden = !draft.caption && !draft.date;
-    inkLabel.hidden = draft.layout === 'letters' && !draft.caption && !draft.date && !draft.word.includes('-');
+    if (captionFontLabel) captionFontLabel.hidden = !draft.caption && !draft.date;
+    inkLabel.hidden = letters && !draft.outlineWidth;
     svg.setAttribute('viewBox', `${-draft.w / 2} ${-draft.h / 2} ${draft.w} ${draft.h}`);
     for (const family of photoFonts(draft)) if (!liveFonts.has(family)) {
       liveFonts.add(family);
