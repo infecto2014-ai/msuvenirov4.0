@@ -1,10 +1,11 @@
 import { h, uid, SVGNS, isDarkColor, blobToDataURL } from '../core/util.js';
 import { ensureFont } from '../fonts/fonts.js';
+import { bindLetterGestures } from './photo-letter-gestures.js';
 import { OUTLINE_WIDTHS } from '../elements/photo-lettering.js';
 import { printCodeError } from '../elements/print-codes.js';
 import { productColor } from '../editor/canvas.js';
 import { ACCEPT, prepareImageFile } from '../elements/image.js';
-import { createPhotoTemplate, fitPhotoTemplate, photoSlots, photoTemplateMarkup, photoCropViewBox, photoFonts, availableTypefaces, headingFont, CAPTION_FONTS, PHOTO_MAX_ZOOM, PHOTO_LAYOUTS } from '../elements/photo-template.js';
+import { createPhotoTemplate, fitPhotoTemplate, photoSlots, photoTemplateMarkup, photoCropViewBox, positionLetterPhoto, LETTER_MIN_ZOOM, photoFonts, availableTypefaces, headingFont, CAPTION_FONTS, PHOTO_MAX_ZOOM, PHOTO_LAYOUTS } from '../elements/photo-template.js';
 
 const emptySlot = () => ({ asset: null, zoom: 1, x: .5, y: .5 });
 const field = (title, input) => h('label', { class: 'kz-photo-field' }, h('span', null, title), input);
@@ -27,6 +28,7 @@ export function openPhotoTemplate(app, layout, existing) {
   if (!existing) {
     draft.ink = isDarkColor(baseColor) ? '#ffffff' : '#101010';
   }
+  if (letters && (!existing || !draft.letterColor)) draft.letterColor = draft.ink;
   let selected = 0, loading = false;
   const slotBank = [];
   const additions = Object.create(null);
@@ -115,7 +117,28 @@ export function openPhotoTemplate(app, layout, existing) {
       fit(); redraw();
     } }, OUTLINE_WIDTHS.map((width, i) => option(width, widths[i])));
     outline.value = draft.outlineWidth ?? 0;
-    textFields.append(effectField, field('Обводка букв', outline), inkLabel);
+    const colorPicker = h('input', { type: 'color', 'aria-label': 'Цвет букв' });
+    colorPicker.value = draft.letterColor || draft.ink;
+    const hue = h('input', { type: 'range', min: 0, max: 359, value: 0, step: 1,
+      class: 'kz-photo-hue', 'aria-label': 'Оттенок букв' });
+    const swatch = document.createElement('canvas').getContext('2d');
+    function syncHue() {
+      const [r, g, b] = colorPicker.value.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+      const max = Math.max(r, g, b), delta = max - Math.min(r, g, b);
+      if (delta) {
+        const sector = max === r ? (g - b) / delta : max === g ? 2 + (b - r) / delta : 4 + (r - g) / delta;
+        hue.value = Math.round((sector * 60 + 360) % 360);
+      }
+    }
+    syncHue();
+    colorPicker.oninput = () => { draft.letterColor = colorPicker.value; syncHue(); redraw(); };
+    hue.oninput = () => {
+      swatch.fillStyle = 'hsl(' + hue.value + ' 100% 50%)';
+      colorPicker.value = draft.letterColor = swatch.fillStyle;
+      redraw();
+    };
+    textFields.append(effectField, field('Цвет букв', colorPicker), field('Оттенок букв', hue),
+      field('Обводка букв', outline), inkLabel);
   } else {
     const typeface = h('select', { 'aria-label': 'Шрифт заголовка', onchange: () => {
       draft.typeface = typeface.value;
@@ -152,26 +175,55 @@ export function openPhotoTemplate(app, layout, existing) {
     status.textContent = 'Пустые кадры заполнены выбранной фотографией.';
     drawSlots(); redraw();
   });
+  const center = { x: .5, y: .5 };
+  function activeFrame() {
+    const slot = draft.slots[selected], asset = getAsset(slot?.asset);
+    const frame = svg.querySelector(`[data-photo-slot="${selected}"]`);
+    if (!asset || !frame) return null;
+    const box = { w: frame.width.baseVal.value, h: frame.height.baseVal.value };
+    return { slot, asset, frame, box };
+  }
+  function updateFrame(active) {
+    const { frame, box, asset, slot } = active;
+    frame.setAttribute('viewBox', photoCropViewBox(box, asset, slot));
+  }
   const controls = [];
   for (const [key, title, min, max, step] of [
-    ['zoom', 'Масштаб фото', 1, PHOTO_MAX_ZOOM, .05], ['x', 'По горизонтали', 0, 1, .01], ['y', 'По вертикали', 0, 1, .01],
+    ['zoom', 'Масштаб фото', letters ? LETTER_MIN_ZOOM : 1, PHOTO_MAX_ZOOM, .05], ['x', 'По горизонтали', 0, 1, .01], ['y', 'По вертикали', 0, 1, .01],
   ]) {
     const input = h('input', { type: 'range', min, max, step, 'aria-label': title, oninput: () => {
-      const slot = draft.slots[selected];
-      if (!slot) return;
-      slot[key] = Number(input.value);
-      output.textContent = Math.round(slot[key] * 100) + '%';
-      const frame = svg.querySelector(`[data-photo-slot="${selected}"]`);
-      const asset = getAsset(slot.asset);
-      if (frame && asset) {
-        const box = { w: Number(frame.getAttribute('width')), h: Number(frame.getAttribute('height')) };
-        frame.setAttribute('viewBox', photoCropViewBox(box, asset, slot));
-      }
+      const active = activeFrame();
+      if (!active) return;
+      const { slot, box, asset } = active;
+      const value = Number(input.value);
+      if (letters) {
+        Object.assign(slot, positionLetterPhoto(box, asset, slot, key === 'zoom' ? value : slot.zoom, center, center));
+        if (key !== 'zoom') slot[key] = value;
+      } else slot[key] = value;
+      updateFrame(active);
+      syncControls();
     } });
     const output = h('output');
     controls.push({ key, input, output, row: h('label', { class: 'kz-photo-slider' }, h('span', null, title), input, output) });
   }
-  const crop = h('div', { class: 'kz-photo-crop' }, controls.map((c) => c.row));
+  const crop = h('div', { class: 'kz-photo-crop' },
+    letters && h('small', null, 'Двигайте фото в букве пальцем. Двумя пальцами можно уменьшить или увеличить фото.'),
+    controls.map(c => c.row));
+  if (letters) {
+    preview.classList.add('kz-photo-letter-preview');
+    bindLetterGestures(preview, index => {
+      if (loading) return null;
+      selected = index;
+      drawSlots();
+      return activeFrame()?.slot;
+    }, (start, zoom, from, to) => {
+      const active = activeFrame();
+      if (!active) return;
+      Object.assign(active.slot, positionLetterPhoto(active.box, active.asset, start, zoom, from, to));
+      updateFrame(active);
+      syncControls();
+    });
+  }
   const countHeading = h('div', { class: 'kz-photo-heading' }, h('h3', null, 'Фотографии'), summary);
   const fieldset = h('fieldset', { class: 'kz-photo-fields' }, textFields,
     countHeading, bulk, frames, current, h('div', { class: 'kz-photo-picks' }, pick, repeat), crop, files, file);
@@ -236,7 +288,7 @@ export function openPhotoTemplate(app, layout, existing) {
         const id = uid('a');
         additions[id] = asset;
         previewAssets.set(id, { ...asset, src: URL.createObjectURL(blob) });
-        Object.assign(draft.slots[targets[added++]], emptySlot(), { asset: id });
+        draft.slots[targets[added++]] = { ...emptySlot(), asset: id };
       } catch (err) {
         failures.push(image.name + ' — ' + (err.message || 'не удалось прочитать файл'));
       }
@@ -291,9 +343,19 @@ export function openPhotoTemplate(app, layout, existing) {
     repeat.textContent = asset ? 'Повторить фото в пустых кадрах' : 'Повторить первое фото в пустых кадрах';
     bulk.title = filled === labels.length ? 'Заменить фотографии по порядку' : 'Заполнить пустые кадры по порядку';
     crop.hidden = !asset;
-    if (slot) for (const { key, input, output } of controls) {
-      input.value = slot[key] ?? (key === 'zoom' ? 1 : .5);
-      output.textContent = Math.round(Number(input.value) * 100) + '%';
+    syncControls();
+    for (const hit of svg.querySelectorAll('[data-letter-slot]')) {
+      hit.classList.toggle('is-current', Number(hit.dataset.letterSlot) === selected);
+    }
+  }
+  function syncControls() {
+    const active = activeFrame();
+    if (!active) return;
+    const { slot, box, asset } = active;
+    const values = letters && !slot.free ? positionLetterPhoto(box, asset, slot, slot.zoom, center, center) : slot;
+    for (const { key, input, output } of controls) {
+      input.value = values[key];
+      output.textContent = Math.round(values[key] * 100) + '%';
     }
   }
   function redraw() {
@@ -308,6 +370,8 @@ export function openPhotoTemplate(app, layout, existing) {
     example.hidden = !missingPhotos;
     const images = Object.fromEntries(draft.slots.filter((s) => s.asset).map((s) => [s.asset, previewAssets.get(s.asset) || getAsset(s.asset)]));
     svg.innerHTML = photoTemplateMarkup(draft, images, { demo: missingPhotos, editable: true });
+    svg.querySelector(`[data-letter-slot="${selected}"]`)?.classList.add('is-current');
+    syncControls();
   }
   function apply() {
     if (loading) return;

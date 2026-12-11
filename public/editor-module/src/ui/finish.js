@@ -120,7 +120,9 @@ export function openFinish(app) {
     h('header', null, h('h3', null, 'Заявка в мастерскую'), h('button', { class: 'kz-ib', 'aria-label': 'Закрыть', html: icon('close', 20), onclick: close })),
     h('div', { class: 'kz-finish-body' },
       h('section', { class: 'kz-sec kz-order' },
-        h('p', { class: 'kz-note' }, 'К заявке приложим макет и превью изделия со всех сторон.'),
+        h('p', { class: 'kz-note' }, 'К заявке приложим макет и превью изделия со всех сторон.',
+          doc.elements.some(e => !e.hidden && e.type === 'photoPrint' && e.layout === 'letters')
+            ? ' Фотографии внутри букв передадим мастеру отдельными файлами в ZIP.' : ''),
         app.options.demo && h('div', { class: 'kz-note' },
           h('p', null, 'Это демонстрационная версия. Для заказа скачайте проект и откройте его на основном сайте через «Проекты» → «Открыть файл проекта».'),
           h('button', { type: 'button', class: 'kz-btn kz-btn-ghost', onclick: () =>

@@ -5,6 +5,7 @@ import { uid, esc, clamp } from '../core/util.js';
 import { letterScene } from './photo-lettering.js';
 import { printCodeMarkup } from './print-codes.js';
 
+export const LETTER_MIN_ZOOM = .05;
 export const PHOTO_MAX_ZOOM = 8;
 export const PHOTO_LAYOUTS = {
   letters: { title: 'Фото внутри букв', word: 'ПАПА' },
@@ -74,7 +75,10 @@ export function createPhotoTemplate(layout, area, word = PHOTO_LAYOUTS[layout].w
   const e = { id:uid(), type:'photoPrint', layout, word, caption:'', date:'', mono:layout !== 'letters', ink:'#171717',
     slots:photoSlots(layout,word).map(()=>({asset:null,zoom:1,x:.5,y:.5})),
     x:area.w/2,y:area.h/2,rotation:0,opacity:1 };
-  if (layout === 'letters') e.outlineWidth = 0;
+  if (layout === 'letters') {
+    e.outlineWidth = 0;
+    e.letterColor = '#171717';
+  }
   if (layout === 'poster' && ['GIRLFRIEND', 'BOYFRIEND'].includes(word)) {
     e.caption = 'ONLY YOU';
     e.codeKind = 'barcode';
@@ -93,10 +97,25 @@ function demoPhoto(e,i) {
   return { src:new URL('../../assets/photo-templates/'+name+'.webp',import.meta.url).href, w:508, h:508 };
 }
 function fittedPhoto(box, asset, slot) {
-  const zoom = clamp(slot?.zoom || 1, 1, PHOTO_MAX_ZOOM);
+  const zoom = clamp(slot?.zoom || 1, slot?.free ? LETTER_MIN_ZOOM : 1, PHOTO_MAX_ZOOM);
   const scale = Math.max(box.w/asset.w,box.h/asset.h)*zoom;
   const w = box.w/scale, h = box.h/scale;
+  // В свободном режиме крайние положения прячут фото целиком за краем буквы.
+  if (slot?.free) return { x: asset.w - (asset.w + w) * slot.x, y: asset.h - (asset.h + h) * slot.y, w, h };
   return { x:(asset.w-w)*clamp(slot?.x ?? .5,0,1),y:(asset.h-h)*clamp(slot?.y ?? .5,0,1),w,h };
+}
+
+// from и to — точки относительно рамки буквы. При зуме пиксель под
+// серединой жеста остаётся между пальцами. Старое кадрирование читается как есть.
+export function positionLetterPhoto(box, asset, start, zoom, from, to) {
+  const before = fittedPhoto(box, asset, start);
+  const next = { free: true, zoom: clamp(zoom, LETTER_MIN_ZOOM, PHOTO_MAX_ZOOM), x: .5, y: .5 };
+  const after = fittedPhoto(box, asset, next);
+  const left = before.x + from.x * before.w - to.x * after.w;
+  const top = before.y + from.y * before.h - to.y * after.h;
+  next.x = clamp((asset.w - left) / (asset.w + after.w), 0, 1);
+  next.y = clamp((asset.h - top) / (asset.h + after.h), 0, 1);
+  return next;
 }
 
 export function photoCropViewBox(box, asset, slot) {
@@ -134,8 +153,9 @@ export function photoTemplateMarkup(e,assets,{demo=false, editable=false}={}) {
   if (e.mono) markup+=`<defs><filter id="${key}-bw" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter></defs>`;
   const stroke = e.layout === 'letters' && e.outlineWidth
     ? ` stroke="${ink}" stroke-width="${e.outlineWidth}" stroke-linejoin="round"` : '';
+  const letterFill = esc(e.letterColor || e.ink);
   for (const mark of scene.hyphens || []) {
-    markup += `<path d="${mark.path}" transform="${mark.transform}" fill="${ink}"${stroke}/>`;
+    markup += `<path d="${mark.path}" transform="${mark.transform}" fill="${letterFill}"${stroke}/>`;
   }
   const sources = new Map();
   scene.boxes.forEach((b,i) => {
@@ -155,8 +175,10 @@ export function photoTemplateMarkup(e,assets,{demo=false, editable=false}={}) {
       const clip = key + '-' + i;
       const shape = `d="${b.path}" transform="${b.transform}"`;
       markup += `<defs><clipPath id="${clip}"><path ${shape}/></clipPath></defs>`;
-      image = `<g clip-path="url(#${clip})">${image}</g>`;
+      const base = e.letterColor || slot?.free ? `<path ${shape} fill="${letterFill}"/>` : '';
+      image = `${base}<g clip-path="url(#${clip})">${image}</g>`;
       if (stroke) image += `<path ${shape} fill="none"${stroke}/>`;
+      if (editable) image += `<rect data-letter-slot="${i}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="transparent"/>`;
     }
     markup+=image;
   });

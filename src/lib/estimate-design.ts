@@ -2,6 +2,7 @@ import { addToEstimate, getEstimate, savedOrderFiles, updateEstimateItem, type E
 import { editorPriceFields, type EditorDoc, type Placement } from './editor-price';
 import { readDesign, removeDesign, writeDesign } from './editor-storage';
 import { previewName, validateFiles } from './order-files';
+import { letterPhotoArchives } from './editor-photo-files';
 import { site } from '@/data/site';
 
 export interface EditorPayload {
@@ -22,9 +23,17 @@ export interface EstimateDesign {
   placements: Placement[];
 }
 
+async function photoFiles(doc: EditorDoc, placements: Placement[], position: number): Promise<File[]> {
+  if (!doc.elements?.some(e => e.type === 'photoPrint' && e.layout === 'letters')) return [];
+  const editor = new URL(site.constructorUrl, location.href);
+  const moduleUrl = new URL('editor-module/src/order/letter-sources.js', editor).href;
+  const { letterSources } = await import(/* @vite-ignore */ moduleUrl);
+  return letterPhotoArchives(letterSources(doc, placements), position);
+}
+
 export async function getDesignFiles(items: EstimateItem[]) {
   const files: File[] = [];
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     if (!item.design) continue;
     const saved = await readDesign(item.design.key);
     if (!saved || saved.files.length !== item.design.placements.length ||
@@ -38,7 +47,8 @@ export async function getDesignFiles(items: EstimateItem[]) {
       const { orderPreview } = await import(/* @vite-ignore */ moduleUrl);
       preview = await orderPreview(saved.doc) as Blob;
     }
-    files.push(...saved.files, new File([preview], previewName(item.design.key), { type: 'image/jpeg' }));
+    files.push(...saved.files, new File([preview], previewName(item.design.key), { type: 'image/jpeg' }),
+      ...await photoFiles(saved.doc, item.design.placements, index + 1));
   }
   return files;
 }
@@ -75,7 +85,8 @@ export async function saveEstimateDesign(payload: EditorPayload, itemId: string 
     }
     if (!itemId && items.length >= 30) throw new Error('В смете уже 30 позиций. Удалите лишнюю позицию или оформите заказ.');
     const others = await getDesignFiles(items.filter(i => i.id !== itemId));
-    const error = validateFiles([...await savedOrderFiles(), ...others, ...storedFiles, preview]);
+    const photos = await photoFiles(doc, mapped, items.length + 1);
+    const error = validateFiles([...await savedOrderFiles(), ...others, ...storedFiles, preview, ...photos]);
     if (error) throw new Error(error + ' Разделите смету на несколько заявок или позвоните в мастерскую.');
     await writeDesign(key, { doc, placements: mapped, files: storedFiles, preview });
     try {

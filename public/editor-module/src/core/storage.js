@@ -2,7 +2,7 @@
 // localStorage для этого мал.
 
 import { OUTLINE_WIDTHS } from '../elements/photo-lettering.js';
-import { upgradePhotoLetters, PHOTO_TYPEFACES, availableTypefaces, CAPTION_FONTS, PHOTO_LAYOUTS, PHOTO_MAX_ZOOM, photoSlots } from '../elements/photo-template.js';
+import { upgradePhotoLetters, PHOTO_TYPEFACES, availableTypefaces, CAPTION_FONTS, PHOTO_LAYOUTS, LETTER_MIN_ZOOM, PHOTO_MAX_ZOOM, photoSlots } from '../elements/photo-template.js';
 
 import { printCodeError } from '../elements/print-codes.js';
 
@@ -174,6 +174,7 @@ export async function projectFromFile(file) {
           e.word.length > (e.layout === 'letters' ? 20 : 40) || e.w <= 0 || e.h <= 0 ||
           typeof e.caption !== 'string' || e.caption.length > 80 || typeof e.date !== 'string' || e.date.length > 24 ||
           typeof e.mono !== 'boolean' || !/^#[0-9a-f]{6}$/i.test(e.ink)) invalid();
+      if (e.letterColor !== undefined && (e.layout !== 'letters' || typeof e.letterColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(e.letterColor))) invalid();
       if (e.outlineWidth !== undefined && (e.layout !== 'letters' || !OUTLINE_WIDTHS.includes(e.outlineWidth))) invalid();
       const typefaces = e.layout === 'letters' ? ['Dela Gothic One', ...PHOTO_TYPEFACES] : availableTypefaces(e);
       if (e.typeface !== undefined && !typefaces.includes(e.typeface)) invalid();
@@ -186,7 +187,8 @@ export async function projectFromFile(file) {
       if (!Array.isArray(e.slots) || !e.slots.length || e.slots.length !== photoSlots(e.layout, e.word).length) invalid();
       for (const slot of e.slots) {
         if (!slot || !id(slot.asset) || !Object.hasOwn(data.assets || {}, slot.asset) ||
-            !Number.isFinite(slot.zoom) || slot.zoom < 1 || slot.zoom > PHOTO_MAX_ZOOM ||
+            (slot.free !== undefined && (slot.free !== true || e.layout !== 'letters')) ||
+            !Number.isFinite(slot.zoom) || slot.zoom < (slot.free ? LETTER_MIN_ZOOM : 1) || slot.zoom > PHOTO_MAX_ZOOM ||
             ![slot.x, slot.y].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) invalid();
       }
     }

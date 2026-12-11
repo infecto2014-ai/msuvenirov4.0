@@ -106,13 +106,16 @@ describe('order mail', () => {
     const preview = { name: 'preview-id.jpg', storedAs: 'attachment-2.jpg', path: join(dir, 'attachment-2.jpg') };
     const jpeg = Buffer.from('ffd8ffe000', 'hex');
     await writeFile(preview.path, jpeg);
+    const archive = { name: 'Фото для букв — позиция 1, часть 1.zip', storedAs: 'attachment-3.zip',
+      path: join(dir, 'attachment-3.zip'), size: 1024 };
     const estimate = [{ ...order.estimate[0], preview: preview.name }];
     await createOrderMailer(env, { spawnProcess: captureTransport }).send({ ...order, estimate }, [
-      { ...attachment, size: 16 * 1024 * 1024 }, { ...preview, size: jpeg.length },
+      { ...attachment, size: 16 * 1024 * 1024 }, { ...preview, size: jpeg.length }, archive,
     ]);
     const message = await readFile(output, 'utf8');
     expect(bodyPart(message, 'plain')).toContain('Футболка — Превью 1.jpg');
     expect(bodyPart(message, 'plain')).toContain('attachment-1.png');
+    expect(bodyPart(message, 'plain')).toContain(archive.name + ' (на сервере: ' + archive.storedAs + ')');
     expect(message).toContain('Content-Type: image/jpeg');
     expect(message).toContain("filename*=UTF-8''" + encodeURIComponent('Превью 1.jpg'));
     expect(message).toContain(jpeg.toString('base64'));

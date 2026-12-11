@@ -67,3 +67,28 @@
 .kz-photo-field input[aria-invalid=true] { border-color: #9d3529; }
 .kz-code-error { color: #8a2c20; font-weight: 450; }
 .kz-code-error:empty { display: none; }
+
+.kz-photo-letter-preview { touch-action: none; user-select: none; }
+.kz-photo-letter-preview [data-letter-slot] { cursor: grab; }
+.kz-photo-letter-preview.is-positioning [data-letter-slot].is-current {
+  cursor: grabbing;
+  stroke: var(--ink);
+  stroke-dasharray: 3 3;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.kz-photo-field .kz-photo-hue {
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) center / calc(100% - 20px) 7px no-repeat;
+}
+.kz-photo-hue::-webkit-slider-runnable-track { background: transparent; }
+.kz-photo-hue::-moz-range-track { background: transparent; }
+.kz-photo-hue::-webkit-slider-thumb {
+  appearance: none; width: 18px; height: 18px; border: 2px solid var(--ink);
+  border-radius: 50%; background: var(--paper);
+}
+.kz-photo-hue::-moz-range-thumb {
+  width: 14px; height: 14px; border: 2px solid var(--ink);
+  border-radius: 50%; background: var(--paper);
+}

@@ -14,6 +14,7 @@ export interface Placement {
 export interface EditorDoc {
   id: string; productId: string; color: string | null; name?: string;
   order: { size?: string | null; quantity: number };
+  elements?: { type: string; layout?: string }[];
 }
 
 export interface EditorQuoteInput {

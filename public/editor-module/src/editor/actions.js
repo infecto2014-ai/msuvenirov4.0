@@ -120,7 +120,7 @@ export function createActions(store, notify) {
       if (existingId && (!original || original.locked)) return;
       const e = original ? { ...original } : place(structuredClone(draft));
       if (original) {
-        for (const key of ['layout', 'word', 'caption', 'date', 'ink', 'mono', 'slots', 'typeface', 'captionFont', 'outlineWidth', 'codeKind', 'codeValue', 'w', 'h']) e[key] = structuredClone(draft[key]);
+        for (const key of ['layout', 'word', 'caption', 'date', 'ink', 'mono', 'slots', 'typeface', 'captionFont', 'outlineWidth', 'letterColor', 'codeKind', 'codeValue', 'w', 'h']) e[key] = structuredClone(draft[key]);
       }
       store.change((d) => {
         Object.assign(d.assets, newAssets);

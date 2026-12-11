@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { createOrderServer, installOrderShutdown } from './orders.mjs';
 import { createOrderMailer } from './order-mail.mjs';
 import { legalVersion } from '../src/data/legal-version.mjs';
+import { letterPhotoArchives } from '../src/lib/editor-photo-files';
+import { unzipSync } from 'fflate';
 
 const origin = 'https://example.test';
 let dir;
@@ -184,17 +186,24 @@ test('принимает только email без описания или фа�
 });
 
 test('связывает каждый печатный PNG с нанесением в заявке', async () => {
-  const url = await start();
+  const sendMail = vi.fn(async () => {});
+  const url = await start(undefined, { send: sendMail, isReady: async () => true });
   const application = { id: 'front:chest', name: 'Знак', x: 5, y: 2, w: 120, h: 210 };
   const print = { side: 'Перед', area: 'Грудь', file: 'front.png', x: 5, y: 2, w: 120, h: 210, zoneW: 280, zoneH: 380, dpi: 300,
     applications: [application], objects: [{ label: 'Логотип', x: 65, y: 107, w: 120, h: 210, rotation: 0, placement: application.id }] };
-  const row = { title: 'Футболка', details: 'Размер M', qty: 1, total: 1550, unitPrice: 1550, prints: [print] };
+  const row = { title: 'Футболка', details: 'Размер M', qty: 1, total: 1550, unitPrice: 1550, prints: [print], preview: 'preview-shirt.jpg' };
   const fd = order({ kind: 'estimate', estimate: JSON.stringify([row]) });
+  const [photos] = await letterPhotoArchives(['data:image/jpeg;base64,/9j/2Q=='], 1);
+  fd.append('files', photos);
+  fd.append('files', new File([Buffer.from('ffd8ffe0', 'hex')], row.preview));
   expect((await send(url, fd)).status).toBe(400);
   fd.append('files', new File([Buffer.from('89504e470d0a1a0a', 'hex')], print.file));
   expect((await send(url, fd)).status).toBe(201);
   const [saved] = await readdir(dir);
   expect(JSON.parse(await readFile(join(dir, saved, 'order.json'), 'utf8')).estimate).toEqual([row]);
+  const [, delivered] = sendMail.mock.calls[0];
+  expect(delivered.map(file => file.name)).toEqual([photos.name, row.preview, print.file]);
+  expect(Buffer.from(unzipSync(await readFile(delivered[0].path))['photo-01.jpg'])).toEqual(Buffer.from('ffd8ffd9', 'hex'));
   fd.set('estimate', JSON.stringify([{ ...row, prints: [print, print] }]));
   expect((await send(url, fd)).status).toBe(400);
   fd.set('estimate', JSON.stringify([{ ...row, prints: [{ ...print, applications: [{ ...application, id: 'other' }] }] }]));
