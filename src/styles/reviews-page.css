@@ -31,7 +31,6 @@
 .rp-platforms { padding-block: clamp(3rem, 5vw, 5rem); }
 .rp-platforms-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.75rem; }
 .rp-platforms-heading h2 { font-size: 1.125rem; font-weight: 600; }
-.rp-platforms-heading p { color: var(--merch-muted); font-size: .875rem; }
 .rp-ratings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
 .rp-ratings li { border-top: 2px solid var(--merch-ink); }
 .rp-ratings a { text-decoration: none; display: block; padding-top: 1rem; }
@@ -39,8 +38,7 @@
 .rp-platform-name>span { font-size: 1.5rem; }
 .rp-score { display: flex; align-items: baseline; gap: .75rem; margin-top: .5rem; }
 .rp-score strong { font-family: 'Merch Oswald', var(--font); font-size: clamp(4rem, 7vw, 7rem); font-weight: 600; letter-spacing: -.055em; line-height: 1.25; }
-.rp-score>span, .rp-rating-count { font-size: .875rem; color: var(--merch-muted); }
-.rp-rating-count { display: block; margin-top: .35rem; }
+.rp-score>span { font-size: .875rem; color: var(--merch-muted); }
 .rp-leave { padding-block: clamp(3.5rem, 6vw, 6rem) 1.5rem; background: #eeefeb; scroll-margin-top: 1rem; }
 .rp-leave-inner { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 4rem; }
 .rp-leave h2 { width: fit-content; font-family: 'Merch Oswald', var(--font); font-size: clamp(2.8rem, 5.5vw, 5.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -.045em; transform: skewX(-13deg); transform-origin: left bottom; }
@@ -74,14 +72,12 @@
   .rp-hero-bottom a { gap: .7rem; }
 
   .rp-platforms-heading { display: block; }
-  .rp-platforms-heading p { margin-top: .75rem; font-size: .8125rem; max-width: 19rem; }
   .rp-ratings { gap: .8rem; }
   .rp-platform-name { min-height: 2.6rem; font-size: .8125rem; align-items: start; gap: .25rem; }
   .rp-platform-name>span { font-size: 1rem; }
   .rp-score { display: block; margin-top: .75rem; }
   .rp-score strong { display: block; font-size: 3.75rem; line-height: 1; }
   .rp-score>span { display: block; margin-top: .35rem; font-size: .8125rem; }
-  .rp-rating-count { font-size: .75rem; line-height: 1.5; }
   .rp-leave-inner { grid-template-columns: 1fr; gap: 2rem; }
   .rp-leave h2 { font-size: clamp(2.6rem, 10vw, 4.5rem); }
   .rp-feedback { display: block; margin-top: 2.5rem; }

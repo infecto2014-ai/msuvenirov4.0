@@ -37,9 +37,9 @@ export const site = {
    * Shown as text with links; NOT put into AggregateRating markup (self-published ratings are not allowed there).
    */
   ratings: [
-    { platform: 'Авито', rating: 5.0, count: 84, unit: 'отзыва', href: 'https://www.avito.ru/brands/i75765968/all/predlozheniya_uslug' },
-    { platform: 'Яндекс Карты', rating: 4.9, count: 25, unit: 'оценок', href: 'https://yandex.ru/maps/org/105530576058/reviews/' },
-    { platform: '2ГИС', rating: 4.8, count: 35, unit: 'оценок', href: 'https://2gis.ru/kaliningrad/firm/70000001042531447/tab/reviews' },
+    { platform: 'Авито', rating: 5.0, href: 'https://www.avito.ru/brands/i75765968/all/predlozheniya_uslug' },
+    { platform: 'Яндекс Карты', rating: 4.9, href: 'https://yandex.ru/maps/org/105530576058/reviews/' },
+    { platform: '2ГИС', rating: 4.8, href: 'https://2gis.ru/kaliningrad/firm/70000001042531447/tab/reviews' },
   ],
   metrikaId: 108361089,
 } as const;

@@ -3,7 +3,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import ReviewList from '@/components/reviews/ReviewList.astro';
-import { reviews } from '@/data/reviews';
 import { site } from '@/data/site';
 import { breadcrumbs } from '@/lib/schema';
 import '@/styles/merch-home.css';
@@ -26,14 +25,14 @@ const places = site.ratings.filter(platform => platform.platform !== 'Авито
         <h1>Отзывы</h1>
         <div class="rp-intro-copy"><p>Клиенты рассказывают, что заказывали и как получилась печать.</p><a class="rp-text-link" href="#leave-review">Оставить отзыв <span aria-hidden="true">↗</span></a></div>
       </div>
-      <div class="rp-hero-bottom"><p>{reviews.length} отзывов · Авито, Яндекс Карты и 2ГИС</p><a href="#customer-reviews">Читать отзывы <span aria-hidden="true">↓</span></a></div>
+      <div class="rp-hero-bottom"><p>Авито, Яндекс Карты и 2ГИС</p><a href="#customer-reviews">Читать отзывы <span aria-hidden="true">↓</span></a></div>
     </header>
 
     <ReviewList />
 
     <section class="rp-platforms rp-shell" aria-labelledby="rp-platforms-title">
-      <div class="rp-platforms-heading"><h2 id="rp-platforms-title">Оценки клиентов</h2><p>Данные на 1 ноября 2026 года</p></div>
-      <ul class="rp-ratings" role="list">{site.ratings.map(platform => <li><a href={platform.href} target="_blank" rel="noopener noreferrer"><span class="rp-platform-name">{platform.platform}<span aria-hidden="true">↗</span></span><span class="rp-score"><strong>{platform.rating.toFixed(1).replace('.', ',')}</strong><span>из 5</span></span><span class="rp-rating-count">{platform.count} {platform.unit}<span class="visually-hidden"> (новая вкладка)</span></span></a></li>)}</ul>
+      <div class="rp-platforms-heading"><h2 id="rp-platforms-title">Оценки клиентов</h2></div>
+      <ul class="rp-ratings" role="list">{site.ratings.map(platform => <li><a href={platform.href} target="_blank" rel="noopener noreferrer"><span class="rp-platform-name">{platform.platform}<span aria-hidden="true">↗</span></span><span class="rp-score"><strong>{platform.rating.toFixed(1).replace('.', ',')}</strong><span>из 5</span></span><span class="visually-hidden"> (новая вкладка)</span></a></li>)}</ul>
     </section>
 
     <section class="rp-leave" id="leave-review" aria-labelledby="rp-leave-title" tabindex="-1">
