@@ -1,8 +1,7 @@
 import { editorAsset } from '../asset-url.js';
 
-// Каркас интерфейса «студия»: изделие на весь экран, вокруг плавают острова —
-// инструменты слева, настройки справа, области печати и масштаб снизу.
-// На телефоне инструменты уезжают вниз, панели — в шторки.
+// Слева один раздел за раз: инструменты, библиотека или настройки выделения.
+// На телефоне инструменты и настройки открываются снизу.
 
 import { h, uid, isDarkColor } from '../core/util.js';
 import { icon } from './icons.js';
@@ -43,25 +42,66 @@ export async function createApp(root, options = {}) {
   const previewB = h('button', { class: 'kz-ib', title: 'Просмотр без рамок', 'aria-label': 'Просмотр без рамок', 'aria-pressed': 'false', html: icon('eye'), onclick: () => setPreview(!root.classList.contains('is-preview')) });
   const saved = h('span', { class: 'kz-saved', role: 'status', 'aria-live': 'polite' });
   const finishLabel = 'Оформить заявку';
-  const doneB = h('button', { class: 'kz-btn kz-btn-primary kz-done', 'aria-label': finishLabel, onclick: () => openFinish() }, h('span', { html: icon('check', 18), 'aria-hidden': 'true' }), h('span', null, finishLabel));
+  const previewLabel = h('span', null, 'Просмотр');
+  previewB.classList.add('kz-preview');
+  previewB.append(previewLabel);
+  const doneB = h('button', { class: 'kz-btn kz-btn-primary kz-done', 'aria-label': finishLabel, onclick: () => openFinish() },
+    h('span', { class: 'kz-wide' }, finishLabel), h('span', { class: 'kz-short' }, 'Далее'), h('span', { html: icon('back', 18) }));
 
-  const top = h('header', { class: 'kz-top' },
-    h('div', { class: 'kz-isle kz-isle-l' },
-      options.returnUrl ? h('a', { href: options.returnUrl, class: 'kz-back', 'aria-label': 'Вернуться на сайт', title: 'Вернуться на сайт', html: icon('back', 20) }) : null,
-      !options.returnUrl ? h('img', { class: 'kz-logo', src: editorAsset('../styles/logo.svg'), alt: 'Мастерская сувениров' }) : null,
-      productChip),
-    h('div', { class: 'kz-isle kz-isle-c' }, sideTabs),
-    h('div', { class: 'kz-isle kz-isle-r' }, saved, undoB, redoB, previewB, doneB));
+  const top = options.navigation || h('header', null, h('img', { class: 'kz-logo', src: editorAsset('../styles/logo.svg'), alt: 'Мастерская сувениров' }));
+  top.classList.add('kz-top');
+  if (options.returnUrl) top.prepend(h('a', { href: options.returnUrl, class: 'kz-back', 'aria-label': 'Вернуться на сайт', title: 'Вернуться на сайт', html: icon('back', 20) }));
+  const brand = h('span', { class: 'kz-brand' }, h('span', { html: icon('layers', 22) }), 'Конструктор');
+  const historyTools = h('div', { class: 'kz-history' }, undoB, redoB, previewB);
+  const orderLink = top.querySelector('[data-order]');
+  top.insertBefore(brand, top.querySelector('.print-context') || orderLink);
+  top.insertBefore(saved, orderLink);
+  top.append(doneB);
+  const sidesBar = h('div', { class: 'kz-sidesbar' }, sideTabs);
 
   const panelId = uid('kz-panel-');
-  const toolBtns = PANELS.map((p) =>
-    h('button', { class: 'kz-tool', 'data-panel': p.id, 'aria-label': p.title, 'aria-controls': panelId, 'aria-expanded': 'false', title: p.title, onclick: () => togglePanel(p.id) }, h('span', { html: icon(p.icon, 26) }), h('span', null, p.title)));
-  const tools = h('nav', { class: 'kz-tools', 'aria-label': 'Инструменты' }, toolBtns);
+  const tool = (id, title) => {
+    const p = PANELS.find(item => item.id === id);
+    return h('button', { class: 'kz-tool', 'data-panel': id, 'aria-controls': panelId, 'aria-expanded': 'false', onclick: () => togglePanel(id) },
+      h('span', { html: icon(p.icon, 24) }),
+      title ? h('span', { class: 'kz-wide' }, title) : null,
+      h('span', { class: title ? 'kz-short' : '' }, p.title));
+  };
+  productChip.dataset.panel = 'catalog';
+  productChip.setAttribute('aria-controls', panelId);
+  const productRow = h('div', { class: 'kz-product-row' }, productChip);
+  const colorLabel = h('div', { class: 'kz-color-label' });
+  const colorsBar = h('div', { class: 'kz-swatches', role: 'group' });
+  const areaButton = h('button', { class: 'kz-area-settings', onclick: () => {
+    openPanel(null);
+    store.select([]);
+    root.classList.add('show-area');
+    propsBody.scrollTop = 0;
+    placeHistory();
+    sheetDone.focus({ preventScroll: true });
+    settle();
+  } }, h('span', { class: 'kz-wide' }, 'Зона печати и фон'), h('span', { class: 'kz-short' }, 'Зона и фон'));
+  const tools = h('nav', { class: 'kz-tools', 'aria-label': 'Инструменты' },
+    productRow, h('h2', { class: 'kz-title' }, 'Ваш принт'),
+    tool('upload', 'Загрузить фото'), tool('text', 'Добавить текст'), tool('templates'), tool('elements'),
+    colorLabel, colorsBar, areaButton, tool('layers'), tool('projects', 'Мои проекты'));
+  const toolBtns = [...tools.querySelectorAll('[data-panel]')];
+  // В альбомном режиме низкого экрана панель уходит влево, освобождая высоту.
+  const bottomDock = matchMedia('(width < 560px), (width < 860px) and (height > 500px)');
+  const mobile = () => bottomDock.matches;
+  const propsActions = h('div', { class: 'kz-props-actions' });
+  function placeHistory() {
+    if (mobile() && !root.classList.contains('is-preview')) {
+      const row = root.matches('.has-selection,.show-area') ? propsActions : productRow;
+      if (historyTools.parentElement !== row) row.prepend(historyTools);
+    } else top.insertBefore(historyTools, orderLink || doneB);
+  }
+  placeHistory();
 
   const panelTitle = h('h3');
   const panelBody = h('div', { class: 'kz-panel-body' });
   const panel = h('aside', { id: panelId, class: 'kz-panel', 'aria-label': 'Панель инструмента' },
-    h('header', null, panelTitle, h('button', { class: 'kz-ib', 'aria-label': 'Закрыть панель', html: icon('close', 18), onclick: () => togglePanel(null) })),
+    h('header', null, panelTitle, h('button', { class: 'kz-ib', 'aria-label': 'Закрыть панель', html: icon('close', 18), onclick: closePanel })),
     panelBody);
 
   // нижний остров: области печати, вид кружки, масштаб
@@ -73,7 +113,6 @@ export async function createApp(root, options = {}) {
   const focusB = h('button', { class: 'kz-chip kz-focus', title: 'Переключить: область печати крупно / всё изделие' });
   const zoomBox = h('div', { class: 'kz-zoom' }, zoomOut, zoomV, zoomIn);
   const bottom = h('div', { class: 'kz-bottom' }, h('div', { class: 'kz-isle kz-isle-b' }, areaChips, viewSeg, focusB, zoomBox));
-  const colorsBar = h('div', { class: 'kz-isle kz-colorsbar', role: 'group' });
 
   const stageHost = h('div', { class: 'kz-stagehost' });
   const mugHost = h('div', { class: 'kz-mughost', hidden: true });
@@ -81,12 +120,16 @@ export async function createApp(root, options = {}) {
     h('button', { onclick: () => { closeAdd(); file.click(); } }, 'Изображение'),
     h('button', { onclick: async () => { closeAdd(); await actions.addText(); focusProps('text'); } }, 'Текст'),
     h('button', { onclick: () => { closeAdd(); openPanel('templates'); } }, 'Шаблон'));
-  const addButton = h('button', { class: 'kz-btn kz-btn-primary', 'aria-expanded': 'false', onclick: () => {
+  const addButton = h('button', { class: 'kz-btn', 'aria-expanded': 'false', onclick: () => {
     addMenu.hidden = !addMenu.hidden;
     addButton.setAttribute('aria-expanded', String(!addMenu.hidden));
-    if (!addMenu.hidden) addMenu.firstChild.focus();
+    if (!addMenu.hidden) addMenu.firstChild.focus({ preventScroll: true });
   } }, h('span', { html: icon('plus', 17) }), 'Добавить принт');
-  const empty = h('div', { class: 'kz-empty' }, addButton, addMenu);
+  const hint = h('span', { class: 'kz-hint', 'aria-hidden': 'true' },
+    h('span', { class: 'kz-wide' }, 'или перетащите файл'), h('span', { class: 'kz-short' }, 'фото, текст или шаблон'),
+    h('span', { html: '<svg viewBox="0 0 50 56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 53Q49 43 23 6L23 22M23 6L40 14"/></svg>' }));
+  const empty = h('div', { class: 'kz-empty' }, addButton, hint, addMenu);
+  root.addEventListener('pointerdown', e => { if (!empty.contains(e.target)) closeAdd(); });
   function closeAdd() { addMenu.hidden = true; addButton.setAttribute('aria-expanded', 'false'); }
 
   const propsBody = h('div', { class: 'kz-props-body' });
@@ -97,13 +140,13 @@ export async function createApp(root, options = {}) {
     openPanel(null);
     canvas.setFocus(false);
     drawWorkbar();
-    previewB.focus();
+    previewB.focus({ preventScroll: true });
   } }, 'Готово');
-  const props = h('aside', { class: 'kz-props', 'aria-label': 'Настройки' }, placementList, sheetDone, propsBody);
+  propsActions.append(sheetDone);
+  const props = h('aside', { class: 'kz-props', 'aria-label': 'Настройки' }, propsActions, placementList, propsBody);
 
-  root.replaceChildren(stageHost, mugHost, top, tools, panel, bottom, colorsBar, empty, props, toast, file, projFile);
+  root.replaceChildren(top, sidesBar, tools, panel, props, stageHost, mugHost, empty, bottom, toast, file, projFile);
 
-  props.insertBefore(colorsBar, sheetDone);
   window.visualViewport?.addEventListener('resize', () => root.style.setProperty('--keyboard-height', window.visualViewport.height + 'px'));
 
   // ---------- модули ----------
@@ -113,8 +156,6 @@ export async function createApp(root, options = {}) {
   attachInteraction(store, canvas, { onRemeasure: (ids) => actions.remeasure(ids) });
   const panels = createPanels(app);
   createProps(app, propsBody);
-
-  const mobile = () => innerWidth < 860;
 
   async function editPhotoPrint(layout, existing) {
     const doc = S.doc;
@@ -130,20 +171,19 @@ export async function createApp(root, options = {}) {
   function updateInsets() {
     const R = root.getBoundingClientRect();
     const rect = (el) => (el.offsetParent && getComputedStyle(el).visibility !== 'hidden' ? el.getBoundingClientRect() : null);
-    const t = rect(top), b = rect(bottom), d = rect(tools), p = S.ui.panel ? rect(panel) : null, pr = rect(props);
-    if (mobile()) {
-      const sheet = p || pr;
-      const low = Math.min(...[sheet, b, d].filter(Boolean).map((el) => el.top), R.bottom);
-      canvas.setInsets({ top: t ? t.bottom - R.top : 0, bottom: R.bottom - low, left: 0, right: 0 });
-    } else {
-      canvas.setInsets({ top: t ? t.bottom - R.top : 0, bottom: b ? R.bottom - b.top : 0, left: (p || d ? (p || d).right : R.left) - R.left, right: pr ? R.right - pr.left : 0 });
-    }
+    const t = rect(sidesBar) || rect(top), b = rect(bottom), d = rect(tools), p = S.ui.panel ? rect(panel) : null, pr = rect(props);
+    const dock = p || pr || d;
+    const low = Math.min(b?.top ?? R.bottom, mobile() && dock ? dock.top : R.bottom);
+    const left = !mobile() && dock ? dock.right - R.left : 0;
+    canvas.setInsets({ top: t ? t.bottom - R.top : 0, bottom: R.bottom - low, left, right: 0 });
     if (!empty.hidden && S.product) {
       const a = store.area(), m = canvas.areaNode(a.id)?.getScreenCTM();
       if (m) {
         const c = new DOMPoint(a.w / 2, a.h / 2).matrixTransform(m);
-        empty.style.left = (c.x - R.left) + 'px';
-        empty.style.top = (c.y - R.top) + 'px';
+        // При увеличении или перемещении не даём кнопке уйти под инструменты.
+        const half = empty.offsetWidth / 2 + 5;
+        empty.style.left = Math.max(left + half, Math.min(R.width - half, c.x - R.left)) + 'px';
+        empty.style.top = Math.max(t.bottom + 24, Math.min(low - 24, c.y)) - R.top + 'px';
       }
     }
   }
@@ -152,7 +192,7 @@ export async function createApp(root, options = {}) {
     if (!insetFrame) insetFrame = requestAnimationFrame(() => { insetFrame = 0; updateInsets(); });
   }
   const observer = new ResizeObserver(scheduleInsets);
-  [root, top, props, panel, bottom].forEach((node) => observer.observe(node));
+  [root, top, sidesBar, tools, props, panel, bottom].forEach((node) => observer.observe(node));
   const settle = () => {
     scheduleInsets();
     clearTimeout(settleTimer);
@@ -162,6 +202,8 @@ export async function createApp(root, options = {}) {
   // ---------- панели ----------
   function openPanel(id) {
     closeAdd();
+    root.classList.remove('show-area');
+    if (mobile()) placeHistory();
     S.ui.panel = id;
     root.dataset.panel = id || '';
     toolBtns.forEach((b) => {
@@ -173,7 +215,16 @@ export async function createApp(root, options = {}) {
       panelTitle.textContent = PANELS.find((p) => p.id === id).title;
     }
     panels.render(id, panelBody);
+    if (id) {
+      panelBody.scrollTop = 0;
+      panel.querySelector('header button').focus({ preventScroll: true });
+    }
     settle();
+  }
+  function closePanel() {
+    const trigger = toolBtns.find(b => b.dataset.panel === S.ui.panel);
+    openPanel(null);
+    (S.ui.selection.length ? sheetDone : trigger)?.focus({ preventScroll: true });
   }
   function togglePanel(id) {
     openPanel(S.ui.panel === id ? null : id);
@@ -181,9 +232,11 @@ export async function createApp(root, options = {}) {
 
   function setPreview(on) {
     root.classList.toggle('is-preview', on);
+    placeHistory();
+    previewLabel.textContent = on ? 'К макету' : 'Просмотр';
     previewB.classList.toggle('is-on', on);
     previewB.setAttribute('aria-pressed', String(on));
-    document.activeElement?.blur();
+    previewB.focus({ preventScroll: true });
     if (on) {
       editPlace = { side: S.ui.side, area: S.ui.area, selection: [...S.ui.selection], view: S.ui.view, panel: S.ui.panel, camera: canvas.camera() };
       openPanel(null);
@@ -208,7 +261,8 @@ export async function createApp(root, options = {}) {
 
   // ---------- верхняя и нижняя панели ----------
   let editPlace = null, sleevesOpen = false, drawnColor, topKey = '';
-  matchMedia('(max-width: 859px)').addEventListener('change', () => {
+  bottomDock.addEventListener('change', () => {
+    placeHistory();
     if (S.product) { sleevesOpen = false; drawTop(); settle(); }
   });
   function usedSides() {
@@ -267,9 +321,11 @@ export async function createApp(root, options = {}) {
   function drawColors() {
     const p = S.product;
     drawnColor = S.doc.color;
-    colorsBar.hidden = !p.colors;
+    colorLabel.hidden = colorsBar.hidden = !p.colors;
     if (!p.colors) { root.dataset.tone = 'light'; return; }
     renderProductColors(colorsBar, p, S.doc.color, actions.setColor);
+    const chosen = p.colors.find(color => color.id === S.doc.color);
+    colorLabel.replaceChildren(p.colorLabel || 'Цвет изделия', h('span', null, chosen?.label || chosen?.name || ''));
     const minimum = p.colorMinimum?.(S.doc.color);
     if (minimum && (S.doc.order?.quantity || 1) < minimum) notify(`Этот цвет доступен от ${minimum} шт.`);
     const catalogColors = panelBody.querySelector('.kz-swatches');
@@ -286,6 +342,7 @@ export async function createApp(root, options = {}) {
 
   function drawWorkbar() {
     const side = store.side();
+    closeAdd();
     areaChips.replaceChildren(...(side.areas.length > 1 ? side.areas.map((a) =>
       h('button', { class: 'kz-chip' + (a.id === S.ui.area ? ' is-on' : ''), onclick: () => store.setUI({ area: a.id, selection: [] }, 'area') }, a.title)) : []));
     const pv = S.product.preview;
@@ -310,7 +367,8 @@ export async function createApp(root, options = {}) {
   function drawEmpty() {
     const wasEmpty = !empty.hidden;
     empty.hidden = S.doc.elements.some((e) => !e.hidden && e.side === S.ui.side && e.area === S.ui.area) || !!S.doc.backgrounds[S.ui.side + ':' + S.ui.area] || S.ui.view === 'mug';
-    if (wasEmpty !== !empty.hidden) settle();
+    root.classList.toggle('has-print', S.doc.elements.some(e => !e.hidden) || Object.values(S.doc.backgrounds).some(Boolean));
+    if (wasEmpty !== !empty.hidden) { closeAdd(); settle(); }
   }
 
   function setView(v) {
@@ -419,7 +477,7 @@ export async function createApp(root, options = {}) {
   app.saveCurrent = flushSave;
 
   async function switchProduct(id) {
-    if (S.product?.id === id) return openPanel(mobile() ? null : 'catalog');
+    if (S.product?.id === id) return openPanel(null);
     const p = await loadProduct(id);
     if (!p) return;
     try { await flushSave(); } catch { return; }
@@ -429,7 +487,7 @@ export async function createApp(root, options = {}) {
     history.replaceState(history.state, '', url);
     store.load(p, createDoc(p));
     saved.textContent = '';
-    if (mobile()) openPanel(null);
+    openPanel(null);
   }
 
   async function openProject(id, given, persisted = !given) {
@@ -450,7 +508,7 @@ export async function createApp(root, options = {}) {
         saved.title = 'Проект сохранён в этом браузере';
       } else saved.textContent = 'Сохраняю…';
       await actions.remeasure(doc.elements.filter(e => e.type === 'text' && !e.tbox).map(e => e.id));
-      if (mobile()) openPanel(null);
+      openPanel(null);
       return true;
     } catch (err) {
       notify(err.message, 'error');
@@ -473,6 +531,7 @@ export async function createApp(root, options = {}) {
 
   async function openFinish() {
     await actions.flushMeasurements();
+    toast.classList.remove('is-on');
     const m = await import('./finish.js');
     m.openFinish(app);
   }
@@ -546,7 +605,8 @@ export async function createApp(root, options = {}) {
       if (root.classList.contains('is-preview')) return setPreview(false);
       if (!addMenu.hidden) { closeAdd(); return addButton.focus(); }
       if (S.ui.trial) return store.setUI({ trial: null }, 'trial');
-      if (S.ui.panel) { const previous = S.ui.panel; openPanel(null); return toolBtns.find((b) => b.dataset.panel === previous)?.focus(); }
+      if (root.classList.contains('show-area')) { openPanel(null); return areaButton.focus(); }
+      if (S.ui.panel) return closePanel();
     }
     if (typing || root.classList.contains('is-preview')) return;
     if (mod && (k === 'y' || k === 'н')) return e.preventDefault(), store.redo();
@@ -582,7 +642,7 @@ export async function createApp(root, options = {}) {
     if (!el || el.locked) return;
     if (el.type === 'photoPrint') { store.select([el.id]); editPhotoPrint(el.layout, el); }
     if (el.type === 'text') {
-      if (innerWidth < 860) props.classList.add('is-expanded');
+      if (mobile()) props.classList.add('is-expanded');
       store.select([el.id]);
       app.focusText?.();
     }
@@ -612,8 +672,15 @@ export async function createApp(root, options = {}) {
       const changed = root.classList.contains('has-selection') !== hasSelection;
       root.classList.toggle('has-selection', hasSelection);
       if (!S.ui.selection.length) props.classList.remove('is-expanded');
-      // на телефоне после добавления элемента шторка инструмента уступает место настройкам
-      if (what === 'selection' && mobile() && S.ui.selection.length && ['text', 'elements', 'upload', 'templates'].includes(S.ui.panel)) openPanel(null);
+      if (hasSelection) root.classList.remove('show-area');
+      if (changed && mobile()) placeHistory();
+      if (what === 'selection' && hasSelection && ['text', 'elements', 'upload', 'templates'].includes(S.ui.panel)) {
+        const addingText = S.ui.panel === 'text';
+        openPanel(null);
+        if (addingText) app.focusText?.();
+        else sheetDone.focus({ preventScroll: true });
+      }
+      if (what === 'selection' && hasSelection) propsBody.scrollTop = 0;
       if (changed || what !== 'doc') settle();
     }
     if (what === 'load') root.dataset.product = S.product.id;

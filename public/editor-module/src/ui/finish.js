@@ -1,7 +1,7 @@
 // Подготовка макета к заявке. Печатные PNG передаются только в смету мастерской.
 import { h, download } from '../core/util.js';
 import { icon } from './icons.js';
-import { usedAreas } from '../export/export.js';
+import { usedAreas, mockupSVG, rasterize } from '../export/export.js';
 import { estimate, estimatePayload, estimateFiles } from '../order/order.js';
 import { projectSnapshot, projectToBlob } from '../core/storage.js';
 import { orderPreview } from '../order/preview.js';
@@ -116,9 +116,19 @@ export function openFinish(app) {
       submit.focus();
     }
   };
+  // Показываем только стороны с нанесением. Полный файл для сметы собирается отдельно.
+  const views = h('div', { class: 'kz-finish-views' });
+  async function showViews() {
+    for (const side of new Set(used.map(item => item.side))) {
+      if (!views.isConnected || working) return;
+      const scale = 440 / Math.max(side.width, side.height);
+      const canvas = await rasterize(await mockupSVG(doc, product, side.id), side.width * scale, side.height * scale);
+      views.append(h('figure', null, canvas, h('figcaption', null, product.title + ' · ' + side.title)));
+    }
+  }
   const sheet = h('div', { class: 'kz-finish', role: 'dialog', tabindex: -1, 'aria-modal': 'true', 'aria-label': 'Заявка в мастерскую' },
     h('header', null, h('h3', null, 'Заявка в мастерскую'), h('button', { class: 'kz-ib', 'aria-label': 'Закрыть', html: icon('close', 20), onclick: close })),
-    h('div', { class: 'kz-finish-body' },
+    h('div', { class: 'kz-finish-body' }, views,
       h('section', { class: 'kz-sec kz-order' },
         h('p', { class: 'kz-note' }, 'К заявке приложим макет и превью изделия со всех сторон.',
           doc.elements.some(e => !e.hidden && e.type === 'photoPrint' && e.layout === 'letters')
@@ -135,6 +145,7 @@ export function openFinish(app) {
         priceBox, submit, status)));
   const overlay = h('div', { class: 'kz-modal', onclick: e => { if (e.target === overlay) close(); } }, sheet);
   app.root.append(overlay);
+  showViews().catch(() => views.replaceChildren(h('p', { class: 'kz-note' }, 'Предпросмотр недоступен. Проверьте макет в редакторе.')));
   drawPrice();
   sheet.querySelector('button').focus();
   requestAnimationFrame(() => overlay.classList.add('is-open'));
