@@ -7,6 +7,7 @@
     <figcaption>
       <h3 id="work-photo-title"></h3>
       <p></p>
+      <a hidden></a>
     </figcaption>
   </figure>
 </dialog>
@@ -71,6 +72,13 @@
     color: #cacac5;
     font-size: .9375rem;
   }
+
+  .works-dialog figcaption a:not([hidden]) {
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--merch-lime); font-weight: 650; text-underline-offset: .22em;
+  }
+  .works-dialog figcaption a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+  .works-dialog:has(figcaption a:not([hidden])) img { max-height: 55dvh; }
 
   .works-dialog form {
     position: absolute;

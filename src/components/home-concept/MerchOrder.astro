@@ -12,25 +12,25 @@ import { site } from '@/data/site';
       </h2>
 
       <div class="order-actions">
-        <a data-arrive class="order-primary" href="#print-series">Выбрать изделие <span aria-hidden="true">↗</span></a>
         <a data-arrive class="order-secondary" href={site.phoneHref} data-order="">
-          <span>Отправить макет</span> <span aria-hidden="true">↗</span>
+          <span class="send">Отправить макет</span><span class="call">Позвонить в мастерскую</span> <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
 
     <div class="ticket-slot" data-arrive>
-    <ol class="order-sheet" role="list">
-      {orderSteps.map(({ title, text }, index) => (
-        <li class="order-step" data-arrive>
-          <span class="step-number" aria-hidden="true"><span>{index + 1}</span></span>
-          <div class="step-copy">
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
+      <ol class="order-sheet" role="list">
+        {orderSteps.map(({ title, text }, index) => (
+          <li class="order-step" data-arrive>
+            <span class="step-number" aria-hidden="true"><span>{index + 1}</span></span>
+            <div class="step-copy">
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <a class="order-primary" href="#print-series">Выбрать изделие и узнать цену <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </section>
@@ -53,7 +53,7 @@ import { site } from '@/data/site';
 
   .order-guide .order-title {
     width: fit-content;
-    font-size: clamp(3.65rem, 7.7cqi, 7.5rem);
+    font-size: clamp(min(3.65rem, 20.6cqi), 7.7cqi, 7.5rem);
     text-transform: uppercase;
     transform: none;
   }
@@ -84,6 +84,8 @@ import { site } from '@/data/site';
   .order-primary {
     justify-content: center;
     min-height: 3.1rem;
+    margin-top: 1.4rem;
+    text-align: center;
     padding: .64rem clamp(1.15rem, 2.6cqi, 2.4rem);
     border-radius: 100vmax;
     background: var(--merch-lime);
@@ -98,10 +100,16 @@ import { site } from '@/data/site';
 
   .order-secondary {
     color: inherit;
+    min-height: 44px;
     text-decoration: none;
   }
 
-  .order-secondary span:first-child {
+  .order-secondary .call { display: none; }
+  @media (scripting: none) {
+    .order-secondary .send { display: none; }
+    .order-secondary .call { display: inline; }
+  }
+  .order-secondary :is(.call, .send) {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: .3em;
@@ -111,7 +119,7 @@ import { site } from '@/data/site';
     color: var(--merch-lime);
   }
 
-  .order-guide .order-actions a:focus-visible {
+  .order-guide a:focus-visible {
     outline-color: var(--merch-lime);
   }
 
@@ -197,7 +205,7 @@ import { site } from '@/data/site';
   @media (prefers-reduced-motion: no-preference) {
     .order-title[data-arrive="waiting"] span, .order-step[data-arrive="waiting"] h3,
     .order-step[data-arrive="waiting"] p { translate: 0 -.45em; opacity: .67; }
-    .order-primary[data-arrive="waiting"], .order-secondary[data-arrive="waiting"] { translate: -.5rem 0; opacity: .7; }
+    .order-secondary[data-arrive="waiting"] { translate: -.5rem 0; opacity: .7; }
     .ticket-slot[data-arrive="waiting"] .order-sheet::before { translate: 0 -.55rem; }
     .order-step[data-arrive="waiting"]::before { scale: 0 1; }
     .order-step[data-arrive="waiting"] .step-number span { scale: 1.25; rotate: -6deg; opacity: .38; }
@@ -205,7 +213,7 @@ import { site } from '@/data/site';
       animation: feed-type .8s var(--ease-out) backwards;
     }
     .order-title[data-entered] span + span { animation-delay: .15s; }
-    .order-primary[data-entered], .order-secondary[data-entered] {
+    .order-secondary[data-entered] {
       animation: issue-action .8s var(--ease-out) backwards;
     }
     .order-secondary[data-entered] { animation-delay: .12s; }

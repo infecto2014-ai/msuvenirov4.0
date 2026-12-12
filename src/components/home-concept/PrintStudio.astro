@@ -6,8 +6,8 @@ import { site } from '@/data/site';
   <div class="studio-inner">
     <div class="studio-copy">
       <h2 id="studio-title" class="merch-section-title"><span>Создайте</span> <span>свой принт</span></h2>
-      <p>Загрузите фото или добавьте текст. Примерьте рисунок на изделие и подберите размер печати.</p>
-      <a href={site.constructorUrl}>Открыть конструктор <span aria-hidden="true">↗</span></a>
+      <p>Добавьте фото или текст, подберите размер печати и посмотрите, как будет выглядеть ваш макет.</p>
+      <a data-studio-editor href={site.constructorUrl}>Открыть конструктор <span aria-hidden="true">↗</span></a>
     </div>
     <img src="/img/constructor/studio.webp"
       srcset="/img/constructor/studio-small.webp 520w, /img/constructor/studio.webp 1040w"
@@ -31,7 +31,7 @@ import { site } from '@/data/site';
   @media (max-width: 42rem) {
     .studio-inner { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: .9rem .4rem; }
     .studio-copy { display: contents; }
-    .studio .merch-section-title { grid-area: 1 / 1; font-size: clamp(1.6rem, 8vw, 3.35rem); }
+    .studio .merch-section-title { grid-area: 1 / 1; font-size: min(8vw, 3.35rem); }
     p { grid-column: 1 / -1; margin: 0; max-width: 43ch; }
     .studio-copy a { grid-column: 1 / -1; justify-self: start; }
     img { grid-area: 1 / 2; max-height: 12rem; }

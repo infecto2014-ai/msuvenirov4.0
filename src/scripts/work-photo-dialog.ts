@@ -8,6 +8,7 @@ for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-work-di
   const showPhoto = photoPresenter(enlarged);
   const title = dialog.querySelector('h3')!;
   const description = dialog.querySelector('p')!;
+  const action = dialog.querySelector<HTMLAnchorElement>('figcaption a')!;
   const form = dialog.querySelector('form')!;
   let trigger: HTMLAnchorElement | undefined;
   let flight: Animation | undefined;
@@ -68,6 +69,10 @@ for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-work-di
     title.textContent = link.dataset.title ?? photo.alt;
     description.textContent = link.dataset.description ?? '';
     description.hidden = !description.textContent;
+    action.hidden = !link.dataset.target || !link.dataset.action;
+    action.textContent = link.dataset.action ?? '';
+    if (link.dataset.target) action.setAttribute('href', link.dataset.target);
+    else action.removeAttribute('href');
     link.focus({ preventScroll: true });
     dialog.toggleAttribute('data-restore-gutter', innerWidth > document.documentElement.clientWidth);
     dialog.showModal();

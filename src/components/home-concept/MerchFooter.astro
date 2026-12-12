@@ -43,6 +43,7 @@ const socials = [
       </div>
     </div>
 
+    {Astro.url.pathname === '/' && <a class="back-to-products" href="#print-series">К выбору изделия ↑</a>}
     <div class="footer-legal">
       <p>© {site.founded}–{new Date().getFullYear()} {site.name}</p>
       <LegalLinks />
@@ -184,6 +185,7 @@ const socials = [
     color: var(--merch-lime);
   }
 
+  .back-to-products { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; color: var(--merch-lime); text-underline-offset: .22em; }
   .footer-legal {
     display: flex;
     flex-wrap: wrap;
@@ -285,6 +287,12 @@ const socials = [
   }
 
   @media (max-width: 42rem) {
+    :global(.home-landing) .footer-inner { padding-top: 1.35rem; }
+    :global(.home-landing) .footer-phone { white-space: normal; }
+    :global(.home-landing) .footer-main { gap: .9rem; }
+    :global(.home-landing) .footer-brand p { margin-block: .4rem .8rem; }
+    :global(.home-landing) .footer-contacts ul { margin-top: .5rem; gap: .35rem; }
+    :global(.home-landing) .footer-legal { margin-top: .65rem; }
     .footer-main { grid-template-columns: minmax(0, 1fr); }
     .footer-contacts { justify-self: start; }
     .footer-name { margin-top: 2rem; }

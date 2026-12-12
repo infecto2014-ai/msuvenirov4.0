@@ -1,18 +1,22 @@
 ---
 import WorkPhotoDialog from '@/components/WorkPhotoDialog.astro';
+import { printShowcase } from '@/data/print-showcase';
 import { portfolio } from '@/data/portfolio';
 import dimensions from '@/data/portfolio-images.json';
 
 const layout = [
-  { file: 'constructivism-hoodie', wide: true, position: '50% 50%' },
-  { file: 'v-pole-mug-batch', position: '50% 50%' },
-  { file: 'illustrated-tote', position: '50% 50%' },
-  { file: 'black-cap-with-crest', wide: true, position: '50% 50%' },
-  { file: 'landscape-tshirt-batch', position: '50% 50%' },
-  { file: 'baltic-fleet-pennants', position: '50% 50%' },
+  { file: 'constructivism-hoodie', href: '/pechat-na-hudi', action: 'Рассчитать печать на худи', wide: true, position: '50% 50%' },
+  { file: 'v-pole-mug-batch', href: '/pechat-na-kruzhkah', action: 'Рассчитать печать на кружках', position: '50% 50%' },
+  { file: 'illustrated-tote', href: '/pechat-na-shopperah', action: 'Рассчитать печать на шопперах', position: '50% 50%' },
+  { file: 'black-cap-with-crest', href: '/pechat-na-kepkah', action: 'Рассчитать печать на бейсболках', wide: true, position: '50% 50%' },
+  { file: 'landscape-tshirt-batch', href: '/pechat-na-futbolkah', action: 'Рассчитать печать на футболках', position: '50% 50%' },
+  { file: 'baltic-fleet-pennants', href: '/fotopodarki#vympel', action: 'Посмотреть вымпелы', position: '50% 50%' },
 ];
 
 const works = layout.map((item) => {
+  const piece = printShowcase.find(p => p.href === item.href);
+  if (!piece) throw new Error(`Missing product: ${item.href}`);
+  const target = 'calcHref' in piece ? piece.calcHref : piece.href;
   const work = portfolio.find(({ src }) => src === `/portfolio/${item.file}.webp`);
   if (!work) throw new Error(`Missing portfolio item: ${item.file}`);
   const [width, height] = dimensions[`${item.file}.webp` as keyof typeof dimensions];
@@ -21,7 +25,7 @@ const works = layout.map((item) => {
     ...previews.map((size) => `/portfolio/gallery/${item.file}-${size}.webp ${size}w`),
     `${work.src} ${width}w`,
   ].join(', ');
-  return { ...item, description: work.alt ?? work.title, work, width, height, srcset };
+  return { ...item, target, description: work.alt ?? work.title, work, width, height, srcset };
 });
 ---
 
@@ -29,14 +33,17 @@ const works = layout.map((item) => {
   <div class="works-inner">
     <header class="works-header">
       <h2 class="merch-section-title" id="merch-works-title">Наши работы</h2>
+      <a href="/portfolio">Все работы <span aria-hidden="true">↗</span></a>
     </header>
 
     <ul class="works-grid" aria-label="Фотографии работ мастерской" role="list" data-works-grid>
-      {works.map(({ width, height, wide, position, description, work, srcset }) => (
+      {works.map(({ width, height, wide, position, description, work, srcset, action, target }) => (
         <li class:list={['works-item', { 'works-item--wide': wide }]}>
           <a
             class="work-photo"
             data-work-photo
+            data-action={action}
+            data-target={target}
             href={work.src}
             aria-label={`Увеличить фото: ${work.title}`}
             data-title={work.title}
@@ -86,8 +93,11 @@ const works = layout.map((item) => {
     align-items: baseline;
     justify-content: space-between;
     gap: .75rem;
+    flex-wrap: wrap;
   }
 
+  .works-header a { color: inherit; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; gap: .3rem; text-underline-offset: .22em; }
+  .works-header a:hover { color: var(--merch-lime); }
   .works-header h2::after {
     transform: scaleX(var(--underline-scale, 1));
     transform-origin: left;

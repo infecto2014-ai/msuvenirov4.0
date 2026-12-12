@@ -73,6 +73,13 @@ const inCatalog = groups.some(group => group.current);
     <details class="dropdown mobile-menu" data-main-disclosure data-nav-disclosure>
       <summary class="menu-toggle" aria-label="Меню"><span aria-hidden="true"></span></summary>
       <nav class="nav-panel mobile-panel" aria-label="Главное меню">
+        {path === '' && (
+          <div class="quick-products">
+            <a href="/pechat-na-futbolkah">Футболки</a>
+            <a href="/pechat-na-kruzhkah">Кружки</a>
+            <a href="#print-series">Все изделия</a>
+          </div>
+        )}
         <div class="mobile-groups">
           {groups.map(({ group, links, current, photos }) => (
             <details class="collection" name="header-catalog" data-current={current || undefined} data-nav-disclosure>
@@ -229,6 +236,7 @@ const inCatalog = groups.some(group => group.current);
   .phone:hover, .order:hover { color: var(--accent); }
 
   @media (min-width: 62rem) {
+    :global(.home-landing) .header-line { flex-wrap: wrap; }
     .mobile-menu { display: none; }
     .desktop-nav, .header-actions {
       display: flex;
@@ -359,6 +367,7 @@ const inCatalog = groups.some(group => group.current);
       padding-inline: clamp(.75rem, 3.5vw, var(--edge));
     }
     .brand { width: min(100%, 10.375rem); }
+    :global(.home-landing) .header-line :global(.constructor-link.accent) { font-size: min(.9rem, 4.5vw); }
     .brand :global(.logo svg) { width: 100%; }
     .menu-toggle {
       position: relative;
@@ -379,6 +388,8 @@ const inCatalog = groups.some(group => group.current);
     .mobile-menu[open] .menu-toggle { background-color: var(--rule); }
     .mobile-menu[open] .menu-toggle::before { translate: 0; rotate: 45deg; }
     .mobile-menu[open] .menu-toggle::after { translate: 0; rotate: -45deg; }
+    .quick-products { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem; }
+    .quick-products a { display: inline-flex; align-items: center; min-height: 44px; color: var(--merch-lime); font-size: .94rem; text-underline-offset: .22em; }
     .mobile-panel { inset-inline: 0; padding: .3rem var(--edge) max(1.25rem, env(safe-area-inset-bottom)); }
     .collection { border-bottom: 1px solid var(--menu-line); }
     .group-title {

@@ -1,6 +1,5 @@
 ---
 import { getImage } from 'astro:assets';
-import fabric from '@/assets/merch/heron-fabric.webp';
 import hero from '@/assets/merch/heron-print.webp';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
@@ -44,20 +43,18 @@ const [avif, webp] = await Promise.all([
   <Fragment slot="head">
     <link rel="preload" as="image" type="image/avif" fetchpriority="high"
       imagesrcset={avif.srcSet.attribute} imagesizes={sizes} />
-    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href={fabric.src}
-      media="(scripting: enabled) and (prefers-reduced-motion: no-preference)" />
   </Fragment>
   <ConceptHeader giftHero slot="header" />
-  <MerchHero {avif} {webp} {sizes} fabric={fabric.src} />
+  <MerchHero {avif} {webp} {sizes} />
   {showNewYearBanner && (
     <section class="season" aria-labelledby="season-title">
       <div class="season-poster">
         <picture>
-          <source type="image/avif" sizes="100vw"
+          <source type="image/avif" sizes="(min-width: 48rem) 60vw, 100vw"
             srcset="/img/new-year/campaign-480.avif 480w, /img/new-year/campaign-768.avif 768w, /img/new-year/campaign-1080.avif 1080w, /img/new-year/campaign-1440.avif 1440w" />
           <img src="/img/new-year/campaign-1440.webp"
             srcset="/img/new-year/campaign-640.webp 640w, /img/new-year/campaign-960.webp 960w, /img/new-year/campaign-1440.webp 1440w"
-            sizes="100vw" width="1440" height="960" loading="lazy" decoding="async"
+            sizes="(min-width: 48rem) 60vw, 100vw" width="1440" height="960" loading="lazy" decoding="async"
             alt="Шоппер с елью, кружка с лыжником, круглый фотошар и небольшие подарки на праздничном столе" />
         </picture>
         <h2 class="merch-section-title" id="season-title">Подарки к Новому году</h2>
@@ -94,6 +91,26 @@ const [avif, webp] = await Promise.all([
   }
   .season-link:hover { color: white; background: var(--merch-ink); }
   .season-link:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+  @media (min-width: 48rem) {
+    .season-poster {
+      display: grid; grid-template-columns: 40% 60%; grid-template-rows: 1fr 1fr;
+      max-width: var(--layout-max); margin: auto;
+    }
+    .season picture {
+      grid-area: 1 / 2 / 3 / 3; height: clamp(20rem, 31vw, 30rem);
+      mask-image: linear-gradient(90deg, transparent, black 12% 100%);
+    }
+    .season img { height: 100%; object-fit: cover; object-position: center 78%; }
+    .season h2, .season-link {
+      position: static; transform: none; justify-self: start;
+      margin-left: clamp(1.125rem, 4.2vw, 4.75rem); text-align: left;
+    }
+    .season h2 { transform: skewX(-10deg); transform-origin: left bottom; align-self: end; font-size: clamp(3rem, 5.2vw, 5rem); max-width: 8em; text-wrap: balance; }
+    .season-link {
+      align-self: start; margin-top: 1.6rem; padding-inline: 1.15em;
+      max-width: 88%; font-size: clamp(.94rem, 1.32vw, 1.24rem);
+    }
+  }
   @media (max-width: 40rem) {
     .season-poster { padding: 1.25rem 0 1.4rem; text-align: center; }
     .season h2 { position: relative; inset: auto; grid-row: 1; padding-inline: 1rem; font-size: clamp(2.05rem, 9.4vw, 3.65rem); }

@@ -69,6 +69,19 @@ body.merch-home {
   }
 }
 
+/* Резервируем высоту нижних блоков до их отрисовки при прокрутке. */
+@media screen and (max-width: 47.99rem) and (scripting: enabled) {
+  .home-landing :is(.order-guide, .merch-faq, .location) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 50rem;
+  }
+  .home-landing .merch-faq { contain-intrinsic-block-size: auto 72rem; }
+}
+
+@media (max-width: 47.99rem) {
+  .home-landing :is(main, footer) { overflow-wrap: anywhere; }
+}
+
 @keyframes home-text-in {
   from { opacity: .84; }
   to { opacity: 1; }

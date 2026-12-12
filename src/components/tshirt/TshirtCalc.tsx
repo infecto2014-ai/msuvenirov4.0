@@ -32,6 +32,7 @@ function garmentQuote(config: TshirtConfig) {
 }
 
 export default function TshirtCalc({ front, back }: { front: Photo; back: Photo }) {
+  const [ready, setReady] = useState(false);
   const [config, setConfig] = useState(initialConfig);
   const [active, setActive] = useState(0);
   const [items, setItems] = useState<EstimateItem[]>([]);
@@ -90,6 +91,8 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     const previous = calculatorReturnState()?.studioTshirt;
     if (previous) { setConfig(previous.config); setActive(previous.active); modified.current = true; }
     refresh();
+    // Only accept edits after restoring a configuration on browser back.
+    setReady(true);
     const presetClick = (e: MouseEvent) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
       const a = (e.target as Element).closest<HTMLElement>('[data-tshirt-config], [data-tshirt-order]');
@@ -168,15 +171,15 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
           {config.model === 'own' ? <p class="stc-own">{OWN_PRINT_NOTE} Принесите чистую футболку с ровным участком под принт, без карманов и толстых швов.</p> :
             <CalcPicker label="Цвет футболки" groupId="shirt-color" choices={colorChoices} value={config.color} onChange={color => update({ ...config, color }, true)} />}
           <div class="stc-qty"><label for="stc-qty">Количество, шт.</label><div>
-            <button type="button" aria-label="Уменьшить тираж" disabled={item.qty <= min} onClick={() => update({ ...config, qty: item.qty - 1 })}>−</button>
-            <input id="stc-qty" type="number" min={min} step="1" inputMode="numeric" value={item.qty}
+            <button type="button" aria-label="Уменьшить тираж" disabled={!ready || item.qty <= min} onClick={() => update({ ...config, qty: item.qty - 1 })}>−</button>
+            <input id="stc-qty" disabled={!ready} type="number" min={min} step="1" inputMode="numeric" value={item.qty}
               onInput={e => { const q = e.currentTarget.valueAsNumber; if (Number.isSafeInteger(q) && q >= min) update({ ...config, qty: q }); }}
               onBlur={e => {
                 const q = Math.max(min, Math.round(e.currentTarget.valueAsNumber));
                 e.currentTarget.value = String(item.qty);
                 if (Number.isSafeInteger(q) && q !== item.qty) update({ ...config, qty: q });
               }} />
-            <button type="button" aria-label="Увеличить тираж" disabled={item.qty === Number.MAX_SAFE_INTEGER} onClick={() => update({ ...config, qty: item.qty + 1 })}>+</button>
+            <button type="button" aria-label="Увеличить тираж" disabled={!ready || item.qty === Number.MAX_SAFE_INTEGER} onClick={() => update({ ...config, qty: item.qty + 1 })}>+</button>
           </div></div>
         </div>
         {qtyRaised && <p class="stc-note" role="status">Для этого цвета тираж увеличен до {min} шт.</p>}
@@ -220,12 +223,12 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       </div>
       </div>
       <aside class="stc-result" id="tc-result" aria-label="Расчёт стоимости">
-        <div class="stc-amount" aria-live="polite"><small>Итого за {item.qty} шт.</small><strong>{!print ? '—' : item.note ? 'По запросу' : rub(item.total)}</strong></div>
+        <div class="stc-amount" aria-live="polite"><small>{ready ? `Итого за ${item.qty} шт.` : 'Расчёт загружается…'}</small><strong>{!print ? '—' : item.note ? 'По запросу' : rub(item.total)}</strong></div>
         <p class="stc-detail">{!print ? 'Добавьте принт для расчёта' : item.note ? 'Для тиража свыше 50 шт. рассчитаем цену индивидуально.' :
           <>{config.model !== 'own' && `Футболка ${rub(blank)} + `}Печать {rub(printsCost)}{item.qty > 1 && ` · ${rub(item.unitPrice)} за шт.`}</>}</p>
         <div class="stc-actions">
-          <button type="button" disabled={!print || !!savedId} onClick={() => save(false)}>{savedId ? 'В смете' : 'В смету'}</button>
-          <button type="button" class="tc-order" disabled={!print} onClick={() => save(true)}>Оставить заявку ↗</button>
+          <button type="button" disabled={!ready || !print || !!savedId} onClick={() => save(false)}>{savedId ? 'В смете' : 'В смету'}</button>
+          <button type="button" class="tc-order" disabled={!ready || !print} onClick={() => save(true)}>Оставить заявку ↗</button>
         </div>
       </aside>
     </div>

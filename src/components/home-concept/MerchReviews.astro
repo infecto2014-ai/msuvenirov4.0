@@ -4,19 +4,14 @@ import { site } from '@/data/site';
 import ReviewType from './ReviewType.astro';
 
 const stories = [
-  { review: homeReviews[0], label: 'Очень быстрая и качественная печать…', original: `${site.twoGis}/review/312030839` },
-  { review: homeReviews[1], label: 'Обратились по срочному заказу…', excerpt: 'Обратились по срочному заказу — печать на футболках.' },
-  {
-    review: homeReviews[2],
-    label: 'Сделали за час',
-    excerpt: 'Заказывала печать на футболке, сделали за час.',
-    original: `${site.yandexMapsOrg}/reviews/?reviews%5BpublicId%5D=874n9648wbkpjnk1nm1736v0fr`,
-  },
-  { review: homeReviews[4], label: 'Распечатка заняла 5 минут', excerpt: '…и потом распечатка заняла 5 минут.' },
-].map(story => ({
-  ...story,
-  sourceLink: story.original ?? site.ratings.find(rating => rating.platform === story.review.source)?.href,
-  sourceLabel: story.original ? 'Оригинал' : 'На площадке',
+  { review: homeReviews[0], label: 'О качестве печати' },
+  { review: homeReviews[2], label: 'О фотопечати' },
+  { review: homeReviews[3], label: 'О печати на футболках' },
+  { review: homeReviews[4], label: 'О подарке' },
+].map(({ review, label }) => ({
+  review, label,
+  excerpt: review.text.length > 110 ? review.text.slice(0, 100).replace(/\s+\S*$/, '') + '…' : undefined,
+  sourceLink: site.ratings.find(rating => rating.platform === review.source)?.href,
 }));
 ---
 
@@ -48,7 +43,7 @@ const stories = [
       </div>
 
       <span class="review-quotation" aria-hidden="true" data-arrive>“</span>
-      {stories.map(({ review, excerpt, sourceLink, sourceLabel }, index) => (
+      {stories.map(({ review, excerpt, sourceLink }, index) => (
         <div
           class="review-panel"
           id={`review-panel-${index}`}
@@ -64,7 +59,7 @@ const stories = [
             <span>{review.name} · {review.source}</span>
             {sourceLink && (
               <a href={sourceLink} target="_blank" rel="noopener noreferrer">
-                {sourceLabel} <span aria-hidden="true">↗</span>
+                На площадке <span aria-hidden="true">↗</span>
                 <span class="visually-hidden"> ({review.source}, новая вкладка)</span>
               </a>
             )}
@@ -75,7 +70,7 @@ const stories = [
     </div>
 
     <div class="reviews-accordion">
-      {stories.map(({ review, label, sourceLink, sourceLabel }, index) => (
+      {stories.map(({ review, label, sourceLink }, index) => (
         <details class="review-story" name="review-story" open={index === 0} data-arrive>
           <summary>
             <span class="story-label"><ReviewType text={label} /></span>
@@ -86,7 +81,7 @@ const stories = [
             <span>{review.name} · {review.source}</span>
             {sourceLink && (
               <a href={sourceLink} target="_blank" rel="noopener noreferrer">
-                {sourceLabel} <span aria-hidden="true">↗</span>
+                На площадке <span aria-hidden="true">↗</span>
                 <span class="visually-hidden"> ({review.source}, новая вкладка)</span>
               </a>
             )}
@@ -144,13 +139,14 @@ const stories = [
   }
 
   .reviews-heading .merch-section-title {
-    font-size: clamp(2.35rem, 5.9cqi, 6rem);
+    font-size: clamp(min(2.35rem, 11.5cqi), 5.9cqi, 6rem);
+    transform-origin: center bottom;
     text-transform: uppercase;
   }
 
   @media (max-width: 22rem) {
     .merch-reviews .reviews-heading .merch-section-title {
-      font-size: clamp(2rem, calc(17.5vw - 1.5rem), 2.35rem);
+      font-size: clamp(min(2rem, 11.5cqi), calc(17.5vw - 1.5rem), 2.35rem);
     }
   }
 

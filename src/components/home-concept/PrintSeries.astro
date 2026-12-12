@@ -22,7 +22,7 @@ const marks = [
   <div class="series-intro">
     <h2 class="merch-section-title" id="print-series-title">На чём печатаем</h2>
     <div class="series-nav">
-      <p>Листайте и выбирайте изделие.</p>
+      <p>Выберите изделие, чтобы узнать цену.</p>
       <div class="series-buttons" hidden data-showcase-controls>
         <button type="button" aria-controls="showcase-rail" aria-label="Предыдущие изделия" data-direction="-1">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
@@ -32,6 +32,7 @@ const marks = [
         </button>
       </div>
     </div>
+    <p class="terms">От одной футболки. Простой макет подготовим бесплатно.</p>
     <div class="series-links">
       <SectionLinks label="Категории печати" links={[
         { href: '/pechat-na-odezhde', label: 'Одежда' },
@@ -41,8 +42,13 @@ const marks = [
         { href: '/znachki', label: 'Значки' },
         { href: '/nakleyki', label: 'Стикеры' },
         { href: '/kalendari', label: 'Календари' },
-        { href: '#showcase-rail', label: 'И многое другое' },
       ]} />
+      <details class="all-products">
+        <summary>Все изделия</summary>
+        <ul role="list">
+          {printShowcase.map(piece => <li><a href={piece.href}>{piece.name}</a></li>)}
+        </ul>
+      </details>
     </div>
   </div>
 
@@ -70,7 +76,7 @@ const marks = [
 
         return (
           <li class="piece" style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y};--gather-x:${40 - (x + width / 2) % 80};--gather-y:${27 - y - height / 2}`}>
-            <a class="piece-link" style={`--photo-width:${imageWidth};aspect-ratio:${image.width} / ${image.height}`} href={piece.href} aria-label={name} data-description={text} data-editor={"editorProduct" in piece ? editorUrl(piece.editorProduct) : undefined} draggable="false">
+            <a class="piece-link" style={`--photo-width:${imageWidth};aspect-ratio:${image.width} / ${image.height}`} href={piece.href} data-calc={'calcHref' in piece ? piece.calcHref : undefined} aria-label={name} data-description={text} data-editor={"editorProduct" in piece ? editorUrl(piece.editorProduct) : undefined} draggable="false">
               {(['template', 'noscript'] as const).map(Container => (
                 <Container>
                   <Image
@@ -114,9 +120,10 @@ const marks = [
         <h3 id="showcase-product-title"></h3>
         <p></p>
         <div class="product-actions">
-          <button type="button" data-order="" data-order-product>Сделать заказ</button>
-          <a href="/pechat-na-futbolkah">Подробнее <span aria-hidden="true">↗</span></a>
+          <a data-product-price hidden>Рассчитать стоимость <span aria-hidden="true">↗</span></a>
+          <a data-product-details href="/pechat-na-futbolkah">Подробнее <span aria-hidden="true">↗</span></a>
         </div>
+        <button type="button" class="product-inquiry" data-order="" data-order-product>Обсудить заказ</button>
         <a class="product-editor" data-product-editor hidden>Примерить свой рисунок <span aria-hidden="true">↗</span></a>
       </div>
     </div>
@@ -159,10 +166,23 @@ const marks = [
   .series-buttons button:hover { background: var(--merch-lime); }
   .series-buttons svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
   @media (max-width: 40rem) {
-    .series-nav { width: 100%; justify-content: space-between; gap: .25rem; }
+    .series-intro h2 { font-size: min(2.65rem, 13vw); transform-origin: center bottom; }
+    .series-nav { width: 100%; justify-content: space-between; gap: .5rem; }
+    .series-nav p { flex: 1 1 8rem; }
+    .series-buttons { flex-shrink: 0; }
   }
 
-  .series-links { flex-basis: 100%; }
+  .series-intro .terms { color: inherit; flex-basis: 100%; font-size: clamp(1rem, 1.55cqi, 1.35rem); }
+  .series-links { flex-basis: 100%; display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+  .all-products[open] { width: 100%; }
+  .all-products summary::after { content: '+'; margin-left: .55rem; }
+  .all-products[open] summary::after { content: '−'; }
+  .all-products summary::-webkit-details-marker { display: none; }
+  .all-products summary { list-style: none; cursor: pointer; width: fit-content; padding-block: .68rem; min-height: 44px; font-weight: 700; }
+  .all-products ul { list-style: none; padding: 1rem 0; margin: 0; columns: 15rem 4; border-block: 1px solid var(--line); }
+  .all-products li { break-inside: avoid; }
+  .all-products a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .22em; }
+  .product-inquiry { border: 0; cursor: pointer; padding: 0; margin-right: 1.2rem; background: none; color: inherit; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
 
   .showcase {
     --unit: clamp(7.2px, 1cqi, .9rem);
@@ -486,7 +506,7 @@ const marks = [
     gap: .5rem;
   }
 
-  .product-actions :is(a, button) {
+  .product-actions a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -504,12 +524,12 @@ const marks = [
 
   .product-actions [hidden] { display: none; }
 
-  .product-actions button {
+  .product-actions a:first-child, .product-actions a[hidden] + a {
     border-color: var(--merch-lime);
     background: var(--merch-lime);
   }
 
-  .product-actions :is(a, button):hover {
+  .product-actions a:hover {
     border-color: var(--merch-ink);
   }
 

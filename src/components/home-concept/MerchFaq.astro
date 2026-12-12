@@ -1,9 +1,6 @@
 ---
 import { merchFaq } from '@/data/merch-faq';
 import { site } from '@/data/site';
-
-const mainQuestions = merchFaq.slice(0, 6);
-const orderQuestions = merchFaq.slice(6);
 ---
 
 <section class="merch-faq" id="faq" aria-labelledby="merch-faq-title">
@@ -20,7 +17,7 @@ const orderQuestions = merchFaq.slice(6);
     </div>
 
     <div class="faq-list">
-      {mainQuestions.map(({ q, a, links }, index) => {
+      {merchFaq.map(({ q, a, links }, index) => {
         return (
           <details class="faq-item" name="merch-faq" open={index === 0}>
             <summary class="faq-question" data-arrive>
@@ -38,23 +35,6 @@ const orderQuestions = merchFaq.slice(6);
           </details>
         );
       })}
-      <details class="faq-item faq-extra">
-        <summary class="faq-question" data-arrive>
-          Ещё {orderQuestions.length} вопроса о заказе
-          <span class="faq-sign" aria-hidden="true"></span>
-        </summary>
-        <div class="faq-extra-list">
-          {orderQuestions.map(({ q, a }) => (
-            <details class="faq-item" name="merch-faq-order">
-              <summary class="faq-question">
-                {q}
-                <span class="faq-sign" aria-hidden="true"></span>
-              </summary>
-              <div class="faq-answer"><p>{a}</p></div>
-            </details>
-          ))}
-        </div>
-      </details>
     </div>
   </div>
 </section>
@@ -79,7 +59,7 @@ const orderQuestions = merchFaq.slice(6);
     position: relative;
     width: fit-content;
     margin-bottom: clamp(1.4rem, 3.6cqi, 2.75rem);
-    font-size: clamp(3.1rem, 8.2cqi, 7.35rem);
+    font-size: clamp(min(3.1rem, 20cqi), 8.2cqi, 7.35rem);
     text-transform: uppercase;
     transform: none;
   }
@@ -204,18 +184,12 @@ const orderQuestions = merchFaq.slice(6);
     min-height: 24px;
   }
 
-  .faq-extra-list {
-    margin: 0 0 1rem 1rem;
-    border-left: 1px solid var(--line);
-    padding-left: 1rem;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .faq-question:not(:focus-visible) .faq-sign::after {
       transition: transform .26s var(--ease-out);
     }
 
-    .faq-item[open] > .faq-question:not(:focus-visible) + :is(.faq-answer, .faq-extra-list) {
+    .faq-item[open] > .faq-question:not(:focus-visible) + .faq-answer {
       transform-origin: center top;
       animation: var(--faq-answer-animation, sheet-fold) var(--faq-answer-duration, .36s) ease-out;
     }
