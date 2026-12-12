@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
-import gifts from '@/assets/merch/photo-gifts.webp';
-import mobileGifts from '@/assets/merch/photo-gifts-mobile.webp';
+import fabric from '@/assets/merch/heron-fabric.webp';
+import hero from '@/assets/merch/heron-print.webp';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchHero from '@/components/home-concept/MerchHero.astro';
@@ -20,18 +20,11 @@ import '@/styles/merch-home.css';
 
 const showNewYearBanner = true;
 
-async function giftImages(src: ImageMetadata, widths: number[], sizes: string) {
-  const options = { src, widths, sizes };
-  const [avif, webp] = await Promise.all([
-    getImage({ ...options, format: 'avif', quality: 56 }),
-    getImage({ ...options, format: 'webp', quality: 75 }),
-  ]);
-  return { avif, webp, sizes };
-}
-
-const [desktop, mobile] = await Promise.all([
-  giftImages(gifts, [640, 900, 1086, 1448], '(min-width: 90rem) 55.8rem, 62vw'),
-  giftImages(mobileGifts, [360, 480, 640, 800, 1080], '100vw'),
+const sizes = '(min-width: 90rem) 53.1rem, (min-width: 48rem) 59vw, (min-width: 35rem) 35rem, 100vw';
+const options = { src: hero, widths: [360, 480, 640, 800, 900, 1080, 1448], sizes };
+const [avif, webp] = await Promise.all([
+  getImage({ ...options, format: 'avif', quality: 62 }),
+  getImage({ ...options, format: 'webp', quality: 82 }),
 ]);
 ---
 
@@ -49,13 +42,13 @@ const [desktop, mobile] = await Promise.all([
   homeConcept
 >
   <Fragment slot="head">
-    {[{ image: mobile, media: '(width < 48rem)' }, { image: desktop, media: '(width >= 48rem)' }].map(({ image, media }) => (
-      <link rel="preload" as="image" type="image/avif" fetchpriority="high"
-        media={media} imagesrcset={image.avif.srcSet.attribute} imagesizes={image.sizes} />
-    ))}
+    <link rel="preload" as="image" type="image/avif" fetchpriority="high"
+      imagesrcset={avif.srcSet.attribute} imagesizes={sizes} />
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href={fabric.src}
+      media="(scripting: enabled) and (prefers-reduced-motion: no-preference)" />
   </Fragment>
   <ConceptHeader giftHero slot="header" />
-  <MerchHero {desktop} {mobile} />
+  <MerchHero {avif} {webp} {sizes} fabric={fabric.src} />
   {showNewYearBanner && (
     <section class="season" aria-labelledby="season-title">
       <div class="season-poster">
