@@ -82,6 +82,29 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
   }
   .cookie-settings button:hover { background: #c8ff00; }
   .cookie-settings input { accent-color: #101010; }
+  /* Leave the hero actions accessible on the home page. Keep the
+     detailed preferences in their usual panel. */
+  @media (min-width: 56rem) {
+    :global(.home-landing) .cookie-settings:not([hidden]):has([data-cookie-summary]:not([hidden])) {
+      inset-inline: 1rem;
+      width: auto;
+      max-width: 82rem;
+      margin-inline: auto;
+      padding: .65rem 1rem;
+      display: grid;
+      grid-template-columns: max-content 1fr auto;
+      align-items: center;
+      gap: .16rem 1.25rem;
+    }
+    :global(.home-landing) .cookie-settings > a { grid-area: 1 / 2; justify-self: start; }
+    :global(.home-landing) .cookie-settings > p { grid-area: 2 / 1 / 3 / 3; margin: 0; line-height: 1.35; }
+    :global(.home-landing) [data-cookie-summary] {
+      grid-area: 1 / 3 / 3 / 4;
+      margin: 0;
+      grid-template-columns: repeat(3, max-content);
+    }
+    :global(.home-landing) [data-cookie-summary] button { padding-inline: clamp(.55rem, 1.1vw, 1rem); }
+  }
   @media (max-width: 30rem) {
     .cookie-settings {
       inset-inline-start: 0;

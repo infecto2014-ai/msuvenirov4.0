@@ -17,18 +17,35 @@ const { avif, webp, sizes, fabric } = Astro.props;
   <div class="stage">
     <div class="copy">
       <a class="city" href="#kontakty"><Icon name="map-pin" size={19} /> {site.address.city}</a>
-      <h1 id="print-title">Печать на одежде<br />и <span>сувенирах</span></h1>
+      <h1 id="print-title">
+        <span>Печать</span> <span>на одежде</span> <span>и сувенирах</span>
+      </h1>
       <p>Ваше фото, рисунок или&nbsp;логотип на&nbsp;футболках, худи и&nbsp;кружках.</p>
-      <div class="actions">
-        <a class="primary" href={site.constructorUrl}>
-          Открыть конструктор <Icon name="arrow-right" size={23} />
-        </a>
-        <a class="corporate" href="/korporativnym-klientam">Заказ для компании <span aria-hidden="true">↗</span></a>
-      </div>
     </div>
 
     <div class="scene" data-fabric={fabric}>
       <div class="shirt">
+        <!-- Registered to the print on the 1448 × 1086 photo. The finished ink
+             covers these construction lines as it passes down the shirt. -->
+        <svg class="etching" viewBox="0 0 1448 1086" fill="none" stroke-linecap="round"
+          stroke-linejoin="round" stroke-width="3" aria-hidden="true">
+          <defs>
+            <radialGradient id="heron-line" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+              gradientTransform="translate(844 451) scale(106 99)">
+              <stop offset=".98" stop-color="#111112" />
+              <stop offset="1" stop-color="#fff9ee" />
+            </radialGradient>
+          </defs>
+          <ellipse class="sun" cx="844" cy="451" rx="106" ry="99" pathLength="1" />
+          <g class="bird" stroke="url(#heron-line)">
+            <path pathLength="1" d="M715 558L801 499Q860 481 880 485C918 486 924 459 910 457Q915 444 983 451L947 441Q920 427 887 445C905 442 908 441 910 442Q884 448 895 466Q875 475 855 446C840 416 853 396 828 366L798 318L811 356L783 322L802 353L760 328Q778 359 801 375L755 355Q765 389 800 393L757 387L777 409L766 419L788 421L771 436L798 433L779 453L801 448L789 471Q760 476 726 516L780 492L755 514L799 498L711 548" />
+            <path pathLength="1" d="M770 348L817 378L765 367L821 390L773 397L821 400L779 419L821 410L787 437L822 422L799 456Q846 422 821 373M778 486Q818 456 861 457M843 410Q870 420 866 448M913 442L929 440" />
+          </g>
+          <g class="surf" stroke="#fff9ee">
+            <path pathLength="1" d="M702 620C752 580 780 609 828 552C872 513 917 514 935 548C888 529 871 569 908 572C948 551 966 562 984 588C948 567 946 608 1003 623M703 594Q766 570 808 573" />
+            <path pathLength="1" d="M708 642Q748 605 792 617C873 640 885 574 946 569M740 634Q772 613 829 640Q877 658 932 632L985 639M794 604Q844 577 853 551M867 545Q849 569 880 582M907 589Q908 616 974 624M836 628Q863 630 894 602" />
+          </g>
+        </svg>
         <picture>
           <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
           <img src={webp.src} srcset={webp.srcSet.attribute} sizes={sizes}
@@ -65,12 +82,19 @@ const { avif, webp, sizes, fabric } = Astro.props;
             const mug = picture.cloneNode(true);
             mug.querySelector('img').alt = '';
             scene.querySelector('.mug').append(mug);
-            picture.before(blank);
+            picture.parentElement.prepend(blank);
             scene.classList.add('layered');
             if (firstFrame) scene.classList.add('develop');
           }).catch(() => { /* The unlayered picture is already the final frame. */ });
         }
       </script>
+    </div>
+
+    <div class="actions">
+      <a class="primary" href={site.constructorUrl}>
+        Открыть конструктор <Icon name="arrow-right" size={23} />
+      </a>
+      <a class="corporate" href="/korporativnym-klientam">Заказ для компании <Icon name="arrow-right" size={20} /></a>
     </div>
   </div>
 </section>
@@ -108,70 +132,71 @@ const { avif, webp, sizes, fabric } = Astro.props;
     display: grid;
     max-width: var(--layout-max);
     margin-inline: auto;
-    align-items: center;
   }
-  .copy {
+  .copy, .actions {
     z-index: 1;
     text-align: center;
-    padding: .8rem 1rem .5rem;
+    padding-inline: 1rem;
   }
-  .copy a {
+  .copy { padding-block: .55rem .6rem; }
+  .stage a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .42em;
+    gap: .45em;
     text-decoration: none;
   }
-  .city { font-size: .9rem; }
+  .city { font-size: .9rem; font-weight: 550; }
   .city :global(svg) { color: var(--merch-lime); }
+  .city:hover { text-decoration: underline; text-underline-offset: .24em; }
   h1 {
-    margin-top: .26em;
-    font: 650 min(10.65vw, 4rem)/1.09 'Merch Oswald', Impact, sans-serif;
+    margin-top: .2em;
+    font: 700 min(10.65vw, 4.1rem)/1.09 'Merch Oswald', Impact, sans-serif;
     text-transform: uppercase;
-    letter-spacing: -.038em;
+    letter-spacing: -.034em;
   }
-  h1 span { position: relative; }
-  h1 span::after {
-    content: '';
-    position: absolute;
-    inset: auto -.015em -.07em 0;
-    height: .06em;
-    background: var(--merch-lime);
-    transform: rotate(-1.6deg);
-    transform-origin: left;
-    border-radius: 65% 35% 45% 50%;
+  h1 span {
+    display: inline-block;
+    white-space: nowrap;
+    transform: skewX(-8deg);
+    transform-origin: center;
   }
+  h1 span:last-child { display: block; color: var(--merch-lime); }
   .copy p {
-    margin: 1.35em auto 0;
+    margin: .87em auto 0;
     max-width: 19em;
     font-size: clamp(.95rem, 4.35vw, 1.25rem);
-    line-height: 1.34;
-    letter-spacing: -.017em;
+    line-height: 1.32;
+    letter-spacing: -.015em;
     text-wrap: balance;
   }
   .actions {
-    display: grid;
-    justify-items: center;
-    margin-top: 1.1rem;
-    gap: .25rem;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    width: min(100%, 28rem);
+    justify-self: center;
+    padding-block: .75rem 1.15rem;
   }
-  .actions a { min-height: 44px; }
-  .actions .primary {
-    gap: 1em;
+  .actions a {
+    min-height: 44px;
     border-radius: var(--radius-pill);
-    padding: .86em 1.4em;
-    width: min(100%, 24rem);
-    font-size: clamp(1rem, 4.65vw, 1.2rem);
-    font-weight: 750;
     line-height: 1.2;
     letter-spacing: -.02em;
+  }
+  .actions .primary {
+    gap: .8em;
+    padding: .8em 1.28em;
+    font-size: clamp(1rem, 4.7vw, 1.25rem);
+    font-weight: 750;
     background: var(--merch-lime);
     color: var(--merch-ink);
   }
-  .corporate { font-weight: 550; }
-  .primary:hover { background: #dcff5c; }
-  .city:hover, .corporate:hover { text-decoration: underline; text-underline-offset: .24em; }
-  .copy a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+  .corporate { font-weight: 600; box-shadow: inset 0 0 0 1px #ffffff66; }
+  .corporate :global(svg) { transform: rotate(-45deg); }
+  .primary:hover { background: #deff65; }
+  .corporate:hover { background: rgb(255 255 255 / .1); }
+  .stage a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 
   .scene {
     position: relative;
@@ -179,31 +204,42 @@ const { avif, webp, sizes, fabric } = Astro.props;
     width: min(100%, 35rem);
     justify-self: center;
     pointer-events: none;
-    mask-image: linear-gradient(transparent, black 2%),
+    mask-image: linear-gradient(transparent, black 2% 97%, transparent),
       linear-gradient(90deg, transparent, black 5% 95%, transparent);
     mask-composite: intersect;
   }
-  .shirt, .foreground, .mug, .scene :global(img) {
+  .shirt, .foreground, .mug, .etching, .scene :global(img) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
-  .foreground { display: none; }
+  .foreground, .etching { display: none; }
 
   @media (min-width: 48rem) {
-    .stage { grid-template-columns: 41% 59%; }
-    .copy {
-      text-align: left;
-      padding: 1rem 0 clamp(1rem, 4vw, 4rem) clamp(1.125rem, 4.2vw, 4.75rem);
-      width: max-content;
+    .stage {
+      grid-template-columns: 41% 59%;
+      grid-template-rows: auto auto;
     }
-    .city, .corporate { font-size: clamp(.95rem, 1.32vw, 1.2rem); }
-    h1 { font-size: clamp(2.5rem, 5.18vw, 4.66rem); }
-    .copy p { font-size: clamp(1rem, 1.72vw, 1.55rem); margin-inline: 0; }
-    .actions { justify-items: start; margin-top: clamp(1.1rem, 2.4vw, 2.25rem); gap: clamp(.25rem, .5vw, .5rem); }
-    .actions .primary { width: auto; font-size: clamp(1rem, 1.6vw, 1.45rem); }
+    .copy, .actions {
+      width: max-content;
+      justify-self: start;
+      text-align: left;
+      padding-inline: clamp(1.125rem, 4.2vw, 4.75rem) 0;
+    }
+    .copy { align-self: end; padding-block: 1.4rem 0; }
+    .city { font-size: clamp(.95rem, 1.32vw, 1.2rem); }
+    h1 { margin-top: .13em; font-size: clamp(3.35rem, 7.15vw, 6.44rem); line-height: 1.048; }
+    h1 span { display: block; }
+    .copy p { font-size: clamp(1rem, 1.75vw, 1.575rem); margin: 1em 0 0; }
+    .actions {
+      align-self: start;
+      padding-block: clamp(1.3rem, 2.15vw, 2rem) clamp(2rem, 3.2vw, 3rem);
+    }
+    .actions .primary { font-size: clamp(1rem, 1.46vw, 1.32rem); }
+    .corporate { font-size: clamp(.95rem, 1.22vw, 1.1rem); }
     .scene {
+      grid-area: 1 / 2 / -1;
       width: 100%;
       align-self: end;
       mask-image: linear-gradient(90deg, transparent, black 10% 94%, transparent),
@@ -211,28 +247,40 @@ const { avif, webp, sizes, fabric } = Astro.props;
     }
   }
 
-  @media (max-width: 24rem) and (max-height: 38rem) {
-    .copy .city { display: none; }
-    .copy { padding-top: 0; }
-    h1 { margin-top: .1em; }
-    .copy p { margin-top: 1.05em; }
-    .actions { margin-top: .5rem; gap: 0; }
-    .actions .primary { padding-block: .65em; }
+  @media (max-width: 47.99rem) {
+    .actions .corporate { min-height: 3rem; }
+    .scene { width: min(96%, 35rem); }
+  }
+  @media (max-width: 47.99rem) and (max-height: 53rem) {
+    .copy { padding-top: .15rem; }
+    .city { font-size: .82rem; }
+    h1 { margin-top: .08em; }
+    .copy p { margin-top: .65em; }
+    .actions { padding-top: .5rem; gap: .5rem; }
+    .actions .corporate { min-height: 44px; }
   }
 
-  /* Leave room for the first-visit cookie panel on shorter laptop screens. */
-  @media (min-width: 60rem) and (max-height: 54rem) {
-    .copy { align-self: start; padding-top: clamp(1rem, 12vh - 4.5rem, 2rem); }
-    h1 { font-size: min(5.18vw, max(3rem, 8vh)); }
-    .copy p { margin-top: 1.1em; }
-    .actions { display: flex; align-items: center; gap: 1.5rem; margin-top: .85rem; }
-    .actions .primary { font-size: clamp(1rem, 1.5vw, 1.25rem); }
+  @media (min-width: 70rem) {
+    .actions { flex-direction: row; gap: .85rem; }
+    .corporate { padding-inline: 1.1em; }
+  }
+  @media (min-width: 70rem) and (max-width: 76rem) {
+    .actions .primary { padding-inline: 1em; }
+    .corporate { padding-inline: .8em; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    h1 span::after { animation: underline-print .65s .22s cubic-bezier(.27,.72,.24,1) backwards; }
-    .primary :global(svg) { transition: transform .22s; }
-    .primary:hover :global(svg) { transform: translateX(4px); }
+    h1 span { animation: headline-in .55s cubic-bezier(.18,.78,.28,1) backwards; }
+    h1 span:nth-child(2) { animation-delay: .08s; }
+    h1 span:last-child { animation-delay: .16s; }
+    @keyframes headline-in {
+      from { opacity: 0; translate: -.32em .1em; clip-path: inset(0 100% -15% -10%); }
+      to { opacity: 1; translate: 0; clip-path: inset(0 -20% -15% -10%); }
+    }
+    .actions a { transition: background-color .22s; }
+    .actions :global(svg) { transition: translate .22s; }
+    .primary:hover :global(svg) { translate: 4px; }
+    .corporate:hover :global(svg) { translate: 2px -2px; }
 
     /* Both layers use the same responsive photograph. Only the area behind the mug
        needs the unprinted plate after the ink has appeared. */
@@ -251,32 +299,67 @@ const { avif, webp, sizes, fabric } = Astro.props;
       background: radial-gradient(ellipse closest-side, #000c, transparent);
     }
     .mug { clip-path: url(#heron-mug); }
-    .develop .shirt picture img {
-      /* The first circle opens at the centre of the printed sun. The outer
-         mask keeps the collar, sleeves and background still throughout. */
-      mask-image: radial-gradient(circle closest-side at 58% 41.5%, black 81%, transparent),
-        radial-gradient(circle closest-side at 58% 41.5%, transparent 52%, black 61%);
-      mask-position: 58% 41.5%, center;
-      mask-repeat: no-repeat;
-      animation: expose-print 1.24s cubic-bezier(.42,.06,.34,1) .08s backwards;
+
+    /* Draw the sun and the engraved lines, then pass the actual print over
+       them. The outer mask leaves the garments and their shadows intact. */
+    .develop .etching {
+      display: block;
+      animation: clear-plate 1.93s step-end forwards;
     }
-    .develop .foreground { animation: introduce-mug 1s .59s cubic-bezier(.18,.75,.22,1) backwards; }
+    .sun {
+      stroke: var(--merch-lime);
+      stroke-dasharray: 1;
+      animation: trace .62s ease-out .05s backwards, flood .52s ease .42s both;
+    }
+    .etching path {
+      stroke-dasharray: 1;
+      animation: trace .72s cubic-bezier(.33,.1,.25,1) .38s backwards;
+    }
+    .bird path:nth-child(2) { animation-delay: .56s; }
+    .surf path { animation-delay: .73s; }
+    .surf path:nth-child(2) { animation-delay: .88s; }
+    .develop .shirt picture img {
+      animation: press-ink 1.05s .85s cubic-bezier(.34,.05,.52,1) backwards;
+    }
+    .develop .foreground { animation: introduce-mug 1.05s .98s cubic-bezier(.18,.75,.22,1) backwards; }
+    .develop .mug::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 72.2% 66.45% 4.6% 19.35%;
+      background: linear-gradient(90deg, #bbb8b6, #dbd8d6 66%, #e8e7e5 86%, #c4c3c2);
+      mask: linear-gradient(104deg, transparent 44%, black 57%) 0 0 / 300% 100% no-repeat;
+      animation: wrap-print .77s 1.38s cubic-bezier(.42,0,.32,1) both;
+    }
     .develop .mug::after {
       content: '';
       position: absolute;
+      z-index: 2;
       inset: 70% 66% 2% 19%;
       background: linear-gradient(105deg, transparent 37%, #fff6, transparent 63%);
-      animation: catch-light .78s 1s ease-out both;
+      animation: catch-light .82s 1.38s cubic-bezier(.42,0,.32,1) both;
     }
-    @keyframes underline-print { from { transform: rotate(-1.6deg) scaleX(0); } }
-    @keyframes expose-print {
-      from { mask-size: 0% 0%, 100% 100%; }
-      to { mask-size: 76% 76%, 100% 100%; }
+    @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes flood {
+      from { fill: transparent; }
+      to { fill: #d7ed00; stroke: transparent; }
+    }
+    @keyframes clear-plate { to { visibility: hidden; } }
+    @keyframes press-ink {
+      from, to {
+        mask-image: linear-gradient(167deg, black 46%, transparent 54%),
+          radial-gradient(ellipse 17% 23% at 59% 45%, transparent 88%, black);
+        mask-size: 100% 200%, 100% 100%;
+        mask-repeat: no-repeat;
+      }
+      from { mask-position: center 84%, center; }
+      to { mask-position: center 21%, center; }
     }
     @keyframes introduce-mug {
       from { opacity: 0; translate: -5% 0; }
       52%, to { opacity: 1; }
     }
+    @keyframes wrap-print { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
     @keyframes catch-light {
       from { transform: translateX(-120%); opacity: 0; }
       40% { opacity: .8; }
