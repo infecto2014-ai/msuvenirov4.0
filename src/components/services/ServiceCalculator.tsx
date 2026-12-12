@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import DesignLink from '../islands/DesignLink';
+import GarmentViews from '../garment/GarmentViews';
 import { findProduct, OWN_PRINT_NOTE, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
-import { addToEstimate, ESTIMATE_EVENT, flyerRunError, getEstimate, openOrder, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
+import { ESTIMATE_EVENT, flyerRunError, getEstimate, openOrder, saveCalculation, type EstimateItem } from '@/lib/estimate';
+import CalculationSummary, { printSizeHint } from '../islands/CalculationSummary';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import CalcPicker from '../objects/CalcPicker';
 import { applyServicePreset, serviceRun } from './service-selection';
@@ -34,7 +36,10 @@ const numberLabel = (qty: number) => qty.toLocaleString('ru-RU');
 function ServiceVisual({ sheets, format, dtf }: { sheets: boolean; format?: Choice; dtf: boolean }) {
   if (!sheets) return (
     <figure class="sc-visual sc-visual--application">
-      <img src="/img/catalog/sublimation-hero.webp" alt="Футболка, кружка и лист для переноса с одним рисунком ласточки" loading="lazy" decoding="async" />
+      <picture>
+        <source media="(max-width: 48rem)" srcSet="/img/catalog/sublimation-hero-mobile.webp" />
+        <img src="/img/catalog/sublimation-hero.webp" alt="Футболка, кружка и лист для переноса с одним рисунком ласточки" loading="lazy" decoding="async" />
+      </picture>
       <figcaption>Нанесение в мастерской</figcaption>
     </figure>
   );
@@ -59,11 +64,9 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   const [selection, setSelection] = useState(() => applyServicePreset(product, { options: tile.preset }));
   const [quantity, setQuantity] = useState(() => String(selection.qty));
   const [editingSide, setEditingSide] = useState(0);
-  const [savedId, setSavedId] = useState('');
   const [editingId, setEditingId] = useState('');
   const [rows, setRows] = useState<EstimateItem[]>([]);
   const root = useRef<HTMLDivElement>(null);
-  const saveButton = useRef<HTMLButtonElement>(null);
   const id = useId();
 
   const sheets = kind === 'transfers';
@@ -74,11 +77,15 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   const formats = group?.choices[0]?.id === 'none' ? [...group.choices.slice(1), group.choices[0]] : group?.choices;
   const groupValue = group && group.choices.find(choice => choice.id === selection.options[group.id]);
   const sheetFormat = dtf ? dtfFormat : groupValue;
+  const prints = sheets ? [] : groups.flatMap((option, index) => {
+    const format = option.choices.find(value => value.id === selection.options[option.id] && value.id !== 'none');
+    const zone = { id: index === 0 ? 'front' : 'back', label: groups.length > 1 ? sideLabel(option.label) : 'Сублимация' };
+    return format ? [{ zone, format, index }] : [];
+  });
   const formatLabel = sheets ? 'Формат листа' : 'Формат принта';
   function chooseFormat(value: string) {
     if (!group) return;
     setSelection({ ...selection, options: { ...selection.options, [group.id]: value } });
-    setSavedId('');
   }
   const qtyRules = product.qtyFor?.(selection) ?? product.qty;
   const minimum = Math.max(qtyRules.min, product.minQty?.(selection) ?? 0);
@@ -99,14 +106,13 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
 
   function matchesSaved(item: EstimateItem) {
     const calc = item.calc;
-    return item.id === savedId && item.qty === requestedQty && calc?.cat === category && calc.product === productId &&
+    return item.id === editingId && item.qty === requestedQty && calc?.cat === category && calc.product === productId &&
       groups.every(option => calc.sel.options[option.id] === selection.options[option.id]);
   }
 
   function updateQuantity(value: string) {
     if (value === quantity) return;
     setQuantity(value);
-    setSavedId('');
   }
 
   function apply(nextProduct: string, next: Selection, itemId = '') {
@@ -114,7 +120,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
     setSelection(next);
     setQuantity(String(next.qty));
     setEditingSide(0);
-    setSavedId(itemId);
+    setEditingId(itemId);
   }
 
   function pickTile(nextTile: CalcTile) {
@@ -131,7 +137,6 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
     const refresh = () => {
       const estimate = getEstimate();
       setRows(estimate);
-      setSavedId(current => estimate.some(item => item.id === current) ? current : '');
       setEditingId(current => estimate.some(item => item.id === current) ? current : '');
     };
     const restore = (preset?: RestoreDetail) => {
@@ -139,7 +144,6 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       const target = findProduct(category, preset.product);
       if (!target) return false;
       apply(target.id, applyServicePreset(target, preset), preset.itemId);
-      setEditingId(preset.itemId ?? '');
       return true;
     };
     const onPreset = (event: Event) => {
@@ -164,9 +168,9 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
     };
   }, [category, tiles]);
 
-  function save(order: boolean) {
+  function save(order: boolean, separate = false) {
     if (!orderable || requestedQty === undefined) return;
-    if (!getEstimate().some(matchesSaved)) {
+    if (separate || !getEstimate().some(matchesSaved)) {
       const details = sheets ? [sheetFormat?.label, sheetFormat?.hint, 'Без нанесения'] : [
         tile.own ? 'Нанесение на вашей вещи' : 'Изделие с нанесением',
         ...groups.flatMap(option => {
@@ -180,8 +184,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
         note: individual ? 'Индивидуальный расчёт тиража' : undefined,
         calc: { cat: category, product: productId, sel: { ...selection, qty: requestedQty } },
       };
-      const updated = !!editingId && updateEstimateItem(editingId, item);
-      setSavedId(updated ? editingId : addToEstimate(item));
+      setEditingId(saveCalculation(separate ? '' : editingId, item));
     }
     if (order) openOrder({ source: 'calculator', estimate: true });
   }
@@ -205,7 +208,10 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       <p class="sc-hint">{serviceHint}{tile.own && ` ${OWN_PRINT_NOTE}`}</p>
     </fieldset>
     <div class="sc-grid">
-      <ServiceVisual sheets={sheets} dtf={dtf} format={sheetFormat} />
+      {prints.length > 1
+        ? <GarmentViews kind={productId === 'tshirt-sub' ? 'cotton' : 'shopper'} product={productId}
+            prints={prints} active={editingSide} onSelect={setEditingSide} />
+        : <ServiceVisual sheets={sheets} dtf={dtf} format={sheetFormat} />}
 
       <div class="sc-controls">
         <div class="sc-quantity">
@@ -251,7 +257,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
               <span>{format.id === 'none' ? 'Без печати' : format.label}</span>
             </label>) : <span class="sc-fixed-format">{dtfFormat.label}</span>}
           </div>
-          <p class="sc-hint">{dtf ? dtfFormat.hint : groupValue?.hint ?? 'Перенос только на первую сторону.'}</p>
+          <p class="sc-hint">{!sheets && groupValue && printSizeHint(groupValue.id) && printSizeHint(groupValue.id) + ' · '}{dtf ? dtfFormat.hint : groupValue?.hint ?? 'Перенос только на первую сторону.'}</p>
         </fieldset>
 
         {tiers.length > 0 && <fieldset class="sc-field sc-tiers">
@@ -273,23 +279,30 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       </div>
     </div>
 
-    {editingId && <button type="button" class="sc-edit-new" onClick={() => {
-      setEditingId('');
-      setSavedId('');
-      if (orderable) saveButton.current?.focus();
-      else document.getElementById(qtyId)?.focus();
-    }}>Новая позиция</button>}
+    <CalculationSummary quote={quote} product={product} selection={{ ...selection, qty: requestedQty ?? minimum }}
+      unit={sheets ? { short: 'л.', per: 'за лист' } : undefined} onQuantity={qty => updateQuantity(String(qty))}
+      prints={prints.map(({ zone, format, index }) => ({
+          label: zone.label,
+          size: [format.label, format.hint].filter(Boolean).join(' · '),
+          edit: () => {
+            setEditingSide(index);
+            requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(
+              matchMedia('(max-width: 719px)').matches ? '.sc-mobile-format summary' : '.sc-formats input:checked'
+            )?.focus());
+          },
+      }))}
+      editing={!!editingId && orderable} saved={saved} onSeparate={() => saved ? setEditingId('') : save(false, true)} />
     <CalculatorFiles />
     <div class="sc-order">
       <div class="sc-total" aria-live="polite" aria-atomic="true">
-        <span>Стоимость тиража</span>
+        <span>{orderable ? 'Итого за ' + numberLabel(requestedQty!) + (sheets ? ' л.' : ' шт.') : 'Стоимость тиража'}</span>
         <strong>{individual ? 'По запросу' : quote && !quote.error ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
         <small>{quote && !quote.error ? rub(quote.unit) + (sheets ? ' за лист' : ' за штуку') : ''}</small>
       </div>
       <div class="sc-order-controls">
         <div class="sc-actions">
-          <button type="button" class="sc-save" ref={saveButton} disabled={!orderable} aria-disabled={saved || undefined} onClick={() => save(false)}>
-            <span aria-live="polite">{saved ? 'В смете ✓' : editingId ? 'Сохранить изменения' : 'В смету'}</span>
+          <button type="button" class="sc-save" disabled={!orderable} aria-disabled={saved || undefined} onClick={() => save(false)}>
+            <span aria-live="polite">{saved ? 'В смете ✓' : editingId ? 'Обновить' : 'В смету'}</span>
           </button>
           <button type="button" class="sc-submit" disabled={!orderable} onClick={() => save(true)}>
             Оставить заявку <span aria-hidden="true">↗</span>
@@ -303,7 +316,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       <ul>
         {rows.map(item => {
           const calc = item.calc;
-          const canRestore = calc && calc.cat === category && tiles.some(option => option.product === calc.product);
+          const canRestore = !item.design && calc && calc.cat === category && tiles.some(option => option.product === calc.product);
           return <li key={item.id}>
             <div><strong>{item.title}</strong><small>{item.details}</small></div>
             <span>{numberLabel(item.qty)} {calc?.cat === 'transfers' ? 'л.' : 'шт.'} · {item.note ? flyerRunError(item) ?? 'Индивидуально' : (item.from ? 'от ' : '') + rub(item.total)}</span>

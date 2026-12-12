@@ -76,7 +76,12 @@ export interface Quote {
   /** price is a lower bound ("от"); exact price confirmed by the manager */
   from?: boolean;
   /** human-readable lines that sum up to `unit` (per piece) or to `total` */
-  breakdown: { label: string; amount: number; per: 'шт' | 'заказ' }[];
+  breakdown: {
+    label: string; amount: number; per: 'шт' | 'заказ';
+    /** Position before price ranking, so identical prints on different sides remain editable. */
+    printIndex?: number;
+    discount?: { percent: number; original: number };
+  }[];
   /** cheaper tier available at a larger quantity */
   next?: { qty: number; unit: number };
   notes: string[];
@@ -406,11 +411,11 @@ function garment(args: {
   /** prints ranked from the most expensive to the cheapest, each with its discount factor */
   const ranked = (sel: Selection, qty: number) =>
     prints(sel)
-      .map((f) => ({ f, base: dtfPrint[f].tiers.length ? tierPrice(dtfPrint[f].tiers, qty) : 0 }))
+      .map((f, index) => ({ f, index, base: dtfPrint[f].tiers.length ? tierPrice(dtfPrint[f].tiers, qty) : 0 }))
       .sort((a, b) => b.base - a.base)
       .map((p, i) => {
         const k = extraPrintFactor[Math.min(i, 2)];
-        return { f: p.f, k, amount: textilePrintPrice(p.base, isOwn(sel), k) };
+        return { ...p, k, amount: textilePrintPrice(p.base, isOwn(sel), k) };
       });
   const unitAt = (sel: Selection, qty: number) => {
     let u = args.blank && !isOwn(sel) ? tierPrice(args.blank, qty) : 0;
@@ -470,6 +475,8 @@ function garment(args: {
         breakdown.push({
           label: `Печать DTF ${dtfPrint[p.f].label}${p.k < 1 ? ` (−${Math.round((1 - p.k) * 100)}%)` : ''}`,
           amount: p.amount,
+          printIndex: p.index,
+          discount: p.k < 1 ? { percent: Math.round((1 - p.k) * 100), original: textilePrintPrice(p.base, isOwn(sel)) } : undefined,
           per: 'шт',
         });
       }
@@ -555,7 +562,7 @@ function sublimated(args: { id: string; name: string; short: string; image?: str
       const qty = sel.qty;
       const breakdown: Quote['breakdown'] = [];
       if (args.blank) breakdown.push({ label: args.name, amount: tierPrice(args.blank, qty), per: 'шт' });
-      prints(sel).forEach((f, i) => breakdown.push({ label: `Сублимация ${subPrint[f].label}${args.places > 1 ? ` (${placeLabels[i].toLowerCase()})` : ''}`, amount: printAt(f, qty), per: 'шт' }));
+      prints(sel).forEach((f, i) => breakdown.push({ label: `Сублимация ${subPrint[f].label}${args.places > 1 ? ` (${placeLabels[i].toLowerCase()})` : ''}`, amount: printAt(f, qty), per: 'шт', printIndex: i }));
       const unit = unitAt(sel, qty);
       const nb = breaks.map((from) => ({ from, price: unitAt(sel, from) })).find((t) => t.from > qty && t.price < unit);
       return { unit, total: Math.round(unit * qty), breakdown, next: nb ? { qty: nb.from, unit: nb.price } : undefined, notes: args.blank ? args.notes : [...args.notes, OWN_PRINT_NOTE] };

@@ -16,6 +16,19 @@ const load = async (stored: string | null) => {
 beforeEach(() => vi.stubGlobal('CustomEvent', class { constructor(public type: string, public init?: unknown) {} }));
 afterEach(() => vi.unstubAllGlobals());
 
+test('калькулятор обновляет сохранённый тираж и добавляет отдельную строку только по выбору', async () => {
+  const { getEstimate, saveCalculation } = await load(null);
+  const { initialConfig, tshirtOrder } = await import('./tshirt-order');
+  const five = tshirtOrder({ ...initialConfig, qty: 5 }).item;
+  const ten = tshirtOrder({ ...initialConfig, qty: 10 }).item;
+  const id = saveCalculation('', five);
+  expect(saveCalculation(id, ten)).toBe(id);
+  expect(getEstimate()).toMatchObject([{ id, qty: 10, total: ten.total }]);
+  const other = saveCalculation('', five);
+  expect(other).not.toBe(id);
+  expect(getEstimate().map(row => row.qty)).toEqual([10, 5]);
+});
+
 test('getEstimate: мусор в хранилище даёт массив и не падает', async () => {
   for (const junk of ['{not json', '[{"foo":1}]', 'null', '"text"', '[null, 5, {"id": 7}]']) {
     const { getEstimate } = await load(junk);

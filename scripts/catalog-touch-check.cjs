@@ -14,6 +14,8 @@ const assert=(v,m)=>{if(!v)throw Error(m)};
   await page.route(/mc\.yandex\.ru/,r=>r.fulfill({body:''}));
   page.on('request',r=>{if(heroPattern.test(r.url()))heroRequests.push(new URL(r.url()).pathname.split('/').at(-1))});
   await page.goto((process.env.QA_BASE||'http://127.0.0.1:4339')+'/'+slug,{waitUntil:'networkidle'});
+  const cookies=page.locator('[data-cookie-choice="off"]');
+  if(await cookies.isVisible())await cookies.tap();
   const hero=page.locator(hoodie ? '.hd-hero-shot img' : '.catalog-hero-picture img');
   const heroSource=await hero.evaluate(e=>e.currentSrc.split('/').at(-1));
   const expected=hoodie ? /-720\.webp$/ : /-mobile\.webp$/;
@@ -23,12 +25,14 @@ const assert=(v,m)=>{if(!v)throw Error(m)};
   await page.locator('.catalog-copy .catalog-button,.hd-hero-copy .hd-button').tap();
   if(slug==='pechat-na-hudi')await page.locator('#calc input[type="file"]').setInputFiles({name:'qa-mockup.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7VQAAAAASUVORK5CYII=','base64')});
   if(await page.locator('.tc-add').count()){
-   await page.locator('.tc-add').tap();assert(await page.locator('.tc-print-tab').count()===2,slug+' touch add print');assert(await page.locator('.tc-editor:visible').count()===1,slug+' single editor');
+   await page.locator('.tc-add').tap();assert(await page.locator('.calc-print-view').count()===2,slug+' touch add print');assert(await page.locator('.tc-editor:visible').count()===1,slug+' single editor');
+   await page.locator('.calc-print-view button').first().tap();
+   assert(await page.locator('.calc-print-view button').first().getAttribute('aria-pressed')==='true',slug+' preview selects print');
    await page.locator('.tc-order').tap();
   }else{
    await page.locator('.sc-option').nth(1).tap();assert(await page.locator('.sc-option input').nth(1).isChecked(),slug+' touch service option');await page.locator('.sc-submit').tap();
   }
-  await page.locator('dialog.order-dialog[open],dialog[open] .order-fields').first().waitFor({state:'visible'});
+  await page.locator('dialog.order[open] .order-items').waitFor({state:'visible'});
   const dialog=page.locator('dialog[open]');assert(await dialog.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1}),slug+' touch modal overflow');
   if(slug==='pechat-na-hudi')assert((await dialog.innerText()).includes('qa-mockup.png'),'attached file passed to order form');
   await dialog.locator('.order-close').tap();

@@ -1,0 +1,52 @@
+.calc-print-views {
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  padding: .5rem;
+}
+
+.calc-print-view {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-inline-size: 0;
+  background: #f7f7f5;
+}
+
+.stc-preview .calc-print-view .tc-stage,
+.garment-calc .tc-preview .calc-print-view .gc-stage {
+  width: 100%;
+}
+
+.calc-print-views .calc-print-view button {
+  min-block-size: 44px;
+  padding: .28rem .4rem;
+  border: 0;
+  border-radius: 0;
+  background: #e7e7e5;
+  color: var(--merch-ink);
+  font: 650 .76rem/1.2 var(--font);
+  cursor: pointer;
+}
+
+.calc-print-view button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #d5d5d0;
+}
+
+.calc-print-views .calc-print-view button[aria-pressed='true'] {
+  background: var(--merch-lime);
+  color: var(--merch-ink);
+}
+
+.calc-print-view button[aria-pressed='true']::after {
+  border-color: var(--merch-ink);
+}
+
+.calc-print-view button:focus-visible::after {
+  outline: 2px solid var(--merch-ink);
+  outline-offset: 2px;
+}

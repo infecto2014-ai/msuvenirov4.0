@@ -4,10 +4,13 @@ import { site } from '@/data/site';
 ---
 
 <div class="workshop-chat">
-  <button type="button" class="chat-launch" id="workshop-chat-open" aria-label="Чат с Павлом" title="Чат с Павлом" aria-haspopup="dialog" aria-controls="workshop-chat" hidden>
-    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 18.7a9.9 9.9 0 1 0-17.8-1.6L3.5 24l6.6-2a10 10 0 0 0 12.4-3.3Z"/><path d="M9 10.4h9m-9 4.1h5.5"/></svg>
-    <span id="workshop-chat-unread" class="chat-unread" aria-hidden="true" hidden></span>
-  </button>
+  <div class="chat-float">
+    <button type="button" class="chat-launch" id="workshop-chat-open" aria-label="Чат с Павлом" title="Чат с Павлом" aria-haspopup="dialog" aria-controls="workshop-chat" hidden>
+      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 18.7a9.9 9.9 0 1 0-17.8-1.6L3.5 24l6.6-2a10 10 0 0 0 12.4-3.3Z"/><path d="M9 10.4h9m-9 4.1h5.5"/></svg>
+      <span class="chat-launch-label">Чат с Павлом</span>
+      <span id="workshop-chat-unread" class="chat-unread" aria-hidden="true" hidden></span>
+    </button>
+  </div>
   <dialog id="workshop-chat" aria-labelledby="workshop-chat-title" data-accepted-label={import.meta.env.DEV ? 'Принято имитатором Telegram' : 'Получено мастерской'}>
     <header class="chat-head">
       <h2 id="workshop-chat-title">Менеджер Павел</h2>
@@ -58,7 +61,8 @@ import { site } from '@/data/site';
   import { pruneChatDraft } from '@/lib/chat-draft';
 
   const launcher = document.querySelector<HTMLButtonElement>('#workshop-chat-open');
-  if (launcher) {
+  const floatingPosition = launcher?.parentElement;
+  if (launcher && floatingPosition) {
     pruneChatDraft();
     const loadConversation = () => import('@/scripts/workshop-chat');
     watchExistingChat(() => loadConversation().then(({ prepareChat }) => prepareChat()));
@@ -93,26 +97,71 @@ import { site } from '@/data/site';
     dialog.addEventListener('close', () => {
       if (!document.querySelector('dialog[open]')) launcher.focus({ preventScroll: true });
     });
+
+    const calculators = ':is(.stc, .garment-calc, .oc, .sc)';
+    const slotSelector = `${calculators} .calc-chat-slot`;
+    const main = document.querySelector(`main:has(${slotSelector})`);
+    if (main) {
+      let slots: HTMLElement[] = [];
+      let frame = 0;
+      const placeLauncher = () => {
+        frame = 0;
+        const floatingBox = floatingPosition.getBoundingClientRect();
+        const slot = slots.find(candidate => {
+          const box = candidate.closest(calculators)!.getBoundingClientRect();
+          return box.left < floatingBox.right && box.right > floatingBox.left
+            && box.top < floatingBox.bottom && box.bottom > floatingBox.top;
+        });
+        const destination = slot ?? floatingPosition;
+        if (launcher.parentElement === destination) return;
+        const hadFocus = document.activeElement === launcher;
+        launcher.toggleAttribute('data-inline', Boolean(slot));
+        destination.append(launcher);
+        if (hadFocus) launcher.focus({ preventScroll: true });
+      };
+      function schedulePlacement() {
+        if (!frame) frame = requestAnimationFrame(placeLauncher);
+      }
+      const findSlots = () => {
+        slots = Array.from(main.querySelectorAll<HTMLElement>(slotSelector));
+        schedulePlacement();
+      };
+      new MutationObserver(findSlots).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      new ResizeObserver(schedulePlacement).observe(main);
+      window.addEventListener('scroll', schedulePlacement, { passive: true });
+      window.addEventListener('resize', schedulePlacement);
+      findSlots();
+    }
   }
 </script>
 
 <style>
-  .workshop-chat { --graphite: var(--merch-ink, #171717); --paper: #f5f5f1; --lime: var(--merch-lime, #c8ff00); }
-  .workshop-chat [hidden] { display: none !important; }
+  .workshop-chat, .chat-launch { --graphite: var(--merch-ink, #171717); --paper: #f5f5f1; --lime: var(--merch-lime, #c8ff00); }
+  .workshop-chat [hidden], .chat-launch[hidden], .chat-launch [hidden] { display: none !important; }
   .chat-launch, #workshop-chat { color: var(--graphite); font-family: var(--font); }
-  .chat-launch {
+  .chat-float {
     position: fixed; z-index: 20; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom));
-    display: grid; place-items: center; width: 58px; height: 58px; padding: 0;
+    width: 58px; height: 58px; pointer-events: none;
+  }
+  .chat-launch {
+    position: relative; display: grid; place-items: center; width: 58px; height: 58px; padding: 0; pointer-events: auto;
     border: 1px solid var(--graphite); border-radius: 50%; background: var(--lime);
     box-shadow: 0 4px 16px rgb(0 0 0 / .18); cursor: pointer;
   }
+  .chat-launch-label { display: none; }
+  .chat-launch[data-inline] {
+    display: inline-flex; align-items: center; gap: .45rem; width: auto; height: auto; min-height: 44px;
+    padding: .35rem .8rem; border-radius: 2rem; box-shadow: none; font: 650 .85rem/1.3 var(--font);
+  }
+  .chat-launch[data-inline] svg { width: 20px; height: 20px; }
+  .chat-launch[data-inline] .chat-launch-label { display: inline; }
   .chat-unread {
     position: absolute; right: -3px; top: -4px; display: grid; place-items: center;
     min-width: 22px; height: 22px; padding: 0 4px; border: 2px solid white;
     border-radius: 2rem; background: #22231f; color: white; font: 700 .72rem/1 var(--font);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .chat-launch { animation: chat-nudge .55s ease-out 1.5s 1; }
+    .chat-float .chat-launch { animation: chat-nudge .55s ease-out 1.5s 1; }
     @keyframes chat-nudge { 35% { transform: translateY(-3px) rotate(-4deg); } 70% { transform: translateY(-1px) rotate(2deg); } }
   }
   #workshop-chat {
@@ -123,7 +172,7 @@ import { site } from '@/data/site';
   }
   #workshop-chat[open] { display: flex; flex-direction: column; }
   #workshop-chat::backdrop { background: rgb(16 16 16 / .20); }
-  .workshop-chat :is(button, a, textarea, [tabindex]):focus-visible { outline: 2px solid #305e99; outline-offset: -2px; }
+  .chat-launch:focus-visible, .workshop-chat :is(button, a, textarea, [tabindex]):focus-visible { outline: 2px solid #305e99; outline-offset: -2px; }
   .chat-head { display: flex; align-items: center; flex: none; gap: .55rem; padding: .35rem .5rem .35rem 1rem; background: white; border-bottom: 1px solid #e8e8e2; }
   #workshop-chat-title { margin: 0 auto 0 0; color: var(--graphite); font: 650 1.05rem/1.3 var(--font); letter-spacing: -.025em; }
   .chat-control { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: .7rem; background: transparent; color: inherit; cursor: pointer; }
@@ -163,7 +212,7 @@ import { site } from '@/data/site';
   .chat-about { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .25rem; font-size: .75rem; }
   @media (forced-colors: active) { #workshop-chat-text:focus-visible { outline: 2px solid Highlight; } }
   @media (max-width: 900px) {
-    :global(body:has(.mbar)) .chat-launch { bottom: calc(var(--mobilebar-h, 74px) + env(safe-area-inset-bottom) + .5rem); }
+    :global(body:has(.mbar)) .chat-float { bottom: calc(var(--mobilebar-h, 74px) + env(safe-area-inset-bottom) + .5rem); }
     :global(body:has(#cookie-settings:not([hidden]))) .chat-launch { visibility: hidden; }
     #workshop-chat { right: max(.5rem, env(safe-area-inset-right)); text-align: left;
       bottom: calc(var(--chat-keyboard, 0px) + max(.5rem, env(safe-area-inset-bottom))); height: min(33rem, calc(var(--chat-visible-height, 100dvh) - 1rem)); }

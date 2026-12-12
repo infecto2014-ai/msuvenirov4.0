@@ -1,17 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import CalculationSummary, { printSizeHint } from '../islands/CalculationSummary';
+import TshirtViews from './TshirtViews';
 import CalcPicker from '../objects/CalcPicker';
 import DesignLink from '../islands/DesignLink';
 import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection, syncEditorLinks } from '@/lib/editor-links';
 import { COLOR_FREE, COLOR_MIN, dtfPrint, GARMENT_COLORS, OWN_PRINT_NOTE, rub } from '@/data/pricing';
-import { addToEstimate, ESTIMATE_EVENT, getEstimate, openOrder, type EstimateItem } from '@/lib/estimate';
+import { saveCalculation, ESTIMATE_EVENT, getEstimate, openOrder, type EstimateItem } from '@/lib/estimate';
 import { fromPreset, initialConfig, isShoulder, MAX_PRINTS, models, places, printCount, tshirtOrder, type Format, type Model, type Print, type TshirtConfig } from '@/lib/tshirt-order';
 import './TshirtCompact.css';
 import './TshirtPreview.css';
 
 type Photo = { src: string; srcSet: string[]; width: number; height: number };
 const formats = Object.keys(dtfPrint) as Format[];
-const shortPlaces = { front: 'Грудь', back: 'Спина', left: 'Левое плечо', right: 'Правое плечо', both: 'Оба плеча' } as const;
+const shortPlaces = { left: 'Левое плечо', right: 'Правое плечо', both: 'Оба плеча' } as const;
 const maxDesigns = 4;
 const colorChoices = GARMENT_COLORS.map(color => COLOR_FREE.includes(color.id) ? color : { ...color, label: `${color.label} · от ${COLOR_MIN.tshirt} шт.` });
 const shoulders = ['left', 'right', 'both'] as const;
@@ -20,10 +22,6 @@ function Pill<T extends string>({ value, current, onSelect, children }: {
   value: T; current: T; onSelect: (value: T) => void; children: string;
 }) {
   return <button type="button" class="stc-pill" aria-pressed={current === value} onClick={() => onSelect(value)}>{children}</button>;
-}
-
-function photoProps(photo: Photo) {
-  return { ...photo, srcSet: photo.srcSet.join(', ') };
 }
 
 // Quantity constraints depend on the garment even while its print editor is empty.
@@ -38,9 +36,12 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
   const [items, setItems] = useState<EstimateItem[]>([]);
   const [qtyRaised, setQtyRaised] = useState(false);
   const modified = useRef(false);
-  const [savedId, setSavedId] = useState('');
+  const [editingId, setEditingId] = useState('');
   const section = useRef<HTMLElement>(null);
-  const { item, min, blank, printsCost } = garmentQuote(config);
+  const { item, min, quote, product } = garmentQuote(config);
+  const matches = (row: EstimateItem) => row.id === editingId && row.qty === item.qty &&
+    row.calc?.product === item.calc!.product && JSON.stringify(row.calc.sel.options) === JSON.stringify(item.calc!.sel.options);
+  const saved = items.some(matches);
   const applications = printCount(config.prints);
   const color = GARMENT_COLORS.find(c => c.id === config.color)!;
   const print = config.prints[active];
@@ -54,15 +55,11 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     return { slope, intercept: tone - .9 * slope };
   });
   const format = dtfPrint[print?.format ?? 'a6'];
-  const [width, height] = format.size.split(' ')[0].split('×').map(Number);
-  const previewSide = print?.place === 'back' ? 'back' : 'front';
   const fabric = tinted ? color.id : 'white';
-  const frames = !print ? [] : print.place === 'both' ? ['left', 'right'] : [print.place];
 
   function update(next: TshirtConfig, announceMinimum = false) {
     const qty = garmentQuote(next).item.qty;
     modified.current = true;
-    setSavedId('');
     if (announceMinimum || next.qty !== config.qty) setQtyRaised(announceMinimum && qty > next.qty);
     setConfig({ ...next, qty });
   }
@@ -72,24 +69,23 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
   }
   function focusPrint(index: number) {
     setActive(index);
-    requestAnimationFrame(() => {
-      const target = section.current?.querySelector<HTMLButtonElement>(`#tc-tab-${index}`) ?? section.current?.querySelector<HTMLButtonElement>('.stc-add');
-      target?.focus({ preventScroll: true });
-    });
+    requestAnimationFrame(() => section.current?.querySelector<HTMLElement>(
+      matchMedia('(max-width: 47.99rem)').matches ? '.stc-editor select' : '.stc-editor button[aria-pressed=true]'
+    )?.focus());
   }
-  function save(thenOrder: boolean) {
+  function save(thenOrder: boolean, separate = false) {
     if (!print) return;
-    if (!getEstimate().some(row => row.id === savedId)) setSavedId(addToEstimate(item));
+    if (separate || !getEstimate().some(matches)) setEditingId(saveCalculation(separate ? '' : editingId, item));
     if (thenOrder) openOrder({ estimate: true, source: 'tshirt-calc' });
   }
   useEffect(() => {
     const refresh = () => {
       const items = getEstimate();
       setItems(items);
-      setSavedId(id => items.some(i => i.id === id) ? id : '');
+      setEditingId(id => items.some(i => i.id === id) ? id : '');
     };
     const previous = calculatorReturnState()?.studioTshirt;
-    if (previous) { setConfig(previous.config); setActive(previous.active); modified.current = true; }
+    if (previous) { setConfig(previous.config); setActive(previous.active); setEditingId(previous.itemId ?? ''); modified.current = true; }
     refresh();
     // Only accept edits after restoring a configuration on browser back.
     setReady(true);
@@ -102,10 +98,11 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       const next = fromPreset(JSON.parse(data));
       e.preventDefault();
       update(next);
+      setEditingId('');
       setActive(0);
       setQtyRaised(false);
       if (a.hasAttribute('data-tshirt-order')) {
-        setSavedId(addToEstimate(tshirtOrder(next).item));
+        setEditingId(saveCalculation('', tshirtOrder(next).item));
         openOrder({ estimate: true, source: 'tshirt-preset' });
       } else {
         section.current?.focus({ preventScroll: true });
@@ -130,7 +127,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     };
     document.addEventListener('click', inquiry, true);
     return () => document.removeEventListener('click', inquiry, true);
-  }, [config, savedId]);
+  }, [config, editingId, active]);
   const canAdd = config.prints.length < maxDesigns && applications < MAX_PRINTS;
   const canPair = print?.place === 'both' || applications < MAX_PRINTS;
   function changePlace(place: Print['place']) {
@@ -143,30 +140,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
         {(Object.keys(models) as Model[]).map(model => <Pill key={model} value={model} current={config.model} onSelect={model => update({ ...config, model }, true)}>{models[model]}</Pill>)}
       </div></fieldset>
       <div class="stc-work">
-      <figure class="stc-preview">
-        <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
-          <defs><filter id="tc-fabric" color-interpolation-filters="sRGB">
-            <feColorMatrix type="saturate" values="0" />
-            <feComponentTransfer>
-              <feFuncR type="linear" {...channels[0]} /><feFuncG type="linear" {...channels[1]} /><feFuncB type="linear" {...channels[2]} />
-            </feComponentTransfer>
-          </filter></defs>
-        </svg>
-        <div class="tc-stage" aria-hidden="true">
-          <div class="tc-turn" data-show={previewSide}>
-            {(['front', 'back'] as const).map(side => <div key={side} class="tc-face" data-side={side}>
-              <img key={fabric} {...photoProps(side === 'front' ? front : back)} style={{ filter: tinted ? 'url(#tc-fabric)' : undefined }} sizes="(max-width: 767px) 70vw, 32vw" alt="" decoding="async" loading="lazy" />
-              {side === previewSide && frames.map(place => <span key={`${place}-${format.label}`} class="tc-frame" data-place={place}
-                style={{ width: `${width / 52 * 57}%`, aspectRatio: `${width}/${height}` }}><b>{format.label}</b></span>)}
-            </div>)}
-          </div>
-        </div>
-        <figcaption>
-          <b>{print ? `${places[print.place]} · ${format.size}` : 'Футболка без нанесений'}</b>
-          <PrintStudioLink href={editor} remember={() => ({ studioTshirt: { config, active } })} />
-        </figcaption>
-      </figure>
-      <div class="stc-settings">
+      <div class="stc-choice">
         <div class="stc-top">
           {config.model === 'own' ? <p class="stc-own">{OWN_PRINT_NOTE} Принесите чистую футболку с ровным участком под принт, без карманов и толстых швов.</p> :
             <CalcPicker label="Цвет футболки" groupId="shirt-color" choices={colorChoices} value={config.color} onChange={color => update({ ...config, color }, true)} />}
@@ -183,10 +157,23 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
           </div></div>
         </div>
         {qtyRaised && <p class="stc-note" role="status">Для этого цвета тираж увеличен до {min} шт.</p>}
-        {config.prints.length > 1 && <div class="stc-designs" role="group" aria-label="Принты">{config.prints.map((p, i) =>
-          <button type="button" key={i} id={`tc-tab-${i}`} aria-pressed={i === active} class="stc-pill" onClick={() => setActive(i)}>
-            {i + 1}. {shortPlaces[p.place]} · {dtfPrint[p.format].label}
-          </button>)}</div>}
+      </div>
+      <figure class="stc-preview">
+        <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+          <defs><filter id="tc-fabric" color-interpolation-filters="sRGB">
+            <feColorMatrix type="saturate" values="0" />
+            <feComponentTransfer>
+              <feFuncR type="linear" {...channels[0]} /><feFuncG type="linear" {...channels[1]} /><feFuncB type="linear" {...channels[2]} />
+            </feComponentTransfer>
+          </filter></defs>
+        </svg>
+        <TshirtViews front={front} back={back} tinted={tinted} fabric={fabric} prints={config.prints} active={active} onSelect={setActive} />
+        <figcaption>
+          <b>{print ? `${places[print.place]} · ${format.size}` : 'Футболка без нанесений'}</b>
+          <PrintStudioLink href={editor} remember={() => ({ studioTshirt: { config, active, itemId: editingId } })} />
+        </figcaption>
+      </figure>
+      <div class="stc-settings">
         {print && <div class="stc-editor">
           <fieldset class="stc-desktop"><legend>Место печати</legend><div class="stc-pills">
             {(['front','back'] as const).map(place => <Pill key={place} value={place} current={print.place} onSelect={changePlace}>{places[place]}</Pill>)}
@@ -196,21 +183,22 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
             <button key={place} type="button" class="stc-pill" aria-pressed={print.place === place} disabled={place === 'both' && !canPair} onClick={() => changePlace(place)}>{shortPlaces[place]}{place === 'both' && ' · 2 нанесения'}</button>
           )}</div></fieldset>}
           <fieldset class="stc-desktop"><legend>Размер принта</legend><div class="stc-pills">
-            {(isShoulder(print.place) ? ['a6'] as const : formats).map(f => <Pill key={f} value={f} current={print.format} onSelect={format => setPrint(active, { format })}>{dtfPrint[f].size}</Pill>)}
+            {(isShoulder(print.place) ? ['a6'] as const : formats).map(f => <Pill key={f} value={f} current={print.format} onSelect={format => setPrint(active, { format })}>{dtfPrint[f].label + ' · ' + dtfPrint[f].size}</Pill>)}
           </div></fieldset>
           <div class="stc-mobile">
             <label>Место печати<select value={print.place} onChange={e => changePlace(e.currentTarget.value as Print['place'])}>
               {(Object.keys(places) as Print['place'][]).map(place => <option key={place} value={place} disabled={place === 'both' && !canPair}>{places[place]}{place === 'both' && ' · 2 нанесения'}</option>)}
             </select></label>
             <label>Размер принта<select value={print.format} onChange={e => setPrint(active, {format: e.currentTarget.value as Format})}>
-              {(isShoulder(print.place) ? ['a6'] as const : formats).map(f => <option key={f} value={f}>{dtfPrint[f].size}</option>)}
+              {(isShoulder(print.place) ? ['a6'] as const : formats).map(f => <option key={f} value={f}>{dtfPrint[f].label} · {dtfPrint[f].size}</option>)}
             </select></label>
           </div>
         </div>}
+        {print && <p class="stc-note">{printSizeHint(print.format)} · {format.size}</p>}
         <div class="stc-tools">
           <button type="button" class="stc-add" disabled={!canAdd}
             onClick={() => {
-              update({ ...config, prints: [...config.prints, { format: 'a6', place: config.prints.length === 1 ? 'back' : 'front' }] });
+              update({ ...config, prints: [...config.prints, { format: 'a6', place: config.prints.some(p => p.place === 'back') ? 'front' : 'back' }] });
               focusPrint(config.prints.length);
             }}>+ Добавить принт</button>
           {config.prints.length > 1 && <button type="button" class="stc-remove" onClick={() => {
@@ -219,22 +207,41 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
             focusPrint(Math.min(active, prints.length - 1));
           }}>Удалить принт {active + 1}</button>}
         </div>
-        {applications > 1 && <p class="stc-note">Самое дорогое нанесение по полной цене, остальные со скидкой 30%.</p>}
+        <CalculationSummary quote={print ? quote : undefined} product={product} selection={item.calc!.sel}
+          prints={config.prints.flatMap((entry, index) => {
+            const size = dtfPrint[entry.format];
+            const sides = entry.place === 'both' ? ['left', 'right'] as const : [entry.place];
+            return sides.map(side => ({
+              label: places[side], size: size.label + ' · ' + size.size,
+              edit: () => focusPrint(index),
+            }));
+          })}
+          onQuantity={qty => update({ ...config, qty })} editing={!!editingId} saved={saved}
+          onSeparate={() => saved ? setEditingId('') : save(false, true)} />
       </div>
       </div>
       <aside class="stc-result" id="tc-result" aria-label="Расчёт стоимости">
-        <div class="stc-amount" aria-live="polite"><small>{ready ? `Итого за ${item.qty} шт.` : 'Расчёт загружается…'}</small><strong>{!print ? '—' : item.note ? 'По запросу' : rub(item.total)}</strong></div>
+        <div class="stc-amount" aria-live="polite"><small>{ready ? `Итого за ${item.qty} шт.` : 'Расчёт загружается…'}</small><strong class={item.note ? 'stc-individual' : undefined}>{!print ? '—' : item.note ? 'По запросу' : rub(item.total)}</strong></div>
         <p class="stc-detail">{!print ? 'Добавьте принт для расчёта' : item.note ? 'Для тиража свыше 50 шт. рассчитаем цену индивидуально.' :
-          <>{config.model !== 'own' && `Футболка ${rub(blank)} + `}Печать {rub(printsCost)}{item.qty > 1 && ` · ${rub(item.unitPrice)} за шт.`}</>}</p>
+          rub(item.unitPrice) + ' за штуку'}</p>
         <div class="stc-actions">
-          <button type="button" disabled={!ready || !print || !!savedId} onClick={() => save(false)}>{savedId ? 'В смете' : 'В смету'}</button>
+          <button type="button" disabled={!ready || !print || saved} onClick={() => save(false)}>{saved ? 'В смете' : editingId ? 'Обновить' : 'В смету'}</button>
           <button type="button" class="tc-order" disabled={!ready || !print} onClick={() => save(true)}>Оставить заявку ↗</button>
         </div>
       </aside>
     </div>
     {items.length > 0 && <details class="tc-estimate">
       <summary>Ваша смета ({items.length})</summary>
-      <ul>{items.map(row => <li key={row.id}><b>{row.title}</b> · {row.details} · {row.qty} шт. · {row.note || rub(row.total)} <DesignLink item={row} /></li>)}</ul>
+      <ul>{items.map(row => <li key={row.id}><b>{row.title}</b> · {row.details} · {row.qty} шт. · {row.note || rub(row.total)} <DesignLink item={row} />
+        {!row.design && row.calc?.cat === 'textile' && ['tshirt-unisex', 'tshirt-kids'].includes(row.calc.product) &&
+          <button type="button" onClick={() => {
+            update(fromPreset({ product: row.calc!.product, ...row.calc!.sel }));
+            setEditingId(row.id);
+            setActive(0);
+            section.current?.focus();
+            section.current?.scrollIntoView({ block: 'start' });
+          }}>В калькулятор ↑</button>}
+      </li>)}</ul>
       <button type="button" onClick={() => openOrder({ estimate: true })}>Открыть смету и оформить заявку</button>
     </details>}
   </section>;

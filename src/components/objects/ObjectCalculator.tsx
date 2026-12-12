@@ -5,7 +5,8 @@ import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection } from '@/lib/editor-links';
 import { findCategory, notebookStockError, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
-import { ESTIMATE_EVENT, addToEstimate, flyerRunError, getEstimate, openOrder, stepQty, updateEstimateItem, type EstimateItem } from '@/lib/estimate';
+import { ESTIMATE_EVENT, flyerRunError, getEstimate, openOrder, stepQty, saveCalculation, type EstimateItem } from '@/lib/estimate';
+import CalculationSummary from '../islands/CalculationSummary';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
 import CalcPicker from './CalcPicker';
@@ -72,11 +73,9 @@ export default function ObjectCalculator(props: CalculatorProps) {
   const [selection, setSelection] = useState(() => objectSelection(product));
   const [quantity, setQuantity] = useState(() => String(selection.qty));
   const [dimensionText, setDimensionText] = useState<Record<string, string>>({});
-  const [savedId, setSavedId] = useState('');
   const [editingId, setEditingId] = useState('');
   const [estimate, setEstimate] = useState<EstimateItem[]>([]);
   const root = useRef<HTMLDivElement>(null);
-  const saveButton = useRef<HTMLButtonElement>(null);
   const id = useId();
 
   const groups = objectGroups(product, selection);
@@ -99,13 +98,11 @@ export default function ObjectCalculator(props: CalculatorProps) {
   const editor = orderable && editorForSelection(productId, selection.options, qty!);
   const currentOptions = JSON.stringify(selection.options);
   const currentDims = JSON.stringify(selection.dims);
-  const matches = (item: EstimateItem) => item.id === savedId && item.qty === qty &&
+  const matches = (item: EstimateItem) => item.id === editingId && item.qty === qty &&
     item.calc?.product === productId && JSON.stringify(item.calc.sel.options) === currentOptions &&
     JSON.stringify(item.calc.sel.dims) === currentDims;
   const saved = estimate.some(matches);
   const more = rules.moreIn;
-  const next = quote?.next;
-  const nextQuote = next && next.qty <= rules.max ? product.quote({ ...selection, qty: next.qty }) : undefined;
   const minNote = 'От ' + formatNumber(rules.min) + ' ' + unit.short;
   const currentQty = qty ?? rules.min;
   const lessQty = stepQty(rules, currentQty, -1);
@@ -116,7 +113,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
     setSelection(next);
     setQuantity(String(next.qty));
     setDimensionText({});
-    setSavedId(itemId);
+    setEditingId(itemId);
   }
 
   useEffect(() => {
@@ -132,7 +129,6 @@ export default function ObjectCalculator(props: CalculatorProps) {
       if (target.id === 'business-cards' && (preset.options?.foil !== undefined ||
           (preset.options?.paper !== undefined && preset.options.paper !== 'matte'))) return false;
       show(target, objectSelection(target, preset), preset.itemId);
-      setEditingId(preset.itemId ?? '');
       return true;
     };
     const onPreset = (event: Event) => {
@@ -162,15 +158,11 @@ export default function ObjectCalculator(props: CalculatorProps) {
   }, [kind, products]);
 
   function setRun(value: string) {
-    if (value !== quantity) {
-      setQuantity(value);
-      setSavedId('');
-    }
+    if (value !== quantity) setQuantity(value);
   }
 
   function updateSelection(next: Selection) {
     setSelection(next);
-    setSavedId('');
     if (/^\d+$/.test(quantity.trim()) && Number.isSafeInteger(Number(quantity))) {
       const adjusted = objectSelection(product, { ...next, qty: Number(quantity) }).qty;
       if (Number(quantity) !== adjusted) setQuantity(String(adjusted));
@@ -179,14 +171,13 @@ export default function ObjectCalculator(props: CalculatorProps) {
 
   function updateDimension(dim: DimInput, value: string) {
     setDimensionText(text => ({ ...text, [dim.id]: value }));
-    setSavedId('');
     const parsed = parseObjectDimension(value, dim);
     if (parsed !== undefined) updateSelection({ ...selection, dims: { ...selection.dims, [dim.id]: parsed } });
   }
 
-  function save(order: boolean) {
+  function save(order: boolean, separate = false) {
     if (!orderable || qty === undefined) return;
-    if (!getEstimate().some(matches)) {
+    if (separate || !getEstimate().some(matches)) {
       const sel = { ...selection, qty };
       const item: Omit<EstimateItem, 'id'> = {
         title: product.name,
@@ -195,7 +186,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
         note: request || undefined,
         calc: { cat: kind, product: productId, sel },
       };
-      setSavedId(editingId && updateEstimateItem(editingId, item) ? editingId : addToEstimate(item));
+      setEditingId(saveCalculation(separate ? '' : editingId, item));
     }
     if (order) openOrder({ source: 'calculator', estimate: true });
   }
@@ -267,10 +258,6 @@ export default function ObjectCalculator(props: CalculatorProps) {
                 ? <button type="button" data-order={product.name + ', ' + formatNumber(Number(quantity)) + ' ' + unit.short +
                   (objectDetails(product, selection) ? ', ' + objectDetails(product, selection) : '')}
                   data-order-product={product.name}>Уточнить стоимость тиража</button>
-              : !invalidDims && next && nextQuote && !nextQuote.error && qty !== undefined
-                ? <button type="button" onClick={() => setRun(String(next.qty))}>
-                  {formatNumber(next.qty)} {unit.short} по {rub(nextQuote.unit)} {unit.per}
-                </button>
                 : null}
           </div>
         </div>
@@ -315,25 +302,22 @@ export default function ObjectCalculator(props: CalculatorProps) {
       </div>
     </div>
 
-    {editingId && <button type="button" class="oc-new" onClick={() => {
-      setEditingId('');
-      setSavedId('');
-      if (orderable) saveButton.current?.focus();
-      else root.current?.focus();
-    }}>Новая позиция</button>}
+    <CalculationSummary quote={orderable ? quote : undefined} product={product}
+      selection={{ ...selection, qty: currentQty }} unit={unit} onQuantity={value => setRun(String(value))}
+      editing={!!editingId && orderable} saved={saved} onSeparate={() => saved ? setEditingId('') : save(false, true)} />
     <CalculatorFiles />
     <div class="oc-order">
       <div class="oc-amount" aria-live="polite" aria-atomic="true">
-        <span>Стоимость тиража</span>
+        <span>{orderable ? 'Итого за ' + formatNumber(qty!) + ' ' + unit.short : 'Стоимость тиража'}</span>
         <strong data-request={!!request}>{orderable && request ? 'По запросу' :
           orderable && quote ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
-        <small>{orderable && quote ? discrete ? 'за тираж ' + formatNumber(qty!) + ' ' + unit.short :
+        <small>{orderable && quote ? discrete ? 'за весь тираж' :
           (quote.from ? 'от ' : '') + rub(quote.unit) + ' ' + unit.per : ''}</small>
       </div>
       <div class="oc-actions">
         <div>
-          <button type="button" class="oc-save" ref={saveButton} disabled={!orderable} aria-disabled={saved || undefined}
-            onClick={() => save(false)}>{saved ? 'В смете ✓' : editingId ? 'Сохранить изменения' : 'В смету'}</button>
+          <button type="button" class="oc-save" disabled={!orderable} aria-disabled={saved || undefined}
+            onClick={() => save(false)}>{saved ? 'В смете ✓' : editingId ? 'Обновить' : 'В смету'}</button>
           <button type="button" class="oc-submit" disabled={!orderable} onClick={() => save(true)}>
             <span>{request && orderable ? 'Запросить стоимость' : 'Оставить заявку'} <span aria-hidden="true">↗</span></span>
           </button>
@@ -341,17 +325,10 @@ export default function ObjectCalculator(props: CalculatorProps) {
       </div>
     </div>
 
-    {(kind === 'stickers' || kind === 'calendars' || 'preview' in props) && <div class="oc-price-note">
+    {orderable && !!quote?.notes.length && <div class="oc-price-note">
       <details>
-        <summary>Детали расчёта</summary>
-        <div class="oc-breakdown" tabIndex={0} role="region" aria-label="Состав стоимости">
-          {quote && orderable ? <>
-            <ul>{quote.breakdown.map(line => <li key={line.label}>
-              <span>{line.label}</span><strong>{rub(line.amount)} {line.per === 'шт' ? unit.per : 'за тираж'}</strong>
-            </li>)}</ul>
-            {quote.notes.map(note => <p key={note}>{note}</p>)}
-          </> : <p>{qtyError || request || (invalidDims ? 'Укажите размеры стикера в допустимом диапазоне.' : 'Укажите тираж для расчёта.')}</p>}
-        </div>
+        <summary>Условия расчёта</summary>
+        {quote.notes.map(note => <p key={note}>{note}</p>)}
       </details>
     </div>}
 
@@ -361,7 +338,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
         const calc = item.calc;
         const retiredStock = (calc?.product === 'notebook' && notebookStockError(calc.sel.options)) ||
           calc?.sel.options.stock === 'legacy-115-300';
-        const canRestore = calc?.cat === kind && !retiredStock && products.some(entry => entry.id === calc.product);
+        const canRestore = !item.design && calc?.cat === kind && !retiredStock && products.some(entry => entry.id === calc.product);
         const rowUnit = calc?.cat === 'transfers' ? 'л.' : objectUnit(calc?.product ?? '').short;
         return <li key={item.id}>
           <div><strong>{item.title}</strong>{item.details && <small>{item.details}</small>}</div>

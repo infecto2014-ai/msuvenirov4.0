@@ -431,19 +431,6 @@
   outline-color: #fff;
 }
 
-.sc-edit-new {
-  background: transparent;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  font-size: .8125rem;
-  min-height: 2.5rem;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-
 .sc-estimate {
   border-bottom: 1px solid var(--sc-line);
   margin-top: .75rem;

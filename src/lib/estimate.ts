@@ -235,6 +235,13 @@ export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>, p
   return true;
 };
 
+/** Only replace the calculator row being edited. Studio designs have their own editor. */
+export function saveCalculation(id: string, item: Omit<EstimateItem, 'id'>) {
+  const row = id && getEstimate().find(entry => entry.id === id);
+  if (row && !row.design && row.calc && row.calc.cat === item.calc?.cat && updateEstimateItem(id, item)) return id;
+  return addToEstimate(item);
+}
+
 /** next allowed quantity up (dir = 1) or down (dir = -1), following presets where the product has them;
  * `min` — smallest run for the current selection (Product.minQty), default q.min */
 export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.orderMin ?? q.min): number => {

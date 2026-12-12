@@ -74,5 +74,5 @@ export function tshirtOrder(config: TshirtConfig) {
     calc: { cat: 'textile', product: product.id, sel },
     ...(quote ? {} : { note: 'Индивидуальный расчёт тиража' }),
   };
-  return { item, min, blank, printsCost: quote ? quote.unit - blank : 0 };
+  return { item, product, quote, min, blank, printsCost: quote ? quote.unit - blank : 0 };
 }

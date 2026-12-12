@@ -1,0 +1,36 @@
+.gc-stage { position: relative; aspect-ratio: 1; }
+.gc-tint-defs { position: absolute; }
+.gc-preview-photo { position: absolute; inset: 0; animation: gc-preview-in var(--t-fast) var(--ease-out) both; }
+.gc-preview-photo img { display: block; width: 100%; height: 100%; }
+.gc-preview-photo .gc-cap-clasp {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(evenodd, 59.3% 70.5%, 61.6% 69%, 66.1% 68%, 68.6% 70%, 68.2% 79.9%, 67% 82%, 61.2% 82%, 59.1% 80.3%, 59.3% 70.5%, 60.4% 71.3%, 60.4% 79.7%, 66.5% 80.2%, 67.3% 71.3%, 60.4% 71.3%, 59.3% 70.5%);
+}
+.gc-print-frame {
+  box-sizing: border-box;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%) rotate(var(--gc-angle));
+  border: 1px dashed #171916;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--merch-lime);
+  background: color-mix(in srgb, var(--merch-lime) 24%, transparent);
+  animation: gc-preview-in var(--t-fast) var(--ease-out) both;
+}
+.gc-print-frame b {
+  padding: .16em .2em;
+  background: var(--merch-lime);
+  color: var(--merch-ink);
+  font: 700 clamp(.48rem, 1vw, .88rem)/1 var(--font);
+  transform: rotate(calc(-1 * var(--gc-angle)));
+}
+@keyframes gc-preview-in {
+  from { opacity: .55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gc-preview-photo,
+  .gc-print-frame { animation: none; }
+}

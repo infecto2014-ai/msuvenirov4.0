@@ -1,8 +1,9 @@
 import { useId } from 'preact/hooks';
 import type { Choice } from '@/data/pricing';
 import type { GarmentKind, Zone } from './garment-prints';
+import './GarmentPreview.css';
 
-type Props = { kind: GarmentKind; product: string; zone?: Zone; format?: Choice; color?: Choice };
+type Props = { kind: GarmentKind | 'cotton'; product: string; zone?: Zone; format?: Choice; color?: Choice };
 type Area = {
   view?: 'front' | 'back' | 'side' | 'shorts';
   x: number;

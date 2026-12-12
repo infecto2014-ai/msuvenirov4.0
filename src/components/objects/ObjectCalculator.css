@@ -408,8 +408,7 @@
 }
 
 .oc-tier button,
-.oc-estimate button,
-.oc-new {
+.oc-estimate button {
   background: transparent;
   border: 0;
   cursor: pointer;
