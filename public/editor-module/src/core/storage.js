@@ -1,6 +1,7 @@
 // Хранение проектов в браузере (IndexedDB): картинки занимают мегабайты,
 // localStorage для этого мал.
 
+import { validCollage } from '../elements/collage-validation.js';
 import { OUTLINE_WIDTHS } from '../elements/photo-lettering.js';
 import { upgradePhotoLetters, PHOTO_TYPEFACES, availableTypefaces, CAPTION_FONTS, PHOTO_LAYOUTS, LETTER_MIN_ZOOM, PHOTO_MAX_ZOOM, photoSlots } from '../elements/photo-template.js';
 
@@ -169,7 +170,9 @@ export async function projectFromFile(file) {
     for (const c of [e.fill,e.stroke,e.shadow?.color,e.border?.color]) if (c && !color(c)) invalid();
     for (const key of ['kind','asset','mask','filter','group']) if (e[key] && !id(e[key])) invalid();
     if (e.type === 'image' && !Object.hasOwn(data.assets || {},e.asset)) invalid();
-    if (e.type === 'photoPrint') {
+    if (e.type === 'photoPrint' && e.layout === 'collage') {
+      if (!validCollage(e, data.assets || {})) invalid();
+    } else if (e.type === 'photoPrint') {
       if (!Object.hasOwn(PHOTO_LAYOUTS, e.layout) || typeof e.word !== 'string' || !e.word.trim() ||
           e.word.length > (e.layout === 'letters' ? 20 : 40) || e.w <= 0 || e.h <= 0 ||
           typeof e.caption !== 'string' || e.caption.length > 80 || typeof e.date !== 'string' || e.date.length > 24 ||

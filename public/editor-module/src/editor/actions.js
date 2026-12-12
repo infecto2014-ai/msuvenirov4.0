@@ -118,8 +118,9 @@ export function createActions(store, notify) {
     savePhotoTemplate(draft, newAssets, existingId) {
       const original = existingId && store.el(existingId);
       if (existingId && (!original || original.locked)) return;
-      const e = original ? { ...original } : place(structuredClone(draft));
+      const e = original ? { ...original } : place(structuredClone(draft),draft.composition ? draft : undefined);
       if (original) {
+        if (draft.layout === 'collage') Object.assign(e,{x:draft.x,y:draft.y,composition:structuredClone(draft.composition)});
         for (const key of ['layout', 'word', 'caption', 'date', 'ink', 'mono', 'slots', 'typeface', 'captionFont', 'outlineWidth', 'letterColor', 'codeKind', 'codeValue', 'w', 'h']) e[key] = structuredClone(draft[key]);
       }
       store.change((d) => {

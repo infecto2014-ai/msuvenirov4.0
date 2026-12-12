@@ -186,7 +186,7 @@ export function attachInteraction(store, canvas, { onRemeasure }) {
     const ax = (-hx * e0.w) / 2, ay = (-hy * e0.h) / 2; // противоположный угол
     let w = e0.w, h = e0.h;
     const corner = hx && hy;
-    const free = !FLAT.has(e0.kind) && (!store.state.ui.keepRatio || (ev.shiftKey && e0.type === 'shape'));
+    const free = e0.layout !== 'collage' && !FLAT.has(e0.kind) && (!store.state.ui.keepRatio || (ev.shiftKey && e0.type === 'shape'));
     if (corner && !free) {
       const dxv = hx * e0.w, dyv = hy * e0.h;
       const k = Math.max(((lp.x - ax) * dxv + (lp.y - ay) * dyv) / (dxv * dxv + dyv * dyv), 2 / Math.min(e0.w, e0.h));

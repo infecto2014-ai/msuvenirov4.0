@@ -1,0 +1,513 @@
+/* Локальная студия коллажа. */
+.kz dialog.cc {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--studio);
+  font: 500 14px/1.35 var(--font);
+  overflow: hidden;
+}
+.kz .cc[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.kz .cc button,
+.kz .cc select,
+.kz .cc summary {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 14px;
+  padding: 8px 13px;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.2;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.kz .cc button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.kz .cc button.active,
+.kz .cc button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.kz .cc button:disabled {
+  cursor: default;
+}
+.kz .cc button.cc-danger {
+  color: var(--m);
+}
+.kz .cc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #101010;
+  padding: calc(10px + env(safe-area-inset-top)) 20px 10px;
+  color: white;
+}
+.kz .cc-head strong {
+  font:
+    550 22px/1.15 'Merch Oswald',
+    sans-serif;
+  margin-left: 12px;
+}
+.kz .cc-head button {
+  color: white;
+  background: #272727;
+  border: none;
+  padding: 9px;
+  border-radius: 24px;
+}
+.kz .cc-head button:first-child {
+  padding: 9px 16px;
+}
+.kz .cc-head button:nth-of-type(2) {
+  margin-left: auto;
+}
+.kz .cc-head button.cc-done,
+.kz .cc-head button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--y);
+}
+.kz .cc-head button.cc-done {
+  padding-inline: 28px;
+  margin-left: 10px;
+  font-weight: 700;
+}
+.kz .cc-head :focus-visible {
+  outline-color: var(--y);
+}
+.kz .cc-body {
+  display: flex;
+  min-height: 0;
+}
+.kz .cc-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: clamp(345px, 30vw, 420px);
+  background: white;
+  box-shadow: 0 4px 22px #1518110a;
+  z-index: 1;
+}
+.kz .cc-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 12px;
+  gap: 3px;
+  border-bottom: 1px solid var(--line);
+}
+.kz .cc-tabs button {
+  font-size: 13px;
+  flex-direction: column;
+  padding: 10px 4px;
+  border: 0;
+}
+.kz .cc-tabs button[aria-pressed='true'] {
+  background: var(--y-soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #bde862;
+}
+.kz .cc-tools {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 24px 20px 60px;
+}
+.kz .cc-tools h3 {
+  font:
+    550 24px/1.15 'Merch Oswald',
+    sans-serif;
+  margin: 4px 0 0;
+}
+.kz .cc-tools p {
+  font: 450 14px/1.45 var(--font);
+  margin: 0;
+  color: var(--muted);
+}
+.kz .cc-tools p:empty {
+  display: none;
+}
+.kz .cc-tools button.cc-action {
+  min-height: 50px;
+  border: none;
+  background: var(--ink);
+  color: white;
+  border-radius: 25px;
+}
+.kz .cc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.kz .cc-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.kz .cc-row > * {
+  flex: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.kz .cc-row button {
+  padding: 8px 10px;
+}
+.kz .cc summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kz .cc summary::after {
+  content: '＋';
+}
+.kz .cc details[open] summary::after {
+  content: '−';
+}
+.kz .cc details[open] > * + * {
+  margin-top: 12px;
+}
+.kz .cc label {
+  font-size: 14px;
+  display: block;
+  font-weight: 600;
+}
+.kz .cc output {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.kz .cc label input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line-strong);
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.kz .cc label input[type='range'] {
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ink);
+  min-height: 34px;
+  cursor: pointer;
+}
+.kz .cc input[type='color'],
+.kz .cc button.cc-color {
+  max-width: 44px;
+  height: 44px;
+  padding: 3px;
+  border-radius: 50%;
+  border: 5px solid white;
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+.kz .cc button.cc-color.chosen {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.kz .cc-schemes,
+.kz .cc-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.kz .cc-schemes button {
+  flex-direction: column;
+  font-size: 11px;
+  padding: 8px 2px;
+  min-height: 69px;
+}
+.kz .cc-schemes svg {
+  display: block;
+  width: 46px;
+}
+.kz .cc-schemes button.active svg {
+  color: var(--y);
+}
+.kz .cc-thumbs button {
+  position: relative;
+  padding: 3px;
+  aspect-ratio: 1;
+  font-size: 20px;
+}
+.kz .cc-thumbs img {
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  object-fit: cover;
+  border-radius: 10px;
+}
+.kz .cc-thumbs small {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  padding: 2px 6px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: white;
+  background: var(--ink);
+}
+.kz .cc-fonts {
+  display: grid;
+  gap: 4px;
+}
+.kz .cc-fonts button {
+  justify-content: space-between;
+  font-size: 12px;
+}
+.kz .cc-fonts span {
+  font-size: 20px;
+}
+.kz .cc-work {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.kz .cc-stage {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.kz .cc-stage > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.kz .cc-stage [data-block],
+.kz .cc-stage [data-cell] {
+  cursor: grab;
+}
+.kz .cc-stage [data-handle] {
+  cursor: nwse-resize;
+}
+.kz .cc-stage :is([data-handle='x'], [data-handle='w']) {
+  cursor: ew-resize;
+}
+.kz .cc-stage :is([data-handle='y'], [data-handle='h']) {
+  cursor: ns-resize;
+}
+.kz .cc-zoom,
+.kz .cc-notice,
+.kz .cc button.cc-fit {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 26px;
+  box-shadow: var(--isle-shadow);
+}
+.kz .cc-zoom {
+  display: flex;
+  bottom: 16px;
+  background: white;
+  overflow: hidden;
+}
+.kz .cc-zoom button {
+  font-size: 21px;
+  border: none;
+}
+.kz .cc-zoom button:nth-child(2) {
+  font-size: 13px;
+  min-width: 62px;
+}
+.kz .cc-notice,
+.kz .cc button.cc-fit {
+  top: 12px;
+  min-width: max-content;
+  max-width: 92%;
+  background: #151515;
+  color: white;
+  padding: 13px 20px;
+  text-align: center;
+}
+.kz .cc-notice {
+  min-width: 0;
+  width: max-content;
+  pointer-events: none;
+}
+.kz .cc button.cc-fit {
+  background: var(--y);
+  color: var(--ink);
+}
+.kz .cc.viewing :is(.cc-zoom, .cc-panel, .cc-fit) {
+  display: none;
+}
+@media (hover: hover) {
+  .kz .cc button:hover:not(:disabled),
+  .kz .cc summary:hover {
+    box-shadow: inset 0 0 0 2px #99b948;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 580px) {
+  .kz .cc-head {
+    padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+    gap: 3px;
+  }
+  .kz .cc-head strong {
+    display: none;
+  }
+  .kz .cc-head button:first-child,
+  .kz .cc-head button.cc-done {
+    padding-inline: 13px;
+    margin-left: 0;
+  }
+  .kz .cc-body {
+    flex-direction: column-reverse;
+  }
+  .kz .cc-panel {
+    width: 100%;
+    height: 45%;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .kz .cc-tabs {
+    padding: 5px 8px;
+  }
+  .kz .cc-tabs button {
+    padding: 6px 2px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .kz .cc-tools {
+    padding: 12px 16px 32px;
+  }
+  .kz .cc-group {
+    gap: 10px;
+  }
+  .kz .cc-tools h3 {
+    font-size: 21px;
+  }
+  .kz .cc-zoom {
+    bottom: 5px;
+    left: auto;
+    right: 6px;
+    transform: none;
+  }
+  .kz .cc-zoom button {
+    padding: 4px;
+  }
+  .kz .cc-stage {
+    bottom: 40px;
+  }
+  .kz .cc.viewing .cc-stage {
+    bottom: 0;
+  }
+}
+@media (max-height: 540px) and (min-width: 581px) {
+  .kz .cc-panel {
+    width: 288px;
+  }
+  .kz .cc-head,
+  .kz .cc-tabs {
+    padding: 4px 8px;
+  }
+  .kz .cc-tabs button {
+    padding: 4px 1px;
+  }
+  .kz .cc-tools {
+    padding: 10px;
+  }
+}
+
+.kz .cc-fonts input {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 44px;
+  font-size: 16px;
+  width: 42%;
+}
+.kz .cc-fonts span {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 60%;
+  text-overflow: ellipsis;
+}
+.kz .cc .cc-row label {
+  flex: 1;
+  min-width: 80px;
+}
+.kz .cc-count {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.kz .cc-count :is(button, select) {
+  padding: 4px;
+}
+.kz .cc-row .cc-color {
+  flex: none;
+}
+.kz .cc-view {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+}
+.kz .cc-stage [data-empty] {
+  cursor: pointer;
+}
+
+.kz .kz-photo-choice[open] {
+  display: grid;
+  gap: 10px;
+  width: min(380px, 92vw);
+  border: 0;
+  border-radius: 22px;
+  padding: 24px;
+  color: var(--ink);
+  background: white;
+}
+.kz .kz-photo-choice p {
+  margin: 0 0 8px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.kz .kz-photo-choice::backdrop {
+  background: #15161380;
+}
+.kz .kz-photo-choice .kz-btn {
+  min-height: 44px;
+}
+.kz .cc button.cc-view {
+  padding: 10px 24px;
+  border-radius: 24px;
+  box-shadow: var(--isle-shadow);
+}
+
+@media (max-width:760px) and (orientation:portrait), (max-width:580px) {
+  .kz .cc button.cc-fit {
+    top:auto;
+    bottom:5px;
+    left:6px;
+    transform:none;
+    padding:6px 10px;
+    font-size:12px;
+    min-width:0;
+    max-width:calc(100% - 168px);
+  }
+}

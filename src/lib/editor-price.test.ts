@@ -144,3 +144,14 @@ test.each([
   expect(fromEditor?.total ?? null).toBe(allowed ? product.quote(sel).total : null);
   expect(calculatorPrintReference('shopper', color, qty, ['a6'])?.total).toBe(fromEditor?.total ?? null);
 });
+
+test('один коллаж остаётся одним нанесением при смене числа фотографий', () => {
+  const withPhotos = (n: number) => {
+    const doc = { productId: 'tshirt', color: 'white', elements: [
+      { type: 'photoPrint', layout: 'collage', slots: Array.from({ length: n }, (_, asset) => ({ asset })) },
+    ] };
+    return editorQuote({ doc, quantity: 7, placements: [{ w: 240, h: 270 }] });
+  };
+  expect(withPhotos(1)?.total).toBeGreaterThan(0);
+  expect(withPhotos(25)).toEqual(withPhotos(1));
+});

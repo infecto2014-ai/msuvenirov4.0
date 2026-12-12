@@ -1,3 +1,4 @@
+import { collageMarkup, collageDpi } from './collage-render.js';
 import { editorAsset } from '../asset-url.js';
 
 // Фотопринт хранит кадрирование каждого снимка. Один и тот же SVG используется
@@ -28,6 +29,7 @@ export function availableTypefaces(e) {
   return [...new Set([e.layout === 'poster' ? posterFont : serifFont, ...PHOTO_TYPEFACES])];
 }
 export function photoFonts(e) {
+  if(e.layout==='collage') return [...new Set(e.composition.blocks.map(b=>b.font).filter(Boolean))];
   if (e.layout === 'letters') return [];
   const fonts = [headingFont(e)];
   if (e.caption || e.date) fonts.push(e.captionFont || CAPTION_FONTS[0]);
@@ -126,6 +128,7 @@ export function photoCropViewBox(box, asset, slot) {
 }
 
 export function photoTemplateDpi(e, assets) {
+  if(e.layout==='collage') return collageDpi(e,assets);
   const scene = composition(e);
   const scaleX = e.w/scene.w, scaleY = e.h/(scene.h+footerHeight(e,scene.w));
   let dpi = Infinity;
@@ -144,6 +147,7 @@ function heading(text,font,x,y,width,size,ink,outlined=false) {
 }
 let serial=0;
 export function photoTemplateMarkup(e,assets,{demo=false, editable=false}={}) {
+  if(e.layout==='collage') return collageMarkup(e,assets,demo?demoPhoto:null);
   const scene = composition(e), footer = footerHeight(e,scene.w), height=scene.h+footer;
   const key = 'photo-print-'+(++serial), ink=esc(e.ink);
   let markup = '';

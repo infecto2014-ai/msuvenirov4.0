@@ -23,7 +23,7 @@ test('восстанавливает из сохранённой сметы ма
   const doc = { id: 'saved', productId: 'tshirt', color: 'white', order: { quantity: 1 },
     assets: { first: photo, second: { src: 'data:image/jpeg;base64,/9j/2Q==' }, copy: photo,
       private: { src: 'invalid:must-never-be-read' } },
-    elements: [layer, { ...unused, hidden: true }, { ...unused, opacity: 0 }, { ...unused, x: -300 },
+    elements: [layer, { ...unused, layout: 'collage' }, { ...unused, hidden: true }, { ...unused, opacity: 0 }, { ...unused, x: -300 },
       { ...unused, area: 'other' }, { ...unused, type: 'image' }] };
   vi.mocked(readDesign).mockResolvedValue({ doc, files: [image], placements: [placement], preview });
   const row = { id: 'shirt', title: 'Футболка', details: '', qty: 1, total: 0, unitPrice: 0 };

@@ -7,6 +7,8 @@ import { TEXT_PRESETS, TEXT_STYLES } from '../elements/text.js';
 import { shapeIcon } from '../elements/shapes.js';
 import { SHAPE_GROUPS, LIBRARY, MASKS, shapePath } from '../elements/library.js';
 import { ACCEPT } from '../elements/image.js';
+import { presets, createCollage, frameOf } from '../elements/collage-presets.js';
+import { prepareType } from '../elements/collage-type.js';
 import { createPhotoTemplate, photoTemplateMarkup, photoFonts } from '../elements/photo-template.js';
 import { contentSig, elementLabel } from '../elements/index.js';
 import { listProjects, deleteProject } from '../core/storage.js';
@@ -126,9 +128,7 @@ export function createPanels(app) {
     const samples = [
       ['letters', 'ПАПА', 'Для папы'], ['letters', 'МАМА', 'Для мамы'],
       ['letters', 'БАБУШКА', 'Для бабушки'], ['letters', 'ДЕДУШКА', 'Для дедушки'],
-      ['poster', 'GIRLFRIEND', 'GIRLFRIEND'], ['poster', 'BOYFRIEND', 'BOYFRIEND'],
       ['archive', 'АЛЕКСАНДРОВИЧ', 'Отчество и портрет'], ['strip', 'PAPA', 'Семейная фотополоса'],
-      ['poster', 'BEST DAD', 'Коллаж BEST DAD'], ['strip', 'ONLY YOU', 'ONLY YOU'],
       ['letters', 'СЕСТРА', 'Для сестры'], ['letters', 'БРАТ', 'Для брата'],
       ['letters', 'ДЕД', 'ДЕД в фотографиях'],
     ];
@@ -146,7 +146,22 @@ export function createPanels(app) {
         thumb.innerHTML = photoThumb(e, {}, true);
       });
     }
-    body.replaceChildren(h('h4', null, 'С вашими фотографиями'), photos);
+    const posters = h('div', {class:'kz-tpls'});
+    for (const [preset, [word]] of Object.entries(presets)) {
+      if (!word) continue;
+      const thumb = h('span', {class:'kz-tpl-img kz-photo-card-art'});
+      const card = h('button', {type:'button', class:'kz-tpl', 'data-photo-layout':'collage', 'data-photo-word':word,
+        onclick: () => app.editPhotoPrint({preset})}, thumb, h('span', {class:'kz-tpl-t'}, word));
+      posters.append(card);
+      lazy(card, async () => {
+        const e = createCollage(preset, {w:280,h:350}, '#ffffff');
+        await prepareType(e.composition.blocks[0]).catch(() => {});
+        const frame = frameOf(e.composition);
+        e.h = e.w * frame.h / frame.w;
+        thumb.innerHTML = photoThumb(e, {}, true);
+      });
+    }
+    body.replaceChildren(h('h4', null, 'Постеры с фото'), posters, h('h4', null, 'Другие фотопринты'), photos);
   }
 
   // ---------- Фото ----------
@@ -179,6 +194,7 @@ export function createPanels(app) {
         }, h('span', { html: `<svg viewBox="-12 -12 24 24" width="30" height="30" aria-hidden="true"><path d="${shapePath(m.kind, 20, 20)}" fill="currentColor" opacity=".85"/></svg>` }), h('span', null, m.title))));
     body.replaceChildren(
       drop, pick,
+      h('button', {class:'kz-btn kz-btn-ghost', onclick:() => app.editPhotoPrint({preset:'blank'})}, 'Создать коллаж'),
       h('h4', null, 'Фото в рамке'),
       h('p', { class: 'kz-note' }, 'Выберите форму — фото обрежется по ней. Если фото уже выделено, рамка применится к нему.'),
       frames,

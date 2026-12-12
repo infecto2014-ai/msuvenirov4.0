@@ -17,6 +17,12 @@ export const FONT_CATS = [
 ];
 
 export const FONTS = [
+  { family: 'Golos Text', slug: 'golos-text', cat: 'sans', bold: true },
+  { family: 'Geologica', slug: 'geologica', cat: 'sans', bold: true },
+  { family: 'Play', slug: 'play', cat: 'display', bold: true },
+  { family: 'Literata', slug: 'literata', cat: 'serif', bold: true },
+  { family: 'Shantell Sans', slug: 'shantell-sans', cat: 'script', bold: true },
+  { family: 'Marmelad', slug: 'marmelad', cat: 'display' },
   { family: "Montserrat", slug: 'montserrat', cat: 'sans', variable: true },
   { family: "Roboto", slug: 'roboto', cat: 'sans', variable: true },
   { family: "Roboto Condensed", slug: 'roboto-condensed', cat: 'sans', variable: true, weightRange: '100 900' },

@@ -278,7 +278,7 @@ export async function thumbnail(doc, product, sideId) {
 }
 
 const smallSources = new WeakMap();
-async function thumbnailSources(doc, elements) {
+export async function thumbnailSources(doc, elements) {
   const scales = new Map();
   for (const e of elements) for (const holder of assetHolders(e)) {
     const a = doc.assets[holder.asset];

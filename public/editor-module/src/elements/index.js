@@ -33,6 +33,7 @@ export function elementMarkup(e, assets) {
 
 /** Подпись для списка слоёв */
 export function elementLabel(e) {
+  if (e.layout === 'collage') return e.word ? 'Коллаж «' + e.word + '»' : 'Коллаж';
   if (e.type === 'photoPrint') return 'Фотопринт «' + e.word + '»';
   if (e.type === 'text') return (e.text || '').split('\n')[0].slice(0, 28) || 'Текст';
   if (e.type === 'shape') return LIBRARY.find((x) => x.kind === e.kind)?.title || 'Фигура';

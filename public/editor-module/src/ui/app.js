@@ -14,6 +14,7 @@ import { createPanels, PANELS, renderProductColors } from './panels.js';
 import { createProps } from './props.js';
 import { loadProduct, products } from '../products/index.js';
 import { ACCEPT } from '../elements/image.js';
+import { weight as collageWeight } from '../elements/collage-type.js';
 import { photoFonts } from '../elements/photo-template.js';
 import { ensureFont } from '../fonts/fonts.js';
 
@@ -118,6 +119,7 @@ export async function createApp(root, options = {}) {
   const mugHost = h('div', { class: 'kz-mughost', hidden: true });
   const addMenu = h('div', { class: 'kz-add-menu', hidden: true, 'aria-label': 'Добавить на изделие' },
     h('button', { onclick: () => { closeAdd(); file.click(); } }, 'Изображение'),
+    h('button', { onclick: () => { closeAdd(); editPhotoPrint({preset:'blank'}); } }, 'Коллаж'),
     h('button', { onclick: async () => { closeAdd(); await actions.addText(); focusProps('text'); } }, 'Текст'),
     h('button', { onclick: () => { closeAdd(); openPanel('templates'); } }, 'Шаблон'));
   const addButton = h('button', { class: 'kz-btn', 'aria-expanded': 'false', onclick: () => {
@@ -160,6 +162,16 @@ export async function createApp(root, options = {}) {
   async function editPhotoPrint(layout, existing) {
     const doc = S.doc;
     try {
+      if (layout?.preset || existing?.layout === 'collage') {
+        const { openCollage } = await import('./collage-editor.js');
+        if (S.doc !== doc || !root.isConnected || root.querySelector('dialog[open]')) return;
+        const wasMug = S.ui.view === 'mug';
+        if (wasMug) setView('edit');
+        const restoreView = () => { if (wasMug && S.doc === doc) setView('mug'); };
+        try {
+          return await openCollage(app, layout.preset || existing.composition.preset, existing, layout.files, restoreView);
+        } catch (err) { restoreView(); throw err; }
+      }
       const { openPhotoTemplate } = await import('./photo-template.js');
       if (S.doc === doc && root.isConnected) openPhotoTemplate(app, layout, existing);
     } catch {
@@ -497,7 +509,14 @@ export async function createApp(root, options = {}) {
       const p = await loadProduct(doc.productId);
       if (!p) throw new Error('В каталоге нет изделия «' + doc.productId + '»');
       if (S.doc) await flushSave();
-      await Promise.all(doc.elements.flatMap(e => e.type === 'photoPrint' ? photoFonts(e).map(f => ensureFont(f, e.word + e.caption + e.date, f === 'Dela Gothic One' ? 400 : 700)) : e.type === 'text' ? [ensureFont(e.font, e.text, e.weight)] : []));
+      await Promise.all(doc.elements.flatMap(e => {
+        if (e.type === 'text') return [ensureFont(e.font, e.text, e.weight)];
+        if (e.type !== 'photoPrint') return [];
+        if (e.layout === 'collage') {
+          return e.composition.blocks.filter(b => b.font).map(b => ensureFont(b.font, b.text, collageWeight(b.font)));
+        }
+        return photoFonts(e).map(f => ensureFont(f, e.word + e.caption + e.date, f === 'Dela Gothic One' ? 400 : 700));
+      }));
       store.load(p, doc);
       if (p.id === 'cap' && (doc.elements.some(e => e.side === 'back') || doc.backgrounds['back:back'])) {
         notify('В этом проекте был принт над застёжкой. Эта зона больше не входит в эскиз и смету.', 'warn');
@@ -537,7 +556,25 @@ export async function createApp(root, options = {}) {
   }
 
   // ---------- файлы: выбор, перетаскивание, вставка ----------
+  function choosePhotoLayout(count) {
+    return new Promise(resolve => {
+      const choice = h('dialog', { class: 'kz-photo-choice', 'aria-label': 'Добавление фото' },
+        h('h3', null, 'Как разместить фото?'),
+        h('p', null, 'Выбрано снимков — ' + count + '. В коллаже их можно поменять местами и настроить каждый кадр.'),
+        h('button', { class: 'kz-btn kz-btn-primary', onclick: () => choice.close('collage') }, 'Собрать коллаж'),
+        h('button', { class: 'kz-btn kz-btn-ghost', onclick: () => choice.close('single') }, 'Добавить по отдельности'),
+        h('button', { class: 'kz-btn kz-btn-ghost', onclick: () => choice.close() }, 'Отмена'));
+      choice.onclose = () => { choice.remove(); resolve(choice.returnValue); };
+      root.append(choice);
+      choice.showModal();
+    });
+  }
   const addFiles = async (files, at) => {
+    if (files.length > 1 && files.length <= 25 && files.every(f => f.type.startsWith('image/'))) {
+      const layout = await choosePhotoLayout(files.length);
+      if (layout === 'collage') return editPhotoPrint({ preset: 'blank', files });
+      if (layout !== 'single') return;
+    }
     for (const f of files) {
       if (/\.json$/i.test(f.name)) {
         try {

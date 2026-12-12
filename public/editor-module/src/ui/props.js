@@ -88,7 +88,7 @@ export function createProps(app, root) {
       set: (v) => {
         if (locked) return;
         const k = v * 10 / box()[axis];
-        if (S.ui.keepRatio || !single || e.rotation) return actions.resize(k);
+        if (e.layout === 'collage' || S.ui.keepRatio || !single || e.rotation) return actions.resize(k);
         const target = v * 10;
         const props = { [axis]: target };
         if (e.type === 'text') {
@@ -126,7 +126,7 @@ export function createProps(app, root) {
     });
     const geo = section(area.proofOnly ? 'Размер на эскизе' : 'Размер',
       h('div', { class: 'kz-grid2' }, field('Ширина', sizeInput('w')), field('Высота', sizeInput('h'))),
-      single && !e.rotation ? h('label', { class: 'kz-ratio' }, ratio, ' Сохранять пропорции') : null,
+      single && e.layout !== 'collage' && !e.rotation ? h('label', { class: 'kz-ratio' }, ratio, ' Сохранять пропорции') : null,
       !area.proofOnly && h('div', { class: 'kz-compare' }, smaller, larger, message, accept, cancel));
     const position = section('Положение',
       h('div', { class: 'kz-grid2' },
@@ -318,8 +318,11 @@ export function createProps(app, root) {
         const t = sel[0].type;
         if (t === 'photoPrint') {
           const edit = h('button', { type: 'button', class: 'kz-btn kz-btn-ghost', disabled: sel[0].locked,
-            onclick: () => app.editPhotoPrint(one().layout, one()) }, 'Редактировать фотопринт');
+            onclick: () => app.editPhotoPrint(one().layout, one()) }, sel[0].layout === 'collage' ? 'Редактировать коллаж' : 'Редактировать фотопринт');
           kids.splice(1, 0, edit);
+          if (['strip','poster'].includes(sel[0].layout)) kids.splice(2, 0, h('button', {
+            class:'kz-btn kz-btn-ghost', disabled:sel[0].locked, onclick:()=>app.editPhotoPrint({preset:'convert'},one())
+          }, 'Преобразовать в коллаж'));
           const quality = h('p', { class: 'kz-note' });
           if (store.area().proofOnly) quality.textContent = proofQuality;
           else binder.add(() => {
