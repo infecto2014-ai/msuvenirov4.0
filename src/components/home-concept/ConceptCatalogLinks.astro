@@ -3,19 +3,20 @@ import type { NavLink } from '@/data/site';
 
 interface Props {
   links: NavLink[];
+  path: string;
 }
 
-const { links } = Astro.props;
+const { links, path } = Astro.props;
 ---
 
 <ul class="catalog-links" role="list">
   {links.map(({ href, label, children }) => (
     <li>
-      <a class="catalog-link" href={href}>{label}</a>
+      <a class="catalog-link" {href} aria-current={path === href ? 'page' : undefined}><span>{label}</span></a>
       {children && (
         <ul class="catalog-children" role="list">
           {children.map(child => (
-            <li><a class="catalog-link" href={child.href}>{child.label}</a></li>
+            <li><a class="catalog-link" href={child.href} aria-current={path === child.href ? 'page' : undefined}><span>{child.label}</span></a></li>
           ))}
         </ul>
       )}
@@ -24,73 +25,58 @@ const { links } = Astro.props;
 </ul>
 
 <style>
-  .catalog-links {
-    padding: .5rem 0;
-  }
-
+  .catalog-links { padding-block: .6rem; }
   .catalog-children {
-    margin: 0 0 .55rem;
-    padding-inline-start: clamp(.8rem, 2vw, 2rem);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline-start: .85rem;
+    margin: .15rem 0 .4rem;
+    border-left: 1px solid var(--menu-line);
+    color: #cececb;
   }
-
   .catalog-link {
     position: relative;
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: .32em .35rem .32em 1.35em;
-    margin-inline-start: -.25rem;
-    color: inherit;
-    font-size: clamp(.96rem, 1.68vw, 1.68rem);
-    font-weight: 500;
-    line-height: 1.22;
+    padding: .3em 1em .3em 0;
+    font-size: clamp(1rem, 1.31vw, 1.2rem);
+    letter-spacing: -.015em;
+    font-weight: 550;
+    line-height: 1.2;
     text-decoration: none;
   }
-
+  .catalog-children .catalog-link {
+    font-size: clamp(.94rem, 1.17vw, 1.075rem);
+    font-weight: 450;
+  }
   .catalog-link::before {
+    content: '';
     position: absolute;
-    inset-inline-start: .15em;
-    width: .7em;
-    height: .45em;
+    left: 0;
+    width: .75em;
+    height: .58em;
     background: currentColor;
     clip-path: polygon(0 41%, 76% 41%, 53% 12%, 65% 0, 100% 50%, 65% 100%, 53% 88%, 76% 59%, 0 59%);
     opacity: 0;
-    transform: translateX(-.18em);
-    content: '';
+    transform: translateX(-.2em);
   }
-
-  .catalog-link:is(:hover, :focus-visible) {
+  .catalog-link:is(:hover, :focus-visible, [aria-current]) {
     color: var(--merch-lime);
   }
-
-  .catalog-link:focus-visible {
-    outline-color: var(--merch-lime);
-    outline-offset: 2px;
-  }
-
-  .catalog-link:is(:hover, :focus-visible)::before {
+  .catalog-link:is(:hover, :focus-visible, [aria-current]) span { translate: 1em; }
+  .catalog-link:is(:hover, :focus-visible, [aria-current])::before {
     opacity: 1;
     transform: none;
   }
-
-  @media (min-width: 56rem) {
-    .catalog-links {
-      padding-block: clamp(.65rem, 1.05vw, 1.1rem) 0;
-    }
-
-    .catalog-link {
-      min-height: clamp(35px, 3.05vw, 52px);
-      margin-inline-start: -1.35em;
-      padding-inline-end: 0;
-    }
-
-    .catalog-children .catalog-link {
-      font-size: clamp(.93rem, 1.55vw, 1.55rem);
-    }
+  .catalog-link:focus-visible { outline-color: var(--merch-lime); outline-offset: 0; }
+  @media (min-width: 62rem) {
+    .catalog-link { min-height: 2.65rem; }
+    .catalog-children .catalog-link { min-height: 2.38rem; }
   }
-
   @media (prefers-reduced-motion: no-preference) {
-    .catalog-link { transition: color 150ms ease; }
-    .catalog-link::before { transition: opacity 160ms ease, transform 180ms var(--ease-out); }
+    .catalog-link { transition: color .18s; }
+    .catalog-link span { transition: translate .28s var(--ease-out); }
+    .catalog-link::before { transition: opacity .18s, transform .28s var(--ease-out); }
   }
 </style>

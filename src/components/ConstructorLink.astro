@@ -1,11 +1,14 @@
 ---
 import { site } from '@/data/site';
 import Icon from './ui/Icon.astro';
+
+interface Props { accent?: boolean }
+const { accent = false } = Astro.props;
 ---
 
-<a class="constructor-link" href={site.constructorUrl} aria-label="Конструктор заказов">
+<a class:list={['constructor-link', { accent }]} href={site.constructorUrl} aria-label="Конструктор заказов">
   <Icon name="layers" size={19} />
-  <span>Конструктор<span class="label-detail"> заказов</span></span>
+  <span>Конструктор{!accent && <span class="label-detail"> заказов</span>}</span>
 </a>
 
 <style>
@@ -26,15 +29,35 @@ import Icon from './ui/Icon.astro';
     text-decoration: none;
   }
   .constructor-link :global(svg) { color: var(--merch-lime, #c8ff00); }
-  .constructor-link:hover span { text-decoration: underline; text-underline-offset: .2em; }
+  .constructor-link:not(.accent):hover span { text-decoration: underline; text-underline-offset: .2em; }
   .constructor-link:focus-visible { outline: 2px solid #191a17; outline-offset: 3px; }
+  .constructor-link.accent {
+    white-space: nowrap;
+    border-radius: var(--radius-pill);
+    padding-inline: clamp(.85rem, 1.4vw, 1.35rem);
+    min-height: clamp(44px, 3.35vw, 48px);
+    background-color: var(--merch-lime);
+    color: var(--merch-ink);
+    font-size: clamp(.9rem, 1.27vw, 1.16rem);
+    font-weight: 750;
+    letter-spacing: -.025em;
+  }
+  .accent :global(svg) { color: currentColor; }
+  .accent:is(:hover, :focus-visible) { background-color: #deff65; }
+  @media (prefers-reduced-motion: no-preference) {
+    .accent { transition: background-color .18s; }
+    .accent :global(path) { transition: translate .28s var(--ease-out); }
+    .accent:is(:hover, :focus-visible) :global(path:first-child) { translate: 0 -3px; }
+    .accent:is(:hover, :focus-visible) :global(path:nth-child(2)) { translate: 0 3px; }
+  }
   @media (min-width: 56rem) and (max-width: 68rem) {
     .constructor-link { gap: .35rem; padding-inline: .6rem; }
-    .constructor-link > span { max-inline-size: min-content; line-height: 1.1; }
+    .constructor-link:not(.accent) > span { max-inline-size: min-content; line-height: 1.1; }
     .constructor-link :global(svg) { width: 1rem; height: 1rem; }
   }
   @media (max-width: 40rem) {
     .constructor-link { gap: .375rem; padding-inline: .75rem; white-space: nowrap; }
+    .constructor-link.accent { padding-inline: .75rem; }
     .constructor-link :global(svg) { width: 1rem; height: 1rem; }
     .label-detail { display: none; }
   }
