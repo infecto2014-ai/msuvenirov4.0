@@ -5,7 +5,7 @@
 import { SVGNS, isDarkColor, uid, round, elementAABB, unionBox } from '../core/util.js';
 import { bounds, cm, dimensions } from './geometry.js';
 import { innerMarkup, transformOf, contentSig, areaShapeMarkup, areaTransform, garmentMask } from '../elements/index.js';
-import { imageMarkup } from '../elements/image.js';
+import { imageMarkup, maskPath } from '../elements/image.js';
 
 const svgEl = (tag, attrs = {}) => {
   const n = document.createElementNS(SVGNS, tag);
@@ -45,7 +45,9 @@ export function createCanvas(store, host) {
 
   // --- размер и масштаб ---
   /** Что вписываем: всё изделие или крупно активную область печати */
+  let sampleRect = null;
   function baseRect() {
+    if (sampleRect) return sampleRect;
     const side = store.side();
     const a = focus && store.area();
     if (!a) return { x: 0, y: 0, w: side.width, h: side.height };
@@ -263,6 +265,7 @@ export function createCanvas(store, host) {
       const fx = -e.w / 2 - e.crop.x * k, fy = -e.h / 2 - e.crop.y * e.h / e.crop.h;
       const ghost = { ...e, w: fw, h: fh };
       m += `<g transform="translate(${fx + fw / 2} ${fy + fh / 2})" opacity=".35" class="kz-ghost" data-crop="pan">${imageMarkup(ghost, doc.assets, { ghost: true })}</g>`;
+      if (e.mask) m += `<path d="${maskPath(e)}" pointer-events="none" fill="none" stroke="#c8ff00" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
       m += `<rect x="${-e.w / 2}" y="${-e.h / 2}" width="${e.w}" height="${e.h}" class="kz-crop-win" data-crop="pan" vector-effect="non-scaling-stroke"/>`;
       const r = 6 / s;
       for (const [n, x, y] of [['nw', -1, -1], ['ne', 1, -1], ['se', 1, 1], ['sw', -1, 1], ['n', 0, -1], ['e', 1, 0], ['s', 0, 1], ['w', -1, 0]]) {
@@ -348,6 +351,20 @@ export function createCanvas(store, host) {
       const same = ['top', 'right', 'bottom', 'left'].every((k) => insets[k] === v[k]);
       insets = v;
       if (!same) apply();
+    },
+    // Temporary close-up while comparing type or frames. Never change document geometry.
+    previewElement(e) {
+      if (!e) { sampleRect = null; return; }
+      const a = store.area();
+      const angle = (a.rotate || 0) * Math.PI/180;
+      const dx = e.x-a.w/2, dy = e.y-a.h/2;
+      const x = a.x+a.w/2 + dx*Math.cos(angle) - dy*Math.sin(angle);
+      const y = a.y+a.h/2 + dx*Math.sin(angle) + dy*Math.cos(angle);
+      const box = elementAABB({...e,rotation:(e.rotation||0)+(a.rotate||0)});
+      const w = Math.max(a.w*.24,(box.x2-box.x)*1.6);
+      const h = Math.max(a.h*.15,(box.y2-box.y)*1.6);
+      sampleRect = {x:x-w/2,y:y-h/2,w,h};
+      fit();
     },
     setFocus(v) {
       focus = v;

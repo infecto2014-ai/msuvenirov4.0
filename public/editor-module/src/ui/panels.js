@@ -1,18 +1,23 @@
 // Левые панели: изделие, шаблоны, фото, текст, элементы, слои, проекты.
 
 import { h, isDarkColor } from '../core/util.js';
+import { libraryState } from './library-search.js';
+import { createLibraryPicker } from './library-picker.js';
 import { icon } from './icons.js';
 import { categories, products, loadProduct } from '../products/index.js';
-import { TEXT_PRESETS, TEXT_STYLES } from '../elements/text.js';
+import { DEFAULT_TEXT, measureText, textMarkup } from '../elements/text.js';
+import { TEXT_STYLES, stylePatch } from '../elements/text-styles.js';
 import { shapeIcon } from '../elements/shapes.js';
-import { SHAPE_GROUPS, LIBRARY, MASKS, shapePath } from '../elements/library.js';
-import { ACCEPT } from '../elements/image.js';
+import { STICKER_ITEMS, stickerURL } from '../elements/stickers.js';
+import { FRAMES, framePatch } from '../elements/photo-frames.js';
+import { SHAPE_ITEMS } from '../elements/library.js';
+import { ACCEPT, imageMarkup } from '../elements/image.js';
 import { presets, createCollage, frameOf } from '../elements/collage-presets.js';
 import { prepareType } from '../elements/collage-type.js';
 import { createPhotoTemplate, photoTemplateMarkup, photoFonts } from '../elements/photo-template.js';
 import { contentSig, elementLabel } from '../elements/index.js';
 import { listProjects, deleteProject } from '../core/storage.js';
-import { ensureFont, fontStack } from '../fonts/fonts.js';
+import { FONT_CATS, FONT_ITEMS, ensureFont, fontStack, supportsText } from '../fonts/fonts.js';
 import { bounds, dimensions } from '../editor/geometry.js';
 import { PALETTE } from './controls.js';
 
@@ -165,38 +170,82 @@ export function createPanels(app) {
   }
 
   // ---------- Фото ----------
+  async function photoThumbAsset(source) {
+    const {w,h} = source || {w:160,h:140};
+    const c = document.createElement('canvas');
+    const k = 192/Math.max(w,h);
+    c.width = Math.max(1,w*k);
+    c.height = Math.max(1,h*k);
+    const ctx = c.getContext('2d');
+    ctx.scale(k,k);
+    if (source) {
+      const img = new Image();
+      img.src = source.src;
+      try { await img.decode(); } catch { return source; }
+      ctx.drawImage(img,0,0,w,h);
+    } else {
+      ctx.fillStyle = '#c9e6ff';
+      ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = '#ffae4a';
+      ctx.beginPath();
+      ctx.arc(96,44,20,0,2*Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#7495ba';
+      ctx.fill(new Path2D('M0 85L48 42L113 110H0Z'));
+      ctx.fillStyle = '#296451';
+      ctx.fill(new Path2D('M0 127Q70 110 160 56V140H0Z'));
+    }
+    return {src:c.toDataURL(),w,h};
+  }
   function upload(body) {
     const drop = h('button', { class: 'kz-drop', onclick: () => app.pickFile() },
       h('span', { html: icon('upload', 28) }),
       h('b', null, 'Загрузить фото'),
       h('span', null, 'JPG, PNG или WEBP до 25 МБ'),
       h('span', { class: 'kz-note' }, 'или перетащите файл прямо на изделие'));
-    const pick = h('input', { type: 'file', accept: ACCEPT, hidden: true });
-    let maskKind = null;
-    pick.onchange = async () => {
-      const f = pick.files[0];
-      pick.value = '';
-      if (!f) return;
-      const e = await actions.addImageFile(f);
-      if (e && maskKind) actions.set({ mask: maskKind }, { id: e.id });
-    };
-    const frames = h('div', { class: 'kz-shapes kz-frames' },
-      MASKS.map((m) =>
-        h('button', {
-          class: 'kz-shape', title: m.title,
-          onclick: () => {
-            const sel = store.selected();
-            // выбрана картинка — сразу кладём её в рамку, иначе сначала выбираем фото
-            if (sel.length === 1 && sel[0].type === 'image') return actions.set({ mask: m.kind });
-            maskKind = m.kind;
+    const selected = store.selected();
+    const photo = selected.length === 1 && selected[0].type==='image' ? selected[0] : null;
+    const source = photo && S.doc.assets[photo.asset];
+    const sample = photoThumbAsset(source);
+    let active = photo?.frameId || photo?.mask;
+    const clear = h('button',{class:'kz-btn kz-btn-ghost',onclick:()=>{
+      actions.setPhotoFrame(photo.id,null);
+      active = null;
+      picker.draw();
+    }},'Без рамки');
+    const preferred = ['film','heart','stamp','ellipse','instant','stardust','arches','laurel'];
+    const frames = photo?.locked || selected.length>1
+      ? h('p',{class:'kz-note'},'Выберите одно незаблокированное фото для смены рамки.')
+      : library({mode:'frames', items:[...preferred.map(id=>FRAMES.find(f=>f.id===id)),...FRAMES.filter(f=>!preferred.includes(f.id))], placeholder:'Сердце, плёнка, венок…', active:()=>active,
+        async renderCard(frame, node) {
+          const a = await sample;
+          if (!node.isConnected) return;
+          const {w,h} = photo || a;
+          const e = {w,h,asset:'preview',id:'demo-'+frame.id,crop:photo?.crop,filter:photo?.filter,...framePatch(frame)};
+          node.innerHTML = `<svg viewBox="${-w/2} ${-h/2} ${w} ${h}" aria-hidden="true">${imageMarkup(e,{preview:a})}</svg>`;
+        },
+        onPick(frame) {
+          if (photo) {
+            if (!actions.setPhotoFrame(photo.id,frame)) return false;
+            active = frame.id;
+            for (const card of frames.querySelectorAll('.kz-lib-card'))
+              card.firstChild.setAttribute('aria-pressed',String(card.dataset.id===active));
+            return true;
+          }
+          // Fresh input per choice, so a cancelled dialog can never carry a stale frame.
+          return new Promise(resolve=>{
+            const pick = h('input',{type:'file',accept:ACCEPT});
+            pick.oncancel = ()=>resolve(false);
+            pick.onchange = async ()=>resolve(!!(pick.files[0] && await actions.addImageFile(pick.files[0],null,frame)));
             pick.click();
-          },
-        }, h('span', { html: `<svg viewBox="-12 -12 24 24" width="30" height="30" aria-hidden="true"><path d="${shapePath(m.kind, 20, 20)}" fill="currentColor" opacity=".85"/></svg>` }), h('span', null, m.title))));
+          });
+        },
+      });
     body.replaceChildren(
-      drop, pick,
-      h('button', {class:'kz-btn kz-btn-ghost', onclick:() => app.editPhotoPrint({preset:'blank'})}, 'Создать коллаж'),
+      h('div',{class:'kz-frame-actions'},
+        photo ? h('button',{class:'kz-btn kz-btn-ghost',onclick:()=>app.pickFile()},'Загрузить ещё фото') : drop,
+        photo && !photo.locked ? clear : h('button',{class:'kz-btn kz-btn-ghost',onclick:()=>app.editPhotoPrint({preset:'blank'})},'Создать коллаж')),
       h('h4', null, 'Фото в рамке'),
-      h('p', { class: 'kz-note' }, 'Выберите форму — фото обрежется по ней. Если фото уже выделено, рамка применится к нему.'),
       frames,
       h('section', { class: 'kz-sec kz-tips' },
         h('h4', null, 'Чтобы печать получилась чёткой'),
@@ -208,51 +257,131 @@ export function createPanels(app) {
   }
 
   // ---------- Текст ----------
-  function text(body) {
-    const styles = h('div', { class: 'kz-tstyles' });
-    for (const st of TEXT_STYLES || []) {
-      const p = st.props || {};
-      const b = h('button', { class: 'kz-tstyle', title: st.title, onclick: () => actions.addText({ text: st.text || st.title, size: 24, weight: p.weight || 700 }, p) },
-        h('span', { class: 'kz-tstyle-s' }, st.text || st.title));
-      const s = b.firstChild.style;
-      s.fontFamily = fontStack(p.font || 'Rubik');
-      s.fontWeight = p.weight || 700;
-      s.fontStyle = p.italic ? 'italic' : '';
-      s.color = p.fill && p.fill !== '#ffffff' ? p.fill : '#16141b';
-      if (p.strokeWidth) s.webkitTextStroke = `1px ${p.stroke}`;
-      if (p.shadow) s.textShadow = `2px 2px 0 ${p.shadow.color}`;
-      if (p.spacing) s.letterSpacing = p.spacing + 'em';
-      if (p.fill === '#ffffff') b.classList.add('is-dark');
-      lazy(b, () => ensureFont(p.font, st.text || st.title, p.weight));
-      styles.append(b);
+  function text(body, {mode='fonts'} = {}) {
+    const sel = store.selected();
+    const target = sel.length===1 && sel[0].type==='text' ? sel[0] : null;
+    const add = h('button',{class:'kz-lib-add',onclick:()=>actions.addText()},'Добавить текст');
+    const tabs = h('div',{class:'kz-lib-tabs'});
+    const host = h('div');
+    tabs.append(add);
+    body.replaceChildren(tabs, host);
+    if (target?.locked || sel.length>1) {
+      body.replaceChildren(add,h('p',{class:'kz-note'},'Для изменения выберите одну незаблокированную надпись.'));
+      return;
     }
-    body.replaceChildren(
-      ...TEXT_PRESETS.map((p) =>
-        h('button', { class: 'kz-tpreset', style: `--fs:${Math.max(14, p.size * 0.9)}px;--fw:${p.weight}`, onclick: () => actions.addText(p) }, p.title)),
-      h('h4', null, 'Стили текста'),
-      styles,
-    );
+    const phrase = (target?.text.trim() || 'Моя история').slice(0,40);
+    const fit = h('button',{class:'kz-btn kz-btn-ghost',hidden:true,onclick:()=>actions.fitToArea()},'Вписать в область печати');
+    if (target) {
+      body.insertBefore(fit,host);
+      const syncFit = () => {
+        const a = store.area();
+        const b = bounds([target]);
+        fit.hidden = b.x>=0 && b.y>=0 && b.x2<=a.w && b.y2<=a.h;
+      };
+      syncFit();
+      stopFit = store.subscribe(what=>{ if (what==='doc') syncFit(); });
+    }
+    const dark = actions.darkSurface();
+    const show = next => {
+      mode = next;
+      const fonts = mode==='fonts';
+      // Interleave collections so the first screen shows a range of styles.
+      actions.cancelLibraryChoice();
+      for (const btn of tabs.querySelectorAll('[data-mode]')) btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
+      const root = library({
+        mode, items:fonts ? FONT_ITEMS : TEXT_STYLES.slice().sort((a,b) =>
+          TEXT_STYLES.indexOf(a)%6 - TEXT_STYLES.indexOf(b)%6),
+        groups:fonts ? FONT_CATS : undefined,
+        filters:fonts ? [['cyr','Кириллица'],['bold','Есть жирный']] : [],
+        placeholder:fonts ? 'Название или стиль шрифта' : 'Найти оформление',
+        active:()=>fonts ? target?.font : null,
+        async renderCard(item, sample) {
+          if (fonts) {
+            sample.style.fontFamily = fontStack(item.id);
+            sample.style.fontWeight = item.hasBold && target?.weight>=600 ? '700' : '400';
+            sample.textContent = supportsText(item.id,phrase) ? phrase : 'Нет букв О и П';
+            await ensureFont(item.id,phrase,Number(sample.style.fontWeight));
+            return;
+          }
+          if (dark) sample.classList.add('on-dark');
+          const e = {...DEFAULT_TEXT, text:phrase, id:'sample-'+TEXT_STYLES.indexOf(item),
+            align:'center', ...stylePatch(item,{text:phrase,size:20},dark)};
+          e.tbox = await measureText(e);
+          if (!sample.isConnected) return;
+          e.lineW = e.tbox.lineW;
+          const {w,h} = e.tbox;
+          sample.innerHTML = `<svg viewBox="${-w/2-2} ${-h/2-2} ${w+4} ${h+4}" aria-hidden="true">${textMarkup(e)}</svg>`;
+        },
+        async onPick(item) {
+          const success = await (fonts ? actions.applyFont(target?.id,item.id) : actions.applyTextStyle(target?.id,item));
+          if (success && root.isConnected && S.ui.panel==='text') {
+            for (const card of root.querySelectorAll('.kz-lib-card')) {
+              card.firstChild.setAttribute('aria-pressed',String(card.dataset.id===item.id));
+            }
+          }
+          return success;
+        },
+      });
+      host.replaceChildren(root);
+    };
+    for (const [id,label] of [['fonts','Шрифты'],['styles','Стили']]) {
+      tabs.append(h('button',{'data-mode':id,onclick:()=>show(id)},label));
+    }
+    show(mode);
   }
 
   // ---------- Элементы ----------
-  function elements(body) {
-    const q = h('input', { class: 'kz-in kz-search', type: 'search', placeholder: 'Поиск: звезда, сердце, стрелка…', 'aria-label': 'Поиск элементов' });
-    const out = h('div');
-    const draw = () => {
-      const s = q.value.trim().toLowerCase();
-      const kids = [];
-      for (const g of SHAPE_GROUPS) {
-        const list = LIBRARY.filter((x) => x.group === g.id && (!s || x.title.toLowerCase().includes(s)));
-        if (!list.length) continue;
-        kids.push(h('h4', null, g.title),
-          h('div', { class: 'kz-shapes' + (g.id === 'icons' ? ' kz-icons' : '') },
-            list.map((x) => h('button', { class: 'kz-shape', title: x.title, onclick: () => actions.addShape(x.kind) }, h('span', { html: shapeIcon(x.kind) }), g.id === 'icons' ? null : h('span', null, x.title)))));
+  const states = new Map();
+  let picker, stopFit;
+  function library(options) {
+    picker?.destroy();
+    const mode = options.key || options.mode;
+    if (!states.has(mode)) {
+      if (!states.has(options.mode)) states.set(options.mode,libraryState(options.mode));
+      // Replacement has its own filters, but shares saved and recent artwork.
+      if (mode!==options.mode) {
+        const shared = states.get(options.mode);
+        states.set(mode,{...libraryState(mode,null),get saved(){return shared.saved;},get recent(){return shared.recent;},
+          use:id=>shared.use(id),star:id=>shared.star(id)});
       }
-      out.replaceChildren(...(kids.length ? kids : [h('p', { class: 'kz-note' }, 'Ничего не нашлось')]));
-    };
-    q.addEventListener('input', draw);
-    draw();
-    body.replaceChildren(q, out);
+    }
+    const state = states.get(mode);
+    picker = createLibraryPicker({ ...options, state });
+    const root = picker.root;
+    requestAnimationFrame(() => {
+      const body = root.closest('.kz-panel-body');
+      if (body && state.scroll) body.scrollTop = state.scroll;
+    });
+    return root;
+  }
+
+  function elements(body,{replace}={}) {
+    const original = replace && store.el(replace);
+    const shapes = original?.type==='shape';
+    const items = original ? (shapes ? SHAPE_ITEMS : STICKER_ITEMS) : [...SHAPE_ITEMS,...STICKER_ITEMS];
+    const featured = ['tiara','art-laugh','art-hood','sparks','art-love','art-magic','slab','art-king','art-side-eye','angel','art-peace','art-punch'];
+    const rank = item => featured.includes(item.id) ? featured.indexOf(item.id) : featured.length;
+    const groups = [...new Set(items.flatMap(item=>item.categories))];
+    const quick = h('div',{class:'kz-lib-tabs'});
+    const root = library({
+      mode:'elements', key:original ? shapes?'replaceShapes':'replaceStickers' : 'elements',
+      items:[...items].sort((a,b)=>rank(a)-rank(b)), groups,
+      placeholder:'Кот, звезда, корона…',
+      quick, shortcuts:original ? [] : ['Смайлики','Мемы','Короны','Звёзды'],
+      renderCard(item, sample) {
+        if (item.type==='shape') sample.innerHTML = shapeIcon(item.id);
+        else sample.append(h('img',{src:stickerURL(item.stickerId,true),alt:'',decoding:'async'}));
+      },
+      async onPick(item) {
+        if (item.type==='shape') {
+          if (!replace) return actions.addShape(item.id);
+          if (!actions.replaceShape(replace,item.id)) return false;
+        } else if (!await actions.placeSticker(item.stickerId,replace)) return false;
+        if (replace && S.ui.panel==='elements') app.openPanel(null);
+        return true;
+      },
+    });
+    body.replaceChildren(original ? h('b',null,shapes?'Заменить фигуру':'Заменить рисунок') : quick,root);
   }
 
   // ---------- Слои ----------
@@ -440,9 +569,14 @@ export function createPanels(app) {
   const RENDER = { catalog, templates, upload, text, elements, layers, projects };
   return {
     placements,
-    render(id, body) {
+    render(id, body, opts) {
+      picker?.destroy();
+      picker = null;
+      stopFit?.();
+      stopFit = null;
       io?.disconnect();
-      RENDER[id]?.(body);
+      RENDER[id]?.(body,opts);
+      if (!id) body.replaceChildren();
     },
   };
 }

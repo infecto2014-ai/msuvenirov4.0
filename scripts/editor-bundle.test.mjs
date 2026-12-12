@@ -22,3 +22,17 @@ test('a bundled lazy product resolves artwork relative to the deployed editor', 
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+test('sticker URLs stay under the deployed base in ESM builds',async()=>{
+  const { build } = await import('esbuild');
+  const temp = await mkdtemp(join(tmpdir(), 'editor-art-'));
+  try {
+    const outfile = join(temp,'preview','editor-module','src','stickers.mjs');
+    await build({entryPoints:['public/editor-module/src/elements/stickers.js'],bundle:true,format:'esm',outfile});
+    const {stickerURL} = createRequire(import.meta.url)(outfile);
+    for(const dir of ['thumb','print']) expect(stickerURL('hood',dir==='thumb')).toBe(
+      pathToFileURL(join(temp,'preview','editor-module','assets','stickers',dir,'hood.webp')).href);
+  } finally {
+    await rm(temp,{recursive:true,force:true});
+  }
+});

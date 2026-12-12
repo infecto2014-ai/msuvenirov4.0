@@ -3,7 +3,10 @@
 // Статичные фигуры заданы в своём боксе и масштабируются по числам (не transform),
 // чтобы обводка не искажалась при неравном масштабе. Только команды M L C Q Z.
 
+import { EXTRA_GROUPS, EXTRA_SHAPES } from './extra-shapes.js';
+
 export const SHAPE_GROUPS = [
+  ...EXTRA_GROUPS,
   { id: 'basic', title: 'Фигуры' },
   { id: 'lines', title: 'Линии и стрелки' },
   { id: 'icons', title: 'Значки' },
@@ -33,14 +36,26 @@ export const LIBRARY = [
   I('star-outline', 'Звезда-контур'), I('gift', 'Подарок'), I('balloon', 'Шарик'),
   G('ribbon', 'Лента', 100, 46), G('seal', 'Печать', 70, 70), G('label', 'Бирка', 80, 48),
   G('banner', 'Баннер', 110, 34), G('circle-badge', 'Значок', 70, 70),
+  ...EXTRA_SHAPES,
 ];
 
+export const SHAPE_ITEMS = LIBRARY.map(x=>({
+  id:x.kind, title:x.title, type:'shape',
+  categories:[SHAPE_GROUPS.find(g=>g.id===x.group).title,'Можно перекрасить'],
+  tags:x.tags || ({star:['звезды'],crown:['королева'],heart:['любовь']})[x.kind],
+}));
+
 /** Фигуры с «дырками», рисуются с fill-rule="evenodd" */
-export const EVENODD = new Set(['ring', 'circle-badge']);
+export const EVENODD = new Set(['ring', 'circle-badge','mountains']);
 
 /** Формы-рамки для обрезки фото */
 export const MASKS = ['ellipse', 'rounded', 'heart', 'star', 'polygon', 'arch', 'blob', 'diamond', 'drop', 'shield']
-  .map((kind) => ({ kind, title: LIBRARY.find((s) => s.kind === kind).title }));
+  .map((kind) => ({ kind, title: LIBRARY.find((s) => s.kind === kind).title }))
+  .concat([
+    ['square','Квадрат'],['triangle','Треугольник'],['pentagon','Пятиугольник'],['octagon','Восьмиугольник'],['capsule','Капсула'],['slanted','Скошенная'],
+    ['cloud','Облако'],['petals','Цветок'],['ripple','Волнистый край'],['clover','Клевер'],['shell','Ракушка'],['pebble','Галька'],
+    ['burst','Вспышка'],['bubble','Реплика'],['ticket','Билет'],['scallop','Медальон'],['arches','Двойная арка'],['tilt-heart','Сердце набок'],
+  ].map(([kind,title])=>({kind,title})));
 
 // ——— геометрия: подпуть — массив команд ['M',x,y] ['L',x,y] ['C',6 чисел] ['Q',4 числа] ['Z'] ———
 
@@ -212,6 +227,19 @@ const D = {};
 const def = (kind, subs, box = 'fit') => (D[kind] = { subs, box: box === 'fit' ? bbox(subs) : box === 'sq' ? square(subs) : box });
 const icon = (kind, solid, holes = []) => def(kind, [...fill(solid), ...cut(holes)], 'sq');
 
+for (const shape of EXTRA_SHAPES) def(shape.kind,parse(shape.path));
+
+// Windows for photos. Smooth radial curves avoid sharp seams at print size.
+for (const [kind,n,r] of [['petals',8,0.65],['ripple',12,0.83],['clover',4,0.42],['scallop',20,0.87]]) {
+  def(kind, smooth(starPts(n,r)));
+}
+def('slanted',poly(18,0,100,0,82,100,0,100));
+def('arches',parse('M0 100V32C0 -10 46 -10 50 28C54 -10 100 -10 100 32V100Z'));
+def('ticket',parse('M0 0H100V37C82 37 82 63 100 63V100H0V63C18 63 18 37 0 37Z'));
+def('pebble',parse('M4 35C14 3 65 -9 85 11C112 38 96 87 70 95C33 107 -11 78 4 35Z'));
+def('shell',parse('M25 92L1 36Q-3 17 18 20Q20 4 37 9Q50 -7 63 9Q80 4 82 20Q103 17 99 36L75 92Q50 107 25 92Z'));
+def('tilt-heart',parse('M31 98C25 65 -14 24 11 6C34 -10 58 6 59 28C96 3 122 67 31 98Z'));
+
 // базовые
 def('triangle', poly(50, 0, 100, 100, 0, 100), [0, 0, 100, 100]);
 def('rtriangle', poly(0, 0, 100, 100, 0, 100), [0, 0, 100, 100]);
@@ -358,6 +386,9 @@ export function shapePath(kind, w, h, opts = {}) {
   w = +w > 0 ? +w : 1; h = +h > 0 ? +h : 1;
   const m = min(w, h) / 2;
   switch (kind) {
+    case 'square': return str(rectSubs(2*m,2*m,0));
+    case 'octagon': return shapePath('polygon',w,h,{sides:8});
+    case 'capsule': return str(rectSubs(w,h,m));
     case 'rect': return str(rectSubs(w, h, opts.radius));
     case 'rounded': return str(rectSubs(w, h, opts.radius > 0 ? opts.radius : min(w, h) * 0.2));
     case 'ellipse': return str(ell(0, 0, w / 2, h / 2));

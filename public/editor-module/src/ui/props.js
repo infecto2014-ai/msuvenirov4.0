@@ -4,10 +4,10 @@ import { h, uid, round } from '../core/util.js';
 import { bounds, comparisonSizes, dimensions, cm, placementFrame } from '../editor/geometry.js';
 import { icon } from './icons.js';
 import { createBinder, field, num, range, color, seg, iconBtn } from './controls.js';
-import { FONTS, FONT_CATS, ensureFont, fontStack } from '../fonts/fonts.js';
+import { ensureFont, fontStack, supportsText } from '../fonts/fonts.js';
 import { PT_MM } from '../elements/text.js';
 import { imageDpi, dpiVerdict, imageProcessors, ACCEPT, IMAGE_FILTERS } from '../elements/image.js';
-import { MASKS, LIBRARY, shapePath } from '../elements/library.js';
+import { LIBRARY } from '../elements/library.js';
 import { photoTemplateDpi } from '../elements/photo-template.js';
 import { TYPE_TITLES } from '../elements/index.js';
 
@@ -20,18 +20,6 @@ export function createProps(app, root) {
   const one = () => store.selected()[0];
   const proofQuality = 'Размер печати уточнит мастер по заготовке.';
 
-  let fio;
-  /** Подгрузить кириллицу шрифта, когда его строка появилась в списке */
-  function lazyFont(el, family) {
-    fio ||= new IntersectionObserver((ents) => {
-      for (const en of ents) if (en.isIntersecting) {
-        fio.unobserve(en.target);
-        ensureFont(en.target.dataset.font, 'Привет, мир');
-      }
-    }, { rootMargin: '120px' });
-    el.dataset.font = family;
-    fio.observe(el);
-  }
   const gest = () => uid('p');
   const setter = (k, map = (v) => v) => (v, g) => actions.set({ [k]: map(v) }, { merge: g });
 
@@ -148,54 +136,27 @@ export function createProps(app, root) {
     const ta = h('textarea', { class: 'kz-ta', rows: 3, 'aria-label': 'Текст надписи', spellcheck: 'true' });
     let g = null;
     ta.addEventListener('focus', () => (g = gest()));
-    ta.addEventListener('input', () => actions.set({ text: ta.value }, { merge: g }));
+    ta.addEventListener('input', () => actions.set({ text: ta.value, ...(ta.value.includes('\n') ? {curve:0} : {}) }, { merge: g }));
     binder.add(() => document.activeElement !== ta && (ta.value = e().text));
     app.focusText = () => {
       ta.focus();
       ta.select();
     };
     // кнопка шрифта показывает его название его же начертанием, по клику — визуальный список
-    const fontBtn = h('button', { class: 'kz-fontbtn', 'aria-haspopup': 'listbox', onclick: () => toggleFonts() });
+    const fontBtn = h('button', { class:'kz-fontbtn', 'aria-label':'Выбрать шрифт', onclick:()=>app.openPanel('text',{mode:'fonts'}) });
+    const warning = h('p',{class:'kz-note'},'Для букв О и П выберите другой шрифт.');
     binder.add(() => {
-      fontBtn.innerHTML = `<span style="font-family:${fontStack(e().font)}">${e().font}</span>${icon('chevronDown', 16)}`;
+      fontBtn.textContent = e().font + ' ▾';
+      fontBtn.style.fontFamily = fontStack(e().font);
+      warning.hidden = supportsText(e().font,e().text);
       ensureFont(e().font, e().font);
     });
-    const fontList = h('div', { class: 'kz-fontlist', hidden: true, role: 'listbox', 'aria-label': 'Шрифты' });
-    let fontCat = 'all';
-    function toggleFonts(open = fontList.hidden) {
-      fontList.hidden = !open;
-      if (open) drawFonts();
-    }
-    app.openFonts = () => toggleFonts(true);
-    function drawFonts() {
-      const q = h('input', { class: 'kz-in kz-search', type: 'search', placeholder: 'Найти шрифт', 'aria-label': 'Найти шрифт' });
-      const cats = h('div', { class: 'kz-chips kz-chips-s' },
-        [{ id: 'all', title: 'Все' }, ...FONT_CATS].map((c) => h('button', { class: 'kz-chip' + (c.id === fontCat ? ' is-on' : ''), onclick: () => ((fontCat = c.id), drawFonts()) }, c.title)));
-      const list = h('div', { class: 'kz-fonts' });
-      const fill = () => {
-        const s = q.value.trim().toLowerCase();
-        list.replaceChildren(...FONTS.filter((f) => (fontCat === 'all' || f.cat === fontCat) && (!s || f.family.toLowerCase().includes(s))).map((f) => {
-          const b = h('button', {
-            class: 'kz-font' + (f.family === e().font ? ' is-on' : ''), role: 'option', title: f.family,
-            onclick: async () => {
-              await ensureFont(f.family, e().text, e().weight);
-              actions.set({ font: f.family });
-              toggleFonts(false);
-            },
-          }, h('span', { style: `font-family:${fontStack(f.family)}` }, 'Привет, мир'), h('small', null, f.family));
-          // загружаем только кириллицу шрифта, когда строка видна
-          lazyFont(b, f.family);
-          return b;
-        }));
-      };
-      q.addEventListener('input', fill);
-      fill();
-      fontList.replaceChildren(q, cats, list);
-      requestAnimationFrame(() => list.querySelector('.is-on')?.scrollIntoView({ block: 'nearest' }));
-    }
     return [
-      section('Надпись', ta),
-      section('Шрифт', fontBtn, fontList,
+      section('Надпись', ta, warning, h('div',{class:'kz-lib-tabs'},
+        h('button',{onclick:()=>app.openPanel('text',{mode:'fonts'})},'Шрифты'),
+        h('button',{onclick:()=>app.openPanel('text',{mode:'styles'})},'Стили'))),
+      section('Шрифт', fontBtn,
+        h('button',{class:'kz-chip',onclick:()=>actions.set({curve:0,shadow:null,strokeWidth:0})},'Без эффектов'),
         field('Размер', num(binder, { get: () => e().size / PT_MM, set: (v) => actions.set({ size: v * PT_MM }), min: 4, unit: 'пт', digits: 0 })),
         h('span', { class: 'kz-f-l' }, 'Цвет'),
         color(binder, { get: () => e().fill, set: (v, g2) => actions.set({ fill: v }, { merge: g2 }), gesture: gest }),
@@ -271,16 +232,12 @@ export function createProps(app, root) {
         binder.add(() => b.classList.toggle('is-on', (e().filter || 'none') === f.id));
         return b;
       }));
-    const masks = h('div', { class: 'kz-masks' },
-      [{ kind: null, title: 'Без рамки' }, ...MASKS].map((m) => {
-        const b = h('button', { class: 'kz-mask', title: m.title, 'aria-label': m.title, onclick: () => actions.set({ mask: m.kind }),
-          html: m.kind ? `<svg viewBox="-12 -12 24 24" width="26" height="26"><path d="${shapePath(m.kind, 20, 20)}" fill="currentColor"/></svg>` : icon('close', 18) });
-        binder.add(() => b.classList.toggle('is-on', (e().mask || null) === m.kind));
-        return b;
-      }));
+    const frameButton = h('button',{class:'kz-btn kz-btn-ghost',onclick:()=>app.openPanel('upload')},'Выбрать рамку');
     return [
+      ...(e().stickerId ? [h('button',{class:'kz-btn kz-btn-ghost', disabled:e().locked,
+        onclick:()=>app.openPanel('elements',{replace:e().id})},'Заменить из библиотеки')] : []),
       section('Качество печати', q, suggested),
-      section('Форма фото', masks,
+      section('Форма фото', frameButton,
         field('Рамка', range(binder, { get: () => round(e().border?.width || 0, 1), set: (v, g2) => actions.set({ border: v ? { color: e().border?.color || '#ffffff', width: v } : null }, { merge: g2 }), min: 0, max: 15, step: 0.5, fmt: (v) => (v ? v + ' мм' : 'нет'), gesture: gest })),
         color(binder, { get: () => e().border?.color || 'none', set: (v, g2) => actions.set({ border: { width: e().border?.width || 3, color: v } }, { merge: g2 }), gesture: gest })),
       section('Фильтр', filters),
@@ -295,7 +252,8 @@ export function createProps(app, root) {
   function shapeView() {
     const e = () => one();
     const line = e().kind === 'line' || !!LIBRARY.find((x) => x.kind === e().kind)?.line;
-    const out = [];
+    const out = [h('button',{class:'kz-btn kz-btn-ghost', disabled:e().locked,
+      onclick:()=>app.openPanel('elements',{replace:e().id})},'Заменить фигуру')];
     if (!line) out.push(section('Заливка', color(binder, { get: () => e().fill, set: (v, g) => actions.set({ fill: v }, { merge: g }), allowNone: true, gesture: gest })));
     out.push(section(line ? 'Линия' : 'Контур',
       field('Толщина', range(binder, { get: () => round(e().strokeWidth || 0, 1), set: (v, g) => actions.set({ strokeWidth: v, ...(e().stroke === 'none' && v ? { stroke: '#16141b' } : {}) }, { merge: g }), min: line ? 0.5 : 0, max: 20, step: 0.5, fmt: (v) => (v ? v + ' мм' : 'нет'), gesture: gest })),

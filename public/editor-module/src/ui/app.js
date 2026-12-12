@@ -63,7 +63,7 @@ export async function createApp(root, options = {}) {
   const panelId = uid('kz-panel-');
   const tool = (id, title) => {
     const p = PANELS.find(item => item.id === id);
-    return h('button', { class: 'kz-tool', 'data-panel': id, 'aria-controls': panelId, 'aria-expanded': 'false', onclick: () => togglePanel(id) },
+    return h('button', { class: 'kz-tool', disabled:true, 'data-panel': id, 'aria-controls': panelId, 'aria-expanded': 'false', onclick: () => togglePanel(id) },
       h('span', { html: icon(p.icon, 24) }),
       title ? h('span', { class: 'kz-wide' }, title) : null,
       h('span', { class: title ? 'kz-short' : '' }, p.title));
@@ -100,9 +100,10 @@ export async function createApp(root, options = {}) {
   placeHistory();
 
   const panelTitle = h('h3');
+  const compareView = h('button',{class:'kz-chip kz-compare-view',hidden:true,onclick:()=>previewChoice(!previousCamera)});
   const panelBody = h('div', { class: 'kz-panel-body' });
   const panel = h('aside', { id: panelId, class: 'kz-panel', 'aria-label': 'Панель инструмента' },
-    h('header', null, panelTitle, h('button', { class: 'kz-ib', 'aria-label': 'Закрыть панель', html: icon('close', 18), onclick: closePanel })),
+    h('header', null, panelTitle, compareView, h('button', { class: 'kz-ib', 'aria-label': 'Закрыть панель', html: icon('close', 18), onclick: closePanel })),
     panelBody);
 
   // нижний остров: области печати, вид кружки, масштаб
@@ -121,6 +122,7 @@ export async function createApp(root, options = {}) {
     h('button', { onclick: () => { closeAdd(); file.click(); } }, 'Изображение'),
     h('button', { onclick: () => { closeAdd(); editPhotoPrint({preset:'blank'}); } }, 'Коллаж'),
     h('button', { onclick: async () => { closeAdd(); await actions.addText(); focusProps('text'); } }, 'Текст'),
+    h('button', { onclick: () => openPanel('elements') }, 'Элементы'),
     h('button', { onclick: () => { closeAdd(); openPanel('templates'); } }, 'Шаблон'));
   const addButton = h('button', { class: 'kz-btn', 'aria-expanded': 'false', onclick: () => {
     addMenu.hidden = !addMenu.hidden;
@@ -147,14 +149,20 @@ export async function createApp(root, options = {}) {
   propsActions.append(sheetDone);
   const props = h('aside', { class: 'kz-props', 'aria-label': 'Настройки' }, propsActions, placementList, propsBody);
 
+  // Product modules are lazy. Do not expose editing commands before the first document.
+  tools.inert = true;
+  empty.hidden = true;
   root.replaceChildren(top, sidesBar, tools, panel, props, stageHost, mugHost, empty, bottom, toast, file, projFile);
 
-  window.visualViewport?.addEventListener('resize', () => root.style.setProperty('--keyboard-height', window.visualViewport.height + 'px'));
+  window.visualViewport?.addEventListener('resize', () => {
+    root.style.setProperty('--keyboard-height', window.visualViewport.height + 'px');
+    root.classList.toggle('is-keyboard',window.visualViewport.height < window.innerHeight - 100);
+  });
 
   // ---------- модули ----------
   const canvas = createCanvas(store, stageHost);
   const actions = createActions(store, notify);
-  const app = { root, store, actions, canvas, notify, options, openPanel, openPlacement, editPhotoPrint, pickFile: () => file.click(), pickProjectFile: () => projFile.click(), switchProduct, openProject, runProcessor, focusText: null, openFonts: null };
+  const app = { root, store, actions, canvas, notify, options, openPanel, openPlacement, editPhotoPrint, pickFile: () => file.click(), pickProjectFile: () => projFile.click(), switchProduct, openProject, runProcessor, focusText: null };
   attachInteraction(store, canvas, { onRemeasure: (ids) => actions.remeasure(ids) });
   const panels = createPanels(app);
   createProps(app, propsBody);
@@ -212,11 +220,30 @@ export async function createApp(root, options = {}) {
   };
 
   // ---------- панели ----------
-  function openPanel(id) {
+  let pickerTarget, previousCamera;
+  function previewChoice(closeUp) {
+    if (closeUp && pickerTarget) {
+      previousCamera ||= canvas.camera();
+      canvas.previewElement(pickerTarget);
+    } else if (previousCamera) {
+      canvas.previewElement(null);
+      canvas.restoreCamera(previousCamera);
+      previousCamera = null;
+    }
+    compareView.textContent = previousCamera ? 'Всё изделие' : 'Крупнее';
+  }
+  function openPanel(id, opts = {}) {
+    actions.cancelLibraryChoice();
+    previewChoice(false);
     closeAdd();
     root.classList.remove('show-area');
     if (mobile()) placeHistory();
     S.ui.panel = id;
+    const selection = store.selected();
+    pickerTarget = (id==='text' || id==='upload' || opts.replace) && selection.length===1 ? selection[0] : null;
+    compareView.hidden = !(pickerTarget && ((id==='text' && pickerTarget.type==='text') ||
+      (id==='upload' && pickerTarget.type==='image')));
+    if (!compareView.hidden && mobile()) previewChoice(true);
     root.dataset.panel = id || '';
     toolBtns.forEach((b) => {
       const active = b.dataset.panel === id;
@@ -226,10 +253,10 @@ export async function createApp(root, options = {}) {
     if (id) {
       panelTitle.textContent = PANELS.find((p) => p.id === id).title;
     }
-    panels.render(id, panelBody);
+    panels.render(id, panelBody, opts);
     if (id) {
       panelBody.scrollTop = 0;
-      panel.querySelector('header button').focus({ preventScroll: true });
+      panel.querySelector('header .kz-ib').focus({ preventScroll: true });
     }
     settle();
   }
@@ -689,6 +716,10 @@ export async function createApp(root, options = {}) {
   // ---------- реакция на изменения ----------
   store.subscribe((what) => {
     if (!S.product) return;
+    if (what==='load') {
+      tools.inert = false;
+      for (const button of toolBtns) button.disabled = false;
+    }
     const colorChanged = drawnColor !== S.doc.color;
     if (what === 'load' || what === 'side' || colorChanged || (what === 'doc' && editPlace)) drawTop();
     if (undoB.disabled === store.canUndo()) undoB.disabled = !store.canUndo();
@@ -703,6 +734,11 @@ export async function createApp(root, options = {}) {
     }
     if (S.ui.panel === 'layers' && ['doc', 'selection', 'side', 'load'].includes(what)) panels.render('layers', panelBody);
     if (S.ui.panel === 'catalog' && what === 'load') panels.render('catalog', panelBody);
+    // Undo restores new element objects. A picker tied to the old selection must not act on them.
+    if (pickerTarget && (what==='doc' || (what==='selection' && !S.ui.selection.length))
+      && store.selected()[0] !== pickerTarget) openPanel(null);
+    if (['load','side','area'].includes(what) && ['text','upload','elements'].includes(S.ui.panel)) openPanel(null);
+    if (previousCamera && pickerTarget?.type==='text' && what==='doc') canvas.previewElement(pickerTarget);
     if (['doc', 'load', 'selection', 'area', 'side'].includes(what)) panels.placements(placementList);
     if (['load','side','area','selection','mug','doc'].includes(what)) {
       const hasSelection = S.ui.selection.length > 0;

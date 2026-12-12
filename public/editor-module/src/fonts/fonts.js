@@ -8,13 +8,8 @@ import { editorAsset } from '../asset-url.js';
 const CYR = 'U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116';
 const LAT = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
 
-export const FONT_CATS = [
-  { id: 'sans', title: 'Без засечек' },
-  { id: 'display', title: 'Акцидентные' },
-  { id: 'serif', title: 'С засечками' },
-  { id: 'script', title: 'Рукописные' },
-  { id: 'fun', title: 'Декоративные' },
-];
+export const FONT_CATS = ['Минимализм','Современные','Жирные и плакатные','Рукописные',
+  'С засечками','Мягкие и округлые','Декоративные','Техно и пиксели'];
 
 export const FONTS = [
   { family: 'Golos Text', slug: 'golos-text', cat: 'sans', bold: true },
@@ -85,6 +80,51 @@ export const FONTS = [
   { family: "Underdog", slug: 'underdog', cat: 'fun' },
   { family: "Pattaya", slug: 'pattaya', cat: 'fun' },
 ];
+
+// Search by the names people use, including Russian spellings.
+const aliases = {
+  'golos-text':'голос', 'geologica':'геологика', 'play':'плей',
+  'literata':'литерата', 'shantell-sans':'шантель', 'marmelad':'мармелад',
+  'montserrat':'монтсеррат монсеррат монтсерат', 'roboto':'робото', 'roboto-condensed':'робото узкий',
+  'open-sans':'опен санс', 'inter':'интер', 'manrope':'манроп манроуп',
+  'nunito':'нунито', 'raleway':'рейлвей', 'jost':'джост йост',
+  'exo-2':'экзо', 'ubuntu':'убунту', 'rubik':'рубик',
+  'comfortaa':'комфорта', 'oswald':'освальд', 'yanone-kaffeesatz':'яноне',
+  'unbounded':'анбаундед унбаундед', 'russo-one':'руссо', 'dela-gothic-one':'дела готик',
+  'rubik-mono-one':'рубик моно', 'tektur':'тектур', 'train-one':'трейн',
+  'rampart-one':'рампарт', 'seymour-one':'сеймур', 'stalinist-one':'сталинист',
+  'ruslan-display':'руслан', 'poiret-one':'пуаре', 'jura':'юра',
+  'playfair-display':'плейфейр', 'lora':'лора', 'pt-serif':'пт сериф',
+  'merriweather':'мерривезер', 'cormorant-garamond':'корморан гарамонд', 'alice':'алиса',
+  'yeseva-one':'есева', 'prata':'прата', 'old-standard-tt':'олд стандарт',
+  'kelly-slab':'келли', 'lobster':'лобстер', 'pacifico':'пасифико',
+  'caveat':'кавеат', 'marck-script':'марк скрипт', 'great-vibes':'грейт вайбс',
+  'bad-script':'бэд скрипт', 'neucha':'неуча', 'amatic-sc':'аматик',
+  'pangolin':'панголин', 'kurale':'курале', 'philosopher':'философ',
+  'press-start-2p':'пресс старт', 'pixelify-sans':'пиксели пиксель', 'rubik-wet-paint':'рубик краска',
+  'rubik-glitch':'рубик глитч', 'rubik-doodle-shadow':'рубик дудл', 'rubik-bubbles':'рубик баблс',
+  'rubik-spray-paint':'рубик спрей', 'rubik-moonrocks':'рубик луна', 'rubik-puddles':'рубик лужи',
+  'rubik-beastly':'рубик зверь', 'rubik-vinyl':'рубик винил', 'underdog':'андердог',
+  'pattaya':'паттайя',
+};
+const collections = [
+  'Manrope|Inter|Golos Text|Roboto|Open Sans|Jost|Raleway|Poiret One',
+  'Geologica|Jost|Unbounded|Play|Montserrat|Ubuntu|Exo 2|Jura|Rubik|Roboto Condensed',
+  'Dela Gothic One|Russo One|Oswald|Unbounded|Seymour One|Rubik Mono One|Yanone Kaffeesatz|Stalinist One',
+  '', '',
+  'Nunito|Comfortaa|Marmelad|Pangolin|Shantell Sans|Rubik Bubbles',
+  'Train One|Rampart One|Ruslan Display|Poiret One|Marmelad',
+  'Tektur|Play|Pixelify Sans|Press Start 2P|Exo 2|Rubik Glitch|Jura',
+].map(names => names.split('|'));
+export const FONT_ITEMS = FONTS.map(font => {
+  const { family, cat } = font;
+  const categories = FONT_CATS.filter((_, n) => collections[n].includes(family) ||
+    cat === ['','','','script','serif','','fun'][n]);
+  return { id:family, title:family, categories, tags:[aliases[font.slug], cat === 'sans' ? 'без засечек' : ''],
+    hasBold:!!(font.bold || font.variable), cyr:family !== 'Pixelify Sans' };
+});
+// The bundled Pixelify subset lacks U+041E and U+041F.
+export const supportsText = (family, text) => family !== 'Pixelify Sans' || !/[ОП]/u.test(text);
 
 export const DEFAULT_FONT = 'Rubik';
 

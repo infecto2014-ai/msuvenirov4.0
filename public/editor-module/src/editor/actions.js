@@ -4,8 +4,12 @@
 import { uid, elementAABB, unionBox, isDarkColor } from '../core/util.js';
 import { bounds, scaleElements } from './geometry.js';
 import { productColor } from './canvas.js';
-import { createText, measureText, textStyleProps } from '../elements/text.js';
+import { ensureFont, supportsText, FONT_ITEMS } from '../fonts/fonts.js';
+import { stylePatch } from '../elements/text-styles.js';
+import { DEFAULT_TEXT, createText, measureText, textStyleProps } from '../elements/text.js';
 import { createShape } from '../elements/shapes.js';
+import { loadSticker } from '../elements/stickers.js';
+import { framePatch } from '../elements/photo-frames.js';
 import { createImage, prepareImage } from '../elements/image.js';
 import { assetHolders } from '../core/storage.js';
 import { duplicateOf } from '../elements/index.js';
@@ -67,7 +71,40 @@ export function createActions(store, notify) {
     }
   }
 
+  let choice = 0;
+  const stickerAssets = new WeakMap();
+  store.subscribe(what => {
+    if (['selection','load','area','side'].includes(what)) choice++;
+  });
+  const darkSurface = () => isDarkColor(S.doc.backgrounds[S.ui.side + ':' + S.ui.area] || productColor(S.product,S.doc));
+
+  async function applyType(id, family, style) {
+    const token = ++choice;
+    const target = id && store.el(id);
+    if (id && (!target || target.locked || target.type !== 'text')) return false;
+    const e = target || DEFAULT_TEXT;
+    if (!supportsText(family, e.text)) {
+      notify('У этого шрифта нет заглавных О и П. Выберите другой шрифт.', 'warn');
+      return false;
+    }
+    const weight = FONT_ITEMS.find(f=>f.id===family)?.hasBold ? e.weight : 400;
+    const patch = style ? stylePatch(style,e,darkSurface()) : {font:family,weight};
+    const loaded = await ensureFont(family, e.text, patch.weight);
+    if (choice !== token || (id && (store.el(id)!==target || target.locked || !S.ui.selection.includes(id)))) return false;
+    if (loaded === null) {
+      notify('Шрифт не загрузился. Повторите выбор.', 'error');
+      return false;
+    }
+    if (target) A.set(patch,{id});
+    else await A.addText({...DEFAULT_TEXT,font:family,weight:patch.weight}, style ? patch : null);
+    return true;
+  }
+
   const A = {
+    darkSurface,
+    cancelLibraryChoice() { choice++; },
+    applyFont: (id,family) => applyType(id,family),
+    applyTextStyle: (id,style) => applyType(id,style.props.font,style),
     remeasure,
     flushMeasurements,
 
@@ -99,11 +136,23 @@ export function createActions(store, notify) {
       // стиль задан для своего кегля — обводку и тень подгоняем под размер области
       if (style) Object.assign(e, structuredClone(textStyleProps(style, e.size)));
       // на тёмном изделии или фоне — светлый текст, иначе его не видно
-      if (isDarkColor(under) && isDarkColor(e.fill)) e.fill = '#ffffff';
+      if (!style && isDarkColor(under) && isDarkColor(e.fill)) e.fill = '#ffffff';
       store.change((d) => d.elements.push(e));
       store.select([e.id]);
       await remeasure([e.id]);
       return e;
+    },
+
+    replaceShape(id,kind) {
+      const old = store.el(id);
+      if (!old || old.locked || old.type!=='shape') return false;
+      const next = createShape(kind,store.area());
+      const k = Math.min(old.w/next.w,old.h/next.h);
+      const ink = old.fill!=='none' ? old.fill : old.stroke!=='none' ? old.stroke : darkSurface() ? '#ffffff' : '#16141b';
+      A.set({kind,w:next.w*k,h:next.h*k,points:next.points,sides:next.sides,radius:next.radius*k,
+        fill:next.fill==='none' ? 'none' : ink, stroke:next.fill==='none' ? ink : old.stroke,
+        strokeWidth:next.fill==='none' ? old.strokeWidth||2 : old.fill==='none' ? 0 : old.strokeWidth},{id});
+      return true;
     },
 
     addShape(kind) {
@@ -132,11 +181,51 @@ export function createActions(store, notify) {
       return e;
     },
 
-    async addImageFile(file, at) {
+    async placeSticker(stickerId,replaceId = null) {
+      const doc = S.doc, token = ++choice;
+      const old = replaceId && store.el(replaceId);
+      if (replaceId && (!old?.stickerId || old.locked || old.type!=='image')) return false;
+      try {
+        // Only reuse originals loaded from our catalog, never trust imported metadata as an asset key.
+        if (!stickerAssets.has(doc)) stickerAssets.set(doc,new Map());
+        const cache = stickerAssets.get(doc);
+        let id = cache.get(stickerId);
+        const asset = (id && doc.assets[id]) || await loadSticker(stickerId);
+        if (token!==choice || doc!==S.doc || (old && (old.locked || store.el(replaceId)!==old))) return false;
+        id ||= uid('a');
+        const area = store.area();
+        const e = createImage(id,asset,area);
+        const limit = .35*Math.min(area.w,area.h);
+        const k = Math.min((old?.w || limit)/asset.w,(old?.h || limit)/asset.h);
+        Object.assign(e,{w:asset.w*k,h:asset.h*k,stickerId});
+        if (!old) place(e);
+        store.change(d=>{
+          d.assets[id] = asset;
+          if (old) Object.assign(old,{asset:id,stickerId,crop:e.crop,w:e.w,h:e.h});
+          else d.elements.push(e);
+        });
+        cache.set(stickerId,id);
+        if (!old) store.select([e.id]);
+        return true;
+      } catch {
+        if (token===choice) notify('Не удалось загрузить рисунок. Выберите его ещё раз.', 'error');
+        return false;
+      }
+    },
+
+    setPhotoFrame(id,frame) {
+      const e = store.el(id);
+      if (e?.type!=='image' || e.locked || S.ui.selection.length!==1 || S.ui.selection[0]!==id) return false;
+      A.set(framePatch(frame),{id});
+      return true;
+    },
+
+    async addImageFile(file, at, frame) {
       try {
         const asset = await prepareImage(file);
         const id = uid('a');
         const e = place(createImage(id, asset, store.area(), at), at);
+        if (frame) Object.assign(e,framePatch(frame));
         store.change((d) => {
           d.assets[id] = asset;
           d.elements.push(e);
@@ -156,6 +245,7 @@ export function createActions(store, notify) {
         store.change((d) => {
           d.assets[aid] = asset;
           const e = store.el(id);
+          delete e.stickerId;
           const k = Math.sqrt((e.w * e.h) / (asset.w * asset.h));
           Object.assign(e, { asset: aid, crop: { x: 0, y: 0, w: asset.w, h: asset.h }, w: asset.w * k, h: asset.h * k });
         });

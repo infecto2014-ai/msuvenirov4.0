@@ -5,6 +5,7 @@ import { validCollage } from '../elements/collage-validation.js';
 import { OUTLINE_WIDTHS } from '../elements/photo-lettering.js';
 import { upgradePhotoLetters, PHOTO_TYPEFACES, availableTypefaces, CAPTION_FONTS, PHOTO_LAYOUTS, LETTER_MIN_ZOOM, PHOTO_MAX_ZOOM, photoSlots } from '../elements/photo-template.js';
 
+import { validFrame } from '../elements/photo-frames.js';
 import { printCodeError } from '../elements/print-codes.js';
 
 export function assetHolders(element) {
@@ -169,6 +170,8 @@ export async function projectFromFile(file) {
     }
     for (const c of [e.fill,e.stroke,e.shadow?.color,e.border?.color]) if (c && !color(c)) invalid();
     for (const key of ['kind','asset','mask','filter','group']) if (e[key] && !id(e[key])) invalid();
+    if (e.stickerId != null && (e.type !== 'image' || !id(e.stickerId))) invalid();
+    if (e.frameId != null && (e.type !== 'image' || typeof e.frameId !== 'string' || !validFrame(e.frameId))) invalid();
     if (e.type === 'image' && !Object.hasOwn(data.assets || {},e.asset)) invalid();
     if (e.type === 'photoPrint' && e.layout === 'collage') {
       if (!validCollage(e, data.assets || {})) invalid();

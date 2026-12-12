@@ -7,38 +7,7 @@ import { DEFAULT_FONT, fontStack, ensureFont } from '../fonts/fonts.js';
 
 export const PT_MM = 0.3528; // 1 пт в мм
 
-export const TEXT_PRESETS = [
-  { title: 'Заголовок', text: 'Ваш заголовок', size: 24, weight: 700 },
-  { title: 'Подзаголовок', text: 'Подзаголовок', size: 14, weight: 500 },
-  { title: 'Обычный текст', text: 'Текст надписи', size: 8, weight: 400 },
-];
-
-/**
- * Готовые стили текста (кнопки-превью в панели). Размеры — в мм для груди
- * футболки (300 мм), как у TEXT_PRESETS; под другой кегль — textStyleProps().
- */
-export const TEXT_STYLES = [
-  { id: 'neon', title: 'Неон', text: 'НЕОН',
-    props: { font: 'Unbounded', weight: 700, size: 22, fill: '#ffffff', stroke: '#e5007d', strokeWidth: 1.6, spacing: 0.04, curve: 0, italic: false, shadow: { dx: 1, dy: 1, color: '#00a0dc', opacity: 1, blur: 0 } } },
-  { id: 'retro', title: 'Ретро-тень', text: 'Ретро',
-    props: { font: 'Lobster', weight: 400, size: 28, fill: '#ffd21f', stroke: '#16141b', strokeWidth: 1, spacing: 0, curve: 0, italic: false, shadow: { dx: 1.8, dy: 1.8, color: '#e5007d', opacity: 1, blur: 0 } } },
-  { id: 'arch', title: 'Арка', text: 'ТЕКСТ АРКОЙ',
-    props: { font: 'Russo One', weight: 400, size: 20, fill: '#16141b', stroke: '#ffffff', strokeWidth: 0, spacing: 0.08, curve: 40, italic: false, shadow: null } },
-  { id: 'smile', title: 'Улыбка', text: 'с улыбкой',
-    props: { font: 'Pacifico', weight: 400, size: 20, fill: '#e5007d', stroke: '#ffffff', strokeWidth: 0, spacing: 0, curve: -35, italic: false, shadow: null } },
-  { id: 'hand', title: 'Подпись от руки', text: 'С любовью',
-    props: { font: 'Great Vibes', weight: 400, size: 30, fill: '#16141b', stroke: '#ffffff', strokeWidth: 0, spacing: 0, curve: 0, italic: false, shadow: null } },
-  { id: 'sport', title: 'Спорт', text: 'ЧЕМПИОН',
-    props: { font: 'Russo One', weight: 400, size: 24, fill: '#00a0dc', stroke: '#16141b', strokeWidth: 0.8, spacing: 0.12, curve: 0, italic: true, shadow: { dx: 1.2, dy: 1.2, color: '#16141b', opacity: 1, blur: 0 } } },
-  { id: 'vintage', title: 'Винтаж', text: 'ВИНТАЖ',
-    props: { font: 'Playfair Display', weight: 700, size: 22, fill: '#16141b', stroke: '#ffffff', strokeWidth: 0, spacing: 0.2, curve: 0, italic: false, shadow: { dx: 0.8, dy: 0.8, color: '#ffd21f', opacity: 1, blur: 0 } } },
-  { id: 'cartoon', title: 'Мультяшный', text: 'Бум!',
-    props: { font: 'Rubik Bubbles', weight: 400, size: 28, fill: '#ffd21f', stroke: '#16141b', strokeWidth: 1, spacing: 0.02, curve: 0, italic: false, shadow: { dx: 1.2, dy: 1.6, color: '#16141b', opacity: 1, blur: 0 } } },
-  { id: 'glitch', title: 'Глитч', text: 'GLITCH',
-    props: { font: 'Rubik Glitch', weight: 400, size: 24, fill: '#e5007d', stroke: '#ffffff', strokeWidth: 0, spacing: 0.04, curve: 0, italic: false, shadow: { dx: -1, dy: 0.4, color: '#00a0dc', opacity: 1, blur: 0 } } },
-  { id: 'pixel', title: 'Пиксель', text: 'GAME',
-    props: { font: 'Press Start 2P', weight: 400, size: 14, fill: '#16141b', stroke: '#ffffff', strokeWidth: 0, spacing: 0.05, curve: 0, italic: false, shadow: { dx: 1, dy: 1, color: '#ffd21f', opacity: 1, blur: 0 } } },
-];
+export const DEFAULT_TEXT = { text:'Ваш текст', size:18, weight:400 };
 
 /** Тень с безопасными значениями или null */
 function normShadow(s) {
@@ -65,7 +34,7 @@ export function textStyleProps(style, size) {
 const STYLE_KEYS = ['font', 'italic', 'align', 'spacing', 'lineHeight', 'fill', 'stroke', 'strokeWidth', 'curve', 'shadow'];
 
 /** preset: { text, size, weight } и необязательно любые поля из STYLE_KEYS */
-export function createText(area, preset = TEXT_PRESETS[0]) {
+export function createText(area, preset = DEFAULT_TEXT) {
   // кегль пресета рассчитан на грудь футболки (300 мм); на визитке — пропорционально мельче
   const k = Math.min(1, Math.min(area.w, area.h * 1.5) / 300);
   const e = {

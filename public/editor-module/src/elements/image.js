@@ -2,6 +2,7 @@
 // качества для печати. Сюда же подключаются внешние обработчики (удаление фона).
 
 import { uid, round, blobToDataURL, loadImage } from '../core/util.js';
+import { frameMarkup } from './photo-frames.js';
 import { shapePath } from './library.js';
 
 export const ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -96,7 +97,7 @@ const FILTER_BODY = {
 };
 
 /** Контур маски (путь с центром в 0,0) или '' — если маски нет или форма неизвестна */
-function maskPath(e) {
+export function maskPath(e) {
   if (!e.mask) return '';
   try {
     return shapePath(e.mask, e.w, e.h) || '';
@@ -136,6 +137,7 @@ export function imageMarkup(e, assets, { ghost } = {}) {
       ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="${round(bw * 2, 3)}" stroke-linejoin="round" clip-path="url(#${mid})"/>`
       : `<rect x="${round(-e.w / 2 + bw / 2, 3)}" y="${round(-e.h / 2 + bw / 2, 3)}" width="${round(e.w - bw, 3)}" height="${round(e.h - bw, 3)}" fill="none" stroke="${col}" stroke-width="${round(bw, 3)}"/>`;
   }
+  if (d && e.frameId) out += `<g clip-path="url(#${mid})">${frameMarkup(e.frameId,e.w,e.h)}</g>`;
   return out + '</g>';
 }
 
