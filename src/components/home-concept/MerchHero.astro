@@ -24,37 +24,39 @@ const { avif, webp, sizes, fabric } = Astro.props;
     </div>
 
     <div class="scene" data-fabric={fabric}>
-      <div class="shirt">
-        <!-- Registered to the print on the 1448 × 1086 photo. The finished ink
-             covers these construction lines as it passes down the shirt. -->
-        <svg class="etching" viewBox="0 0 1448 1086" fill="none" stroke-linecap="round"
-          stroke-linejoin="round" stroke-width="3" aria-hidden="true">
-          <defs>
-            <radialGradient id="heron-line" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
-              gradientTransform="translate(844 451) scale(106 99)">
-              <stop offset=".98" stop-color="#111112" />
-              <stop offset="1" stop-color="#fff9ee" />
-            </radialGradient>
-          </defs>
-          <ellipse class="sun" cx="844" cy="451" rx="106" ry="99" pathLength="1" />
-          <g class="bird" stroke="url(#heron-line)">
-            <path pathLength="1" d="M715 558L801 499Q860 481 880 485C918 486 924 459 910 457Q915 444 983 451L947 441Q920 427 887 445C905 442 908 441 910 442Q884 448 895 466Q875 475 855 446C840 416 853 396 828 366L798 318L811 356L783 322L802 353L760 328Q778 359 801 375L755 355Q765 389 800 393L757 387L777 409L766 419L788 421L771 436L798 433L779 453L801 448L789 471Q760 476 726 516L780 492L755 514L799 498L711 548" />
-            <path pathLength="1" d="M770 348L817 378L765 367L821 390L773 397L821 400L779 419L821 410L787 437L822 422L799 456Q846 422 821 373M778 486Q818 456 861 457M843 410Q870 420 866 448M913 442L929 440" />
-          </g>
-          <g class="surf" stroke="#fff9ee">
-            <path pathLength="1" d="M702 620C752 580 780 609 828 552C872 513 917 514 935 548C888 529 871 569 908 572C948 551 966 562 984 588C948 567 946 608 1003 623M703 594Q766 570 808 573" />
-            <path pathLength="1" d="M708 642Q748 605 792 617C873 640 885 574 946 569M740 634Q772 613 829 640Q877 658 932 632L985 639M794 604Q844 577 853 551M867 545Q849 569 880 582M907 589Q908 616 974 624M836 628Q863 630 894 602" />
-          </g>
-        </svg>
-        <picture>
-          <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
-          <img src={webp.src} srcset={webp.srcSet.attribute} sizes={sizes}
-            width="1448" height="1086" loading="eager" fetchpriority="high"
-            alt="Чёрная футболка и белая кружка с одним рисунком — цапля над волнами на фоне лаймового солнца." />
-        </picture>
-      </div>
-      <div class="foreground" aria-hidden="true">
-        <div class="mug"></div>
+      <div class="still-life">
+        <div class="shirt">
+          <!-- Registered to the print on the 1448 × 1086 photo. The finished ink
+               covers these construction lines as it passes down the shirt. -->
+          <svg class="etching" viewBox="0 0 1448 1086" fill="none" stroke-linecap="round"
+            stroke-linejoin="round" stroke-width="3" aria-hidden="true">
+            <defs>
+              <radialGradient id="heron-line" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+                gradientTransform="translate(844 451) scale(106 99)">
+                <stop offset=".98" stop-color="#111112" />
+                <stop offset="1" stop-color="#fff9ee" />
+              </radialGradient>
+            </defs>
+            <ellipse class="sun" cx="844" cy="451" rx="106" ry="99" pathLength="1" />
+            <g class="bird" stroke="url(#heron-line)">
+              <path pathLength="1" d="M715 558L801 499Q860 481 880 485C918 486 924 459 910 457Q915 444 983 451L947 441Q920 427 887 445C905 442 908 441 910 442Q884 448 895 466Q875 475 855 446C840 416 853 396 828 366L798 318L811 356L783 322L802 353L760 328Q778 359 801 375L755 355Q765 389 800 393L757 387L777 409L766 419L788 421L771 436L798 433L779 453L801 448L789 471Q760 476 726 516L780 492L755 514L799 498L711 548" />
+              <path pathLength="1" d="M770 348L817 378L765 367L821 390L773 397L821 400L779 419L821 410L787 437L822 422L799 456Q846 422 821 373M778 486Q818 456 861 457M843 410Q870 420 866 448M913 442L929 440" />
+            </g>
+            <g class="surf" stroke="#fff9ee">
+              <path pathLength="1" d="M702 620C752 580 780 609 828 552C872 513 917 514 935 548C888 529 871 569 908 572C948 551 966 562 984 588C948 567 946 608 1003 623M703 594Q766 570 808 573" />
+              <path pathLength="1" d="M708 642Q748 605 792 617C873 640 885 574 946 569M740 634Q772 613 829 640Q877 658 932 632L985 639M794 604Q844 577 853 551M867 545Q849 569 880 582M907 589Q908 616 974 624M836 628Q863 630 894 602" />
+            </g>
+          </svg>
+          <picture>
+            <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+            <img src={webp.src} srcset={webp.srcSet.attribute} sizes={sizes}
+              width="1448" height="1086" loading="eager" fetchpriority="high"
+              alt="Чёрная футболка и белая кружка с одним рисунком — цапля над волнами на фоне лаймового солнца." />
+          </picture>
+        </div>
+        <div class="foreground" aria-hidden="true">
+          <div class="mug"></div>
+        </div>
       </div>
       <svg width="0" height="0" aria-hidden="true">
         <clipPath id="heron-mug" clipPathUnits="objectBoundingBox">
@@ -100,25 +102,30 @@ const { avif, webp, sizes, fabric } = Astro.props;
 </section>
 
 <script>
-  const hero = document.querySelector<HTMLElement>('.print-hero');
-  const pointer = matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  if (hero) {
-    const stage = hero.querySelector<HTMLElement>('.stage')!;
-    const scene = hero.querySelector<HTMLElement>('.scene')!;
-    const reset = () => {
-      scene.style.removeProperty('--pan-x');
-      scene.style.removeProperty('--pan-y');
+  const scene = document.querySelector<HTMLElement>('.print-hero .scene');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  if (scene && 'IntersectionObserver' in window) {
+    // Use one offset for the whole photograph. The page itself scrolls natively.
+    const follow = () => {
+      const travel = Math.min(scene.clientHeight, Math.max(0, window.scrollY));
+      scene.style.setProperty('--travel', travel + 'px');
     };
-    hero.addEventListener('pointermove', (event) => {
-      if (!pointer.matches || event.pointerType === 'touch' || !scene.classList.contains('layered')) return;
-      const rect = stage.getBoundingClientRect();
-      const x = Math.max(-1, Math.min(1, (event.clientX - rect.left) * 2 / rect.width - 1));
-      const y = (event.clientY - rect.top) * 2 / rect.height - 1;
-      scene.style.setProperty('--pan-x', (-x * 6).toFixed(2) + 'px');
-      scene.style.setProperty('--pan-y', (-y * 3).toFixed(2) + 'px');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && motion.matches) {
+        follow();
+        window.addEventListener('scroll', follow, { passive: true });
+      } else {
+        window.removeEventListener('scroll', follow);
+      }
     });
-    hero.addEventListener('pointerleave', reset);
-    pointer.addEventListener('change', reset);
+    const sync = () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', follow);
+      scene.style.removeProperty('--travel');
+      if (motion.matches) observer.observe(scene);
+    };
+    motion.addEventListener('change', sync);
+    sync();
   }
 </script>
 
@@ -204,17 +211,40 @@ const { avif, webp, sizes, fabric } = Astro.props;
     width: min(100%, 35rem);
     justify-self: center;
     pointer-events: none;
-    mask-image: linear-gradient(transparent, black 2% 97%, transparent),
+    overflow: clip;
+    mask-image: linear-gradient(black 95%, transparent),
       linear-gradient(90deg, transparent, black 5% 95%, transparent);
     mask-composite: intersect;
   }
-  .shirt, .foreground, .mug, .etching, .scene :global(img) {
+  .still-life, .shirt, .foreground, .mug, .etching, .scene :global(img) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
+  .still-life { transition-property: none; }
   .foreground, .etching { display: none; }
+  .shirt {
+    mask-image: linear-gradient(transparent, black 4%),
+      radial-gradient(ellipse 6% 6% at 59% 0, black 55%, transparent);
+  }
+
+  /* The hanger rests on a steel peg at (853, 6) in the 1448 × 1086 photo. */
+  .still-life::after {
+    content: '';
+    position: absolute;
+    top: .56%;
+    left: 58.91%;
+    translate: -50% 0;
+    width: 2.95%;
+    aspect-ratio: .87;
+    border-radius: 50% / 44%;
+    background:
+      radial-gradient(circle closest-side at 50% 56.5%, transparent 84%, #181717 89%, transparent 95%),
+      radial-gradient(circle at 50% 56.5%, #393836 19%, #474644 50%, #30302f 55%, #a39d97 57%, #373634 61%, transparent 62%),
+      linear-gradient(90deg, #393838, #a5a19c 12%, #514e4a 35%, #232222 75%, #6f6b66 92%, #111);
+    box-shadow: .1rem .24rem .35rem #000b;
+  }
 
   @media (min-width: 48rem) {
     .stage {
@@ -242,18 +272,21 @@ const { avif, webp, sizes, fabric } = Astro.props;
       grid-area: 1 / 2 / -1;
       width: 100%;
       align-self: end;
-      mask-image: linear-gradient(90deg, transparent, black 10% 94%, transparent),
-        linear-gradient(transparent, black 1.5%);
+      mask-image: linear-gradient(90deg, transparent, black 10% 94%, transparent);
     }
   }
 
   @media (max-width: 47.99rem) {
+    .stage .city { display: none; }
+    .scene {
+      grid-row: 1;
+      width: min(96%, 35rem);
+      margin-top: .5rem;
+    }
     .actions .corporate { min-height: 3rem; }
-    .scene { width: min(96%, 35rem); }
   }
   @media (max-width: 47.99rem) and (max-height: 53rem) {
     .copy { padding-top: .15rem; }
-    .city { font-size: .82rem; }
     h1 { margin-top: .08em; }
     .copy p { margin-top: .65em; }
     .actions { padding-top: .5rem; gap: .5rem; }
@@ -270,6 +303,13 @@ const { avif, webp, sizes, fabric } = Astro.props;
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .still-life {
+      translate: 0 calc(var(--travel, 0px) * .28);
+      transition: translate .58s cubic-bezier(.16,.68,.26,1);
+    }
+    @media (max-width: 47.99rem) {
+      .still-life { translate: 0 calc(var(--travel, 0px) * .16); }
+    }
     h1 span { animation: headline-in .55s cubic-bezier(.18,.78,.28,1) backwards; }
     h1 span:nth-child(2) { animation-delay: .08s; }
     h1 span:last-child { animation-delay: .16s; }
@@ -364,23 +404,6 @@ const { avif, webp, sizes, fabric } = Astro.props;
       from { transform: translateX(-120%); opacity: 0; }
       40% { opacity: .8; }
       to { transform: translateX(120%); opacity: 0; }
-    }
-  }
-
-  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .layered .shirt, .layered .foreground {
-      height: calc(100% + 4px);
-      transition: transform .65s cubic-bezier(.18,.72,.2,1);
-    }
-    .layered .shirt { transform: translate(var(--pan-x, 0px), var(--pan-y, 0px)); }
-    .layered .foreground { transform: translate(calc(var(--pan-x, 0px) * 3), calc(var(--pan-y, 0px) * 2)); }
-    @supports (animation-timeline: view()) {
-      .layered {
-        animation: drift linear both;
-        animation-timeline: view();
-        animation-range: exit 0% exit 100%;
-      }
-      @keyframes drift { to { translate: 0 8%; } }
     }
   }
 </style>
