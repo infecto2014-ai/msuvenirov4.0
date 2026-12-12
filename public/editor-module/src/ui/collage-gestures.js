@@ -14,7 +14,7 @@ export function gestures(stage, scene, api) {
   stage.addEventListener('pointerdown', (ev) => {
     if (s.preview || s.busy || ev.button !== 0) return;
     if (drag && (!drag.slot || pointers.size !== 1)) return;
-    const target = ev.target.closest('[data-cell],[data-block],[data-handle]');
+    const target = ev.target.closest('[data-cell],[data-add-cell],[data-block],[data-handle]');
     if (!target && !drag) {
       s.mode = null;
       if (s.tab >= 2) {
@@ -36,7 +36,8 @@ export function gestures(stage, scene, api) {
       drag.slot = { ...e.slots[s.index] };
       return;
     }
-    const { cell, block, handle, at } = target.dataset;
+    const { addCell, block, handle, at } = target.dataset;
+    const cell = addCell ?? target.dataset.cell;
     drag = {
       clientX: ev.clientX,
       clientY: ev.clientY,
@@ -59,7 +60,8 @@ export function gestures(stage, scene, api) {
         drag.slot = { ...e.slots[s.index] };
         drag.box = boxes(c)[s.index];
       }
-      drag.pick = !s.tab && !e.slots[s.index].asset;
+      // В «Сетке» фон выбирает ячейку, а сам плюс открывает выбор снимка.
+      drag.pick = (s.tab === 0 || addCell != null) && !e.slots[s.index].asset;
     }
     if (block != null) selectBlock(+block, true);
     if (block != null || handle === 'size') {
@@ -78,6 +80,7 @@ export function gestures(stage, scene, api) {
     const dx = p.x - d.start.x,
       dy = p.y - d.start.y;
     if (!d.moved && !d.pinch && Math.hypot(ev.clientX - d.clientX, ev.clientY - d.clientY) < 6) return;
+    d.pick = false;
     if (!(d.slot || d.handle || (d.b && !d.b.locked))) return;
     if (!d.moved) {
       d.rollback = checkpoint();

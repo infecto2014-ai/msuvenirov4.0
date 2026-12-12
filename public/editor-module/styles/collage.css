@@ -468,6 +468,7 @@
   bottom: 16px;
   transform: translateX(-50%);
 }
+.kz .cc-stage [data-add-cell],
 .kz .cc-stage [data-empty] {
   cursor: pointer;
 }

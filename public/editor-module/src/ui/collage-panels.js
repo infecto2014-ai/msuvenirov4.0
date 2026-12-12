@@ -282,7 +282,9 @@ function gridPanel(api) {
     ? note('Выберите прямоугольную схему, чтобы делить и объединять ячейки.')
     : group(
         heading('Кадр ' + (s.index + 1)),
-        note('Выберите ячейку на изделии. Потяните за зелёную точку на общей границе.'),
+        note(
+          'Нажмите «+», чтобы добавить фото. Для выбора ячейки нажмите рядом с плюсом. Зелёные точки двигают границы.',
+        ),
         row(
           btn('Разделить ↔', () => split('x')),
           btn('Разделить ↕', () => split('y')),
@@ -292,7 +294,6 @@ function gridPanel(api) {
               show();
             }),
         ),
-        more('Выбрать кадр', thumbs(api)),
       );
   const size = (name, key) =>
     label(
@@ -322,6 +323,7 @@ function gridPanel(api) {
     ),
     schemes,
     divider,
+    more('Выбрать кадр', thumbs(api)),
     row(
       btn('Сохранить сетку', save),
       validateGrid(saved) && btn('Моя сетка', () => use(saved)),

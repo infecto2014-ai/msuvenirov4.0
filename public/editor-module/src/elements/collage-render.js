@@ -53,7 +53,10 @@ export function maskMarkup(b, kind, radius = 0) {
   return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${Math.min(radius, b.w / 2, b.h / 2)}"/>`;
 }
 
-function blockMarkup(b, box) {
+// Полоса ONLY YOU. Векторные штрихи наклонены как «/» и не зависят от шрифта.
+const slashes = Array.from({ length: 45 }, (_, i) => `M${i * 8} 11l5 -11h3l-5 11Z`).join('');
+
+function blockMarkup(b, box, preset) {
   const { w, h, rows } = box;
   if (rows)
     return rows
@@ -62,6 +65,8 @@ function blockMarkup(b, box) {
         return `<text x="${r.dx}" y="${r.baseline}" font-family="${esc(b.font)}" font-weight="${weight(b.font)}" font-size="${r.size}" letter-spacing="${(b.tracking * r.size) / 100}" fill="${outline ? 'none' : b.ink}" stroke="${outline ? b.ink : 'none'}" stroke-linejoin="round" stroke-width="${b.stroke}">${esc(b.text)}</text>`;
       })
       .join('');
+  if (b.kind === 'line' && preset === 'only-you')
+    return `<path d="${slashes}" fill="${b.ink}" transform="scale(${w / 360} ${h / 11})"/>`;
   if (b.kind === 'line')
     return `<path d="M2 ${h / 2} H${w - 2}" stroke-width="${h * 0.8}" stroke="${b.ink}" stroke-dasharray="${w / 165} ${w / 100}"/>`;
   if (b.kind === 'barcode' || b.kind === 'qr') return printCodeMarkup(b.kind, b.text, 0, 0, w, h);
@@ -96,7 +101,7 @@ export function collageContent(e, assets, { example, interactive = false } = {})
   for (const [i, b] of c.blocks.entries()) {
     if (b.hidden) continue;
     const box = blockBox(b, c.rect);
-    svg += `<g transform="translate(${box.x} ${box.y})"${interactive ? ' data-block="' + i + '"' : ''}>${blockMarkup(b, box)}${interactive ? '<rect width="' + box.w + '" height="' + box.h + '" fill="transparent"/>' : ''}</g>`;
+    svg += `<g transform="translate(${box.x} ${box.y})"${interactive ? ' data-block="' + i + '"' : ''}>${blockMarkup(b, box, c.preset)}${interactive ? '<rect width="' + box.w + '" height="' + box.h + '" fill="transparent"/>' : ''}</g>`;
   }
   return svg;
 }

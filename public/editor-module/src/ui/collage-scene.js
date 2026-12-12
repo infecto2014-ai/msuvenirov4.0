@@ -42,12 +42,31 @@ export function fitLayer(e, area) {
   return origin(e);
 }
 
+// У секторов точки контура сосредоточены у внешнего края. Сдвигаем
+// кнопки внутрь фигуры и ограничиваем их размер расстоянием до соседей.
+export function addTargets(c, cells, pixel) {
+  const radial = c.grid.kind === 'circle' || c.grid.kind === 'shards';
+  const mid = center(c.rect);
+  const points = cells.map((b) => {
+    if (radial) return { x: mid.x + (b.cx - mid.x) * 0.72, y: mid.y + (b.cy - mid.y) * 0.72 };
+    return b.cx == null ? center(b) : { x: b.cx, y: b.cy };
+  });
+  return points.map(({ x, y }, i) => {
+    const nearest = Math.min(...points.map((p, j) => (i === j ? Infinity : Math.hypot(x - p.x, y - p.y))));
+    return { x, y, scale: Math.min(pixel, Math.min(cells[i].w, cells[i].h, nearest) / 49) };
+  });
+}
+
 function controls(state, pixel, lines) {
   const { element: e, tab, index, block } = state,
     c = e.composition,
     r = c.rect,
     cells = boxes(c);
   let html = '<g pointer-events="none">';
+  // В узких ячейках зона захвата разделителя может доходить до центра.
+  // Плюсы рисуем поверх неё, чтобы они оставались доступны касанием.
+  const targets = e.slots.some((slot) => !slot.asset) ? addTargets(c, cells, pixel) : [];
+  let addButtons = '';
   const stroke = 'stroke="#111" stroke-width="' + 2 * pixel + '" fill="none"';
   const handle = (
     x,
@@ -58,10 +77,8 @@ function controls(state, pixel, lines) {
     <circle r="16" fill="transparent"/><circle r="7" fill="#c6ff00" stroke="#111" stroke-width="2"/></g>`;
   for (const [i, b] of cells.entries()) {
     if (!e.slots[i].asset) {
-      const p = Math.min(pixel, Math.min(b.w, b.h) / 49),
-        x = b.cx ?? center(b).x,
-        y = b.cy ?? center(b).y;
-      html += `<g transform="translate(${x} ${y}) scale(${p})"><circle r="20" fill="white"/><path d="M-8 0H8M0 -8V8" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></g>`;
+      const { x, y, scale: p } = targets[i];
+      addButtons += `<g data-add-cell="${i}" pointer-events="all" transform="translate(${x} ${y}) scale(${p})"><circle r="22" fill="transparent"/><circle r="20" fill="white"/><path d="M-8 0H8M0 -8V8" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></g>`;
     }
     if (i === index && (tab === 0 || tab === 1)) {
       const shape = maskMarkup(b, c.grid.kind, c.radius);
@@ -102,7 +119,7 @@ function controls(state, pixel, lines) {
   }
   if (lines?.x) html += `<path d="M${r.w / 2} -2000v4000" stroke="#83af00" stroke-width="${pixel}"/>`;
   if (lines?.y) html += `<path d="M-2000 ${r.h / 2}h4000" stroke="#83af00" stroke-width="${pixel}"/>`;
-  return html + '</g>';
+  return html + addButtons + '</g>';
 }
 
 export function createScene(app, stage, existing) {

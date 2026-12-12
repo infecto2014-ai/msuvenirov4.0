@@ -320,7 +320,7 @@ export async function openCollage(app, preset, existing, files, restoreView) {
       s.index = i;
       wasTab = null;
       show();
-      if (!a[i].asset && !s.tab) pick(i);
+      if (!a[i].asset) pick(i);
     }
   }
   function fit() {
@@ -362,10 +362,12 @@ export async function openCollage(app, preset, existing, files, restoreView) {
       const { added, errors } = await placeFiles(s, files, i);
       if (!added) rollback();
       else {
-        s.tab = 0;
+        if (s.tab !== 1) {
+          s.tab = 0;
+          wasTab = null;
+        }
         s.index = i;
         s.mode = null;
-        wasTab = null;
       }
       await previews();
       if (errors.length) message(errors[0]);
@@ -466,8 +468,9 @@ export async function openCollage(app, preset, existing, files, restoreView) {
   dialog.ondrop = (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
-    if (!s.preview)
-      upload([...ev.dataTransfer.files], +(ev.target.closest('[data-cell]')?.dataset.cell ?? s.index));
+    if (s.preview) return;
+    const target = ev.target.closest('[data-cell],[data-add-cell]')?.dataset;
+    upload([...ev.dataTransfer.files], +(target?.addCell ?? target?.cell ?? s.index));
   };
   try {
     setBusy(true);

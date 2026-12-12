@@ -199,3 +199,73 @@ it('Новое украшение размещается под перемещё
   expect(overlaps(c)).toBe(false);
   expect(caption.y).toBe(200);
 });
+
+import { gestures } from '../public/editor-module/src/ui/collage-gestures.js';
+
+it('В сетке плюс открывает выбор файла для своего кадра, а фон выбирает ячейку', () => {
+  const s = { element: createCollage('blank', area), tab: 1, index: 0 };
+  const handlers = {},
+    picked = [],
+    selected = [];
+  const stage = { addEventListener: (name, fn) => (handlers[name] = fn), setPointerCapture() {} };
+  gestures(
+    stage,
+    { point: () => ({ x: 0, y: 0 }) },
+    {
+      s,
+      show() {},
+      pick: (i) => picked.push(i),
+      selectCell: (i) => selected.push(i),
+    },
+  );
+  const tap = (dataset, end = 'pointerup') => {
+    const ev = { pointerId: 1, button: 0, preventDefault() {}, target: { closest: () => ({ dataset }) } };
+    handlers.pointerdown(ev);
+    handlers[end]({ ...ev, type: end });
+  };
+  tap({ cell: '1' });
+  expect(s.index).toBe(1);
+  tap({ addCell: '2' }, 'pointercancel');
+  expect(picked).toEqual([]);
+  tap({ addCell: '3' });
+  expect(picked).toEqual([3]);
+  expect(s.tab).toBe(1);
+  s.mode = 'merge';
+  tap({ addCell: '1' });
+  expect(selected).toEqual([1]);
+  expect(picked).toEqual([3]);
+  s.mode = null;
+  s.tab = 0;
+  tap({ cell: '0' });
+  expect(picked).toEqual([3, 0]);
+});
+
+it('ONLY YOU использует наклонные штрихи в редакторе и печати, другие полосы не меняются', async () => {
+  const { collageContent } = await import('../public/editor-module/src/elements/collage-render.js');
+  const e = createCollage('only-you', area);
+  e.slots[0].asset = 'f';
+  for (const svg of [collageContent(e, assets, { interactive: true }), photoTemplateMarkup(e, assets)]) {
+    expect(svg).not.toContain('stroke-dasharray');
+    expect(svg.match(/l[\d.]+ -[\d.]+h[\d.]+l-[\d.]+ [\d.]+Z/g)?.length).toBeGreaterThan(20);
+  }
+  const other = createCollage('blank', area);
+  other.composition.blocks.push(makeBlock('line', other.ink));
+  expect(photoTemplateMarkup(other, assets)).toContain('stroke-dasharray');
+});
+
+it('Плюсы в узкой сетке ONLY YOU не перекрывают соседние кнопки', async () => {
+  const { addTargets } = await import('../public/editor-module/src/ui/collage-scene.js');
+  const { boxes } = await import('../public/editor-module/src/elements/collage-render.js');
+  const c = createCollage('only-you', area).composition;
+  for (const kind of ['equal', 'shards', 'circle', 'wave']) {
+    c.grid = buildGrid(25, kind);
+    const targets = addTargets(c, boxes(c), 1.25);
+    expect(targets).toHaveLength(25);
+    for (const [i, a] of targets.entries()) {
+      expect(a.scale).toBeGreaterThan(0);
+      for (const b of targets.slice(0, i)) {
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(22 * (a.scale + b.scale));
+      }
+    }
+  }
+});
