@@ -1,113 +1,123 @@
-import { softHomeQuery } from './home-text-motion';
-
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
-const softHome = matchMedia(softHomeQuery);
-const elements = [...document.querySelectorAll<HTMLElement>('[data-arrive]')];
-const artwork = elements.filter(element => element.matches('.why-figure, .location-map'));
-const textBlocks = [...document.querySelectorAll<HTMLElement>([
-  '.series-intro', '.works-header', '.reviews-heading', '.why-title', '.why-item',
-  '.order-intro', '.order-step', '.faq-intro', '#merch-location-title', '.location-details',
-  '.footer-brand', '.footer-contacts',
-].join(','))];
-const seenText = new WeakSet<HTMLElement>();
-const pageEnd = document.querySelector('[data-page-end]');
-let observer: IntersectionObserver;
-let pageEndObserver: IntersectionObserver;
-let textObserver: IntersectionObserver;
 
-function finish(element: HTMLElement, animate: boolean) {
-  element.dataset.arrive = 'done';
-  element.toggleAttribute('data-entered', animate);
-  observer?.unobserve(element);
+if (document.body.classList.contains('home-landing')) {
+  revealHome();
+} else {
+  observeSharedSections();
 }
 
-function observeText() {
-  // Start at the viewport edge. Safari's toolbar changing height needs no restart.
-  textObserver = new IntersectionObserver(entries => {
+function revealHome() {
+  if (preference.matches || !('IntersectionObserver' in window)) return;
+
+  // Observe whole blocks. Scrolling starts each entrance once and never drives its progress.
+  const blocks = document.querySelectorAll<HTMLElement>([
+    '.season h2', '.season-link', '.series-intro h2', '.series-nav', '.series-intro .terms', '.series-links',
+    '.showcase', '.works-header h2', '.works-header a', '.works-item',
+    '.reviews-heading h2', '.reviews-all', '.reviews-desktop', '.review-story', '.reviews-ratings',
+    '.why-title', '.why-figure', '.why-item', '.order-title', '.order-actions', '.ticket-slot',
+    '.faq-title', '.faq-lead', '.faq-about', '.faq-item', '#merch-location-title',
+    '.location-details', '.location-map', '.location-contacts', '.footer-brand', '.footer-contacts',
+    '.footer-legal', '.footer-name',
+  ].join(','));
+
+  const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
       const block = entry.target as HTMLElement;
-      seenText.add(block);
-      textObserver.unobserve(block);
-      if (entry.boundingClientRect.top > innerHeight / 2) block.dataset.softArrival = 'entered';
-      else delete block.dataset.softArrival;
+      // Leave visible content alone on initial load, anchor jumps and browser Back.
+      // Deferred sections can have an empty rectangle before their first layout.
+      const bounds = entry.boundingClientRect;
+      if (!entry.isIntersecting && (bounds.height === 0 || bounds.top >= innerHeight)) {
+        block.dataset.reveal = 'waiting';
+        continue;
+      }
+      observer.unobserve(block);
+      if (block.dataset.reveal && entry.isIntersecting && bounds.top > innerHeight * .35) {
+        block.dataset.reveal = 'enter';
+      } else {
+        delete block.dataset.reveal;
+      }
     }
   });
-  for (const block of textBlocks) {
-    if (seenText.has(block)) continue;
-    if (block.getBoundingClientRect().top <= innerHeight) {
-      seenText.add(block);
-      continue;
-    }
-    block.dataset.softArrival = 'waiting';
-    textObserver.observe(block);
-  }
+  blocks.forEach(block => observer.observe(block));
+
+  document.addEventListener('focusin', event => {
+    if (!(event.target instanceof Element)) return;
+    const block = event.target.closest<HTMLElement>('[data-reveal]');
+    if (!block) return;
+    observer.unobserve(block);
+    delete block.dataset.reveal;
+  });
+
+  preference.addEventListener('change', () => {
+    observer.disconnect();
+    blocks.forEach(block => delete block.dataset.reveal);
+  }, { once: true });
 }
 
-function observeArrivals() {
-  observer?.disconnect();
-  pageEndObserver?.disconnect();
-  textObserver?.disconnect();
-  for (const block of textBlocks) delete block.dataset.softArrival;
-  if (softHome.matches || preference.matches || !('IntersectionObserver' in window)) {
-    for (const element of elements) {
-      element.removeAttribute('data-entered');
-      if (element.dataset.arrive === 'waiting') element.dataset.arrive = '';
-    }
-  }
-  if (preference.matches || !('IntersectionObserver' in window)) return;
-  if (softHome.matches) observeText();
-  const detailed = softHome.matches ? artwork : elements;
+// Other pages reuse the footer and retain their existing section effects.
+function observeSharedSections() {
+  const elements = [...document.querySelectorAll<HTMLElement>('[data-arrive]')];
+  const pageEnd = document.querySelector('[data-page-end]');
+  let observer: IntersectionObserver;
+  let pageEndObserver: IntersectionObserver;
 
-  // IntersectionObserver percentage margins are relative to WIDTH, even vertically.
-  const inset = Math.round(innerHeight * .22);
-  observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      finish(entry.target as HTMLElement, entry.boundingClientRect.top > innerHeight * .12);
-    }
-  }, { rootMargin: `0px 0px -${inset}px 0px` });
-
-  const restored = scrollY > 0;
-  for (const element of detailed) {
-    if (element.dataset.arrive === 'done') continue;
-    if (restored && element.getClientRects().length && element.getBoundingClientRect().top < innerHeight - inset) {
-      finish(element, false);
-    } else {
-      element.dataset.arrive = 'waiting';
-      observer.observe(element);
-    }
+  function finish(element: HTMLElement, animate: boolean) {
+    element.dataset.arrive = 'done';
+    element.toggleAttribute('data-entered', animate);
+    observer?.unobserve(element);
   }
 
-  // The last lines of the footer can never cross the usual threshold on a tall screen.
-  if (pageEnd && !softHome.matches) {
-    pageEndObserver = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
+  function observeArrivals() {
+    observer?.disconnect();
+    pageEndObserver?.disconnect();
+    if (preference.matches || !('IntersectionObserver' in window)) {
       for (const element of elements) {
-        if (element.dataset.arrive !== 'waiting' || !element.getClientRects().length) continue;
-        const bounds = element.getBoundingClientRect();
-        if (bounds.bottom > 0 && bounds.top < innerHeight) finish(element, true);
+        element.removeAttribute('data-entered');
+        if (element.dataset.arrive === 'waiting') element.dataset.arrive = '';
       }
-    });
-    pageEndObserver.observe(pageEnd);
-  }
-}
-
-observeArrivals();
-window.addEventListener('resize', () => { if (!softHome.matches) observeArrivals(); });
-softHome.addEventListener('change', observeArrivals);
-preference.addEventListener('change', observeArrivals);
-document.addEventListener('focusin', event => {
-  if (!(event.target instanceof Element)) return;
-  if (softHome.matches) {
-    const block = event.target.closest<HTMLElement>('[data-soft-arrival]');
-    if (block) {
-      seenText.add(block);
-      textObserver?.unobserve(block);
-      delete block.dataset.softArrival;
     }
-    return;
+    if (preference.matches || !('IntersectionObserver' in window)) return;
+
+    // IntersectionObserver percentage margins are relative to WIDTH, even vertically.
+    const inset = Math.round(innerHeight * .22);
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        finish(entry.target as HTMLElement, entry.boundingClientRect.top > innerHeight * .12);
+      }
+    }, { rootMargin: `0px 0px -${inset}px 0px` });
+
+    const restored = scrollY > 0;
+    for (const element of elements) {
+      if (element.dataset.arrive === 'done') continue;
+      if (restored && element.getClientRects().length && element.getBoundingClientRect().top < innerHeight - inset) {
+        finish(element, false);
+      } else {
+        element.dataset.arrive = 'waiting';
+        observer.observe(element);
+      }
+    }
+
+    // The last lines of the footer can never cross the usual threshold on a tall screen.
+    if (pageEnd) {
+      pageEndObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        for (const element of elements) {
+          if (element.dataset.arrive !== 'waiting' || !element.getClientRects().length) continue;
+          const bounds = element.getBoundingClientRect();
+          if (bounds.bottom > 0 && bounds.top < innerHeight) finish(element, true);
+        }
+      });
+      pageEndObserver.observe(pageEnd);
+    }
   }
-  const element = event.target.closest<HTMLElement>('[data-arrive]');
-  if (element) finish(element, false);
-});
+
+  observeArrivals();
+  window.addEventListener('resize', observeArrivals);
+  preference.addEventListener('change', observeArrivals);
+  document.addEventListener('focusin', event => {
+    if (!(event.target instanceof Element)) return;
+    const element = event.target.closest<HTMLElement>('[data-arrive]');
+    if (element) finish(element, false);
+  });
+}

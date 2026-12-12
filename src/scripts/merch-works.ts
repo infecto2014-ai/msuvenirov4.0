@@ -18,7 +18,7 @@ if (grid && !CSS.supports('reading-flow', 'grid-rows')) {
   desktop.addEventListener('change', arrange);
 }
 
-if (grid && 'IntersectionObserver' in window) {
+if (grid?.querySelector('.work-proof') && 'IntersectionObserver' in window) {
   const nearby = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     nearby.disconnect();

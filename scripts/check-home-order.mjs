@@ -114,51 +114,79 @@ async function reviewSources(page) {
   assert.equal(await page.locator('.review-tab strong, .story-label').filter({ hasText: 'О качестве печати' }).count(), 2);
 }
 
-async function heroChoice(page) {
+async function heroAndMug(page) {
   await home(page);
+  assert.equal(await page.locator('.print-hero .pin, .studio, [data-choices], .works .work-proof').count(), 0);
   const hero = page.locator('.print-hero');
-  const tee = hero.getByRole('button', { name: 'Футболка', exact: true });
-  const mug = hero.getByRole('button', { name: 'Кружка', exact: true });
-  assert.equal(await tee.count(), 1);
-  assert.equal(await tee.getAttribute('aria-pressed'), 'true');
-  await mug.press('Space');
-  const price = hero.locator('.primary:visible');
-  assert.equal(await price.getAttribute('href'), prefix + '/pechat-na-kruzhkah#calc-title');
-  await price.click();
+  assert.equal(await hero.getByRole('link', { name: /Открыть конструктор/ }).getAttribute('href'), prefix + '/konstruktor');
+  assert.equal(await hero.getByRole('link', { name: /Заказ для компании/ }).getAttribute('href'), prefix + '/korporativnym-klientam');
+  const mug = page.locator('.piece-link[href$="/pechat-na-kruzhkah"]');
+  await mug.press('Enter');
+  const card = page.locator('[data-product-dialog][open]');
+  assert.equal(await card.locator('[data-product-editor]').isVisible(), false);
+  await card.locator('[data-product-price]').click();
   await page.locator('#calc-title').waitFor();
-  await page.goBack();
-  await page.locator('.print-hero [aria-pressed="true"]').waitFor();
-  assert.equal(await mug.getAttribute('aria-pressed'), 'true');
-  assert.equal(await page.locator('.studio a').getAttribute('href'), prefix + '/konstruktor?product=mug');
-  const editor = hero.getByRole('link', { name: 'Примерить рисунок' });
-  await editor.click();
-  await page.locator('#konstruktor[data-product="mug"]').waitFor();
-  await page.goBack();
-  await page.locator('.print-hero [aria-pressed="true"]').waitFor();
-  assert.equal(await price.getAttribute('href'), prefix + '/pechat-na-kruzhkah#calc-title');
-  await tee.press('Enter');
-  assert.equal(await price.getAttribute('href'), prefix + '/pechat-na-futbolkah#tshirt-calc');
-  assert.equal(await editor.getAttribute('href'), prefix + '/konstruktor?product=tshirt');
-  assert.equal(await page.locator('.studio a').getAttribute('href'), prefix + '/konstruktor?product=tshirt');
+  await page.locator('astro-island:not([ssr]) [data-object-qty]').waitFor();
+  assert.equal(await page.locator('[data-object-qty]').inputValue(), '1');
+}
+
+async function sectionMotion(page) {
+  await home(page);
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('.works-item[data-reveal="waiting"]').first().waitFor({ state: 'attached' });
+  assert.equal(await page.locator('.works img').first().evaluate(img => getComputedStyle(img).filter), 'none');
+  await page.evaluate(() => {
+    window.entrances = [];
+    document.addEventListener('animationstart', event => {
+      if (!event.animationName.startsWith('home-')) return;
+      const element = event.target;
+      const style = getComputedStyle(element);
+      window.entrances.push([element.closest('section')?.className, event.animationName, style.animationDuration, style.animationDelay]);
+    });
+  });
+  const reveal = async selector => {
+    await page.locator(selector).evaluate(el => {
+      window.scrollTo({ top: scrollY + el.getBoundingClientRect().top - innerHeight * .65, behavior: 'instant' });
+    });
+  };
+  await reveal('.works-header');
+  await page.waitForFunction(() => window.entrances.some(([section, name]) => section === 'works' && name === 'home-rise'));
+  const grid = await page.evaluate(() => window.entrances.filter(([section]) => section === 'works'));
+  assert.ok(grid.some(([, name, duration]) => name === 'home-heading-in' && duration === '0.8s'));
+  assert.ok(grid.some(([, name, duration]) => name === 'home-rise' && duration.includes('0.6s')));
+  await reveal('.order-title');
+  await page.waitForFunction(() => window.entrances.filter(([section, name]) => section === 'order-guide' && name === 'home-heading-in').length === 2);
+  const title = page.locator('.order-title');
+  await title.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+  assert.equal(await title.locator('span').last().evaluate(line => getComputedStyle(line).animationDelay), '0.09s');
+  await reveal('.faq-title');
+  await page.waitForFunction(() => window.entrances.some(([section, name]) => section === 'merch-faq' && name === 'home-heading-in'));
+  await reveal('.order-title');
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await title.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.equal(await page.locator('[data-entered], [data-arrive="waiting"], .work-proof').count(), 0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('[data-reveal]').first().waitFor({ state: 'detached' });
+  assert.equal(await title.evaluate(el => getComputedStyle(el).opacity), '1');
 }
 
 async function firstVisit(page) {
   await home(page, false);
   await page.locator('#cookie-settings').waitFor();
   await page.evaluate(() => document.fonts.ready);
-  const price = page.locator('.print-hero .primary:visible');
-  const box = await price.boundingBox();
+  const primary = page.locator('.print-hero .primary:visible');
+  const box = await primary.boundingBox();
   const panel = await page.locator('#cookie-settings').boundingBox();
-  assert.ok(box && box.y + box.height <= panel.y, 'Cookie panel covers price');
-  assert.ok(await page.locator('.print-hero .city').isVisible(), 'Missing city');
+  assert.ok(box && box.y + box.height <= panel.y, 'Cookie panel covers primary');
+  assert.match(await page.locator('.print-hero .city').textContent(), /Калининград/);
   await page.locator('[data-cookie-choice="off"]').click();
   const chat = page.locator('#workshop-chat-open');
   if (await chat.count()) {
     await chat.waitFor();
     const button = await chat.boundingBox();
-    assert.ok(button && (button.y >= box.y + box.height || button.x >= box.x + box.width), 'Chat overlaps price');
+    assert.ok(button && (button.y >= box.y + box.height || button.x >= box.x + box.width), 'Chat overlaps primary');
   }
-  assert.ok(await price.evaluate(a => {
+  assert.ok(await primary.evaluate(a => {
     const { left, right, y, height } = a.getBoundingClientRect();
     return [left + 8, (left + right) / 2, right - 8].every(x => a.contains(document.elementFromPoint(x, y + height / 2)));
   }));
@@ -197,8 +225,8 @@ async function showcaseAndWorks(page) {
   assert.equal(await card.getByRole('link', { name: /Рассчитать стоимость/ }).getAttribute('href'), prefix + '/pechat-na-futbolkah#tshirt-calc');
   await page.keyboard.press('Escape');
   const destinations = [
-    '/pechat-na-hudi#g-calc-title', '/pechat-na-kruzhkah#calc-title', '/pechat-na-shopperah#g-calc-title',
-    '/pechat-na-kepkah#g-calc-title', '/pechat-na-futbolkah#tshirt-calc', '/fotopodarki#vympel',
+    '/pechat-na-futbolkah#tshirt-calc', '/pechat-na-shopperah#g-calc-title', '/pechat-na-kruzhkah#calc-title',
+    '/bloknoty#paper-calc-title', '/pechat-na-kepkah#g-calc-title', '/fotopodarki#podushka',
   ];
   for (const [i, href] of destinations.entries()) {
     const image = page.locator('.works [data-work-photo]').nth(i);
@@ -232,8 +260,8 @@ async function orderAndPickup(page) {
   assert.equal(await page.locator('.order-step').count(), 4);
   assert.equal(await page.locator('.merch-footer a[href="#print-series"]').count(), 1);
   assert.match(await page.locator('.order-secondary').innerText(), /Позвонить в мастерскую/);
-  assert.equal(await page.locator('.print-hero a[href*="#ceny-po-tirazham"]:visible').count(), 1);
-  assert.equal(await page.locator('.print-hero a[href*="#calc-title"]:visible').count(), 1);
+  assert.equal(await page.locator('.print-hero .primary').getAttribute('href'), prefix + '/konstruktor');
+  assert.equal(await page.locator('.piece-link[href$="/pechat-na-kruzhkah"]').count(), 1);
   assert.ok(await page.locator('#kontakty .location-route').isVisible());
 }
 
@@ -244,9 +272,12 @@ try {
   }
   await check(reviewSources, 360, 800);
   await check(reviewSources, 1440, 900);
-  await check(heroChoice, 360, 800);
+  await check(heroAndMug, 360, 800);
+  for (const width of [360, 1440]) {
+    await check(sectionMotion, width, 800, { reducedMotion: 'no-preference' });
+  }
   for (const [width, height] of [
-    [320, 568], [360, 640], [360, 800], [390, 844], [412, 760], [460, 800],
+    [320, 568], [360, 640], [360, 800], [390, 760], [390, 844], [412, 760], [460, 800],
     [560, 945], [768, 700], [768, 1024], [1024, 768], [1440, 720], [1440, 900],
   ]) {
     await check(firstVisit, width, height);

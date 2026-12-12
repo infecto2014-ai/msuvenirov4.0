@@ -2,8 +2,6 @@
 import type { getImage } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
 import { site } from '@/data/site';
-import { printShowcase } from '@/data/print-showcase';
-import { editorUrl } from '@/lib/editor-links';
 
 type ImageResult = Awaited<ReturnType<typeof getImage>>;
 interface Props {
@@ -12,24 +10,16 @@ interface Props {
   sizes: string;
 }
 const { avif, webp, sizes } = Astro.props;
-const choices = [
-  { product: 'tshirt', name: 'Футболка', price: 'Узнать цену футболки', hint: 'Выбрана футболка. Можно принести свою.' },
-  { product: 'mug', name: 'Кружка', price: 'Узнать цену кружки', hint: 'Выбрана кружка. В конструкторе можно добавить фото.' },
-].map(choice => {
-  const piece = printShowcase.find(item => 'editorProduct' in item && item.editorProduct === choice.product);
-  if (!piece || !('calcHref' in piece)) throw new Error('Нет расчёта для ' + choice.product);
-  return { ...choice, calc: piece.calcHref, editor: editorUrl(choice.product) };
-});
 ---
 
 <section class="print-hero" aria-labelledby="print-title">
   <div class="stage">
     <div class="copy">
-      <a class="city" href="#kontakty"><Icon name="map-pin" size={18} /> {site.address.city} · {site.address.place}</a>
+      <a class="city" href="#kontakty"><Icon name="map-pin" size={19} /> {site.address.city}</a>
       <h1 id="print-title">
         <span>Печать</span> <span>на одежде</span> <span>и сувенирах</span>
       </h1>
-      <p>Ваше фото, рисунок или логотип. Можно заказать одну футболку или кружку.</p>
+      <p>Ваше фото, рисунок или&nbsp;логотип на&nbsp;футболках, худи и&nbsp;кружках.</p>
     </div>
 
     <div class="scene">
@@ -39,73 +29,19 @@ const choices = [
           width="1448" height="1086" loading="eager" fetchpriority="high"
           alt="Чёрная футболка и белая кружка с одним рисунком — цапля над волнами на фоне лаймового солнца." />
       </picture>
-      <div role="group" aria-label="Выберите изделие" hidden data-choices>
-        {choices.map(({ product, name, hint }, index) => (
-          <button type="button" class="pin" data-product={product} data-hint={hint} aria-pressed={index === 0 ? 'true' : 'false'}>
-            {name}
-          </button>
-        ))}
-      </div>
     </div>
 
     <div class="actions">
-      {choices.map(({ product, price, calc, editor }) => (
-        <div class="links" data-links={product} hidden>
-          <a class="primary" href={calc}>{price} <Icon name="arrow-right" size={21} /></a>
-          <a class="editor" href={editor}>Примерить рисунок <span aria-hidden="true">↗</span></a>
-        </div>
-      ))}
-      <div class="links" data-fallback>
-        <a class="primary" href="/pechat-na-futbolkah#ceny-po-tirazham">{choices[0].price}</a>
-        <a class="editor" href={choices[1].calc}>{choices[1].price}</a>
-      </div>
-      <p role="status"></p>
+      <a class="primary" href={site.constructorUrl}>
+        Открыть конструктор <Icon name="arrow-right" size={23} />
+      </a>
+      <a class="corporate" href="/korporativnym-klientam">Заказ для компании <Icon name="arrow-right" size={20} /></a>
     </div>
   </div>
-  <nav class="routes" aria-label="Другие варианты заказа">
-    <a href="#print-series">Все изделия</a>
-    <a href="/korporativnym-klientam">Для компании</a>
-    <a href={site.phoneHref} data-order=""><span class="ask">Есть идея, нет макета</span><span class="call">Позвонить в мастерскую</span> <span aria-hidden="true">↗</span></a>
-  </nav>
 </section>
-
-<script>
-  const hero = document.querySelector<HTMLElement>('.print-hero');
-  if (hero) {
-    const group = hero.querySelector<HTMLElement>('[data-choices]')!;
-    const buttons = group.querySelectorAll('button');
-    const links = hero.querySelectorAll<HTMLElement>('[data-links]');
-    const status = hero.querySelector<HTMLElement>('[role="status"]')!;
-    const studio = document.querySelector<HTMLAnchorElement>('[data-studio-editor]');
-
-    function selectProduct(product: 'tshirt' | 'mug') {
-      buttons.forEach(button => {
-        const active = product === button.dataset.product;
-        button.setAttribute('aria-pressed', String(active));
-        if (active) status.textContent = button.dataset.hint!;
-      });
-      links.forEach(row => {
-        row.hidden = product !== row.dataset.links;
-        if (!row.hidden && studio) studio.setAttribute('href', row.querySelector('.editor')!.getAttribute('href')!);
-      });
-    }
-
-    buttons.forEach(button => button.addEventListener('click', () => {
-      const product = button.dataset.product === 'mug' ? 'mug' : 'tshirt';
-      selectProduct(product);
-      history.replaceState({ ...history.state, homeProduct: product }, '');
-    }));
-    const restore = () => selectProduct(history.state?.homeProduct === 'mug' ? 'mug' : 'tshirt');
-    hero.querySelector<HTMLElement>('[data-fallback]')!.hidden = true;
-    group.hidden = false;
-    restore();
-    window.addEventListener('pageshow', restore);
-  }
-</script>
 
 <style>
   .print-hero {
-    --edge: clamp(1.125rem, 4.2vw, 4.75rem);
     background: #111112;
     color: var(--merch-paper);
     overflow: clip;
@@ -121,104 +57,155 @@ const choices = [
     padding-inline: 1rem;
   }
   .copy { padding-block: .55rem .6rem; }
-  .print-hero a {
+  .stage a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: .45em;
-    color: inherit;
-    text-underline-offset: .24em;
+    text-decoration: none;
   }
-  .city { font-size: clamp(.85rem, 1.25vw, 1.125rem); font-weight: 550; text-decoration: none; }
-  .city :global(svg) { color: var(--merch-lime); flex-shrink: 0; }
-  .city:hover { text-decoration: underline; }
+  .city { font-size: .9rem; font-weight: 550; }
+  .city :global(svg) { color: var(--merch-lime); }
+  .city:hover { text-decoration: underline; text-underline-offset: .24em; }
   h1 {
-    margin: .22em 0 0;
+    margin-top: .2em;
     font: 700 min(10.65vw, 4.1rem)/1.09 'Merch Oswald', Impact, sans-serif;
     text-transform: uppercase;
     letter-spacing: -.034em;
   }
-  h1 span { display: inline-block; white-space: nowrap; transform: skewX(-8deg); }
+  h1 span {
+    display: inline-block;
+    white-space: nowrap;
+    transform: skewX(-8deg);
+    transform-origin: center;
+  }
   h1 span:last-child { display: block; color: var(--merch-lime); }
   .copy p {
-    margin: .72em auto 0;
-    max-width: 21em;
+    margin: .87em auto 0;
+    max-width: 19em;
     font-size: clamp(.95rem, 4.35vw, 1.25rem);
     line-height: 1.32;
     letter-spacing: -.015em;
     text-wrap: balance;
   }
-  .actions { justify-self: center; width: min(100%, 28rem); padding-block: .4rem 1rem; }
-  .links:not([hidden]) { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
-  .links a { min-height: 44px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
-  .links .primary {
-    width: 100%; padding: .85em 1.25em; font-size: clamp(1rem, 4.7vw, 1.25rem);
-    background: var(--merch-lime); color: var(--merch-ink); border-radius: var(--radius-pill); text-decoration: none;
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    width: min(100%, 28rem);
+    justify-self: center;
+    padding-block: .75rem 1.15rem;
   }
-  .links .primary:hover { background: #deff65; }
-  .editor:hover, .routes a:hover { color: var(--merch-lime); }
-  [role="status"] { min-height: 2.7em; margin: .25rem auto 0; font-size: .9rem; line-height: 1.35; color: #d3d3d1; text-wrap: balance; }
-  .print-hero :is(a, button):focus-visible { outline: 3px solid white; outline-offset: 3px; }
+  .actions a {
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    line-height: 1.2;
+    letter-spacing: -.02em;
+  }
+  .actions .primary {
+    gap: .8em;
+    padding: .8em 1.28em;
+    font-size: clamp(1rem, 4.7vw, 1.25rem);
+    font-weight: 750;
+    background: var(--merch-lime);
+    color: var(--merch-ink);
+  }
+  .corporate { font-weight: 600; box-shadow: inset 0 0 0 1px #ffffff66; }
+  .corporate :global(svg) { transform: rotate(-45deg); }
+  .primary:hover { background: #deff65; }
+  .corporate:hover { background: rgb(255 255 255 / .1); }
+  .stage a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 
-  .scene { position: relative; aspect-ratio: 4 / 3; width: min(96%, 35rem); justify-self: center; }
-  picture { display: block; mask-image: linear-gradient(black 95%, transparent), linear-gradient(90deg, transparent, black 7% 94%, transparent); mask-composite: intersect; }
+  .scene {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    width: min(100%, 35rem);
+    justify-self: center;
+    pointer-events: none;
+    overflow: clip;
+    mask-image: linear-gradient(black 95%, transparent),
+      linear-gradient(90deg, transparent, black 5% 95%, transparent);
+    mask-composite: intersect;
+  }
   .scene img { display: block; width: 100%; height: auto; }
-  .pin {
-    display: inline-flex; gap: .38em; align-items: center; position: absolute;
-    padding: .45rem .8rem; min-height: 44px;
-    background: #151515ef; border: 1px solid #aaa; color: white; border-radius: var(--radius-pill);
-    font-size: clamp(.875rem, 1.14vw, 1.05rem); font-weight: 650;
-    cursor: pointer; box-shadow: 0 2px 10px #0004;
+  /* The hanger rests on a steel peg at (853, 6) in the 1448 × 1086 photo. */
+  .scene::after {
+    content: '';
+    position: absolute;
+    top: .56%;
+    left: 58.91%;
+    translate: -50% 0;
+    width: 2.95%;
+    aspect-ratio: .87;
+    border-radius: 50% / 44%;
+    background:
+      radial-gradient(circle closest-side at 50% 56.5%, transparent 84%, #181717 89%, transparent 95%),
+      radial-gradient(circle at 50% 56.5%, #393836 19%, #474644 50%, #30302f 55%, #a39d97 57%, #373634 61%, transparent 62%),
+      linear-gradient(90deg, #393838, #a5a19c 12%, #514e4a 35%, #232222 75%, #6f6b66 92%, #111);
+    box-shadow: .1rem .24rem .35rem #000b;
   }
-  .pin::before { content: ''; width: .8em; height: .8em; background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat, linear-gradient(currentColor 0 0) center / 2px 100% no-repeat; }
-  .pin[aria-pressed="true"] { background: var(--merch-lime); border-color: var(--merch-lime); color: #101010; }
-  .pin[aria-pressed="true"]::before { height: .45em; background: none; box-shadow: inset 2px -2px; transform: translateY(-.1em) rotate(-45deg); }
-  .pin:hover { border-color: var(--merch-lime); }
-  .pin[data-product="tshirt"] { top: 16%; right: 3%; }
-  .pin[data-product="mug"] { left: 8%; bottom: 31%; }
-  .routes {
-    margin-inline: auto; width: calc(100% - 2 * var(--edge)); max-width: calc(var(--layout-max) - 2 * var(--edge));
-    border-top: 1px solid #ffffff3d; display: flex; align-items: center; justify-content: center;
-    flex-wrap: wrap; column-gap: clamp(1rem, 2.6vw, 2.5rem); padding-block: .7rem;
-    font-size: clamp(.92rem, 1.25vw, 1.125rem); font-weight: 600;
-  }
-  .routes a { min-height: 44px; }
-  .call { display: none; }
-  @media (scripting: none) { .ask { display: none; } .call { display: inline; } }
+
   @media (min-width: 48rem) {
-    .stage { grid-template-columns: 41% 59%; grid-template-rows: auto auto; }
-    .copy, .actions { width: 100%; text-align: left; padding-inline: var(--edge) 0; }
-    .copy { align-self: end; padding-block: 1.6rem 0; }
-    h1 { width: max-content; margin-top: .2em; font-size: clamp(3.35rem, 7vw, 6.3rem); line-height: 1.05; }
+    .stage {
+      grid-template-columns: 41% 59%;
+      grid-template-rows: auto auto;
+    }
+    .copy, .actions {
+      width: max-content;
+      justify-self: start;
+      text-align: left;
+      padding-inline: clamp(1.125rem, 4.2vw, 4.75rem) 0;
+    }
+    .copy { align-self: end; padding-block: 1.4rem 0; }
+    .city { font-size: clamp(.95rem, 1.32vw, 1.2rem); }
+    h1 { margin-top: .13em; font-size: clamp(3.35rem, 7.15vw, 6.44rem); line-height: 1.048; }
     h1 span { display: block; }
-    .copy p { font-size: clamp(1rem, 1.65vw, 1.5rem); margin: .92em 0 0; }
-    .actions { align-self: start; padding-block: clamp(1rem, 2vw, 2rem) 1rem; }
-    .links:not([hidden]) { align-items: start; }
-    .links .primary { width: fit-content; font-size: clamp(1rem, 1.32vw, 1.25rem); }
-    [role="status"] { margin-top: .65rem; }
-    .scene { grid-area: 1 / 2 / -1; width: 100%; align-self: end; }
-    .routes { justify-content: start; }
-    .routes a:last-child { margin-left: auto; }
-    .pin[data-product="tshirt"] { right: 7%; top: 23%; }
-    .pin[data-product="mug"] { left: 13%; }
+    .copy p { font-size: clamp(1rem, 1.75vw, 1.575rem); margin: 1em 0 0; }
+    .actions {
+      align-self: start;
+      padding-block: clamp(1.3rem, 2.15vw, 2rem) clamp(2rem, 3.2vw, 3rem);
+    }
+    .actions .primary { font-size: clamp(1rem, 1.46vw, 1.32rem); }
+    .corporate { font-size: clamp(.95rem, 1.22vw, 1.1rem); }
+    .scene {
+      grid-area: 1 / 2 / -1;
+      width: 100%;
+      align-self: end;
+      mask-image: linear-gradient(90deg, transparent, black 10% 94%, transparent);
+    }
   }
+
   @media (max-width: 47.99rem) {
-    .scene { grid-row: 1; margin-top: .5rem; }
-    .actions { padding-bottom: .45rem; }
-    [role="status"] { max-width: 18rem; }
+    .stage .city { display: none; }
+    .scene {
+      grid-row: 1;
+      width: min(96%, 35rem);
+      margin-top: .5rem;
+    }
+    .actions .corporate { min-height: 3rem; }
   }
-  /* На коротком экране оставляем цену выше панели первого визита. */
-  @media (max-width: 47.99rem) and (max-height: calc(100vw + 27rem)),
-         (min-width: 30rem) and (max-width: 47.99rem) and (max-height: 72rem) {
+  @media (max-width: 47.99rem) and (max-height: 53rem) {
+    .copy { padding-top: .15rem; }
+    h1 { margin-top: .08em; }
+    .copy p { margin-top: .65em; }
+    .actions { padding-top: .5rem; gap: .5rem; }
+    .actions .corporate { min-height: 44px; }
+  }
+
+  @media (min-width: 70rem) {
+    .actions { flex-direction: row; gap: .85rem; }
+    .corporate { padding-inline: 1.1em; }
+  }
+  @media (min-width: 70rem) and (max-width: 76rem) {
+    .actions .primary { padding-inline: 1em; }
+    .corporate { padding-inline: .8em; }
+  }
+
+  /* Оставляем основное действие над панелью cookies на низких экранах. */
+  @media (max-width: 47.99rem) and (max-height: calc(100vw + 25rem)),
+         (min-width: 30rem) and (max-width: 47.99rem) and (max-height: 67rem) {
     .scene { grid-row: 3; margin-top: 0; }
-    .copy { padding-block: 1rem .35rem; }
-    .copy p { margin-top: .5em; }
-    .actions { padding-bottom: 0; }
-  }
-  @media (max-width: 22rem) and (max-height: 38rem) {
-    .copy { padding-block: .4rem 0; }
-    .copy p { font-size: .875rem; margin-top: .3em; }
-    .city { font-size: .78rem; }
+    .copy { padding-top: 1.15rem; }
   }
   @media (min-width: 48rem) and (max-height: 49rem) {
     .copy { padding-top: 1rem; }
@@ -226,22 +213,10 @@ const choices = [
     h1 { font-size: min(5.8vw, 10.8svh); }
     .actions { padding-top: .75rem; }
   }
-  @media (min-width: 73rem) {
-    .links:not([hidden]) { flex-direction: row; align-items: center; gap: 1.35rem; }
-    .pin[data-product="tshirt"] { top: 30%; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .pin, .links a { transition: background-color .18s, color .18s; }
-    .pin[aria-pressed="true"]:focus { animation: mark .3s ease-out; }
-    @keyframes mark { from { box-shadow: 0 0 0 2px var(--merch-lime); } to { box-shadow: 0 0 0 13px transparent; } }
-  }
-  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
-    .scene::after {
-      content: ''; position: absolute; pointer-events: none; inset: 30% 31% 39% 48%;
-      background: linear-gradient(110deg, transparent 38%, #fff4 50%, transparent 62%) 100% 0 / 300% 100%;
-      mask-image: radial-gradient(closest-side, black 60%, transparent);
-      animation: glint .75s .25s ease-out both;
-    }
-    @keyframes glint { to { background-position: 0 0; } }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .actions a { transition: background-color .22s; }
+    .actions :global(svg) { transition: translate .22s; }
+    .primary:hover :global(svg) { translate: 4px; }
+    .corporate:hover :global(svg) { translate: 2px -2px; }
   }
 </style>

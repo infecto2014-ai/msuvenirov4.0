@@ -61,12 +61,10 @@ body.merch-home {
 }
 [data-selection-editor][hidden] { display: none; }
 
-@media (width < 50rem), (pointer: coarse) {
-  .home-landing {
-    --review-word-animation: none;
-    --faq-answer-animation: home-text-in;
-    --faq-answer-duration: 220ms;
-  }
+.home-landing {
+  --review-word-animation: none;
+  --faq-answer-animation: home-text-in;
+  --faq-answer-duration: 220ms;
 }
 
 /* Резервируем высоту нижних блоков до их отрисовки при прокрутке. */
@@ -87,9 +85,35 @@ body.merch-home {
   to { opacity: 1; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .home-landing [data-soft-arrival="waiting"] { opacity: .84; }
-  .home-landing [data-soft-arrival="entered"] {
-    transition: opacity 240ms var(--ease-out);
+@media screen and (prefers-reduced-motion: no-preference) {
+  .home-landing {
+    --home-heading: home-heading-in 800ms cubic-bezier(.2, .8, .2, 1) backwards;
+    --home-line-delay: 90ms;
   }
+
+  .home-landing [data-reveal="waiting"] { opacity: 0; }
+  .home-landing [data-reveal="enter"]:not(h2) {
+    animation: home-fade-in 500ms ease backwards, home-rise 600ms ease backwards;
+  }
+
+  /* Keep the type's original skew. The mask only clips the incoming line. */
+  .home-landing .print-hero h1 span,
+  .home-landing h2[data-reveal="enter"]:not(:has(> span)),
+  .home-landing h2[data-reveal="enter"] > span {
+    animation: var(--home-heading);
+  }
+  .home-landing h2[data-reveal="enter"] > span + span,
+  .home-landing .print-hero h1 span:last-child { animation-delay: var(--home-line-delay); }
+
+  @media (min-width: 48rem) {
+    .home-landing .print-hero h1 span:nth-child(2) { animation-delay: var(--home-line-delay); }
+    .home-landing .print-hero h1 span:last-child { animation-delay: calc(2 * var(--home-line-delay)); }
+  }
+
+  @keyframes home-heading-in {
+    from { translate: 0 45px; clip-path: inset(0 -20% 100%); }
+    to { translate: 0 0; clip-path: inset(-15% -20%); }
+  }
+  @keyframes home-fade-in { from { opacity: 0; } }
+  @keyframes home-rise { from { translate: 0 28px; } }
 }

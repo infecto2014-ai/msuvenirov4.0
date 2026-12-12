@@ -1,5 +1,3 @@
-import { softHomeQuery } from './home-text-motion';
-
 export function animateShowcase(rail: HTMLElement) {
   if (!('IntersectionObserver' in window)) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,11 +15,12 @@ export function animateShowcase(rail: HTMLElement) {
   }, { threshold: .12 });
 
   // Restored scroll positions and content already visible on load stay still.
-  if (rail.getBoundingClientRect().top >= innerHeight * .55) {
+  const home = document.body.classList.contains('home-landing');
+  if (!home && rail.getBoundingClientRect().top >= innerHeight * .55) {
     rail.dataset.assembly = 'ready';
     observer.observe(rail);
   }
-  if (!matchMedia(softHomeQuery).matches && intro.getBoundingClientRect().top > innerHeight) {
+  if (!home && intro.getBoundingClientRect().top > innerHeight) {
     intro.dataset.showcaseIntro = 'ready';
     observer.observe(intro);
   }

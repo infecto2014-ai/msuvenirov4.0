@@ -3,8 +3,17 @@ import WorkPhotoDialog from '@/components/WorkPhotoDialog.astro';
 import { printShowcase } from '@/data/print-showcase';
 import { portfolio } from '@/data/portfolio';
 import dimensions from '@/data/portfolio-images.json';
+import { portfolioSrcset } from '@/lib/portfolio-srcset';
 
-const layout = [
+const home = Astro.url.pathname === '/';
+const layout = home ? [
+  { file: 'full-works-tshirts', href: '/pechat-na-futbolkah', action: 'Рассчитать печать на футболках', wide: true, position: '50% 45%' },
+  { file: 'portfolio-7', href: '/pechat-na-shopperah', action: 'Рассчитать печать на шопперах', position: '50% 70%' },
+  { file: 'portfolio-2', href: '/pechat-na-kruzhkah', action: 'Рассчитать печать на кружках', position: '50% 52%' },
+  { file: 'full-works-notebooks', href: '/bloknoty', action: 'Рассчитать стоимость блокнотов', wide: true, position: '50% 57%' },
+  { file: 'branded-caps', href: '/pechat-na-kepkah', action: 'Рассчитать печать на бейсболках', position: '50% 45%' },
+  { file: 'grandma-pillow-and-mug', href: '/fotopodarki#podushka', action: 'Посмотреть подушки с принтом', position: '50% 66%' },
+] : [
   { file: 'constructivism-hoodie', href: '/pechat-na-hudi', action: 'Рассчитать печать на худи', wide: true, position: '50% 50%' },
   { file: 'v-pole-mug-batch', href: '/pechat-na-kruzhkah', action: 'Рассчитать печать на кружках', position: '50% 50%' },
   { file: 'illustrated-tote', href: '/pechat-na-shopperah', action: 'Рассчитать печать на шопперах', position: '50% 50%' },
@@ -20,11 +29,19 @@ const works = layout.map((item) => {
   const work = portfolio.find(({ src }) => src === `/portfolio/${item.file}.webp`);
   if (!work) throw new Error(`Missing portfolio item: ${item.file}`);
   const [width, height] = dimensions[`${item.file}.webp` as keyof typeof dimensions];
-  const previews = (item.wide ? [256, 480, 768, 960] : [256, 480, 960]).filter((size) => size < width);
-  const srcset = [
-    ...previews.map((size) => `/portfolio/gallery/${item.file}-${size}.webp ${size}w`),
-    `${work.src} ${width}w`,
-  ].join(', ');
+  let srcset;
+  if (home) {
+    // At 2× density a phone would otherwise download the 2048px originals before opening the gallery.
+    srcset = item.wide
+      ? `/portfolio/small/${item.file}.webp 448w, /portfolio/scroll/${item.file}.webp 640w`
+      : portfolioSrcset(work.src);
+  } else {
+    const previews = (item.wide ? [256, 480, 768, 960] : [256, 480, 960]).filter((size) => size < width);
+    srcset = [
+      ...previews.map((size) => `/portfolio/gallery/${item.file}-${size}.webp ${size}w`),
+      `${work.src} ${width}w`,
+    ].join(', ');
+  }
   return { ...item, target, description: work.alt ?? work.title, work, width, height, srcset };
 });
 ---
@@ -49,7 +66,7 @@ const works = layout.map((item) => {
             data-title={work.title}
             data-description={description}
           >
-            <span class="work-proof" aria-hidden="true"></span>
+            {!home && <span class="work-proof" aria-hidden="true"></span>}
             <img
               src={work.src}
               {srcset}

@@ -4,6 +4,7 @@ import SectionLinks from '@/components/ui/SectionLinks.astro';
 import { printShowcase } from '@/data/print-showcase';
 import { editorUrl } from '@/lib/editor-links';
 
+const home = Astro.url.pathname === '/';
 const marks = [
   { x: 39, y: 5, size: 2.4, ring: true },
   { x: 52, y: 34, size: 3.8, ring: true },
@@ -76,7 +77,7 @@ const marks = [
 
         return (
           <li class="piece" style={`--x:${x};--y:${y};--w:${width};--h:${height};--tilt:${tilt}deg;--label-x:${labelX - x};--label-y:${labelY - y};--gather-x:${40 - (x + width / 2) % 80};--gather-y:${27 - y - height / 2}`}>
-            <a class="piece-link" style={`--photo-width:${imageWidth};aspect-ratio:${image.width} / ${image.height}`} href={piece.href} data-calc={'calcHref' in piece ? piece.calcHref : undefined} aria-label={name} data-description={text} data-editor={"editorProduct" in piece ? editorUrl(piece.editorProduct) : undefined} draggable="false">
+            <a class="piece-link" style={`--photo-width:${imageWidth};aspect-ratio:${image.width} / ${image.height}`} href={piece.href} data-calc={'calcHref' in piece ? piece.calcHref : undefined} aria-label={name} data-description={text} data-editor={'editorProduct' in piece && !(home && piece.editorProduct === 'mug') ? editorUrl(piece.editorProduct) : undefined} draggable="false">
               {(['template', 'noscript'] as const).map(Container => (
                 <Container>
                   <Image
