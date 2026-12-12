@@ -10,7 +10,7 @@ import { saveProject, loadProject, rememberLast, lastProjectId, projectFromFile,
 import { createCanvas, productColor } from '../editor/canvas.js';
 import { attachInteraction } from '../editor/interaction.js';
 import { createActions } from '../editor/actions.js';
-import { createPanels, PANELS, renderProductColors } from './panels.js';
+import { createPanels, PANELS, renderProductColors, productThumb } from './panels.js';
 import { createProps } from './props.js';
 import { loadProduct, products } from '../products/index.js';
 import { ACCEPT } from '../elements/image.js';
@@ -37,7 +37,7 @@ export async function createApp(root, options = {}) {
   const projFile = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
 
   const sideTabs = h('div', { class: 'kz-sides', role: 'group', 'aria-label': 'Сторона изделия' });
-  const productChip = h('button', { class: 'kz-prodchip', title: 'Сменить изделие', onclick: () => openPanel('catalog') });
+  const productChip = h('button', { class: 'kz-prodchip', disabled: true, onclick: () => openPanel('catalog') });
   const undoB = h('button', { class: 'kz-ib', title: 'Отменить (Ctrl+Z)', 'aria-label': 'Отменить', html: icon('undo'), onclick: () => store.undo() });
   const redoB = h('button', { class: 'kz-ib', title: 'Повторить (Ctrl+Shift+Z)', 'aria-label': 'Повторить', html: icon('redo'), onclick: () => store.redo() });
   const previewB = h('button', { class: 'kz-ib', title: 'Просмотр без рамок', 'aria-label': 'Просмотр без рамок', 'aria-pressed': 'false', html: icon('eye'), onclick: () => setPreview(!root.classList.contains('is-preview')) });
@@ -73,19 +73,12 @@ export async function createApp(root, options = {}) {
   const productRow = h('div', { class: 'kz-product-row' }, productChip);
   const colorLabel = h('div', { class: 'kz-color-label' });
   const colorsBar = h('div', { class: 'kz-swatches', role: 'group' });
-  const areaButton = h('button', { class: 'kz-area-settings', onclick: () => {
-    openPanel(null);
-    store.select([]);
-    root.classList.add('show-area');
-    propsBody.scrollTop = 0;
-    placeHistory();
-    sheetDone.focus({ preventScroll: true });
-    settle();
-  } }, h('span', { class: 'kz-wide' }, 'Зона печати и фон'), h('span', { class: 'kz-short' }, 'Зона и фон'));
+  const colorButton = h('button', { class: 'kz-product-color', 'data-panel': 'colors', 'aria-controls': panelId,
+    'aria-expanded': 'false', onclick: () => openPanel('colors') });
   const tools = h('nav', { class: 'kz-tools', 'aria-label': 'Инструменты' },
     productRow, h('h2', { class: 'kz-title' }, 'Ваш принт'),
     tool('upload', 'Загрузить фото'), tool('text', 'Добавить текст'), tool('templates'), tool('elements'),
-    colorLabel, colorsBar, areaButton, tool('layers'), tool('projects', 'Мои проекты'));
+    colorLabel, colorsBar, h('div', { class: 'kz-product-actions' }, colorButton, tool('layers')), tool('projects', 'Мои проекты'));
   const toolBtns = [...tools.querySelectorAll('[data-panel]')];
   // В альбомном режиме низкого экрана панель уходит влево, освобождая высоту.
   const bottomDock = matchMedia('(width < 560px), (width < 860px) and (height > 500px)');
@@ -93,7 +86,7 @@ export async function createApp(root, options = {}) {
   const propsActions = h('div', { class: 'kz-props-actions' });
   function placeHistory() {
     if (mobile() && !root.classList.contains('is-preview')) {
-      const row = root.matches('.has-selection,.show-area') ? propsActions : productRow;
+      const row = root.classList.contains('has-selection') ? propsActions : productRow;
       if (historyTools.parentElement !== row) row.prepend(historyTools);
     } else top.insertBefore(historyTools, orderLink || doneB);
   }
@@ -137,7 +130,6 @@ export async function createApp(root, options = {}) {
   function closeAdd() { addMenu.hidden = true; addButton.setAttribute('aria-expanded', 'false'); }
 
   const propsBody = h('div', { class: 'kz-props-body' });
-  const placementList = h('section', { class: 'kz-placements', 'aria-label': 'Нанесения по зонам' });
   const sheetDone = h('button', { class: 'kz-sheet-done', onclick: () => {
     document.activeElement?.blur();
     store.select([]);
@@ -147,7 +139,7 @@ export async function createApp(root, options = {}) {
     previewB.focus({ preventScroll: true });
   } }, 'Готово');
   propsActions.append(sheetDone);
-  const props = h('aside', { class: 'kz-props', 'aria-label': 'Настройки' }, propsActions, placementList, propsBody);
+  const props = h('aside', { class: 'kz-props', 'aria-label': 'Настройки' }, propsActions, propsBody);
 
   // Product modules are lazy. Do not expose editing commands before the first document.
   tools.inert = true;
@@ -236,7 +228,6 @@ export async function createApp(root, options = {}) {
     actions.cancelLibraryChoice();
     previewChoice(false);
     closeAdd();
-    root.classList.remove('show-area');
     if (mobile()) placeHistory();
     S.ui.panel = id;
     const selection = store.selected();
@@ -251,7 +242,7 @@ export async function createApp(root, options = {}) {
       b.setAttribute('aria-expanded', String(active));
     });
     if (id) {
-      panelTitle.textContent = PANELS.find((p) => p.id === id).title;
+      panelTitle.textContent = (id === 'colors' && S.product.colorLabel) || PANELS.find(p => p.id === id).title;
     }
     panels.render(id, panelBody, opts);
     if (id) {
@@ -319,10 +310,17 @@ export async function createApp(root, options = {}) {
   }
   function drawTop() {
     const p = S.product;
-    const c = p.colors?.find((x) => x.id === S.doc.color);
     if (productChip.dataset.product !== p.id || drawnColor !== S.doc.color) {
       productChip.dataset.product = p.id;
-      productChip.innerHTML = `${c ? `<i style="--sw:${c.hex}"></i>` : ''}<span>${p.title}</span>${icon('chevronDown', 16)}`;
+      productChip.title = 'Сменить изделие · ' + p.title;
+      productChip.setAttribute('aria-label', productChip.title);
+      productChip.replaceChildren(
+        h('span', { class: 'kz-product-image', html: productThumb(p, S.doc.color) }),
+        h('span', { class: 'kz-product-caption' },
+          h('strong', null, p.title),
+          h('span', { class: 'kz-product-change' }, 'Сменить', h('span', { class: 'kz-wide' }, ' изделие'), h('span', { html: icon('chevronRight', 15) }))));
+      const current = panelBody.querySelector('.kz-card.is-on .kz-card-img');
+      if (current) current.innerHTML = productThumb(p, S.doc.color);
     }
     const preview = root.classList.contains('is-preview');
     const used = preview ? usedSides() : [];
@@ -360,15 +358,17 @@ export async function createApp(root, options = {}) {
   function drawColors() {
     const p = S.product;
     drawnColor = S.doc.color;
-    colorLabel.hidden = colorsBar.hidden = !p.colors;
+    colorButton.hidden = colorLabel.hidden = colorsBar.hidden = !p.colors;
     if (!p.colors) { root.dataset.tone = 'light'; return; }
     renderProductColors(colorsBar, p, S.doc.color, actions.setColor);
     const chosen = p.colors.find(color => color.id === S.doc.color);
+    colorButton.setAttribute('aria-label', p.colorLabel || 'Цвет изделия');
+    colorButton.replaceChildren(h('span', { style: '--sw:' + chosen?.hex }), p.bindings ? 'Пружина' : 'Цвет');
     colorLabel.replaceChildren(p.colorLabel || 'Цвет изделия', h('span', null, chosen?.label || chosen?.name || ''));
     const minimum = p.colorMinimum?.(S.doc.color);
     if (minimum && (S.doc.order?.quantity || 1) < minimum) notify(`Этот цвет доступен от ${minimum} шт.`);
-    const catalogColors = panelBody.querySelector('.kz-swatches');
-    if (catalogColors) renderProductColors(catalogColors, p, S.doc.color, actions.setColor);
+    const palette = panelBody.querySelector('.kz-swatches');
+    if (palette) renderProductColors(palette, p, S.doc.color, actions.setColor);
     // фон студии подстраивается под изделие, чтобы и белое, и чёрное смотрелось контрастно
     root.dataset.tone = isDarkColor(productColor(p, S.doc)) ? 'dark' : 'light';
   }
@@ -516,17 +516,31 @@ export async function createApp(root, options = {}) {
   app.saveCurrent = flushSave;
 
   async function switchProduct(id) {
-    if (S.product?.id === id) return openPanel(null);
-    const p = await loadProduct(id);
-    if (!p) return;
-    try { await flushSave(); } catch { return; }
+    if (S.product?.id === id) return closePanel();
+    const picker = panelBody.querySelector('.kz-catalog');
+    if (!picker || picker.hasAttribute('aria-busy')) return;
+    picker.setAttribute('aria-busy', 'true');
+    let p;
+    try {
+      p = await loadProduct(id).catch(() => null);
+      if (!picker.isConnected) return;
+      if (!p) return notify('Не удалось загрузить изделие. Попробуйте ещё раз.', 'error');
+      await flushSave();
+    } catch {
+      return; // flushSave уже показывает ошибку сохранения.
+    } finally {
+      picker.removeAttribute('aria-busy');
+    }
+    if (!picker.isConnected) return;
     const url = new URL(location.href);
     url.searchParams.set('product', id);
     for (const key of ['project','color','quantity','size']) url.searchParams.delete(key);
     history.replaceState(history.state, '', url);
+    openPanel(null);
+    toast.classList.remove('is-on');
     store.load(p, createDoc(p));
     saved.textContent = '';
-    openPanel(null);
+    productChip.focus({ preventScroll: true });
   }
 
   async function openProject(id, given, persisted = !given) {
@@ -669,7 +683,6 @@ export async function createApp(root, options = {}) {
       if (root.classList.contains('is-preview')) return setPreview(false);
       if (!addMenu.hidden) { closeAdd(); return addButton.focus(); }
       if (S.ui.trial) return store.setUI({ trial: null }, 'trial');
-      if (root.classList.contains('show-area')) { openPanel(null); return areaButton.focus(); }
       if (S.ui.panel) return closePanel();
     }
     if (typing || root.classList.contains('is-preview')) return;
@@ -732,20 +745,18 @@ export async function createApp(root, options = {}) {
       if (saved.textContent !== 'Сохраняю…') saved.textContent = 'Сохраняю…';
       autosave();
     }
-    if (S.ui.panel === 'layers' && ['doc', 'selection', 'side', 'load'].includes(what)) panels.render('layers', panelBody);
-    if (S.ui.panel === 'catalog' && what === 'load') panels.render('catalog', panelBody);
+    if (S.ui.panel === 'layers' && ['doc', 'selection', 'area', 'side', 'load'].includes(what)) panels.render('layers', panelBody);
+    if (what === 'load' && ['catalog', 'colors'].includes(S.ui.panel)) openPanel(null);
     // Undo restores new element objects. A picker tied to the old selection must not act on them.
     if (pickerTarget && (what==='doc' || (what==='selection' && !S.ui.selection.length))
       && store.selected()[0] !== pickerTarget) openPanel(null);
     if (['load','side','area'].includes(what) && ['text','upload','elements'].includes(S.ui.panel)) openPanel(null);
     if (previousCamera && pickerTarget?.type==='text' && what==='doc') canvas.previewElement(pickerTarget);
-    if (['doc', 'load', 'selection', 'area', 'side'].includes(what)) panels.placements(placementList);
     if (['load','side','area','selection','mug','doc'].includes(what)) {
       const hasSelection = S.ui.selection.length > 0;
       const changed = root.classList.contains('has-selection') !== hasSelection;
       root.classList.toggle('has-selection', hasSelection);
       if (!S.ui.selection.length) props.classList.remove('is-expanded');
-      if (hasSelection) root.classList.remove('show-area');
       if (changed && mobile()) placeHistory();
       if (what === 'selection' && hasSelection && ['text', 'elements', 'upload', 'templates'].includes(S.ui.panel)) {
         const addingText = S.ui.panel === 'text';

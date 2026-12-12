@@ -1,7 +1,7 @@
 // Левые панели: изделие, шаблоны, фото, текст, элементы, слои, проекты.
 
-import { h, isDarkColor } from '../core/util.js';
-import { libraryState } from './library-search.js';
+import { h, isDarkColor, uid } from '../core/util.js';
+import { findItems, libraryState } from './library-search.js';
 import { createLibraryPicker } from './library-picker.js';
 import { icon } from './icons.js';
 import { categories, products, loadProduct } from '../products/index.js';
@@ -19,10 +19,11 @@ import { contentSig, elementLabel } from '../elements/index.js';
 import { listProjects, deleteProject } from '../core/storage.js';
 import { FONT_CATS, FONT_ITEMS, ensureFont, fontStack, supportsText } from '../fonts/fonts.js';
 import { bounds, dimensions } from '../editor/geometry.js';
-import { PALETTE } from './controls.js';
+import { color, createBinder } from './controls.js';
 
 export const PANELS = [
-  { id: 'catalog', title: 'Изделие', icon: 'product' },
+  { id: 'catalog', title: 'Выбор изделия', icon: 'product' },
+  { id: 'colors', title: 'Цвет изделия' },
   { id: 'templates', title: 'Шаблоны', icon: 'templates' },
   { id: 'upload', title: 'Фото', icon: 'image' },
   { id: 'text', title: 'Текст', icon: 'text' },
@@ -64,11 +65,16 @@ export function renderProductColors(container, product, selected, choose) {
   });
 }
 
-function thumbSVG(p, side) {
-  const color = p.colors?.find((c) => c.id === p.defaultColor)?.hex || p.colors?.[0]?.hex || '#ffffff';
-  const m = p.preview?.type === 'mug' ? p.preview.body({ hot: !p.chameleon }) : side.mockup({ color, colorId: p.defaultColor, isDark: isDarkColor(color) });
-  // Та же заготовка, фильтры и геометрия, но в разрешении карточки.
-  const artwork = (m.under + m.over).replaceAll('/assets/products/', '/assets/products/catalog/');
+export function productThumb(p, selected) {
+  const side = p.sides[0];
+  const colorId = selected || p.defaultColor;
+  const color = p.colors?.find(c => c.id === colorId)?.hex || p.colors?.[0]?.hex || '#ffffff';
+  const m = p.preview?.type === 'mug' ? p.preview.body({ hot: !p.chameleon }) : side.mockup({ color, colorId, isDark: isDarkColor(color) });
+  // В каталоге есть уменьшенные фото базовых вариантов. Остальные уже загружены на холсте.
+  let artwork = m.under + m.over;
+  if (colorId === p.defaultColor) artwork = artwork.replaceAll('/assets/products/', '/assets/products/catalog/');
+  const prefix = uid('thumb') + '-';
+  artwork = artwork.replaceAll('id="', 'id="' + prefix).replaceAll('url(#', 'url(#' + prefix);
   return `<svg viewBox="0 0 ${m.width || side.width} ${m.height || side.height}" aria-hidden="true">${artwork}</svg>`;
 }
 
@@ -92,34 +98,69 @@ export function createPanels(app) {
   // ---------- Изделие ----------
   function catalog(body) {
     const cur = S.product;
-    const list = h('div', { class: 'kz-catalog' });
-    for (const cat of categories) {
-      const grid = h('div', { class: 'kz-cards' });
-      list.append(h('h4', null, cat.title), grid);
-      for (const p of products.filter((x) => x.category === cat.id)) {
-        const card = h('button', { class: 'kz-card' + (cur?.id === p.id ? ' is-on' : ''), onclick: () => app.switchProduct(p.id) },
-          h('span', { class: 'kz-card-img' }), h('span', { class: 'kz-card-t' }, p.title), p.subtitle ? h('span', { class: 'kz-card-s' }, p.subtitle) : null);
-        grid.append(card);
+    const items = products.map(p => ({
+      ...p, categories: [p.category],
+      tags: [p.id, p.subtitle, categories.find(c => c.id === p.category)?.title],
+    }));
+    const filter = { category: '', query: '' };
+    const search = h('input', {
+      type: 'search', class: 'kz-in', placeholder: 'Найти изделие', 'aria-label': 'Найти изделие',
+      oninput: () => { filter.query = search.value.replace(/a(?=\d)/gi, 'а'); draw(); },
+    });
+    const short = { stationery: 'Блокноты', ornaments: 'Шары' };
+    const groups = h('div', { class: 'kz-lib-groups', role: 'group', 'aria-label': 'Категории изделий' },
+      [{ id: '', title: 'Все' }, ...categories].map(c => h('button', {
+        type: 'button', value: c.id, onclick: () => { filter.category = c.id; draw(); },
+      }, short[c.id] || c.title)));
+    const grid = h('div', { class: 'kz-cards' });
+    const empty = h('div', { class: 'kz-lib-empty' }, h('p', { role: 'status' }, 'Подходящих изделий нет'),
+      h('button', { onclick: () => {
+        filter.category = search.value = filter.query = '';
+        draw();
+        search.focus();
+      } }, 'Сбросить фильтры'));
+    const controls = h('div', { class: 'kz-catalog-controls' }, search, groups);
+    const list = h('div', { class: 'kz-catalog' }, controls);
+    if (S.doc.elements.length || Object.values(S.doc.backgrounds).some(Boolean)) {
+      list.append(h('p', { class: 'kz-note' }, 'Откроется чистое изделие. Текущий макет останется в «Моих проектах».'));
+    }
+    list.append(grid, empty);
+    body.replaceChildren(list);
+    draw();
+
+    function draw() {
+      io?.disconnect();
+      for (const b of groups.children) b.setAttribute('aria-pressed', String(b.value === filter.category));
+      const matches = findItems(items, filter);
+      empty.hidden = !!matches.length;
+      grid.replaceChildren(...matches.map(p => {
+        const active = cur.id === p.id;
+        const image = h('span', { class: 'kz-card-img' });
+        const card = h('button', {
+          type: 'button', class: 'kz-card' + (active ? ' is-on' : ''), 'aria-pressed': String(active),
+          onclick: () => app.switchProduct(p.id),
+        }, image, active && h('span', { class: 'kz-card-check', html: icon('check', 17) }),
+        h('span', { class: 'kz-card-t' }, p.title), p.subtitle && h('span', { class: 'kz-card-s' }, p.subtitle));
         lazy(card, async () => {
           if (!card.isConnected || S.ui.panel !== 'catalog') return;
-          const prod = await loadProduct(p.id);
+          const prod = active ? cur : await loadProduct(p.id).catch(() => null);
           if (!card.isConnected || S.ui.panel !== 'catalog') return;
-          card.firstChild.innerHTML = thumbSVG(prod, prod.sides[0]);
+          if (!prod) {
+            image.innerHTML = icon('product', 32);
+            return;
+          }
+          image.innerHTML = productThumb(prod, active ? S.doc.color : null);
         });
-      }
+        return card;
+      }));
+      body.scrollTop = 0;
     }
-    // фон области печати (подушка, магнит, брелок — печать «в край»)
-    const bgKey = () => S.ui.side + ':' + S.ui.area;
-    const bg = h('div', { class: 'kz-colors' },
-      h('button', { class: 'kz-sw kz-sw-none' + (!S.doc.backgrounds[bgKey()] ? ' is-on' : ''), title: 'Без фона', onclick: () => { actions.setBackground(null); catalog(body); } }),
-      PALETTE.map((c) => h('button', { class: 'kz-sw' + (S.doc.backgrounds[bgKey()] === c ? ' is-on' : ''), style: `--sw:${c}`, title: c, onclick: () => { actions.setBackground(c); catalog(body); } })));
-    const colors = [];
-    if (cur.colors) {
-      const palette = h('div', { class: 'kz-swatches', role: 'group' });
-      renderProductColors(palette, cur, S.doc.color, actions.setColor);
-      colors.push(h('h4', null, cur.colorLabel || 'Цвет изделия'), palette);
-    }
-    body.replaceChildren(...colors, ...(cur.measurementNote ? [h('p', { class: 'kz-note' }, cur.measurementNote)] : []), list, h('h4', null, 'Фон области печати'), bg, h('p', { class: 'kz-note' }, 'Заливает выбранную область целиком — удобно для подушек, магнитов и брелоков.'));
+  }
+
+  function colors(body) {
+    const palette = h('div', { class: 'kz-swatches', role: 'group' });
+    renderProductColors(palette, S.product, S.doc.color, actions.setColor);
+    body.replaceChildren(palette);
   }
 
   function photoThumb(e, assets, demo = false) {
@@ -469,6 +510,7 @@ export function createPanels(app) {
     const previous = zones && layerViews.get(zones);
     if (previous?.doc === S.doc && previous.signature === signature) {
       placements(zones);
+      previous.binder.sync();
       return;
     }
     const out = [];
@@ -523,13 +565,24 @@ export function createPanels(app) {
     }
     out.push(h('p', { class: 'kz-note' }, 'Перетаскивайте строки, чтобы менять порядок. Ctrl/Shift — выбрать несколько.'));
     zones ||= h('div', { class: 'kz-layers-zones' });
-    layerViews.set(zones, { doc: S.doc, signature });
+    const binder = createBinder();
+    const background = h('details', { class: 'kz-layer-bg', open: body.querySelector('.kz-layer-bg')?.open },
+      h('summary', null, 'Цвет фона'),
+      color(binder, {
+        get: () => S.doc.backgrounds[S.ui.side + ':' + S.ui.area] || 'none',
+        set: value => actions.setBackground(value === 'none' ? null : value),
+        allowNone: true, gesture: () => uid('bg'),
+      }));
+    binder.sync();
+    layerViews.set(zones, { doc: S.doc, signature, binder });
     placements(zones);
     const chosen = store.selected();
     if (chosen.length > 1) {
       const grouped = chosen.every((e) => e.group && e.group === chosen[0].group);
       out.push(h('button', { class: 'kz-btn kz-btn-ghost', onclick: grouped ? actions.ungroup : actions.group }, grouped ? 'Разгруппировать' : 'Сгруппировать'));
     }
+    out.push(background);
+    if (S.product.measurementNote) out.push(h('p', { class: 'kz-note' }, S.product.measurementNote));
     body.replaceChildren(zones, ...out);
   }
 
@@ -566,9 +619,8 @@ export function createPanels(app) {
     );
   }
 
-  const RENDER = { catalog, templates, upload, text, elements, layers, projects };
+  const RENDER = { catalog, colors, templates, upload, text, elements, layers, projects };
   return {
-    placements,
     render(id, body, opts) {
       picker?.destroy();
       picker = null;

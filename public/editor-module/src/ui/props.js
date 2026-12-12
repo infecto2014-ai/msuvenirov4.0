@@ -1,4 +1,4 @@
-// Правая панель: настройки выбранного элемента или области печати.
+// Правая панель: настройки выбранного элемента.
 
 import { h, uid, round } from '../core/util.js';
 import { bounds, comparisonSizes, dimensions, cm, placementFrame } from '../editor/geometry.js';
@@ -25,23 +25,6 @@ export function createProps(app, root) {
 
   function section(title, ...kids) {
     return h('section', { class: 'kz-sec' }, title ? h('h4', null, title) : null, ...kids);
-  }
-
-  // ---------- нет выделения: область печати ----------
-  function areaView() {
-    const side = store.side();
-    const a = store.area();
-    if (!a) return [];
-    const bgKey = side.id + ':' + a.id;
-    const out = [
-      section('Область печати', h('strong', null, a.surface ? a.title : a.title + ' · ' + (a.proofOnly ? 'эскиз для сверки' : dimensions(a))),
-        h('p', { class: 'kz-note' }, a.surface ? 'Перемещайте принт по всей видимой ткани. Размещение на швах и у края мастер проверит по эскизу.' :
-          a.proofOnly ? 'Размеры на эскизе ориентировочные. Мастер проверит поле печати по заготовке.' : a.bleed ? `Вылет по краям · ${cm(a.bleed)} см` :
-          S.product.preview?.type === 'mug' ? 'Штриховка обозначает поля у ручки. Разместите рисунок внутри рамки.' : 'Рамка на изделии показывает границу печати.'),
-        S.product.measurementNote ? h('p', { class: 'kz-note' }, S.product.measurementNote) : null),
-      section('Фон области', color(binder, { get: () => S.doc.backgrounds[bgKey] || 'none', set: (v) => actions.setBackground(v === 'none' ? null : v), allowNone: true, gesture: gest }))
-    ];
-    return out;
   }
 
   // ---------- общие для любого элемента ----------
@@ -269,7 +252,7 @@ export function createProps(app, root) {
     app.focusText = null;
     const sel = store.selected();
     let kids;
-    if (!sel.length) kids = areaView();
+    if (!sel.length) kids = [];
     else {
       kids = common(sel);
       if (sel.length === 1) {

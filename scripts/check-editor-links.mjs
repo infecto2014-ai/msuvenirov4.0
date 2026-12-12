@@ -19,6 +19,7 @@ try {
     });
     page.on('response', r => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
     await page.goto(base + '/pechat-na-futbolkah');
+    await page.addStyleTag({ content: 'astro-dev-toolbar{display:none!important}' });
     await page.locator('[data-cookie-choice="off"]').click();
     const tee = page.getByRole('link', { name: 'Примерить дизайн' });
     await page.locator('astro-island:not([ssr]) #tshirt-calc').waitFor();
@@ -31,7 +32,7 @@ try {
     await page.keyboard.press('Enter');
     await page.locator('#konstruktor.kz[data-product="tshirt"]').waitFor();
     assert.match(new URL(page.url()).search, /color=black/);
-    if (width < 860) await page.getByRole('button', { name: 'Изделие', exact: true }).click();
+    if (width < 860) await page.getByRole('button', { name: 'Цвет изделия', exact: true }).click();
     const palette = page.getByRole('group', { name: 'Цвет изделия' });
     await palette.getByRole('button', { name: 'чёрный', pressed: true }).waitFor();
     const yellow = palette.getByRole('button', { name: 'жёлтый', exact: true });
