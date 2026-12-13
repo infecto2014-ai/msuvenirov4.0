@@ -65,7 +65,7 @@ const { avif, webp, sizes, fabric } = Astro.props;
         </clipPath>
       </svg>
       <script is:inline>
-        // The complete photo works on its own. Never replay the entrance over a slow connection.
+        // Keep the finished photo as the fallback. Show just the fabric while both layers load.
         if (matchMedia('(prefers-reduced-motion: no-preference)').matches &&
             !navigator.connection?.saveData && CSS.supports('mask-image', 'radial-gradient(black, transparent)')) {
           const scene = document.currentScript.parentElement;
@@ -74,20 +74,22 @@ const { avif, webp, sizes, fabric } = Astro.props;
           const blank = new Image();
           blank.alt = '';
           blank.src = scene.dataset.fabric;
-          // Compare paint opportunities, not decode times. A busy main thread can
-          // resolve the decodes far apart before the first frame is even visible.
-          let firstFrame = true;
-          const ready = photo.decode().then(() => {
-            requestAnimationFrame(() => requestAnimationFrame(() => { firstFrame = false; }));
-          });
-          Promise.all([ready, blank.decode()]).then(() => {
+          picture.parentElement.prepend(blank);
+          scene.classList.add('preparing');
+          const develop = () => {
+            if (document.hidden) {
+              document.addEventListener('visibilitychange', develop, { once: true });
+              return;
+            }
             const mug = picture.cloneNode(true);
             mug.querySelector('img').alt = '';
             scene.querySelector('.mug').append(mug);
-            picture.parentElement.prepend(blank);
-            scene.classList.add('layered');
-            if (firstFrame) scene.classList.add('develop');
-          }).catch(() => { /* The unlayered picture is already the final frame. */ });
+            scene.classList.replace('preparing', 'develop');
+          };
+          Promise.all([photo.decode(), blank.decode()]).then(develop).catch(() => {
+            blank.remove();
+            scene.classList.remove('preparing');
+          });
         }
       </script>
     </div>
@@ -324,14 +326,14 @@ const { avif, webp, sizes, fabric } = Astro.props;
 
     /* Both layers use the same responsive photograph. Only the area behind the mug
        needs the unprinted plate after the ink has appeared. */
-    .layered .shirt picture {
+    .preparing .shirt picture { visibility: hidden; }
+    .develop .shirt picture {
       display: block;
       position: absolute;
       inset: 0;
       mask-image: linear-gradient(90deg, transparent 33.7%, black 38%),
         linear-gradient(black 63%, transparent 69%);
     }
-    .layered .foreground { display: block; }
     .foreground::before {
       content: '';
       position: absolute;
@@ -361,7 +363,10 @@ const { avif, webp, sizes, fabric } = Astro.props;
     .develop .shirt picture img {
       animation: press-ink 1.05s .85s cubic-bezier(.34,.05,.52,1) backwards;
     }
-    .develop .foreground { animation: introduce-mug 1.05s .98s cubic-bezier(.18,.75,.22,1) backwards; }
+    .develop .foreground {
+      display: block;
+      animation: introduce-mug 1.05s .98s cubic-bezier(.18,.75,.22,1) backwards;
+    }
     .develop .mug::before {
       content: '';
       position: absolute;
