@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { cartEditUrl } from '@/lib/cart-edit';
+import type { ComponentType } from 'preact';
 import { rub } from '@/data/pricing';
 import { CALC_APPLY_EVENT, type CalcApplyDetail } from '@/lib/calc-preset';
 import {
@@ -21,9 +23,6 @@ function restore(preset: CalcApplyDetail, itemId: string) {
 }
 
 export default function CalculatorEstimate({ items, editingId, onQuantity, canEdit, onEdit = restore }: Props) {
-  const [removing, setRemoving] = useState('');
-  const [error, setError] = useState('');
-  const summary = useRef<HTMLElement>(null);
   const current = items.find(row => row.id === editingId);
   const previous = useRef(current);
   // A change in the list or order dialog must not be overwritten on the next save.
@@ -37,32 +36,57 @@ export default function CalculatorEstimate({ items, editingId, onQuantity, canEd
   const partial = items.some(row => row.note) && items.some(row => !row.note);
   const invalid = items.some(row => flyerRunError(row) || shopperRunError(row));
 
-  function remove(id: string) {
-    try {
-      const calculator = summary.current?.closest<HTMLElement>('[tabindex="-1"]');
-      removeFromEstimate(id);
-      setRemoving('');
-      setError('');
-      (items.length === 1 ? calculator : summary.current)?.focus({ preventScroll: true });
-    } catch {
-      setError('Не удалось удалить позицию. Проверьте свободное место в браузере.');
-    }
-  }
-
-  return <details class="calc-estimate" open onToggle={e => { if (!e.currentTarget.open) setRemoving(''); }}>
-    <summary ref={summary}>
-      <span class="ce-heading">Ваша смета <span>{items.length}</span></span>
+  return <details class="calc-estimate" open>
+    <summary>
+      <span class="ce-heading">Корзина <span>{items.length}</span></span>
       <span class="ce-total" aria-live="polite">
         <small>{partial ? 'По рассчитанным позициям' : 'Итого'}</small>
         <strong>{estimateAmount(items, invalid)}</strong>
       </span>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
     </summary>
-    <ol>
+    <CartLines items={items} canEdit={canEdit} onEdit={onEdit} />
+    <div class="ce-footer">
+      <a href="/smeta">Перейти в корзину</a>
+      <button type="button" class="ce-order" onClick={() => openOrder({ estimate: true, source: 'calculator' })}>
+        Оформить заявку <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </details>;
+}
+
+type LinesProps = Pick<Props, 'items'> & Partial<Pick<Props, 'canEdit' | 'onEdit'>> & {
+  Thumbnail?: ComponentType<{ item: EstimateItem; index: number }>;
+};
+
+export function CartLines({ items, canEdit, onEdit, Thumbnail }: LinesProps) {
+  const [removing, setRemoving] = useState('');
+  const [error, setError] = useState('');
+  const list = useRef<HTMLOListElement>(null);
+  function remove(id: string) {
+    try {
+      const container = list.current?.closest<HTMLElement>('[tabindex="-1"]') ?? document.querySelector<HTMLElement>('.et-page h1');
+      const index = items.findIndex(row => row.id === id);
+      removeFromEstimate(id);
+      setRemoving('');
+      setError('');
+      requestAnimationFrame(() => {
+        const buttons = list.current?.querySelectorAll<HTMLButtonElement>('.ce-remove');
+        (buttons?.[Math.min(index, buttons.length - 1)] ?? container)?.focus({ preventScroll: true });
+      });
+    } catch {
+      setError('Не удалось удалить позицию. Проверьте свободное место в браузере.');
+    }
+  }
+
+  return <>
+    <ol ref={list}>
       {items.map((item, index) => {
         const { calc, qty, id } = item;
         const { rules, minQty, less, more, unit } = estimateQuantity(item);
         const note = flyerRunError(item) || shopperRunError(item) || item.note;
+        const local = !item.design && calc && onEdit && canEdit?.(item);
+        const href = local ? undefined : cartEditUrl(item);
         const label = item.title + ', ' + item.details + ', позиция ' + (index + 1);
         const change = (next: number) => {
           try {
@@ -74,9 +98,11 @@ export default function CalculatorEstimate({ items, editingId, onQuantity, canEd
         };
         return <li key={id}>
           <div class="ce-info">
+            {Thumbnail && <Thumbnail item={item} index={index} />}
             <b>{item.title}</b>
             {item.details && <small>{item.details}</small>}
             {note && <small>{note}</small>}
+            <span class="ce-print">{qty.toLocaleString('ru-RU')} {unit}</span>
           </div>
           {rules ? <div class="ce-qty" role="group" aria-label={'Тираж, ' + label}>
             <button type="button" aria-label="Уменьшить тираж" disabled={less >= qty} onClick={() => change(less)}>−</button>
@@ -104,14 +130,15 @@ export default function CalculatorEstimate({ items, editingId, onQuantity, canEd
               <button type="button" class="ce-confirm" onClick={() => remove(id)}>Удалить</button>
             </> : <>
               <DesignLink item={item} />
-              {!item.design && calc && canEdit(item) &&
+              {href && <a class="ce-edit" href={href} aria-label={'Изменить позицию «' + item.title + '», ' + item.details + ', №' + (index + 1)}>Изменить <span aria-hidden="true">↗</span></a>}
+              {local && calc && onEdit &&
                 <button type="button" class="ce-edit" aria-label={'Изменить позицию «' + item.title + '», ' + item.details + ', №' + (index + 1)}
                   onClick={() => onEdit({ product: calc.product, ...calc.sel }, id)}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
                   </svg>Изменить
                 </button>}
-              <button type="button" class="ce-remove" title="Убрать из сметы" aria-label={'Убрать из сметы, ' + label}
+              <button type="button" class="ce-remove" title="Убрать из корзины" aria-label={'Убрать из корзины, ' + label}
                 onClick={() => setRemoving(id)}>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                   <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
@@ -123,10 +150,5 @@ export default function CalculatorEstimate({ items, editingId, onQuantity, canEd
       })}
     </ol>
     {error && <p role="alert">{error}</p>}
-    <div class="ce-footer">
-      <button type="button" class="ce-order" onClick={() => openOrder({ estimate: true, source: 'calculator' })}>
-        Оформить заявку <span aria-hidden="true">↗</span>
-      </button>
-    </div>
-  </details>;
+  </>;
 }

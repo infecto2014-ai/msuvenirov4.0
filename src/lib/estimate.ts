@@ -71,7 +71,7 @@ export function shopperRunError(item: EstimateItem) {
 export function flyerRunError(item: EstimateItem) {
   const minimum = flyerOrderMinimum(item);
   if (minimum !== undefined && (!Number.isSafeInteger(item.qty) || item.qty < minimum)) {
-    return `В смете ${item.qty} шт. Минимальный тираж этого формата — ${minimum} шт.`;
+    return `В корзине ${item.qty} шт. Минимальный тираж этого формата — ${minimum} шт.`;
   }
 }
 
@@ -187,7 +187,7 @@ const write = (items: EstimateItem[], persistent = false) => {
   try {
     localStorage.setItem(KEY, JSON.stringify([...active, ...cards, ...gifts]));
   } catch {
-    if (persistent) throw new Error('Не удалось сохранить смету в браузере. Скачайте проект и освободите место.');
+    if (persistent) throw new Error('Не удалось сохранить корзину в браузере. Скачайте проект и освободите место.');
     /* private mode or storage full — the estimate still lives in memory for this page */
   }
   retiredCards = cards;
@@ -199,12 +199,12 @@ const write = (items: EstimateItem[], persistent = false) => {
 
 let memory: EstimateItem[] | null = null;
 if (typeof window !== 'undefined' && window.addEventListener) {
-  window.addEventListener('storage', event => {
-    if (event.key === KEY) {
-      memory = read();
-      window.dispatchEvent(new CustomEvent(ESTIMATE_EVENT, { detail: memory }));
-    }
-  });
+  const refresh = () => {
+    memory = read();
+    window.dispatchEvent(new CustomEvent(ESTIMATE_EVENT, { detail: memory }));
+  };
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+  window.addEventListener('storage', event => { if (event.key === KEY || event.key === null) refresh(); });
 }
 
 export const getEstimate = (refresh = false): EstimateItem[] => {
@@ -231,7 +231,7 @@ export const addToEstimate = (item: Omit<EstimateItem, 'id'>, persistent = false
 export function appendCalculation(rows: Omit<EstimateItem, 'id'>[]) {
   const active = getEstimate();
   if (!rows.length || active.length + rows.length > ESTIMATE_MAX_LINES) {
-    throw new Error('В смете не хватает места. Можно добавить до ' + ESTIMATE_MAX_LINES + ' позиций.');
+    throw new Error('В корзине не хватает места. Можно добавить до ' + ESTIMATE_MAX_LINES + ' позиций.');
   }
   write([...active, ...rows.map(row => ({ ...row, id: crypto.randomUUID() }))], true);
   trackGoal('estimate_repeat');
@@ -327,10 +327,10 @@ export const removeFromEstimate = (id: string) => {
   if (removed?.design) void removeDesign(removed.design.key).catch(() => {});
 };
 
-export const clearEstimate = (submitted?: EstimateItem[]) => {
+export const clearEstimate = (submitted?: EstimateItem[], persistent = false) => {
   const items = getEstimate();
   const removed = submitted ? items.filter(i => submitted.some(s => s.id === i.id && JSON.stringify(s) === JSON.stringify(i))) : items;
-  write(items.filter(i => !removed.includes(i)));
+  write(items.filter(i => !removed.includes(i)), persistent);
   for (const item of removed) if (item.design) void removeDesign(item.design.key).catch(() => {});
 };
 

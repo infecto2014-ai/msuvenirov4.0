@@ -175,7 +175,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const el = target.closest<HTMLElement>('[data-order]');
-      if (el) {
+      if (el && !el.hasAttribute('data-cart-link')) {
         e.preventDefault();
         // buttons like «Заказать» on a popular item pass what is ordered: data-order="Футболка с принтом А4, 1 шт"
         const what = el.dataset.order?.trim();
@@ -271,7 +271,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
       const designFiles = await getDesignFiles(items);
       const attachments = [...selectedFiles, ...designFiles];
       const combinedError = validateFiles(attachments);
-      if (combinedError) throw new Error(combinedError + ' Уберите лишние файлы или измените позиции сметы.');
+      if (combinedError) throw new Error(combinedError + ' Уберите лишние файлы или измените позиции в корзине.');
       res = await sendOrder({ contactMethod: method, contact, comment: description, corporate, items, files: attachments, website, consent, compact: !hasEstimate });
     } catch (error) {
       res = { ok: false, message: error instanceof Error ? error.message : 'Не удалось загрузить файлы заявки.' };
@@ -352,19 +352,19 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                       setFileError('');
                       setStatus({ kind: 'idle' });
                     }} />
-                  Отдельный запрос без сохранённой сметы и файлов
+                  Отдельный запрос без товаров из корзины и файлов
                 </label>
                 <p class="order-hint" aria-live="polite">
                   {separate
-                    ? 'Смета и её файлы останутся в браузере. Для этого запроса прикрепите файлы ниже.'
-                    : `В запрос войдут позиции сметы (${draftItems.length}) и прикреплённые файлы (${draftFiles.length}). Проверьте состав перед отправкой.`}
+                    ? 'Товары и файлы останутся в корзине. Для этого запроса прикрепите файлы ниже.'
+                    : `В запрос войдут позиции корзины (${draftItems.length}) и прикреплённые файлы (${draftFiles.length}). Проверьте состав перед отправкой.`}
                 </p>
               </div>
             )}
-            {!separate && hasRetiredGifts() && <aside class="order-card-notice" aria-label="Изменение в смете">
-              <p>Часть фотоподарков из вашей сметы снята с заказа. Эти позиции сохранены в браузере и исключены из суммы заявки.</p>
+            {!separate && hasRetiredGifts() && <aside class="order-card-notice" aria-label="Изменение в корзине">
+              <p>Часть фотоподарков из вашей корзины снята с заказа. Эти позиции сохранены в браузере и исключены из суммы заявки.</p>
             </aside>}
-            {!separate && hasRetiredCards() && <aside class="order-card-notice" aria-label="Изменение в смете">
+            {!separate && hasRetiredCards() && <aside class="order-card-notice" aria-label="Изменение в корзине">
               <p>Прежний вариант визиток снят с заказа. Теперь визитки печатаем на матовой бумаге 300 г/м².</p>
               <div>
                 <a href="/vizitki#calc" onClick={() => { dismissRetiredCards(); close(); }}>Выбрать матовые визитки</a>
@@ -375,7 +375,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
               <details class="order-items">
                 <summary>
                   <span class="order-estimate-heading">
-                    <span>Смета</span>
+                    <span>Корзина</span>
                     <b>{amount}</b>
                   </span>
                   <span class="order-estimate-summary">
@@ -460,7 +460,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                   );
                 })}
                 <div class="order-items-total">
-                  <span>{items.some(item => item.note) && items.some(item => !item.note) ? 'Итого по рассчитанным позициям' : 'Итого по смете'}</span>
+                  <span>{items.some(item => item.note) && items.some(item => !item.note) ? 'Итого по рассчитанным позициям' : 'Итого в корзине'}</span>
                   <b>
                     {amount}
                   </b>

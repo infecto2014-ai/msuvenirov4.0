@@ -1,3 +1,5 @@
+import CartButton from '../islands/CartButton';
+import { cartPreset } from '@/lib/cart-edit';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import CalculationSummary, { printSizeHint } from '../islands/CalculationSummary';
 import TshirtViews from './TshirtViews';
@@ -90,7 +92,11 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       });
     };
     const previous = calculatorReturnState()?.studioTshirt;
-    if (previous) { setConfig(previous.config); setActive(previous.active); setEditingId(previous.itemId ?? ''); modified.current = true; }
+    const cart = cartPreset();
+    if (cart && !previous) {
+      setConfig(fromPreset(cart));
+      setEditingId(cart.itemId);
+    } else if (previous) { setConfig(previous.config); setActive(previous.active); setEditingId(previous.itemId ?? ''); modified.current = true; }
     else {
       const params = new URLSearchParams(location.search);
       if (params.get('calc') === 'textile:tshirt-unisex' && params.get('blank') === 'own') {
@@ -236,7 +242,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
         <p class="stc-detail">{!print ? 'Добавьте принт для расчёта' : item.note ? 'Для тиража свыше 50 шт. рассчитаем цену индивидуально.' :
           rub(item.unitPrice) + ' за штуку'}</p>
         <div class="stc-actions">
-          <button type="button" disabled={!ready || !print || saved} onClick={() => save(false)}>{saved ? 'В смете' : editingId ? 'Обновить' : 'В смету'}</button>
+          <CartButton disabled={!ready || !print} editingId={editingId} saved={saved} save={() => save(false)} />
           <button type="button" class="tc-order" disabled={!ready || !print} onClick={() => save(true)}>Оставить заявку ↗</button>
         </div>
       </aside>

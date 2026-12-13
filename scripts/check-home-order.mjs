@@ -79,9 +79,9 @@ async function earlyQuantity(page, direct) {
   if (direct) {
     await page.locator('#tc-result .tc-order').click();
   } else {
-    await page.locator('#tc-result').getByText('В смету', { exact: true }).click();
-    await page.locator('#tshirt-calc summary').filter({ hasText: 'Ваша смета' }).click();
-    await page.getByText('Открыть смету и оформить заявку', { exact: true }).click();
+    await page.locator('#tc-result').getByText('В корзину', { exact: true }).click();
+    await page.locator('.ce-footer a').click();
+    await page.locator('.cart-checkout .cart-cta').click();
   }
   const form = page.locator('dialog[open]');
   await form.waitFor();

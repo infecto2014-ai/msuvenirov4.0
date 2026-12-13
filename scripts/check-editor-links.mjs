@@ -62,11 +62,12 @@ try {
       assert.equal(await headerEditor.getAttribute('href'), prefix + '/konstruktor');
       await headerEditor.click();
       await page.locator('#konstruktor.kz[data-product="tshirt"]').waitFor();
-      await page.getByRole('link', { name: 'Смета', exact: true }).click();
-      const form = page.locator('dialog.order[open]');
-      await form.waitFor();
-      assert.equal(await form.locator('.order-item').count(), 0);
-      await form.locator('.order-close').click();
+      const [cart] = await Promise.all([
+        page.waitForEvent('popup'),
+        page.getByRole('link', { name: 'Корзина', exact: true }).click(),
+      ]);
+      await cart.locator('.cart-empty').waitFor();
+      await cart.close();
       await page.locator('#konstruktor.kz .kz-prodchip').waitFor();
       await page.goto(base + '/konstruktor?product=notebook-a5&color=black');
       await page.getByRole('button', { name: 'Задняя обложка', exact: true }).click();

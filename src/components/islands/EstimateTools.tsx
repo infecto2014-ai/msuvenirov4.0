@@ -29,7 +29,7 @@ export default function EstimateTools({ code, preview = false, onSaved }: {
   const save = () => {
     try {
       const all = readSaved().filter(entry => entry !== code);
-      if (all.length >= 10) return setMessage('Сохранено 10 вариантов. Удалите ненужный в «Моих расчётах».');
+      if (all.length >= 10) return setMessage('Сохранено 10 вариантов. Удалите ненужный в корзине.');
       localStorage.setItem(savedKey, JSON.stringify([code, ...all]));
       onSaved?.();
       setMessage('Расчёт сохранён в этом браузере. Он останется после отправки заявки.');
@@ -43,7 +43,7 @@ export default function EstimateTools({ code, preview = false, onSaved }: {
       <button type="button" onClick={save}>Сохранить вариант</button>
       {preview ? <button type="button" onClick={() => window.print()}>Печать / PDF</button>
         : <a href={estimatePath(code)} target="_blank" rel="noopener">Печать / PDF ↗</a>}
-      {!preview && <a href="/smeta" target="_blank" rel="noopener">Мои расчёты ↗</a>}
+      {!preview && <a href="/smeta" target="_blank" rel="noopener">Корзина и расчёты ↗</a>}
     </div>
     {message && <p class="et-note" role="status">{message}</p>}
     {manual && <input readOnly aria-label="Ссылка на расчёт" value={manual} onFocus={e => e.currentTarget.select()} />}

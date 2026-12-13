@@ -1,47 +1,48 @@
 import { useEffect, useState } from 'preact/hooks';
+import Cart from './Cart';
 import { rub } from '@/data/pricing';
-import { appendCalculation, estimateTotal, getEstimate, openOrder, ESTIMATE_EVENT, type EstimateItem } from '@/lib/estimate';
+import { appendCalculation, estimateTotal, getEstimate, ESTIMATE_EVENT, type EstimateItem } from '@/lib/estimate';
 import { decodeEstimate, encodeEstimate, estimatePath, readSaved, savedKey } from '@/lib/shared-estimate';
 import EstimateTools from './EstimateTools';
 
 export default function EstimateLibrary() {
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState<string>();
   const [items, setItems] = useState<EstimateItem[]>([]);
   const [saved, setSaved] = useState<string[]>([]);
-  const [added, setAdded] = useState(false);
   const [error, setError] = useState('');
   const refresh = () => setSaved(readSaved());
   useEffect(() => {
-    const update = () => { const current = getEstimate(); setItems([...current]); if (!current.length) setAdded(false); };
+    const update = () => setItems([...getEstimate()]);
     function load() {
       setCode(location.hash.slice(1));
-      setAdded(false);
       setError('');
       update();
       refresh();
     }
     load();
     window.addEventListener('hashchange', load);
-    window.addEventListener('pageshow', refresh);
+    window.addEventListener('pageshow', load);
     window.addEventListener('storage', refresh);
     window.addEventListener(ESTIMATE_EVENT, update);
     return () => {
       window.removeEventListener('hashchange', load);
-      window.removeEventListener('pageshow', refresh);
+      window.removeEventListener('pageshow', load);
       window.removeEventListener('storage', refresh);
       window.removeEventListener(ESTIMATE_EVENT, update);
     };
   }, []);
-  const rows = code ? decodeEstimate(code) : items;
+  if (code === undefined) return <p role="status">Загружаем корзину…</p>;
+  const rows = code ? decodeEstimate(code) : null;
   const total = (list: Omit<EstimateItem,'id'>[]) => list.every(i => i.note) ? 'По запросу'
     : (list.some(i => i.note || i.from) ? 'от ' : '') + rub(estimateTotal(list));
   function add() {
-    if (!rows || added) return;
+    if (!rows || !code) return;
     try {
       appendCalculation(rows);
-      setAdded(true);
+      history.replaceState(history.state, '', location.pathname);
+      setCode('');
       setError('');
-      openOrder();
+      document.querySelector<HTMLElement>('.et-page h1')?.focus();
     } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось добавить расчёт.'); }
   }
   function forget(entry: string) {
@@ -51,9 +52,9 @@ export default function EstimateLibrary() {
     } catch { setError('Не удалось удалить вариант в этом браузере.'); }
   }
   return <div>
-    {!rows ? <p role="alert">Ссылка неполная или вариант больше недоступен. Состав вашей сметы не изменился.</p>
-      : rows.length ? <section class="et-quote">
-        <h2>{code ? 'Расчёт по ссылке' : 'Текущая смета'}</h2>
+    {!code ? <Cart items={items} onSaved={refresh} /> : !rows ? <p role="alert">Ссылка неполная или вариант больше недоступен. Состав корзины не изменился. <a href="/smeta">Вернуться в корзину</a></p>
+      : <section class="et-quote">
+        <h2>Расчёт по ссылке</h2>
         <p>Мастерская сувениров · Калининград · msuvenirov.ru</p>
         <ol>{rows.map((row, i) => <li key={i}>
           <div><strong>{row.title}</strong><p>{row.details}</p><small>Тираж {row.qty}{!row.note && row.qty > 1 && row.calc?.product !== 'cal-pocket' ? ' × ' + rub(row.unitPrice) : ''}</small></div>
@@ -62,17 +63,16 @@ export default function EstimateLibrary() {
         <div class="et-total"><span>{rows.some(r => r.note) ? 'Рассчитанные позиции' : 'Итого'}</span><strong>{total(rows)}</strong></div>
         <p>Предварительная стоимость по текущему прайсу. Итог и срок подтвердит мастер. Макеты нужно приложить отдельно.</p>
         <div class="et-online">
-          {code && !added && items.length > 0 && <p>В вашей смете уже есть позиции. Расчёт добавится к ним, прежние файлы сохранятся.</p>}
+          {items.length > 0 && <p>В корзине уже есть позиции. Расчёт добавится к ним, прежние файлы сохранятся.</p>}
           <div class="et-actions">
-            {code && !added ? <button type="button" class="et-primary" onClick={add}>Добавить в смету и изменить тираж</button>
-              : <button type="button" class="et-primary" onClick={() => openOrder()}>Открыть смету и оформить заявку</button>}
-            {code && <a href="/smeta">Моя смета</a>}
+            <button type="button" class="et-primary" onClick={add}>Добавить в корзину</button>
+            <a href="/smeta">Вернуться в корзину</a>
           </div>
-          <EstimateTools key={code || encodeEstimate(items) || ''} code={encodeEstimate(rows)} preview onSaved={refresh} />
+          <EstimateTools key={code} code={encodeEstimate(rows)} preview onSaved={refresh} />
         </div>
-      </section> : <p>Выберите изделие и добавьте его в смету, чтобы сохранить расчёт или отправить ссылку.</p>}
+      </section>}
     {error && <p role="alert">{error}</p>}
-    <section class="et-online">
+    <section class="et-online et-saved">
       <h2>Сохранённые варианты</h2>
       {saved.length ? <ol>{saved.map((entry,i) => {
         const list = decodeEstimate(entry);
@@ -81,7 +81,6 @@ export default function EstimateLibrary() {
           <button type="button" aria-label={'Удалить вариант ' + (i+1)} onClick={() => forget(entry)}>Удалить</button>
         </li>;
       })}</ol> : <p>Здесь появятся варианты, которые вы сохраните в этом браузере.</p>}
-      <div class="et-actions"><a href="/#print-series">Выбрать изделие ↗</a><a href="/price">Цены</a></div>
     </section>
   </div>;
 }

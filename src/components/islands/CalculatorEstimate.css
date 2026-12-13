@@ -93,7 +93,9 @@
 }
 .ce-tools .ce-remove { width: 2.75rem; border-radius: 50%; flex: none; }
 .ce-tools .ce-confirm { background: #ad2424; color: white; border-color: transparent; }
-.ce-footer { padding: 1rem var(--ce-pad); border-top: 1px solid var(--ce-line); }
+.ce-print { display: none; }
+.ce-footer > a { margin-right: auto; font-size: .92rem; color: inherit; font-weight: 650; text-underline-offset: .2em; }
+.ce-footer { flex-wrap: wrap; padding: 1rem var(--ce-pad); border-top: 1px solid var(--ce-line); }
 .ce-footer .ce-order {
   background: var(--merch-lime, #c8ff00);
   font-size: 1rem;
@@ -124,4 +126,5 @@
   .ce-price { grid-area: 2 / 2; font-size: 1rem; }
   .ce-qty button { width: 2.4rem; }
   .ce-tools .ce-edit, .ce-tools a, .ce-footer .ce-order { flex: 1; }
+  .ce-footer > a { width: 100%; text-align: center; padding-block: .7rem; }
 }

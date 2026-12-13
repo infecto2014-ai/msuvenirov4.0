@@ -1,3 +1,5 @@
+import CartButton from '../islands/CartButton';
+import { cartPreset } from '@/lib/cart-edit';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import CalculatorEstimate from '../islands/CalculatorEstimate';
 import GarmentViews from '../garment/GarmentViews';
@@ -167,6 +169,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
     const [presetCategory, presetProduct] = new URLSearchParams(window.location.search).get('calc')?.split(':') ?? [];
     const target = presetCategory === category ? findProduct(category, presetProduct) : undefined;
     if (target) restore({ product: target.id, options: {}, qty: target.qty.default });
+    restore(cartPreset());
     restore(takeCalcPreset(window));
     refresh();
     window.addEventListener(CALC_APPLY_EVENT, onPreset);
@@ -304,9 +307,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       </div>
       <div class="sc-order-controls">
         <div class="sc-actions">
-          <button type="button" class="sc-save" disabled={!orderable} aria-disabled={saved || undefined} onClick={() => save(false)}>
-            <span aria-live="polite">{saved ? 'В смете ✓' : editingId ? 'Обновить' : 'В смету'}</span>
-          </button>
+          <CartButton class="sc-save" disabled={!orderable} editingId={editingId} saved={saved} save={() => save(false)} />
           <button type="button" class="sc-submit" disabled={!orderable} onClick={() => save(true)}>
             Оставить заявку <span aria-hidden="true">↗</span>
           </button>

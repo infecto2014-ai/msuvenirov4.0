@@ -1,3 +1,5 @@
+import CartButton from '../islands/CartButton';
+import { cartPreset } from '@/lib/cart-edit';
 import { useEffect, useLayoutEffect, useId, useRef, useState } from 'preact/hooks';
 import CalculatorEstimate from '../islands/CalculatorEstimate';
 import PrintStudioLink from '../islands/PrintStudioLink';
@@ -168,7 +170,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     };
     const [cat, product] = new URLSearchParams(window.location.search).get('calc')?.split(':') ?? [];
     if (cat === category && product) apply({ product, options: {}, qty: findProduct(cat, product)?.qty.default ?? 1 });
-    apply(calculatorReturnState()?.studioPreset);
+    apply(calculatorReturnState()?.studioPreset ?? cartPreset());
     apply(takeCalcPreset(window));
     refresh();
     window.addEventListener(ESTIMATE_EVENT, refresh);
@@ -283,9 +285,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
         <div class="tc-total" aria-live="polite"><span>Итого за {quantityLabel(selection.qty)} шт.</span>
           <strong class={isIndividual ? 'tc-individual' : undefined}>{total}</strong></div>
         <div class="tc-actions">
-          <button type="button" class="tc-save" disabled={!orderable || saved} onClick={() => save(false)}>
-            {saved ? 'В смете' : editingId ? 'Обновить' : 'В смету'}
-          </button>
+          <CartButton class="tc-save" disabled={!orderable} editingId={editingId} saved={saved} save={() => save(false)} />
           <button type="button" class="tc-order" disabled={!orderable} onClick={() => save(true)}>Оставить заявку ↗</button>
         </div>
         {quote && !quote.error ? <p class="gc-breakdown">{quote.from ? 'от ' : ''}{rub(quote.unit)} за штуку</p> :

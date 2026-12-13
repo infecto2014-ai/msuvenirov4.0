@@ -1,5 +1,5 @@
 import { chatQuoteText } from '@/lib/chat-quote';
-import { ESTIMATE_EVENT, getEstimate } from '@/lib/estimate';
+import { ESTIMATE_EVENT, estimateUnit, getEstimate } from '@/lib/estimate';
 
 function options() {
   const sources = new Map<string, string>();
@@ -11,10 +11,9 @@ function options() {
   }
   for (const [index, item] of getEstimate().entries()) {
     if (!item.calc || item.note) continue;
-    const unit = item.calc.cat === 'transfers' || item.calc.product === 'vinyl-pack'
-      ? 'л.' : item.calc.product === 'sticker-pack' ? 'наб.' : 'шт.';
+    const unit = estimateUnit(item);
     const line = chatQuoteText(item, unit);
-    if (line && !Array.from(sources.values()).includes(line)) sources.set('Смета · ' + (index + 1) + '. ' + item.title, line);
+    if (line && !Array.from(sources.values()).includes(line)) sources.set('Корзина · ' + (index + 1) + '. ' + item.title, line);
   }
   return sources;
 }

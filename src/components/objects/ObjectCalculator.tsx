@@ -1,3 +1,5 @@
+import CartButton from '../islands/CartButton';
+import { cartPreset } from '@/lib/cart-edit';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import CalculatorEstimate from '../islands/CalculatorEstimate';
@@ -143,7 +145,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
       });
     };
     restore(objectUrlPreset(window.location.search, kind, products));
-    restore(calculatorReturnState()?.studioPreset);
+    restore(calculatorReturnState()?.studioPreset ?? cartPreset());
     restore(takeCalcPreset(window));
     refresh();
     window.addEventListener(ESTIMATE_EVENT, refresh);
@@ -312,8 +314,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
       </div>
       <div class="oc-actions">
         <div>
-          <button type="button" class="oc-save" disabled={!orderable} aria-disabled={saved || undefined}
-            onClick={() => save(false)}>{saved ? 'В смете ✓' : editingId ? 'Обновить' : 'В смету'}</button>
+          <CartButton class="oc-save" disabled={!orderable} editingId={editingId} saved={saved} save={() => save(false)} />
           <button type="button" class="oc-submit" disabled={!orderable} onClick={() => save(true)}>
             <span>{request && orderable ? 'Запросить стоимость' : 'Оставить заявку'} <span aria-hidden="true">↗</span></span>
           </button>

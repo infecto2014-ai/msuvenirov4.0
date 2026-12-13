@@ -18,7 +18,7 @@ function CoastPrint({ x, y, width, height, dark = false }: { x: number; y: numbe
   </svg>;
 }
 
-function mugPhoto(product: Product, selection: Selection, hot: boolean) {
+export function mugPhoto(product: Product, selection: Selection, hot: boolean) {
   const variant = value(selection, 'variant');
   const model = { 'coffee-set': 'coffee', 'beer-mug': 'beer', 'mug-big': 'large' }[product.id];
   if (model) return model;

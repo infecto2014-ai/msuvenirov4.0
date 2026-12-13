@@ -4,7 +4,7 @@ import Logo from '@/components/Logo.astro';
 import '@/styles/merch-home.css';
 import { site } from '@/data/site';
 ---
-<BaseLayout title="Конструктор сувениров — Мастерская сувениров" description="Создайте макет, проверьте размер печати и добавьте изделие в смету." homeConcept noindex analytics>
+<BaseLayout title="Конструктор сувениров — Мастерская сувениров" description="Создайте макет, проверьте размер печати и добавьте изделие в корзину." homeConcept noindex analytics>
   <link slot="head" rel="stylesheet" href="/editor-module/styles/konstruktor.css" />
   <link slot="head" rel="modulepreload" href="/editor-module/src/main.js" />
   <script slot="head" is:inline>
@@ -20,7 +20,7 @@ import { site } from '@/data/site';
   <header class="editor-nav" slot="header">
     <a href="/" aria-label="Мастерская сувениров — на главную"><Logo inverse size={40}/></a>
     <span class="print-context" hidden></span>
-    <a href={site.phoneHref} data-order="">Смета</a>
+    <a href="/smeta" target="_blank" rel="noopener" data-order="" data-cart-link>Корзина</a>
   </header>
   <div id="konstruktor"><p role="status">Открываем конструктор…</p>
     <noscript>Для редактирования включите JavaScript. Обсудить макет можно по телефону <a href={site.phoneHref}>{site.phone}</a>.</noscript>

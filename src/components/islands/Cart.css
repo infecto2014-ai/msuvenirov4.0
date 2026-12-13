@@ -1,0 +1,172 @@
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(19rem, 27vw, 23rem);
+  gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+.cart-toolbar, .cart-confirm, .cart-more, .cart-cta {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-weight: 650;
+}
+.cart-toolbar { justify-content: space-between; padding-bottom: .6rem; }
+.cart-toolbar b { font-size: 1.15rem; }
+.cart-toolbar button, .cart-confirm button, .cart-more {
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  min-height: 44px;
+  font: 600 .9rem/1.3 var(--font);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.cart-toolbar button { color: #565656; }
+.cart-confirm {
+  flex-wrap: wrap;
+  background: #f0f0ec;
+  padding: .8rem 1rem;
+  font-size: .9rem;
+}
+.cart-confirm span { flex: 1 1 16rem; }
+.cart-confirm button:last-child, .cart-toolbar button:hover { color: #a32020; }
+.cart-lines.calc-estimate {
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ce-line);
+  border-radius: 0;
+}
+.cart-lines li {
+  padding: 1.4rem 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'info qty price' 'info tools tools';
+  gap: .6rem 1.5rem;
+}
+.cart-lines .ce-info {
+  grid-area: info;
+  display: grid;
+  grid-template-columns: clamp(5rem, 10vw, 7.5rem) minmax(0, 1fr);
+  align-content: center;
+  column-gap: 1.1rem;
+  align-items: end;
+}
+.cart-lines .ce-info b { font-size: clamp(1.05rem, 1.4vw, 1.28rem); letter-spacing: -.025em; }
+.cart-lines .ce-info small { align-self: start; font-size: .93rem; }
+.ce-thumb {
+  grid-row: 1 / 5;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  background: #efefec;
+  border-radius: .85rem;
+  overflow: hidden;
+  font: 650 2rem/1 'Merch Oswald', var(--font);
+  aspect-ratio: 1;
+}
+.ce-thumb .gc-stage { width: 100%; }
+.ce-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.cart-lines :is(.ce-qty, .ce-fixed) { grid-area: qty; }
+.cart-lines .ce-price { grid-area: price; min-width: 7rem; }
+.cart-lines .ce-tools { grid-area: tools; }
+.cart-lines .ce-qty { background: white; }
+.cart-more { width: fit-content; margin-top: .75rem; text-decoration: none; }
+.cart-more span { font-size: 1.5rem; }
+.cart-more:hover { text-decoration: underline; }
+.cart-side { grid-area: 1 / 2 / 3; position: sticky; top: 1rem; }
+.cart-checkout {
+  padding: clamp(1.2rem, 2vw, 1.75rem);
+  background: var(--merch-ink);
+  color: white;
+  border-radius: 1.25rem;
+}
+.cart-amount span { display: block; font-size: 1rem; font-weight: 600; }
+.cart-amount strong {
+  display: block;
+  margin-top: .4rem;
+  color: var(--merch-lime);
+  font: 650 clamp(2.2rem, 3.4vw, 3.35rem)/1.14 'Merch Oswald', var(--font);
+  letter-spacing: -.03em;
+}
+.cart-checkout p { color: #ddd; font-size: .92rem; margin-block: 1rem 1.5rem; }
+.cart-cta {
+  justify-content: space-between;
+  padding: .8rem 1.25rem;
+  border: 0;
+  border-radius: 3rem;
+  min-height: 3.25rem;
+  color: var(--merch-ink);
+  background: var(--merch-lime);
+  text-decoration: none;
+  cursor: pointer;
+  font: 720 1rem/1.3 var(--font);
+  width: 100%;
+}
+.cart-cta span { font-size: 1.3rem; }
+.cart-cta:hover { background: #deff65; }
+.cart-checkout .cart-cta:focus-visible { outline-color: white; }
+.cart-side .et-toggle { margin-top: .85rem; }
+.cart-files { grid-column: 1; }
+.cart-files .calc-files { margin: 0; }
+.cart-files-empty:not(:has(.calc-files-list, .calc-files-err)) { display: none; }
+.cart-files-empty { margin-top: 1.5rem; }
+.cart-empty { display: grid; justify-items: center; padding: 3rem 1rem; border-block: 1px solid #d5d5cf; text-align: center; }
+.cart-empty h2 { margin: 1.3rem 0 .25rem; }
+.cart-empty .cart-cta { margin-top: 1.15rem; width: auto; gap: 2rem; }
+@container (min-width: 34rem) and (max-width: 44rem) {
+  .cart-lines li { gap: .75rem; }
+  .cart-lines .ce-info { grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: .75rem; }
+  .cart-lines .ce-price { min-width: 6rem; }
+}
+@container (max-width: 34rem) {
+  .cart-lines li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'info info' 'qty price' 'tools tools';
+    gap: .8rem;
+  }
+  .cart-lines .ce-info { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 .85rem; }
+  .cart-lines .ce-price { min-width: 0; }
+  .cart-lines .ce-tools .ce-edit { flex: 1; }
+}
+@media (max-width: 54rem) {
+  .cart-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .cart-side { display: contents; }
+  .cart-checkout {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: .8rem 1rem;
+    gap: .55rem;
+    border-radius: .9rem;
+  }
+  .cart-checkout p { flex: 1 1 100%; order: 3; margin: 0; font-size: .79rem; }
+  .cart-checkout .cart-cta { width: auto; min-height: 44px; padding: .5rem .85rem; font-size: .88rem; gap: .35rem; }
+  .cart-amount span { font-size: .82rem; }
+  .cart-amount strong { font-size: 1.65rem; }
+  .cart-side .et-toggle { margin-top: 0; }
+  .cart-amount { display: grid; gap: .15rem; }
+  .cart-amount strong { margin: 0; }
+  .cart-files { margin-top: .6rem; }
+}
+@media (max-width: 54rem) and (min-height: 38rem) {
+  .cart-checkout { position: sticky; top: .4rem; z-index: 1; }
+  .cart-layout :is(button, input, a, summary) { scroll-margin-block-start: 10rem; }
+}
+@media (max-width: 22rem) {
+  .cart-checkout { padding-inline: .7rem; }
+  .cart-checkout .cart-cta span { display: none; }
+}
+@media print {
+  .cart-layout { display: block; }
+  .cart-toolbar, .cart-confirm, .cart-more, .cart-files, .cart-side .et-toggle, .cart-cta,
+  .cart-lines :is(.ce-qty, .ce-tools, .ce-thumb, .ce-fixed) { display: none; }
+  .cart-lines .ce-info { display: block; }
+  .cart-lines .ce-print { display: block; }
+  .cart-lines li { break-inside: avoid; padding: .6rem 0; }
+  .cart-side { position: static; }
+  .cart-checkout, .cart-checkout p, .cart-amount strong { color: black; background: none; padding-inline: 0; }
+}

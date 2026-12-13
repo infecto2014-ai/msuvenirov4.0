@@ -317,7 +317,7 @@ export default function Calculator({ category, product, only, hideCategories, lo
     });
     if (thenOrder) openOrder({ source: 'calculator', estimate: true });
     else {
-      setToast(`${itemName} — в смете`);
+      setToast(`${itemName} — в корзине`);
       clearTimeout(toastTimer.current);
       toastTimer.current = setTimeout(() => setToast(''), 2600);
     }
@@ -845,7 +845,7 @@ export default function Calculator({ category, product, only, hideCategories, lo
                 <Svg size={20}>
                   <path d="M12 5v14M5 12h14" />
                 </Svg>
-                В смету
+                В корзину
               </button>
             </div>
             <CalculatorFiles />
@@ -857,8 +857,8 @@ export default function Calculator({ category, product, only, hideCategories, lo
       <div class={`calc-toast${toast ? ' is-shown' : ''}`} role="status">
         {toast && <span>{toast}</span>}
         {toast && (
-          <button type="button" onClick={() => openOrder({ source: 'toast', estimate: true })}>
-            Открыть смету
+          <button type="button" onClick={() => location.assign('/smeta')}>
+            Открыть корзину
           </button>
         )}
       </div>

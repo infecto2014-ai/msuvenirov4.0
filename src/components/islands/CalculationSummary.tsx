@@ -63,7 +63,7 @@ export default function CalculationSummary({ quote, product, category, selection
       <button type="button" onClick={() => onQuantity(next.qty)}>Выбрать {target}</button>
     </div>}
     {editing && <div class="calc-edit">
-      <span>{saved ? 'Позиция в смете' : 'При оформлении заменим прежний расчёт в смете'}</span>
+      <span>{saved ? 'Позиция в корзине' : 'Изменения заменят эту позицию в корзине'}</span>
       <button type="button" onClick={onSeparate}>{saved ? 'Новая позиция' : 'Добавить отдельной строкой'}</button>
     </div>}
     <details class="calc-terms">
