@@ -158,7 +158,7 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
 
     <section class="ob-shell holiday-section" aria-labelledby="podbor">
       <div class="selection-top">
-        <h2 class="ob-title" id="podbor" tabindex="-1">Что подарим?</h2>
+        <h2 class="merch-section-title" id="podbor" tabindex="-1">Что <span>подарим?</span></h2>
         <p>Цены указаны за один подарок с печатью в описанном варианте. Цвет, доплаты и стоимость тиража можно уточнить в калькуляторе.</p>
       </div>
       <div id="santa" class="picker-anchor"></div>
@@ -187,7 +187,12 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
               {itemTypes.map(([value, label]) => <option {value}>{label}</option>)}
             </select>
           </label>
-          <button type="reset">Сбросить</button>
+          <button class="ob-button" type="reset">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.2 7" />
+            </svg>
+            Сбросить
+          </button>
         </form>
         <p class="picker-status" role="status" hidden></p>
         <p class="picker-empty" hidden>По этому сочетанию ничего не нашлось. Измените бюджет или выберите другое изделие.</p>
@@ -363,12 +368,30 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
   .selection-top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, .56fr);
-    align-items: end;
+    align-items: center;
     gap: .7rem 2rem;
     margin-bottom: clamp(1.2rem, 3vw, 2.15rem);
   }
 
-  .selection-top .ob-title,
+  #podbor {
+    width: fit-content;
+    margin: 0;
+    padding-bottom: .28em;
+    font-size: clamp(2.5rem, 5.2vw, 5.6rem);
+    text-transform: uppercase;
+  }
+
+  #podbor span { position: relative; }
+  #podbor span::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 .015em 0;
+    height: .11em;
+    background: var(--merch-lime);
+    transform: rotate(-2deg);
+    z-index: -1;
+  }
+
   .team-copy .ob-title { margin: 0; }
   .selection-top p { max-width: 41ch; margin: 0; color: var(--ob-muted); }
   holiday-picker { display: block; }
@@ -380,29 +403,57 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
 
   .picker {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    grid-template-columns: 1fr .85fr 1.15fr auto;
     align-items: end;
-    gap: .7rem;
-    padding: clamp(.85rem, 2vw, 1.45rem);
-    border: 1px solid var(--ob-line);
-    border-radius: .5rem;
-    background: var(--ob-fog);
+    gap: 1rem;
   }
 
-  .picker label { display: grid; gap: .32rem; font-size: .85rem; font-weight: 700; }
+  .picker label {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .45rem;
+    min-width: 0;
+    font-size: .9rem;
+    font-weight: 700;
+  }
+
+  .picker label::after {
+    content: '';
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.52rem;
+    width: .55rem;
+    height: .55rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
   .picker select,
   .picker button {
-    min-height: 2.9rem;
-    font: inherit;
-    color: var(--merch-ink);
-    border-radius: .3rem;
-    border: 1px solid #808079;
-    background: var(--ob-paper);
+    min-height: 3.25rem;
+    border: 1px solid var(--merch-ink);
+    cursor: pointer;
   }
 
-  .picker select { width: 100%; padding-inline: .7rem; font-size: .95rem; font-weight: 500; }
-  .picker button { padding-inline: .85rem; font-weight: 700; cursor: pointer; }
-  .picker button:hover { border-color: var(--merch-ink); background: var(--merch-lime); }
+  .picker select {
+    appearance: none;
+    width: 100%;
+    padding: .65rem 2.75rem .65rem 1.15rem;
+    border-radius: var(--radius-pill);
+    background: var(--ob-paper);
+    color: var(--merch-ink);
+    font-size: 1rem;
+    font-weight: 550;
+  }
+
+  .picker select:has(option:checked:not([value=""])) { background: var(--merch-lime); }
+  .picker select:hover { box-shadow: inset 0 0 0 1px var(--merch-ink); }
+  .picker option { background: var(--ob-paper); }
+  .picker button { justify-content: center; gap: .55rem; padding-block: .65rem; }
+  .picker button:hover { border-color: var(--merch-lime); }
   .picker-status { margin: .85rem 0 1.2rem; color: var(--ob-muted); font-size: .87rem; }
   .picker-empty { margin: 0; padding: 1rem; border: 1px dashed var(--ob-line); border-radius: .3rem; }
 
@@ -454,6 +505,10 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
     .gift-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
+  @media (max-width: 63rem) {
+    .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   @media (max-width: 48rem) {
     .hero-grid,
     .selection-top,
@@ -462,8 +517,11 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
     .hero-copy h1 { font-size: clamp(3.2rem, 9.5vw, 5.4rem); }
     .hero-copy > p:not(.hero-location) { margin: .9rem 0 1.15rem; }
     .team-grid > img { max-width: 34rem; }
-    .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 39rem) {
+    .picker { grid-template-columns: 1fr; gap: .85rem; }
   }
 
   @media (max-width: 27rem) {
@@ -471,6 +529,5 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
     .hero-nav { column-gap: .85rem; font-size: .82rem; }
     .gift-copy { padding: .6rem; }
     .gift-copy h3 { font-size: 1.28rem; }
-    .picker select { padding-inline: .35rem; font-size: .85rem; }
   }
 </style>
