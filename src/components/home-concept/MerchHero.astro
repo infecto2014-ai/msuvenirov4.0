@@ -289,15 +289,23 @@ const { avif, webp, sizes, fabric } = Astro.props;
   }
 
   @media (max-width: 47.99rem) {
-    .stage .city { display: none; }
+    .stage { position: relative; padding-top: 44px; }
+    .stage .city {
+      position: absolute;
+      inset: 0 0 auto;
+      width: max-content;
+      margin-inline: auto;
+      min-height: 44px;
+      gap: .3rem;
+    }
     .scene {
       grid-row: 1;
       width: min(96%, 35rem);
-      margin-top: .5rem;
     }
     .actions .corporate { min-height: 3rem; }
   }
   @media (max-width: 47.99rem) and (max-height: 53rem) {
+    .scene { max-width: max(75vw, 100dvh - 20rem); }
     .copy { padding-top: .15rem; }
     h1 { margin-top: .08em; }
     .copy p { margin-top: .65em; }
