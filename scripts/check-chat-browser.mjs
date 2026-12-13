@@ -113,6 +113,16 @@ async function disabledScenario() {
   console.log('PASS flag off: no widget or chat traffic, calculator updates price and opens the order form');
 }
 
+async function editorScenario() {
+  const { page, context, chatRequests } = await visit(enabled, 360, '/konstruktor');
+  await cookies(page);
+  assert.equal(await page.locator(launch).count(), 0);
+  assert.equal(await page.locator(panel).count(), 0);
+  assert.equal(chatRequests.length, 0);
+  await context.close();
+  console.log('PASS editor: no widget or chat traffic with chat enabled');
+}
+
 async function layoutScenarios() {
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const { page, context, chatRequests } = await visit(enabled, width);
@@ -452,6 +462,7 @@ async function failureScenarios() {
 try {
   await disabledScenario();
   if (!process.argv.includes('--flag-off-only')) {
+    await editorScenario();
     await layoutScenarios();
     await photoScenario();
     await routingScenario();

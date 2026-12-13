@@ -88,7 +88,7 @@ const chatEnabled = (import.meta.env.DEV && process.env.WORKSHOP_CHAT_LOCAL === 
     <a class="skip-link" href="#main">Перейти к содержимому</a>
     <CookieSettings analyticsPage={analytics ? canonical : undefined} productionOrigin={site.url} counter={site.metrikaId} />
     {homeConcept ? <slot name="header" /> : <Header />}
-    {chatEnabled && <WorkshopChat />}
+    {chatEnabled && pathname !== '/konstruktor' && <WorkshopChat />}
     <main id="main" tabindex="-1">
       <slot />
       {!Astro.props.relatedAfterCalculator && <RelatedProducts path={pathname} />}
