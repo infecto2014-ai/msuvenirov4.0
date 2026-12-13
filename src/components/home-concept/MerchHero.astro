@@ -55,7 +55,21 @@ const { avif, webp, sizes, fabric } = Astro.props;
           </picture>
         </div>
         <div class="foreground" aria-hidden="true">
-          <div class="mug"></div>
+          <div class="mug">
+            <!-- The ceramic surface and its sketch lift together to reveal the photograph. -->
+            <svg class="etching" viewBox="280 784 205 252" preserveAspectRatio="none"
+              fill="none" stroke="#262222" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse class="sun" cx="385" cy="894" rx="74" ry="78" pathLength="1" />
+              <g class="bird">
+                <path pathLength="1" d="M294 973L350 928Q366 920 398 915Q443 916 435 894Q428 885 479 887L446 877Q432 874 411 887L429 882Q414 890 425 899Q402 912 386 858Q383 838 368 823L352 794L356 812L342 795L346 811L326 801L337 818L322 814L335 832L322 828L335 847L321 855L337 856L330 867L343 864L333 879L348 875L340 887L353 884L345 902L304 939L339 924L296 963" />
+                <path pathLength="1" d="M333 808L372 838L325 825L370 847L328 843L370 855L331 859L371 864L340 878L371 873L351 899Q386 878 370 834M328 923Q360 907 391 898M388 861L404 894M437 882L445 881" />
+              </g>
+              <g class="surf">
+                <path pathLength="1" d="M290 1015C328 988 344 1010 375 974C404 942 433 933 453 959C412 942 407 984 428 984Q458 960 479 989Q449 972 480 1010M290 996Q327 978 365 983" />
+                <path pathLength="1" d="M304 1022Q322 1009 364 1024Q404 1030 433 986M335 1003Q382 1012 405 958M377 1012Q395 1016 417 999M427 993Q440 1018 477 1018" />
+              </g>
+            </svg>
+          </div>
         </div>
       </div>
       <svg width="0" height="0" aria-hidden="true">
@@ -221,7 +235,7 @@ const { avif, webp, sizes, fabric } = Astro.props;
       linear-gradient(90deg, transparent, black 5% 95%, transparent);
     mask-composite: intersect;
   }
-  .still-life, .shirt, .foreground, .mug, .etching, .scene :global(img) {
+  .still-life, .shirt, .foreground, .mug, .shirt .etching, .scene :global(img) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -388,22 +402,25 @@ const { avif, webp, sizes, fabric } = Astro.props;
 
     /* Draw the sun and the engraved lines, then pass the actual print over
        them. The outer mask leaves the garments and their shadows intact. */
-    .develop .etching {
-      display: block;
+    .develop .etching { display: block; }
+    .develop .shirt .etching {
+      --delay: 0s;
       animation: clear-plate 1.93s step-end forwards;
     }
+    .develop .mug { --delay: 1.33s; }
     .sun {
       stroke: var(--merch-lime);
       stroke-dasharray: 1;
-      animation: trace .62s ease-out .05s backwards, flood .52s ease .42s both;
+      animation: trace .62s ease-out calc(var(--delay) + .05s) backwards,
+        flood .52s ease calc(var(--delay) + .42s) both;
     }
     .etching path {
       stroke-dasharray: 1;
-      animation: trace .72s cubic-bezier(.33,.1,.25,1) .38s backwards;
+      animation: trace .72s cubic-bezier(.33,.1,.25,1) calc(var(--delay) + .38s) backwards;
     }
-    .bird path:nth-child(2) { animation-delay: .56s; }
-    .surf path { animation-delay: .73s; }
-    .surf path:nth-child(2) { animation-delay: .88s; }
+    .bird path:nth-child(2) { animation-delay: calc(var(--delay) + .56s); }
+    .surf path { animation-delay: calc(var(--delay) + .73s); }
+    .surf path:nth-child(2) { animation-delay: calc(var(--delay) + .88s); }
     .develop .shirt picture img {
       animation: press-ink 1.05s .85s cubic-bezier(.34,.05,.52,1) backwards;
     }
@@ -411,14 +428,18 @@ const { avif, webp, sizes, fabric } = Astro.props;
       display: block;
       animation: introduce-mug 1.05s .98s cubic-bezier(.18,.75,.22,1) backwards;
     }
-    .develop .mug::before {
-      content: '';
+    .mug .etching {
       position: absolute;
       z-index: 1;
-      inset: 72.2% 66.45% 4.6% 19.35%;
-      background: linear-gradient(90deg, #bbb8b6, #dbd8d6 66%, #e8e7e5 86%, #c4c3c2);
-      mask: linear-gradient(104deg, transparent 44%, black 57%) 0 0 / 300% 100% no-repeat;
-      animation: wrap-print .77s 1.38s cubic-bezier(.42,0,.32,1) both;
+      left: 19.34%;
+      top: 72.19%;
+      width: 14.16%;
+      height: 23.2%;
+      background: linear-gradient(90deg, #bbb8b600, #b6b3b1 4%, #d2cfcd 66%, #e0dfdd 86%, #c4c3c2 97%, #c4c3c200);
+      mask: linear-gradient(167deg, transparent 44%, black 56%) 0 0 / 100% 300% no-repeat,
+        linear-gradient(transparent, black 4% 97%, transparent);
+      mask-composite: intersect;
+      animation: wrap-print 1.05s calc(var(--delay) + .85s) cubic-bezier(.34,.05,.52,1) both;
     }
     .develop .mug::after {
       content: '';
@@ -426,7 +447,7 @@ const { avif, webp, sizes, fabric } = Astro.props;
       z-index: 2;
       inset: 70% 66% 2% 19%;
       background: linear-gradient(105deg, transparent 37%, #fff6, transparent 63%);
-      animation: catch-light .82s 1.38s cubic-bezier(.42,0,.32,1) both;
+      animation: catch-light .82s calc(var(--delay) + 1.18s) cubic-bezier(.42,0,.32,1) both;
     }
     @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
     @keyframes flood {
@@ -448,7 +469,7 @@ const { avif, webp, sizes, fabric } = Astro.props;
       from { opacity: 0; translate: -5% 0; }
       52%, to { opacity: 1; }
     }
-    @keyframes wrap-print { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+    @keyframes wrap-print { from { mask-position: center bottom, center; } to { mask-position: center top, center; } }
     @keyframes catch-light {
       from { transform: translateX(-120%); opacity: 0; }
       40% { opacity: .8; }
