@@ -13,13 +13,16 @@ try {
     const errors = [];
     page.setDefaultTimeout(10000);
     page.on('pageerror', error => errors.push(error.message));
-    await page.route('**/*', route => {
+    let release;
+    const loading = new Promise(done => { release = done; });
+    await page.route('**/*', async route => {
       const request = route.request();
       const url = new URL(request.url());
       if (request.method() !== 'GET' || url.pathname.includes('/api/')) errors.push('Unexpected request ' + url.pathname);
       if (!url.href.startsWith(base)) return route.abort();
       let name = decodeURIComponent(url.pathname.slice(new URL(base).pathname.length)) || 'index.html';
       if (request.isNavigationRequest() && !name.endsWith('.html')) name += '.html';
+      if (name.startsWith('_astro/chat-preview.')) await loading;
       const file = resolve(root, name);
       if (!file.startsWith(root + sep)) return route.abort();
       return route.fulfill({ path: file }).catch(() => route.abort());
@@ -32,6 +35,9 @@ try {
     assert.equal(await panel.locator('.chat-demo a').getAttribute('href'), 'https://msuvenirov.ru/#open-chat');
     assert.equal(await panel.locator('.chat-attach').isVisible(), false);
     await panel.locator('.chat-question').first().click();
+    const question = panel.locator('.chat-question').first();
+    assert.equal(await panel.locator('textarea').inputValue(), await question.getAttribute('data-question'));
+    release();
     await panel.locator('.chat-send').click();
     await panel.getByText('Павел печатает…').waitFor();
     await panel.getByText('Пример ответа').waitFor();

@@ -13,26 +13,7 @@ export function showMessageTime(el: HTMLElement, { sentAt, receivedAt }: ChatTim
   if (sentAt) el.title = format(full) + ' (Калининград)';
 }
 
-export function bindChatComposer(dialog: HTMLDialogElement, field: HTMLTextAreaElement, updateComposer: () => void) {
-  const questions = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-question]'));
-  field.addEventListener('input', () => {
-    field.style.height = '44px';
-    field.style.height = Math.max(44, field.scrollHeight) + 'px';
-    for (const button of questions) button.setAttribute('aria-pressed', String(field.value === button.dataset.question));
-    updateComposer();
-  });
-  for (const button of questions) {
-    button.addEventListener('click', () => {
-      const prompt = button.dataset.question!;
-      if (!field.value.trim() || questions.some(item => item.dataset.question === field.value)) {
-        field.value = prompt;
-      } else if (!field.value.includes(prompt) && field.value.length + prompt.length + 1 <= field.maxLength) {
-        field.value += ' ' + prompt;
-      }
-      field.dispatchEvent(new Event('input'));
-      field.focus();
-    });
-  }
+export function bindChatViewport(dialog: HTMLDialogElement) {
   const viewport = window.visualViewport;
   function sizePanel() {
     if (!viewport) return;

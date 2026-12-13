@@ -111,6 +111,26 @@ const questions = [
     launcher.addEventListener('pointerdown', warmConversation, { once: true });
     launcher.addEventListener('focus', warmConversation, { once: true });
     const dialog = document.querySelector<HTMLDialogElement>('#workshop-chat')!;
+    // The first tap must populate the field even while the conversation module loads.
+    const field = dialog.querySelector<HTMLTextAreaElement>('#workshop-chat-text')!;
+    const questions = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-question]'));
+    field.addEventListener('input', () => {
+      field.style.height = '44px';
+      field.style.height = Math.max(44, field.scrollHeight) + 'px';
+      for (const button of questions) button.setAttribute('aria-pressed', String(field.value === button.dataset.question));
+    });
+    for (const button of questions) {
+      button.addEventListener('click', () => {
+        const prompt = button.dataset.question!;
+        if (!field.value.trim() || questions.some(item => item.dataset.question === field.value)) {
+          field.value = prompt;
+        } else if (!field.value.includes(prompt) && field.value.length + prompt.length + 1 <= field.maxLength) {
+          field.value += ' ' + prompt;
+        }
+        field.dispatchEvent(new Event('input'));
+        field.focus();
+      });
+    }
     const note = document.getElementById('workshop-chat-note')!;
     const fallback = document.getElementById('workshop-chat-fallback')!;
     const refresh = document.getElementById('workshop-chat-refresh')!;

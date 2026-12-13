@@ -1,4 +1,4 @@
-import { bindChatComposer, showMessageTime, type ChatTimes } from './chat-composer';
+import { bindChatViewport, showMessageTime, type ChatTimes } from './chat-composer';
 import { bindChatQuote } from './chat-quote';
 import { chatReadKey, forgetChat, readChatState, rememberChat } from '../lib/chat-unread';
 import { readChatDraft, storeChatDraft, type ChatDraft, type ChatSession } from '../lib/chat-draft';
@@ -489,7 +489,8 @@ function bindChat() {
     }
     if (photo) await sendPhoto(photo);
   });
-  bindChatComposer(dialog, field, () => {
+  bindChatViewport(dialog);
+  field.addEventListener('input', () => {
     updateComposer();
     typingUntil = field.value.trim() ? Date.now() + 4500 : 0;
     void signalTyping();

@@ -1,4 +1,4 @@
-import { bindChatComposer, showMessageTime } from './chat-composer';
+import { bindChatViewport, showMessageTime } from './chat-composer';
 import { bindChatQuote } from './chat-quote';
 
 // GitHub Pages has no inbox. Keep this conversation in the page DOM only.
@@ -43,7 +43,8 @@ function bindPreview() {
     return () => showMessageTime(time, { sentAt, receivedAt: Date.now() });
   }
 
-  bindChatComposer(dialog, field, update);
+  bindChatViewport(dialog);
+  field.addEventListener('input', update);
   field.form!.addEventListener('submit', event => {
     event.preventDefault();
     if (submit.disabled) return;
