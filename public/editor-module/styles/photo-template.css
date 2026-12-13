@@ -42,10 +42,12 @@
 .kz-photo-frame small { font-size: 11px; overflow-wrap: anywhere; }
 .kz-photo-current { overflow-wrap: anywhere; }
 .kz-photo-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.kz-photo-turns { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+.kz-photo-fields .kz-photo-turns .kz-btn { justify-self: stretch; padding-inline: 8px; }
 .kz-photo-fields .kz-btn { justify-self: start; min-height: 40px; white-space: normal; text-align: center; }
 .kz-photo-crop { display: grid; gap: 8px; }
 .kz-photo-slider { display: grid; grid-template-columns: minmax(0,1fr) minmax(50px,1.1fr) 40px; align-items: center; gap: 8px; min-height: 36px; font-size: 13px; }
-.kz-photo-slider input { accent-color: var(--ink); width: 100%; }
+.kz-photo-slider input { accent-color: var(--ink); width: 100%; min-width: 0; }
 .kz-photo-slider output { text-align: right; font-variant-numeric: tabular-nums; }
 .kz-photo-footer { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--paper); }
 .kz-photo-status { margin: 0; font-size: 13px; overflow-wrap: anywhere; max-height: 4.5em; overflow: auto; }
@@ -54,6 +56,8 @@
   .kz .kz-photo-dialog { inset: var(--photo-top, 0px) 0 auto; margin: 0; width: 100%; height: min(100dvh, var(--photo-height, 100dvh)); border: 0; border-radius: 0; }
   .kz-photo-shell > header { padding: 12px 14px; }
   .kz-photo-content { grid-template-columns: 1fr; grid-template-rows: minmax(68px, 26%) minmax(0,1fr); }
+  .kz-photo-content:has(.kz-photo-letter-preview.is-cropping) { grid-template-rows: 36% minmax(0,1fr); }
+  .kz-photo-crop:has(.kz-photo-turns) { gap: 4px; scroll-margin-bottom: 6px; }
   .kz-photo-preview { padding: 10px 24px; }
   .kz-photo-scroll { border-left: 0; border-top: 1px solid var(--line); padding: 12px 14px 24px; }
   .kz-photo-field :is(input,select) { height: 44px; font-size: 16px; }

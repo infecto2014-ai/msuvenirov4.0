@@ -100,25 +100,39 @@ function demoPhoto(e,i) {
   else name = family[i%family.length];
   return { src:editorAsset('../assets/photo-templates/' + name + '.webp'), w:508, h:508 };
 }
+export function photoRotation(asset, slot) {
+  const angle = Number.isFinite(slot?.angle) ? slot.angle : 0;
+  return angle ? `rotate(${angle} ${asset.w / 2} ${asset.h / 2})` : '';
+}
+
 function fittedPhoto(box, asset, slot) {
   const zoom = clamp(slot?.zoom || 1, slot?.free ? LETTER_MIN_ZOOM : 1, PHOTO_MAX_ZOOM);
-  const scale = Math.max(box.w/asset.w,box.h/asset.h)*zoom;
+  const radians = (slot?.angle || 0) * Math.PI / 180;
+  const cos = Math.abs(Math.cos(radians)), sin = Math.abs(Math.sin(radians));
+  // При 100% все углы рамки должны попадать на повёрнутую фотографию.
+  const scale = Math.max((box.w*cos + box.h*sin)/asset.w, (box.h*cos + box.w*sin)/asset.h)*zoom;
   const w = box.w/scale, h = box.h/scale;
-  // В свободном режиме крайние положения прячут фото целиком за краем буквы.
-  if (slot?.free) return { x: asset.w - (asset.w + w) * slot.x, y: asset.h - (asset.h + h) * slot.y, w, h };
+  if (slot?.free) {
+    const spanX = asset.w*cos + asset.h*sin + w, spanY = asset.h*cos + asset.w*sin + h;
+    return { x: (asset.w-w)/2 + (.5-slot.x)*spanX, y: (asset.h-h)/2 + (.5-slot.y)*spanY, w, h, spanX, spanY };
+  }
   return { x:(asset.w-w)*clamp(slot?.x ?? .5,0,1),y:(asset.h-h)*clamp(slot?.y ?? .5,0,1),w,h };
 }
 
 // from и to — точки относительно рамки буквы. При зуме пиксель под
 // серединой жеста остаётся между пальцами. Старое кадрирование читается как есть.
-export function positionLetterPhoto(box, asset, start, zoom, from, to) {
+export function positionLetterPhoto(box, asset, start, zoom, from, to, angle = start.angle ?? 0) {
   const before = fittedPhoto(box, asset, start);
-  const next = { free: true, zoom: clamp(zoom, LETTER_MIN_ZOOM, PHOTO_MAX_ZOOM), x: .5, y: .5 };
+  const next = { free: true, zoom: clamp(zoom, LETTER_MIN_ZOOM, PHOTO_MAX_ZOOM), x: .5, y: .5, angle };
   const after = fittedPhoto(box, asset, next);
-  const left = before.x + from.x * before.w - to.x * after.w;
-  const top = before.y + from.y * before.h - to.y * after.h;
-  next.x = clamp((asset.w - left) / (asset.w + after.w), 0, 1);
-  next.y = clamp((asset.h - top) / (asset.h + after.h), 0, 1);
+  // Поворачиваем выбранную точку вокруг центра исходника в системе координат SVG.
+  const delta = (angle - (start.angle ?? 0)) * Math.PI / 180;
+  const dx = before.x + from.x * before.w - asset.w / 2;
+  const dy = before.y + from.y * before.h - asset.h / 2;
+  const x = dx * Math.cos(delta) - dy * Math.sin(delta);
+  const y = dx * Math.sin(delta) + dy * Math.cos(delta);
+  next.x = clamp(.5 + ((to.x-.5)*after.w - x) / after.spanX, 0, 1);
+  next.y = clamp(.5 + ((to.y-.5)*after.h - y) / after.spanY, 0, 1);
   return next;
 }
 
@@ -146,9 +160,10 @@ function heading(text,font,x,y,width,size,ink,outlined=false) {
   return `<text x="${x}" y="${y}" font-family="${font}" font-weight="700" font-size="${size}" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="${outlined?'none':ink}"${outlined?' stroke="'+ink+'" stroke-width=".8"':''}>${esc(text)}</text>`;
 }
 let serial=0;
-export function photoTemplateMarkup(e,assets,{demo=false, editable=false}={}) {
+export function photoTemplateMarkup(e,assets,{demo=false, editable=false, focusLetter}={}) {
   if(e.layout==='collage') return collageMarkup(e,assets,demo?demoPhoto:null);
   const scene = composition(e), footer = footerHeight(e,scene.w), height=scene.h+footer;
+  const focus = editable && e.layout === 'letters' && scene.boxes[focusLetter];
   const key = 'photo-print-'+(++serial), ink=esc(e.ink);
   let markup = '';
   if (e.layout === 'archive') markup+=heading(e.word,headingFont(e),0,54,360,61,ink);
@@ -160,11 +175,12 @@ export function photoTemplateMarkup(e,assets,{demo=false, editable=false}={}) {
   const stroke = e.layout === 'letters' && e.outlineWidth
     ? ` stroke="${ink}" stroke-width="${e.outlineWidth}" stroke-linejoin="round"` : '';
   const letterFill = esc(e.letterColor || e.ink);
-  for (const mark of scene.hyphens || []) {
+  for (const mark of focus ? [] : scene.hyphens || []) {
     markup += `<path d="${mark.path}" transform="${mark.transform}" fill="${letterFill}"${stroke}/>`;
   }
   const sources = new Map();
   scene.boxes.forEach((b,i) => {
+    if (focus && b !== focus) return;
     const slot=e.slots[i], asset=assets[slot?.asset] || (demo ? demoPhoto(e,i) : null);
     if (!asset) return;
     // Один снимок может заполнять много букв. В SVG встраиваем оригинал один раз.
@@ -176,18 +192,26 @@ export function photoTemplateMarkup(e,assets,{demo=false, editable=false}={}) {
     }
     const filter = e.mono ? ` filter="url(#${key}-bw)"` : '';
     const marker = editable ? ` data-photo-slot="${i}"` : '';
-    let image = `<svg${marker} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" viewBox="${photoCropViewBox(b,asset,slot)}" preserveAspectRatio="none" overflow="hidden"><use href="#${sources.get(source)}"${filter}/></svg>`;
+    const cropId = focus ? ` id="${key}-crop"` : '';
+    const rotation = photoRotation(asset, slot);
+    const transform = rotation ? ` transform="${rotation}"` : '';
+    let image = `<svg${marker}${cropId} x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" viewBox="${photoCropViewBox(b,asset,slot)}" preserveAspectRatio="none" overflow="hidden"><use href="#${sources.get(source)}"${transform}${filter}/></svg>`;
     if (b.path) {
       const clip = key + '-' + i;
       const shape = `d="${b.path}" transform="${b.transform}"`;
       markup += `<defs><clipPath id="${clip}"><path ${shape}/></clipPath></defs>`;
       const base = e.letterColor || slot?.free ? `<path ${shape} fill="${letterFill}"/>` : '';
-      image = `${base}<g clip-path="url(#${clip})">${image}</g>`;
+      const guide = focus ? `<use href="#${key}-crop" opacity=".25"/>` : '';
+      image = `${guide}${base}<g clip-path="url(#${clip})">${image}</g>`;
       if (stroke) image += `<path ${shape} fill="none"${stroke}/>`;
       if (editable) image += `<rect data-letter-slot="${i}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="transparent"/>`;
     }
     markup+=image;
   });
+  if (focus) {
+    const pad = (e.outlineWidth || 0) / 2;
+    return `<svg width="100%" height="100%" viewBox="${focus.x-pad} ${focus.y-pad} ${focus.w+2*pad} ${focus.h+2*pad}">${markup}</svg>`;
+  }
   if (footer) {
     const size=scene.w*.040, y=height-size*.23;
     const note=(value,x,baseline,width,anchor) => {

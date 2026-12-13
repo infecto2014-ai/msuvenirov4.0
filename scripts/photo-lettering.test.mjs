@@ -38,6 +38,46 @@ describe('Фото внутри букв', () => {
     expect(h).toBeGreaterThan(asset.h);
   });
 
+  it('поворачивает вокруг центра кадра и сохраняет точку под пальцами после поворота', () => {
+    const box = { w: 80, h: 140 }, asset = { w: 300, h: 200 };
+    const center = { x: .5, y: .5 }, to = { x: .3, y: .6 };
+    const start = { zoom: 2, x: .25, y: .8 };
+    const crop = slot => photoCropViewBox(box, asset, slot).split(' ').map(Number);
+    const [x, y, w, h] = crop(start);
+    const rotated = positionLetterPhoto(box, asset, start, 2, center, center, 90);
+    const [rx, ry, rw, rh] = crop(rotated);
+    expect(rh).toBeCloseTo(150);
+    expect(rx + rw/2 - 150).toBeCloseTo(100 - (y + h/2));
+    expect(ry + rh/2 - 100).toBeCloseTo(x + w/2 - 150);
+    const moved = positionLetterPhoto(box, asset, rotated, 3, center, to);
+    const [mx, my, mw, mh] = crop(moved);
+    expect(moved.angle).toBe(90);
+    expect(mx + mw * to.x).toBeCloseTo(rx + rw/2);
+    expect(my + mh * to.y).toBeCloseTo(ry + rh/2);
+  });
+
+  it('хранит обрезку и угол отдельно для каждой буквы и не печатает подсказки', async () => {
+    const e = createPhotoTemplate('letters', area, 'А-А');
+    Object.assign(e, { side: 'front', area: 'front' });
+    e.slots.forEach(slot => { slot.asset = 'a1'; });
+    const doc = { elements: [e], productId: 'magnet', assets: { a1: { w: 200, h: 100, src: 'data:image/png;base64,AAAA' } } };
+    Object.assign(e.slots[1], { free: true, zoom: 1.5, x: .6, angle: -37 });
+    const restored = await projectFromFile(projectToBlob(doc));
+    expect(restored.elements[0].slots).toEqual(e.slots);
+    const focused = photoTemplateMarkup(e, doc.assets, { editable: true, focusLetter: 1 });
+    expect(focused).toContain('data-letter-slot="1"');
+    expect(focused).not.toContain('data-letter-slot="0"');
+    const print = photoTemplateMarkup(restored.elements[0], restored.assets);
+    expect(print.match(/<image /g)).toHaveLength(1);
+    expect(print.match(/<clipPath /g)).toHaveLength(2);
+    expect(print.match(/rotate\(-37 100 50\)/g)).toHaveLength(1);
+    expect(print).not.toContain('-crop');
+    for (const angle of [-181, 181, 3.5, '90']) {
+      e.slots[1].angle = angle;
+      await expect(projectFromFile(projectToBlob(doc))).rejects.toThrow();
+    }
+  });
+
   it('открывает старый проект с новым шрифтом и сохраняет кадрирование', async () => {
     const e = createPhotoTemplate('letters', area, 'Ё-А');
     delete e.outlineWidth;

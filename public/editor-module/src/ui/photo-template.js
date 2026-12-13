@@ -5,13 +5,13 @@ import { OUTLINE_WIDTHS } from '../elements/photo-lettering.js';
 import { printCodeError } from '../elements/print-codes.js';
 import { productColor } from '../editor/canvas.js';
 import { ACCEPT, prepareImageFile } from '../elements/image.js';
-import { createPhotoTemplate, fitPhotoTemplate, photoSlots, photoTemplateMarkup, photoCropViewBox, positionLetterPhoto, LETTER_MIN_ZOOM, photoFonts, availableTypefaces, headingFont, CAPTION_FONTS, PHOTO_MAX_ZOOM, PHOTO_LAYOUTS } from '../elements/photo-template.js';
+import { createPhotoTemplate, fitPhotoTemplate, photoSlots, photoTemplateMarkup, photoCropViewBox, photoRotation, positionLetterPhoto, LETTER_MIN_ZOOM, photoFonts, availableTypefaces, headingFont, CAPTION_FONTS, PHOTO_MAX_ZOOM, PHOTO_LAYOUTS } from '../elements/photo-template.js';
 
 const emptySlot = () => ({ asset: null, zoom: 1, x: .5, y: .5 });
 const field = (title, input) => h('label', { class: 'kz-photo-field' }, h('span', null, title), input);
 const option = (value, title) => h('option', { value }, title);
-const button = (title, action, primary = false) => h('button', {
-  type: 'button', class: 'kz-btn ' + (primary ? 'kz-btn-primary' : 'kz-btn-ghost'), onclick: action,
+const button = (title, action, primary = false, label) => h('button', {
+  type: 'button', class: 'kz-btn ' + (primary ? 'kz-btn-primary' : 'kz-btn-ghost'), onclick: action, 'aria-label': label,
 }, title);
 
 export function openPhotoTemplate(app, layout, existing) {
@@ -29,7 +29,7 @@ export function openPhotoTemplate(app, layout, existing) {
     draft.ink = isDarkColor(baseColor) ? '#ffffff' : '#101010';
   }
   if (letters && (!existing || !draft.letterColor)) draft.letterColor = draft.ink;
-  let selected = 0, loading = false;
+  let selected = 0, loading = false, focusLetter = false;
   const slotBank = [];
   const additions = Object.create(null);
   const previewAssets = new Map();
@@ -186,28 +186,56 @@ export function openPhotoTemplate(app, layout, existing) {
   function updateFrame(active) {
     const { frame, box, asset, slot } = active;
     frame.setAttribute('viewBox', photoCropViewBox(box, asset, slot));
+    if (letters) frame.querySelector('use').setAttribute('transform', photoRotation(asset, slot));
+    syncControls();
   }
-  const controls = [];
-  for (const [key, title, min, max, step] of [
+  const enlarge = button('Обрезать и повернуть', () => {
+    focusLetter = !focusLetter;
+    redraw();
+    if (focusLetter) crop.scrollIntoView({ block: 'nearest' });
+  });
+  function rotate(active, angle) {
+    const { slot, box, asset } = active;
+    Object.assign(slot, positionLetterPhoto(box, asset, slot, slot.zoom, center, center, angle));
+    updateFrame(active);
+  }
+  function turn(step) {
+    const active = activeFrame();
+    if (!active) return;
+    const angle = (active.slot.angle ?? 0) + step;
+    rotate(active, angle > 180 ? angle - 360 : angle < -180 ? angle + 360 : angle);
+  }
+  const turns = letters && h('div', { class: 'kz-photo-turns' },
+    button('↶ 90°', () => turn(-90), false, 'Повернуть фото влево на 90°'),
+    button('↷ 90°', () => turn(90), false, 'Повернуть фото вправо на 90°'),
+    button('Сбросить', () => {
+      const slot = draft.slots[selected];
+      draft.slots[selected] = { ...emptySlot(), asset: slot.asset };
+      redraw();
+    }, false, 'Сбросить обрезку и поворот фото'));
+  const controls = [], sliders = [
     ['zoom', 'Масштаб фото', letters ? LETTER_MIN_ZOOM : 1, PHOTO_MAX_ZOOM, .05], ['x', 'По горизонтали', 0, 1, .01], ['y', 'По вертикали', 0, 1, .01],
-  ]) {
+  ];
+  if (letters) sliders.splice(1, 0, ['angle', 'Поворот фото', -180, 180, 1]);
+  for (const [key, title, min, max, step] of sliders) {
     const input = h('input', { type: 'range', min, max, step, 'aria-label': title, oninput: () => {
       const active = activeFrame();
       if (!active) return;
       const { slot, box, asset } = active;
       const value = Number(input.value);
+      if (key === 'angle') return rotate(active, value);
       if (letters) {
         Object.assign(slot, positionLetterPhoto(box, asset, slot, key === 'zoom' ? value : slot.zoom, center, center));
         if (key !== 'zoom') slot[key] = value;
       } else slot[key] = value;
       updateFrame(active);
-      syncControls();
     } });
     const output = h('output');
     controls.push({ key, input, output, row: h('label', { class: 'kz-photo-slider' }, h('span', null, title), input, output) });
   }
   const crop = h('div', { class: 'kz-photo-crop' },
-    letters && h('small', null, 'Двигайте фото в букве пальцем. Двумя пальцами можно уменьшить или увеличить фото.'),
+    letters && h('small', null, 'Перетащите фото внутри буквы. Чтобы изменить масштаб, используйте ползунок или два пальца.'),
+    turns,
     controls.map(c => c.row));
   if (letters) {
     preview.classList.add('kz-photo-letter-preview');
@@ -221,12 +249,11 @@ export function openPhotoTemplate(app, layout, existing) {
       if (!active) return;
       Object.assign(active.slot, positionLetterPhoto(active.box, active.asset, start, zoom, from, to));
       updateFrame(active);
-      syncControls();
     });
   }
   const countHeading = h('div', { class: 'kz-photo-heading' }, h('h3', null, 'Фотографии'), summary);
   const fieldset = h('fieldset', { class: 'kz-photo-fields' }, textFields,
-    countHeading, bulk, frames, current, h('div', { class: 'kz-photo-picks' }, pick, repeat), crop, files, file);
+    countHeading, bulk, frames, current, h('div', { class: 'kz-photo-picks' }, pick, letters && enlarge, repeat), crop, files, file);
   const save = button('Применить', apply, true);
   const cancel = button('Отмена', () => dialog.close());
   const footer = h('footer', { class: 'kz-photo-footer' }, status, cancel, save);
@@ -299,6 +326,7 @@ export function openPhotoTemplate(app, layout, existing) {
     const extra = batch.length - added - failures.length;
     status.textContent = [added && `Загружено фото: ${added}.`, extra > 0 && `Свободные кадры закончились. Осталось файлов: ${extra}.`, ...failures].filter(Boolean).join(' ');
     drawSlots(); redraw();
+    if (letters && added) enlarge.scrollIntoView({ block: 'nearest' });
   }
   function selectInitialSlot() {
     syncSlots();
@@ -319,6 +347,7 @@ export function openPhotoTemplate(app, layout, existing) {
   function chooseSlot(i) {
     selected = i;
     drawSlots();
+    if (focusLetter) redraw();
     const active = frames.children[i];
     active?.focus({ preventScroll: true });
     active?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -342,7 +371,7 @@ export function openPhotoTemplate(app, layout, existing) {
     repeat.title = repeatSource ? 'Заполнить пустые кадры фотографией ' + repeatSource.name : '';
     repeat.textContent = asset ? 'Повторить фото в пустых кадрах' : 'Повторить первое фото в пустых кадрах';
     bulk.title = filled === labels.length ? 'Заменить фотографии по порядку' : 'Заполнить пустые кадры по порядку';
-    crop.hidden = !asset;
+    enlarge.hidden = crop.hidden = !asset;
     syncControls();
     for (const hit of svg.querySelectorAll('[data-letter-slot]')) {
       hit.classList.toggle('is-current', Number(hit.dataset.letterSlot) === selected);
@@ -354,22 +383,27 @@ export function openPhotoTemplate(app, layout, existing) {
     const { slot, box, asset } = active;
     const values = letters && !slot.free ? positionLetterPhoto(box, asset, slot, slot.zoom, center, center) : slot;
     for (const { key, input, output } of controls) {
-      input.value = values[key];
-      output.textContent = Math.round(values[key] * 100) + '%';
+      const value = values[key] ?? 0;
+      input.value = value;
+      output.textContent = key === 'angle' ? value + '°' : Math.round(value * 100) + '%';
     }
   }
   function redraw() {
     if (captionFontLabel) captionFontLabel.hidden = !draft.caption && !draft.date;
     inkLabel.hidden = letters && !draft.outlineWidth;
-    svg.setAttribute('viewBox', `${-draft.w / 2} ${-draft.h / 2} ${draft.w} ${draft.h}`);
+    focusLetter = focusLetter && !crop.hidden;
+    preview.classList.toggle('is-cropping', focusLetter);
+    enlarge.textContent = focusLetter ? 'Показать всё слово' : 'Обрезать и повернуть';
+    if (focusLetter) svg.removeAttribute('viewBox');
+    else svg.setAttribute('viewBox', `${-draft.w / 2} ${-draft.h / 2} ${draft.w} ${draft.h}`);
     for (const family of photoFonts(draft)) if (!liveFonts.has(family)) {
       liveFonts.add(family);
       ensureFont(family, 'Я Aa', family === 'Dela Gothic One' ? 400 : 700);
     }
     const missingPhotos = draft.slots.some((slot) => !getAsset(slot.asset));
-    example.hidden = !missingPhotos;
+    example.hidden = focusLetter || !missingPhotos;
     const images = Object.fromEntries(draft.slots.filter((s) => s.asset).map((s) => [s.asset, previewAssets.get(s.asset) || getAsset(s.asset)]));
-    svg.innerHTML = photoTemplateMarkup(draft, images, { demo: missingPhotos, editable: true });
+    svg.innerHTML = photoTemplateMarkup(draft, images, { demo: missingPhotos, editable: true, focusLetter: focusLetter ? selected : undefined });
     svg.querySelector(`[data-letter-slot="${selected}"]`)?.classList.add('is-current');
     syncControls();
   }

@@ -194,6 +194,7 @@ export async function projectFromFile(file) {
       for (const slot of e.slots) {
         if (!slot || !id(slot.asset) || !Object.hasOwn(data.assets || {}, slot.asset) ||
             (slot.free !== undefined && (slot.free !== true || e.layout !== 'letters')) ||
+            (slot.angle !== undefined && (!slot.free || !Number.isInteger(slot.angle) || Math.abs(slot.angle) > 180)) ||
             !Number.isFinite(slot.zoom) || slot.zoom < (slot.free ? LETTER_MIN_ZOOM : 1) || slot.zoom > PHOTO_MAX_ZOOM ||
             ![slot.x, slot.y].every(v => Number.isFinite(v) && v >= 0 && v <= 1)) invalid();
       }
