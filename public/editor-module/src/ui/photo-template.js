@@ -168,7 +168,7 @@ export function openPhotoTemplate(app, layout, existing) {
   const current = h('strong', { class: 'kz-photo-current' });
   const bulk = button('Загрузить несколько фото', () => files.click());
   const pick = button('Загрузить фото', () => file.click());
-  const repeat = button('Повторить фото в пустых кадрах', () => {
+  const repeat = !letters && button('Повторить фото в пустых кадрах', () => {
     const source = getAsset(draft.slots[selected]?.asset) ? draft.slots[selected] : draft.slots.find((s) => getAsset(s.asset));
     if (!source) return;
     for (const slot of draft.slots) if (!getAsset(slot.asset)) slot.asset = source.asset;
@@ -252,8 +252,9 @@ export function openPhotoTemplate(app, layout, existing) {
     });
   }
   const countHeading = h('div', { class: 'kz-photo-heading' }, h('h3', null, 'Фотографии'), summary);
+  const picks = h('div', { class: 'kz-photo-picks' }, pick, letters ? enlarge : repeat);
   const fieldset = h('fieldset', { class: 'kz-photo-fields' }, textFields,
-    countHeading, bulk, frames, current, h('div', { class: 'kz-photo-picks' }, pick, letters && enlarge, repeat), crop, files, file);
+    countHeading, bulk, frames, current, picks, crop, files, file);
   const save = button('Применить', apply, true);
   const cancel = button('Отмена', () => dialog.close());
   const footer = h('footer', { class: 'kz-photo-footer' }, status, cancel, save);
@@ -358,20 +359,29 @@ export function openPhotoTemplate(app, layout, existing) {
     const scroll = frames.scrollLeft;
     frames.replaceChildren(...labels.map((label, i) => {
       const asset = getAsset(draft.slots[i].asset);
-      return h('button', { type: 'button', class: 'kz-photo-frame', 'data-slot': i, 'aria-label': label, 'aria-pressed': String(selected === i), onclick: () => chooseSlot(i) },
+      const addPhoto = letters && !asset;
+      return h('button', { type: 'button', class: 'kz-photo-frame', 'data-slot': i,
+        'aria-label': addPhoto ? label + ' · Добавить фото' : label, 'aria-pressed': String(selected === i),
+        onclick: () => {
+          chooseSlot(i);
+          if (addPhoto) file.click();
+        } },
         asset ? h('img', { src: (previewAssets.get(draft.slots[i].asset) || asset).src, alt: '' }) : h('span', { class: 'kz-photo-plus', 'aria-hidden': 'true' }, '+'), h('small', null, label));
     }));
     frames.scrollLeft = scroll;
     const slot = draft.slots[selected], asset = slot && getAsset(slot.asset);
     current.textContent = slot ? labels[selected] + (asset ? ' · ' + asset.name : '') : 'Введите слово, чтобы добавить фотографии.';
     pick.disabled = bulk.disabled = !labels.length;
-    pick.textContent = asset ? 'Заменить фото' : 'Загрузить фото';
-    repeat.hidden = !filled || filled === labels.length;
-    const repeatSource = asset || draft.slots.map((s) => getAsset(s.asset)).find(Boolean);
-    repeat.title = repeatSource ? 'Заполнить пустые кадры фотографией ' + repeatSource.name : '';
-    repeat.textContent = asset ? 'Повторить фото в пустых кадрах' : 'Повторить первое фото в пустых кадрах';
+    picks.hidden = letters && !asset;
+    pick.textContent = letters || asset ? 'Заменить фото' : 'Загрузить фото';
+    if (repeat) {
+      repeat.hidden = !filled || filled === labels.length;
+      const repeatSource = asset || draft.slots.map((s) => getAsset(s.asset)).find(Boolean);
+      repeat.title = repeatSource ? 'Заполнить пустые кадры фотографией ' + repeatSource.name : '';
+      repeat.textContent = asset ? 'Повторить фото в пустых кадрах' : 'Повторить первое фото в пустых кадрах';
+    }
     bulk.title = filled === labels.length ? 'Заменить фотографии по порядку' : 'Заполнить пустые кадры по порядку';
-    enlarge.hidden = crop.hidden = !asset;
+    crop.hidden = !asset;
     syncControls();
     for (const hit of svg.querySelectorAll('[data-letter-slot]')) {
       hit.classList.toggle('is-current', Number(hit.dataset.letterSlot) === selected);
@@ -421,7 +431,7 @@ export function openPhotoTemplate(app, layout, existing) {
     if (error) { status.textContent = error; codeValue.focus(); return; }
     const missing = draft.slots.findIndex((slot) => !getAsset(slot.asset));
     if (missing !== -1) {
-      status.textContent = draft.slots.some((slot) => getAsset(slot.asset))
+      status.textContent = letters ? 'Нажмите «+» и добавьте фото в каждую букву.' : draft.slots.some((slot) => getAsset(slot.asset))
         ? 'Добавьте фото в каждый кадр или повторите уже загруженное фото.'
         : 'Загрузите свои фотографии для печати.';
       chooseSlot(missing); return;
