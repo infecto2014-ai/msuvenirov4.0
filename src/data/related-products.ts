@@ -32,6 +32,7 @@ const selections: Record<string, string[]> = {
   '/dtf-pechat': [shirt, hoodie, bag],
   '/sublimacionnaya-pechat': [sportswear, mug, shirt],
   '/': [],
+  '/404': [],
   '/novogodnie-podarki': [],
   '/o-nas': [],
   '/korporativnym-klientam': [],
