@@ -1,3 +1,5 @@
+import { defaultSelection, findProduct } from './pricing';
+
 export const giftImage = (name: string) => `/img/photo-gifts/${name}.webp`;
 
 export interface GiftOption {
@@ -8,6 +10,20 @@ export interface GiftOption {
   alt: string;
   copy: string;
 }
+
+export function giftOffer(option: GiftOption) {
+  const product = findProduct('gifts', option.product)!;
+  const selection = defaultSelection(product);
+  const params = new URLSearchParams({ calc: 'gifts:' + product.id });
+  if (option.variant) {
+    selection.options.variant = option.variant;
+    params.set('variant', option.variant);
+  }
+  const quote = product.quote(selection);
+  if (quote.error || quote.from) throw new Error('Проверьте цену подарка ' + product.id);
+  return { product, selection, price: quote.unit, url: '/fotopodarki?' + params };
+}
+
 export interface GiftCard {
   id: string;
   title: string;

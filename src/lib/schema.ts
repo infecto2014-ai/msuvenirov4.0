@@ -65,9 +65,34 @@ export const faqPage = (faq: Faq[]) => ({
   mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 });
 
-type ServiceDetails = { name: string; description: string; url: string };
+type PageDetails = { name: string; description: string; url: string };
 
-export const localService = (args: ServiceDetails) => ({
+type ProductDetails = PageDetails & { image: string; price: number; qty?: number };
+
+export function productSchema({ name, description, url, image, price, qty = 1 }: ProductDetails) {
+  if (!Number.isFinite(price) || price <= 0 || !Number.isSafeInteger(qty) || qty < 1) {
+    throw new Error('Проверьте цену и тираж для ' + name);
+  }
+  const href = new URL(url, site.url).href;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': href + '#product',
+    name: qty > 1 ? name + ', ' + qty + ' шт.' : name,
+    description,
+    url: href,
+    image: new URL(image, site.url).href,
+    offers: {
+      '@type': 'Offer',
+      url: href,
+      price,
+      priceCurrency: 'RUB',
+      seller: { '@id': BUSINESS_ID },
+    },
+  };
+}
+
+export const localService = (args: PageDetails) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: args.name,
@@ -77,7 +102,7 @@ export const localService = (args: ServiceDetails) => ({
   provider: { '@id': BUSINESS_ID },
 });
 
-export const service = (args: ServiceDetails & { lowPrice: number; priceUnit?: string; highPrice?: number; offerCount?: number }) => ({
+export const service = (args: PageDetails & { lowPrice: number; priceUnit?: string; highPrice?: number; offerCount?: number }) => ({
   ...localService(args),
   offers: {
     '@type': 'AggregateOffer',

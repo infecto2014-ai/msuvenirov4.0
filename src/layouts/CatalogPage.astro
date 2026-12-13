@@ -15,6 +15,7 @@ import { catalogEditorial } from '@/data/catalog-editorial';
 import { orderSteps } from '@/data/merch-order';
 import { site } from '@/data/site';
 import { defaultSelection, findProduct, rub, type Product } from '@/data/pricing';
+import { catalogProducts } from '@/lib/catalog-schema';
 import { breadcrumbs, faqPage, service } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/catalog-page.css';
@@ -37,11 +38,17 @@ function sheetRate(product: Product, variant: string) {
   return tier ? `За лист при заказе от ${tier.from} шт.` : 'За лист · по тиражу';
 }
 const presets = page.presets.map(p=>({ ...p, price:presetPrice(p,page.calc.category), config:JSON.stringify({product:p.product,options:p.options,dims:p.dims,qty:p.qty,printZones:p.printZones}) }));
-const schema = [breadcrumbs(page.crumbs.map(({label:name,href})=>({name,href}))),service({name:page.serviceName,description:page.description,url:page.slug,lowPrice,priceUnit:page.hero.priceUnit ?? (sheet ? 'лист' : 'шт.')}),...(faq.length?[faqPage(faq)]:[])];
+const image = '/img/catalog/' + e.key + '-hero.webp';
+const schema = [
+  breadcrumbs(page.crumbs.map(({ label: name, href }) => ({ name, href }))),
+  service({ name: page.serviceName, description: page.description, url: page.slug, lowPrice, priceUnit: page.hero.priceUnit ?? (sheet ? 'лист' : 'шт.') }),
+  ...catalogProducts(page, kind, image),
+  ...(faq.length ? [faqPage(faq)] : []),
+];
 const rateNote = isService ? serviceKind==='transfers' ? sheetRate(findProduct('transfers', 'sub-sheet')!, 'a4') : 'Только нанесение · зависит от формата и тиража' : kind==='workwear'||kind==='sport' ? 'Только нанесение на вашу вещь · по тиражу' : 'Изделие с одним принтом · по тиражу';
 ---
 <BaseLayout relatedAfterCalculator title={page.title} description={page.description} path={page.slug} {schema} homeConcept
-  shareImage={`/img/catalog/${e.key}-hero.webp`} shareImageAlt={e.alt}>
+  shareImage={image} shareImageAlt={e.alt}>
   <link slot="head" rel="preload" as="image" media="(min-width: 769px)" href={`/img/catalog/${e.key}-hero.webp`} imagesrcset={`/img/catalog/${e.key}-hero-768.webp 768w, /img/catalog/${e.key}-hero-1280.webp 1280w, /img/catalog/${e.key}-hero.webp 1920w`} imagesizes="(min-width: 90rem) 90rem, 100vw" fetchpriority="high" />
   <link slot="head" rel="preload" as="image" media="(max-width: 768px)" href={`/img/catalog/${e.key}-hero-mobile.webp`} fetchpriority="high" />
   <ConceptHeader slot="header" />

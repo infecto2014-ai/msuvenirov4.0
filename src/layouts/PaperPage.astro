@@ -9,6 +9,7 @@ import PaperSamples from '@/components/print/PaperSamples.astro';
 import { defaultSelection, findProduct, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import type { Faq } from '@/data/types';
+import { configuredProduct } from '@/lib/catalog-schema';
 import { breadcrumbs, faqPage, service } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
@@ -67,6 +68,7 @@ const rates = examples[section].map(({ options, qty, ...text }) => {
 const schema = [
   breadcrumbs([{ name: 'Главная', href: '/' }, { name: heading, href: path }]),
   service({ name: heading, description, url: path, lowPrice: product.fromPrice, priceUnit }),
+  ...(wide ? [] : [configuredProduct({ url: path, description, image }, product)]),
   faqPage(faq),
 ];
 ---

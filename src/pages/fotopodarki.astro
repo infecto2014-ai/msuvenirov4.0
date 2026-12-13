@@ -5,18 +5,32 @@ import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import PhotoGiftCalculator from '@/components/objects/PhotoGiftCalculator';
 import CatalogContact from '@/components/CatalogContact.astro';
 import PhotoGiftCard from '@/components/objects/PhotoGiftCard.astro';
-import { giftCards, giftImage } from '@/data/photo-gifts';
-import { breadcrumbs } from '@/lib/schema';
+import { giftCards, giftImage, giftOffer } from '@/data/photo-gifts';
+import { breadcrumbs, productSchema } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 const path = '/fotopodarki';
 const description = 'Фотоподарки на заказ в Калининграде. Акриловые магниты двух размеров, брелоки с фото, носки с принтом, пазлы и ёлочные шары. Рассчитайте цену и пришлите снимок онлайн.';
+const products = giftCards.flatMap(card => card.options.map(option => {
+  const { price, url } = giftOffer(option);
+  return productSchema({
+    name: card.title + ' — ' + option.label, description: option.copy,
+    image: giftImage(option.image), price, url,
+  });
+}));
+const schema = [
+  breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Фотоподарки', href: path }]),
+  {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: 'Фотоподарки',
+    itemListElement: products.map((item, index) => ({ '@type': 'ListItem', position: index + 1, item })),
+  },
+];
 const coverAlt = 'Подушка с портретом собаки, фотопазл с морским пейзажем и круглое зеркальце с принтом';
 ---
 <BaseLayout homeConcept {path} title="Фотоподарки с вашим фото в Калининграде — Мастерская сувениров" {description}
   shareImage={giftImage('cover')} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={coverAlt}
-  schema={[breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Фотоподарки', href: path }])]}>
+  {schema}>
   <ConceptHeader slot="header" />
   <div class="object-page photo-gifts">
     <header class="gift-hero">

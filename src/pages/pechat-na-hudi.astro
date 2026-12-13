@@ -13,6 +13,7 @@ import { garmentColors, garmentFaq, garmentFrom, presetPrice } from '@/data/garm
 import { COLOR_MIN, HOODIE_BLANK, rub } from '@/data/pricing';
 import { orderSteps } from '@/data/merch-order';
 import { site } from '@/data/site';
+import { catalogProducts } from '@/lib/catalog-schema';
 import { breadcrumbs, faqPage, service } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/hoodie-page.css';
@@ -32,12 +33,13 @@ const examples = hoodie.presets.map((preset, index) => ({
     printZones: presetZones[index],
   }),
 }));
+const photo = (name: 'hero' | 'detail', width: number) => `/img/objects/hoodie-${name}-${width}.webp`;
 const schema = [
   breadcrumbs(hoodie.crumbs.map(({ label: name, href }) => ({ name, href }))),
   service({ name: hoodie.serviceName, description: hoodie.description, url: hoodie.slug, lowPrice: price, priceUnit: 'шт.' }),
+  ...catalogProducts(hoodie, 'hoodie', photo('hero', 1440)),
   faqPage(faq),
 ];
-const photo = (name: 'hero' | 'detail', width: number) => `/img/objects/hoodie-${name}-${width}.webp`;
 const heroAlt = 'Чёрное худи с крупным лаймовым принтом в виде волны на спине';
 const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(name, 1440)} 1440w`;
 ---
