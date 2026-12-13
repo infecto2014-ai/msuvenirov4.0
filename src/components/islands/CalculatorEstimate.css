@@ -52,6 +52,12 @@
 .ce-info, .ce-price { overflow-wrap: anywhere; }
 .ce-info small, .ce-price small { margin-top: .2rem; }
 .ce-price { text-align: right; font-size: 1.15rem; }
+.ce-price b {
+  display: block;
+  font: 600 1.2em/1.15 'Merch Oswald', var(--font);
+  letter-spacing: -.015em;
+}
+.ce-price small { font-variant-numeric: proportional-nums; }
 .ce-fixed { text-align: center; }
 .calc-estimate button, .ce-tools a {
   justify-content: center;
