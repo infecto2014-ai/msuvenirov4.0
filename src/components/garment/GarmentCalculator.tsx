@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState } from 'preact/hooks';
-import DesignLink from '../islands/DesignLink';
+import CalculatorEstimate from '../islands/CalculatorEstimate';
 import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection, syncEditorLinks } from '@/lib/editor-links';
 import { findProduct, OWN_PRINT_SURCHARGE_PERCENT, rub, type Choice, type Product, type Selection } from '@/data/pricing';
@@ -292,21 +292,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
           <p class="gc-breakdown">{quote?.error || (isIndividual ? `Для тиража больше ${product.qty.max} шт. подготовим индивидуальный расчёт.` : 'Добавьте принт для расчёта стоимости.')}</p>}
       </aside>
     </div>
-    {items.length > 0 && <details class="tc-estimate">
-      <summary>Ваша смета ({items.length})</summary>
-      <ul>{items.map(row => {
-        const calc = !row.design && garmentEstimateSelection(row, category, tiles);
-        return <li class="gc-estimate-row" key={row.id}>
-          <span><b>{row.title}</b> · {row.details} · {quantityLabel(row.qty)} {row.calc?.cat === 'transfers' ? 'л.' : 'шт.'} · {row.note || rub(row.total)}</span>
-          <DesignLink item={row} />
-          {calc && <button type="button" aria-label={`Редактировать позицию «${row.title}»`} onClick={() => {
-            window.dispatchEvent(new CustomEvent<RestoreDetail>(CALC_APPLY_EVENT, {
-              detail: { ...calc.sel, product: calc.product, itemId: row.id },
-            }));
-          }}>Редактировать</button>}
-        </li>;
-      })}</ul>
-      <button type="button" onClick={() => openOrder({ estimate: true })}>Открыть смету и оформить заявку</button>
-    </details>}
+    <CalculatorEstimate items={items} editingId={editingId} onQuantity={setQuantity}
+      canEdit={row => !!garmentEstimateSelection(row, category, tiles)} />
   </div>;
 }

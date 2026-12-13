@@ -477,28 +477,6 @@
   background: #fff;
 }
 
-.tc-estimate {
-  margin-top: 1rem;
-  padding-inline: clamp(.75rem, 2vw, 1.5rem);
-  border-radius: var(--tc-radius);
-  background: var(--tc-panel);
-}
-
-.tc-estimate summary {
-  display: list-item;
-  padding-block: .75rem;
-  min-height: 48px;
-  font-weight: 730;
-}
-
-.tc-estimate ul {
-  display: grid;
-  gap: .55rem;
-  margin-block: .25rem .85rem;
-}
-
-.tc-estimate > button { margin-block-end: .85rem; }
-
 @media (max-width: 42.999rem) {
   .tc { --tc-palette-trigger: 56px; }
   .tc-grid { display: block; }

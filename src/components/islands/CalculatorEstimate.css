@@ -1,0 +1,127 @@
+.calc-estimate {
+  --ce-line: #d7d7d4;
+  --ce-pad: clamp(.85rem, 2vw, 1.6rem);
+  margin-top: 1.5rem;
+  background: white;
+  color: var(--merch-ink, #171717);
+  border: 1px solid var(--ce-line);
+  border-radius: .9rem;
+  font: 500 1rem/1.35 var(--font);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.calc-estimate summary, .ce-heading, .ce-total, .ce-tools, .ce-qty, .ce-footer,
+.calc-estimate button, .ce-tools a {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.calc-estimate summary {
+  list-style: none;
+  padding: 1.1rem var(--ce-pad);
+  cursor: pointer;
+  gap: 1.25rem;
+}
+.calc-estimate summary::-webkit-details-marker { display: none; }
+.calc-estimate[open] summary svg { transform: rotate(180deg); }
+.ce-heading, .ce-total strong {
+  font: 650 clamp(1.6rem, 3vw, 2.1rem)/1.15 'Merch Oswald', var(--font);
+  letter-spacing: -.025em;
+}
+.ce-heading span {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  padding-inline: .35rem;
+  height: 1.75rem;
+  border-radius: 2rem;
+  background: var(--merch-lime, #c8ff00);
+  font: 750 .9rem/1 var(--font);
+}
+.ce-total { margin-left: auto; gap: .8rem; }
+.calc-estimate small { display: block; font-size: .86rem; color: #565656; }
+.calc-estimate ol { list-style: none; padding: 0; margin: 0; }
+.calc-estimate li {
+  border-top: 1px solid var(--ce-line);
+  padding: 1.1rem var(--ce-pad);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(8rem, auto) 12.5rem;
+  align-items: center;
+  gap: .75rem clamp(.8rem, 2vw, 2rem);
+}
+.ce-info, .ce-price { overflow-wrap: anywhere; }
+.ce-info small, .ce-price small { margin-top: .2rem; }
+.ce-price { text-align: right; font-size: 1.15rem; }
+.ce-fixed { text-align: center; }
+.calc-estimate button, .ce-tools a {
+  justify-content: center;
+  gap: .4rem;
+  background: transparent;
+  color: inherit;
+  font: 650 .875rem/1.15 var(--font);
+  border: 0;
+  padding: 0;
+  min-height: 2.75rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.ce-qty {
+  border: 1px solid var(--ce-line);
+  border-radius: .7rem;
+  gap: 0;
+  justify-self: start;
+}
+.ce-qty input {
+  max-width: 8ch;
+  border: 0;
+  padding: 0;
+  text-align: center;
+  color: inherit;
+  background: transparent;
+  appearance: textfield;
+  font: 700 1rem/2.5 var(--font);
+}
+.ce-qty input::-webkit-inner-spin-button { appearance: none; }
+.ce-qty span { font-size: .8rem; color: #565656; }
+.ce-qty button { width: 2.6rem; font-size: 1.25rem; border-radius: .65rem; }
+.ce-qty button:disabled { opacity: .35; cursor: default; }
+.ce-tools, .ce-footer { justify-content: flex-end; }
+.ce-tools .ce-edit, .ce-tools a, .ce-tools .ce-confirm {
+  padding: .5rem .85rem;
+  border: 1px solid var(--ce-line);
+  border-radius: 3rem;
+}
+.ce-tools .ce-remove { width: 2.75rem; border-radius: 50%; flex: none; }
+.ce-tools .ce-confirm { background: #ad2424; color: white; border-color: transparent; }
+.ce-footer { padding: 1rem var(--ce-pad); border-top: 1px solid var(--ce-line); }
+.ce-footer .ce-order {
+  background: var(--merch-lime, #c8ff00);
+  font-size: 1rem;
+  padding: .75rem 1.3rem;
+  min-height: 3rem;
+  gap: 1.3rem;
+  border-radius: 3rem;
+}
+.ce-order span { font-size: 1.2rem; }
+.calc-estimate [role=alert] { padding-inline: var(--ce-pad); color: #ad2424; }
+.calc-estimate :is(button, input, summary, a):focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
+@media (hover: hover) {
+  .ce-qty button:hover:not(:disabled), .ce-tools .ce-edit:hover, .ce-tools a:hover { background: #efefec; }
+  .ce-tools .ce-remove:hover { color: #ad2424; background: #fff0ef; }
+  .ce-footer .ce-order:hover { background: #dcff66; }
+}
+@container (max-width: 49rem) {
+  .calc-estimate li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ce-price { grid-area: 1 / 2; }
+  .ce-tools { grid-column: 2; }
+}
+@container (max-width: 30rem) {
+  .calc-estimate summary { display: grid; grid-template-columns: 1fr auto; gap: .65rem; }
+  .ce-total { grid-area: 2 / 1 / 3 / -1; margin: 0; justify-content: space-between; }
+  .ce-total strong { font-size: 1.5rem; }
+  .calc-estimate li { grid-template-columns: auto minmax(0, 1fr); gap: .75rem .4rem; }
+  .ce-info, .ce-tools { grid-column: 1 / -1; }
+  .ce-price { grid-area: 2 / 2; font-size: 1rem; }
+  .ce-qty button { width: 2.4rem; }
+  .ce-tools .ce-edit, .ce-tools a, .ce-footer .ce-order { flex: 1; }
+}

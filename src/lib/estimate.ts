@@ -7,7 +7,7 @@ import { editorVariants } from './editor-catalog';
 import type { EstimateDesign } from './estimate-design';
 import { readExtras, removeDesign, updateExtras, type OrderAttachment } from './editor-storage';
 export type { OrderAttachment } from './editor-storage';
-import { findProduct, notebookStockError, NOTEBOOK_SHEETS, type Product, type QtyConfig, type Selection } from '@/data/pricing';
+import { rub, findProduct, notebookStockError, NOTEBOOK_SHEETS, type Product, type QtyConfig, type Selection } from '@/data/pricing';
 
 export interface EstimateItem {
   id: string;
@@ -267,6 +267,29 @@ export const stepQty = (q: QtyConfig, cur: number, dir: 1 | -1, min: number = q.
   return Math.max(min, q.individualAbove && cur >= q.max ? cur + dir : Math.min(q.max, cur + dir));
 };
 
+export function estimateUnit({ calc }: EstimateItem) {
+  if (calc?.cat === 'transfers' || calc?.product === 'vinyl-pack') return 'л.';
+  if (calc?.product === 'sticker-pack') return 'наб.';
+  return calc?.product === 'printed-socks' ? 'пар' : 'шт.';
+}
+
+/** Keep the calculator list and the order dialog on the same quantity steps. */
+export function estimateQuantity(item: EstimateItem) {
+  const { calc, qty } = item;
+  const product = calc && findProduct(calc.cat, calc.product);
+  const shopperMin = shopperOrderMinimum(item);
+  const rules: QtyConfig | undefined = item.design
+    ? { min: shopperMin ?? 1, max: 1_000_000, default: 1 }
+    : calc && product?.id === calc.product ? product.qtyFor?.(calc.sel) ?? product.qty : undefined;
+  const minQty = rules && Math.max(rules.orderMin ?? rules.min, calc ? product?.minQty?.(calc.sel) ?? 0 : 0);
+  const unit = estimateUnit(item);
+  return {
+    rules, minQty, shopperMin, unit,
+    less: rules ? stepQty(rules, qty, -1, minQty) : qty,
+    more: rules ? stepQty(rules, qty, 1, minQty) : qty,
+  };
+}
+
 export const roundUpFixedRun = (rules: QtyConfig, qty: number): number =>
   rules.presets && !rules.freeFrom && !rules.individualOther ? rules.presets.find(run => run >= qty) ?? rules.max : qty;
 
@@ -312,6 +335,12 @@ export const clearEstimate = (submitted?: EstimateItem[]) => {
 };
 
 export const estimateTotal = (items: Pick<EstimateItem, 'total' | 'note'>[]) => items.reduce((a, i) => a + (i.note ? 0 : i.total), 0);
+
+export function estimateAmount(items: EstimateItem[], fixRun: boolean) {
+  if (fixRun) return 'Проверьте тираж';
+  if (items.every(item => item.note)) return 'Индивидуально';
+  return (items.some(item => item.from) ? 'от ' : '') + rub(estimateTotal(items));
+}
 
 /** Client-supplied attachments are shared by calculators and the order form across page loads. */
 export const FILES_EVENT = 'orderfiles:change';

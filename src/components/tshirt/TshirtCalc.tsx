@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import CalculationSummary, { printSizeHint } from '../islands/CalculationSummary';
 import TshirtViews from './TshirtViews';
 import CalcPicker from '../objects/CalcPicker';
-import DesignLink from '../islands/DesignLink';
+import CalculatorEstimate from '../islands/CalculatorEstimate';
 import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection, syncEditorLinks } from '@/lib/editor-links';
 import { COLOR_FREE, COLOR_MIN, dtfPrint, GARMENT_COLORS, OWN_PRINT_NOTE, rub } from '@/data/pricing';
@@ -82,7 +82,12 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     const refresh = () => {
       const items = getEstimate();
       setItems(items);
-      setEditingId(id => items.some(i => i.id === id) ? id : '');
+      setEditingId(id => {
+        if (!id || items.some(i => i.id === id)) return id;
+        // A general inquiry must not silently add a deleted shirt back to the estimate.
+        modified.current = false;
+        return '';
+      });
     };
     const previous = calculatorReturnState()?.studioTshirt;
     if (previous) { setConfig(previous.config); setActive(previous.active); setEditingId(previous.itemId ?? ''); modified.current = true; }
@@ -236,19 +241,15 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
         </div>
       </aside>
     </div>
-    {items.length > 0 && <details class="tc-estimate">
-      <summary>Ваша смета ({items.length})</summary>
-      <ul>{items.map(row => <li key={row.id}><b>{row.title}</b> · {row.details} · {row.qty} шт. · {row.note || rub(row.total)} <DesignLink item={row} />
-        {!row.design && row.calc?.cat === 'textile' && ['tshirt-unisex', 'tshirt-kids'].includes(row.calc.product) &&
-          <button type="button" onClick={() => {
-            update(fromPreset({ product: row.calc!.product, ...row.calc!.sel }));
-            setEditingId(row.id);
-            setActive(0);
-            section.current?.focus();
-            section.current?.scrollIntoView({ block: 'start' });
-          }}>В калькулятор ↑</button>}
-      </li>)}</ul>
-      <button type="button" onClick={() => openOrder({ estimate: true })}>Открыть смету и оформить заявку</button>
-    </details>}
+    <CalculatorEstimate items={items} editingId={editingId} onQuantity={qty => update({ ...config, qty })}
+      canEdit={row => row.calc?.cat === 'textile' && ['tshirt-unisex', 'tshirt-kids'].includes(row.calc.product)}
+      onEdit={(preset, id) => {
+        update(fromPreset(preset));
+        setEditingId(id);
+        setActive(0);
+        setQtyRaised(false);
+        section.current?.focus({ preventScroll: true });
+        section.current?.scrollIntoView({ block: 'start' });
+      }} />
   </section>;
 }

@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import DesignLink from '../islands/DesignLink';
+import CalculatorEstimate from '../islands/CalculatorEstimate';
 import PrintStudioLink from '../islands/PrintStudioLink';
 import { calculatorReturnState, editorForSelection } from '@/lib/editor-links';
 import { findCategory, notebookStockError, rub, type DimInput, type OptionGroup, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
-import { ESTIMATE_EVENT, flyerRunError, getEstimate, openOrder, stepQty, saveCalculation, type EstimateItem } from '@/lib/estimate';
+import { ESTIMATE_EVENT, getEstimate, openOrder, stepQty, saveCalculation, type EstimateItem } from '@/lib/estimate';
 import CalculationSummary from '../islands/CalculationSummary';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
@@ -328,25 +328,8 @@ export default function ObjectCalculator(props: CalculatorProps) {
       </details>
     </div>}
 
-    {estimate.length > 0 && <details class="oc-estimate">
-      <summary>Смета · {estimate.length}</summary>
-      <ul>{estimate.map(item => {
-        const calc = item.calc;
-        const retiredStock = (calc?.product === 'notebook' && notebookStockError(calc.sel.options)) ||
-          calc?.sel.options.stock === 'legacy-115-300';
-        const canRestore = !item.design && calc?.cat === kind && !retiredStock && products.some(entry => entry.id === calc.product);
-        const rowUnit = calc?.cat === 'transfers' ? 'л.' : objectUnit(calc?.product ?? '').short;
-        return <li key={item.id}>
-          <div><strong>{item.title}</strong>{item.details && <small>{item.details}</small>}</div>
-          <span>{formatNumber(item.qty)} {rowUnit} · {item.note ? flyerRunError(item) ?? 'По запросу' : (item.from ? 'от ' : '') + rub(item.total)}</span>
-          <DesignLink item={item} />
-          {canRestore && calc && <button type="button" aria-label={'Восстановить расчёт: ' + item.title}
-            onClick={() => window.dispatchEvent(new CustomEvent<RestoreDetail>(CALC_APPLY_EVENT, {
-              detail: { ...calc.sel, product: calc.product, itemId: item.id },
-            }))}>В калькулятор ↑</button>}
-        </li>;
-      })}</ul>
-      <button type="button" onClick={() => openOrder({ source: 'calculator', estimate: true })}>Открыть смету ↗</button>
-    </details>}
+    <CalculatorEstimate items={estimate} editingId={editingId} onQuantity={qty => setRun(String(qty))}
+      canEdit={({ calc }) => calc?.cat === kind && products.some(entry => entry.id === calc.product) &&
+        !(calc.product === 'notebook' && notebookStockError(calc.sel.options)) && calc.sel.options.stock !== 'legacy-115-300'} />
   </div>;
 }

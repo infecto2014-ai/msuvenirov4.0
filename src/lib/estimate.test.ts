@@ -29,6 +29,24 @@ test('калькулятор обновляет сохранённый тира�
   expect(getEstimate().map(row => row.qty)).toEqual([10, 5]);
 });
 
+test('смета синхронизирует тираж, индивидуальную цену и итог после удаления', async () => {
+  const { getEstimate, saveCalculation, setEstimateQty, estimateQuantity, estimateAmount, removeFromEstimate } = await load(null);
+  const { initialConfig, tshirtOrder } = await import('./tshirt-order');
+  const { rub } = await import('@/data/pricing');
+  const color = tshirtOrder({ ...initialConfig, color: 'red', qty: 5 }).item;
+  const first = saveCalculation('', color);
+  const second = saveCalculation('', tshirtOrder({ ...initialConfig, qty: 50 }).item);
+  expect(estimateQuantity(getEstimate()[0])).toMatchObject({ minQty: 5, less: 5, more: 6, unit: 'шт.' });
+  setEstimateQty(second, estimateQuantity(getEstimate()[1]).more);
+  expect(getEstimate()[1]).toMatchObject({ qty: 51, calc: { sel: { qty: 51 } }, note: expect.any(String) });
+  expect(estimateAmount(getEstimate(), false)).toBe(rub(color.total));
+  removeFromEstimate(first);
+  expect(estimateAmount(getEstimate(), false)).toBe('Индивидуально');
+  setEstimateQty(second, 5);
+  expect(estimateAmount(getEstimate(), false)).toBe(rub(tshirtOrder({ ...initialConfig, qty: 5 }).item.total));
+  expect(estimateAmount(getEstimate(), true)).toBe('Проверьте тираж');
+});
+
 test('getEstimate: мусор в хранилище даёт массив и не падает', async () => {
   for (const junk of ['{not json', '[{"foo":1}]', 'null', '"text"', '[null, 5, {"id": 7}]']) {
     const { getEstimate } = await load(junk);

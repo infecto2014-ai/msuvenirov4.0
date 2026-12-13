@@ -77,7 +77,6 @@
   justify-content: center; border-radius: 0; min-height: 44px; padding: .5rem .75rem; font-size: .86rem;
 }
 .garment-calc .tc-actions .tc-order:hover:enabled { color: var(--merch-ink); background: #dcff66; }
-.garment-calc .gc-estimate-row { display: flex; align-items: center; justify-content: space-between; gap: .3rem .6rem; flex-wrap: wrap; }
 @media (max-width: 719px) {
   .garment-calc .tc-grid { grid-template: 'model' auto 'choice' auto 'preview' auto 'settings' auto 'result' auto / minmax(0,1fr); gap: .7rem; }
   .garment-calc .gc-top, .garment-calc .gc-editor { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }

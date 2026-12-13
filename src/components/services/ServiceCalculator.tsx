@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import DesignLink from '../islands/DesignLink';
+import CalculatorEstimate from '../islands/CalculatorEstimate';
 import GarmentViews from '../garment/GarmentViews';
 import { findProduct, OWN_PRINT_NOTE, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
-import { ESTIMATE_EVENT, flyerRunError, getEstimate, openOrder, saveCalculation, type EstimateItem } from '@/lib/estimate';
+import { ESTIMATE_EVENT, getEstimate, openOrder, saveCalculation, type EstimateItem } from '@/lib/estimate';
 import CalculationSummary, { printSizeHint } from '../islands/CalculationSummary';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import CalcPicker from '../objects/CalcPicker';
@@ -314,24 +314,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       </div>
     </div>
 
-    {rows.length > 0 && <details class="sc-estimate">
-      <summary>Смета · {rows.length}</summary>
-      <ul>
-        {rows.map(item => {
-          const calc = item.calc;
-          const canRestore = !item.design && calc && calc.cat === category && tiles.some(option => option.product === calc.product);
-          return <li key={item.id}>
-            <div><strong>{item.title}</strong><small>{item.details}</small></div>
-            <span>{numberLabel(item.qty)} {calc?.cat === 'transfers' ? 'л.' : 'шт.'} · {item.note ? flyerRunError(item) ?? 'Индивидуально' : (item.from ? 'от ' : '') + rub(item.total)}</span>
-            <DesignLink item={item} />
-            {canRestore && calc && <button type="button" aria-label={'Восстановить расчёт: ' + item.title + ', ' + item.details}
-              onClick={() => window.dispatchEvent(new CustomEvent<RestoreDetail>(CALC_APPLY_EVENT, {
-                detail: { ...calc.sel, product: calc.product, itemId: item.id },
-              }))}>В калькулятор ↑</button>}
-          </li>;
-        })}
-      </ul>
-      <button type="button" onClick={() => openOrder({ estimate: true, source: 'calculator' })}>Открыть смету и оформить заявку ↗</button>
-    </details>}
+    <CalculatorEstimate items={rows} editingId={editingId} onQuantity={qty => updateQuantity(String(qty))}
+      canEdit={({ calc }) => calc?.cat === category && tiles.some(tile => tile.product === calc.product)} />
   </div>;
 }

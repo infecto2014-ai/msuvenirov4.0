@@ -4,10 +4,11 @@ import {
   ORDER_OPEN_EVENT,
   clearEstimate,
   dismissRetiredCards,
-  estimateTotal,
+  estimateAmount,
+  estimateQuantity,
+  estimateUnit,
   flyerOrderMinimum,
   flyerRunError,
-  shopperOrderMinimum,
   shopperRunError,
   getEstimate,
   hasRetiredCards,
@@ -19,14 +20,13 @@ import {
   removeOrderFiles,
   restoreOrderFiles,
   setEstimateQty,
-  stepQty,
   type EstimateItem,
   type OrderAttachment,
 } from '@/lib/estimate';
 import { trackGoal } from '@/lib/analytics';
 import { giftInquiry, ACCEPT, MAX_FILES, orderIntakeEnabled, sendOrder, validateFiles } from '@/lib/order';
 import { editContactInput, formatPhone, orderContact, validateContact } from '@/lib/order-contact';
-import { findProduct, rub } from '@/data/pricing';
+import { rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { getDesignFiles } from '@/lib/estimate-design';
 import EstimateTools from './EstimateTools';
@@ -40,9 +40,6 @@ const methods = {
   phone: { reply: 'Позвоним вам' },
   email: { reply: 'Ответим по почте' },
 } as const;
-
-const estimateUnit = (item: EstimateItem) => item.calc?.cat === 'transfers' || item.calc?.product === 'vinyl-pack'
-  ? 'л.' : item.calc?.product === 'sticker-pack' ? 'наб.' : 'шт.';
 
 const Cross = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -244,9 +241,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
   const corporateTitle = audienceOrderLabel || groupGift ? 'Рассчитать тираж' : 'Запросить КП';
   const description = corporate ? corporateComment : [product, comment.trim()].filter(Boolean).join('\n').slice(0, 2000);
   const shareCode = useMemo(() => hasEstimate && !fixRun ? encodeEstimate(items) : null, [items, fixRun]);
-  const estimateAmount = fixRun ? 'Проверьте тираж' : items.every((item) => item.note)
-    ? 'Индивидуально'
-    : `${items.some((item) => item.from) ? 'от ' : ''}${rub(estimateTotal(items))}`;
+  const amount = estimateAmount(items, fixRun);
 
   const submit = async (e: Event) => {
     e.preventDefault();
@@ -381,7 +376,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                 <summary>
                   <span class="order-estimate-heading">
                     <span>Смета</span>
-                    <b>{estimateAmount}</b>
+                    <b>{amount}</b>
                   </span>
                   <span class="order-estimate-summary">
                     {items.map((item) => (
@@ -394,21 +389,15 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                   {fixRun && <span class="order-item-note">Проверьте минимальный тираж позиции перед отправкой.</span>}
                 </summary>
                 {items.map((i) => {
-                  const p = i.calc ? findProduct(i.calc.cat, i.calc.product) : undefined;
-                  const shopperMin = shopperOrderMinimum(i);
-                  const rules = i.design ? { min: shopperMin ?? 1, max: 1_000_000, default: 1 } : p && i.calc ? p.qtyFor?.(i.calc.sel) ?? p.qty : undefined;
-                  const minQty = rules && i.calc ? Math.max(rules.orderMin ?? rules.min, p?.minQty?.(i.calc.sel) ?? 0) : shopperMin;
+                  const { rules, minQty, shopperMin, unit, less, more } = estimateQuantity(i);
                   const flyerMin = flyerOrderMinimum(i);
                   const draft = flyerDrafts[i.id];
                   const shortRun = flyerRunError(i);
                   const changeQty = (qty: number) => flyerMin !== undefined ? editFlyerQty(i, String(qty)) : setEstimateQty(i.id, qty);
-                  const less = rules ? stepQty(rules, i.qty, -1, minQty) : i.qty;
-                  const more = rules ? stepQty(rules, i.qty, 1, minQty) : i.qty;
-                  const sheets = i.calc?.cat === 'transfers' || i.calc?.product === 'vinyl-pack';
-                  const packs = i.calc?.product === 'sticker-pack';
+                  const sheets = unit === 'л.';
+                  const packs = unit === 'наб.';
                   const fixedRun = i.calc?.product === 'cal-pocket';
-                  const unit = estimateUnit(i);
-                  const qtyLabel = sheets ? 'Количество листов' : packs ? 'Количество наборов' : 'Количество';
+                  const qtyLabel = sheets ? 'Количество листов' : packs ? 'Количество наборов' : unit === 'пар' ? 'Количество пар' : 'Количество';
                   return (
                     <div class="order-item" key={i.id}>
                       <div class="order-item-text">
@@ -416,7 +405,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                         <span>
                           {i.details}
                           {!rules && `${i.details ? ' · ' : ''}${i.qty.toLocaleString('ru-RU')} ${unit}`}
-                          {!i.note && (fixedRun ? ' · Цена за тираж' : ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : packs ? 'набор' : 'шт'}`)}
+                          {!i.note && (fixedRun ? ' · Цена за тираж' : ` · ${i.from ? 'от ' : ''}${rub(i.unitPrice)} / ${sheets ? 'лист' : packs ? 'набор' : unit === 'пар' ? 'пара' : 'шт'}`)}
                         </span>
                         {i.note && <span class="order-item-note">{i.note}</span>}
                         {shopperMin && i.qty < shopperMin && <button class="order-run-fix" type="button" onClick={() => changeQty(shopperMin)}>Установить {shopperMin} шт.</button>}
@@ -447,7 +436,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                               max={rules.individualAbove ? undefined : rules.max}
                               value={draft ?? i.qty}
                               aria-invalid={draft !== undefined || !!shortRun || undefined}
-                              aria-label={sheets || packs ? qtyLabel : 'Количество, шт'}
+                              aria-label={unit === 'шт.' ? 'Количество, шт' : qtyLabel}
                               onInput={flyerMin === undefined ? undefined : (e) => editFlyerQty(i, e.currentTarget.value)}
                               onChange={flyerMin !== undefined ? undefined : (e) => {
                                 const input = e.currentTarget;
@@ -473,7 +462,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                 <div class="order-items-total">
                   <span>{items.some(item => item.note) && items.some(item => !item.note) ? 'Итого по рассчитанным позициям' : 'Итого по смете'}</span>
                   <b>
-                    {estimateAmount}
+                    {amount}
                   </b>
                 </div>
                 <a class="order-more" href="/#print-series" onClick={close}>
