@@ -21,6 +21,8 @@ function options() {
 
 export function bindChatQuote(onChange: () => void) {
   const block = document.getElementById('workshop-chat-quote')!;
+  const toggle = document.getElementById('chat-quote-toggle')!;
+  const details = document.getElementById('chat-quote-details')!;
   const include = document.querySelector<HTMLInputElement>('#chat-include')!;
   const source = document.querySelector<HTMLSelectElement>('#chat-source')!;
   const preview = document.getElementById('chat-preview')!;
@@ -42,12 +44,21 @@ export function bindChatQuote(onChange: () => void) {
     select();
   }
 
+  toggle.addEventListener('click', () => {
+    details.hidden = !details.hidden;
+    if (details.hidden) include.checked = false;
+    toggle.setAttribute('aria-expanded', String(!details.hidden));
+    toggle.title = details.hidden ? 'Показать расчёт' : 'Скрыть расчёт';
+    toggle.setAttribute('aria-label', toggle.title);
+    onChange();
+  });
+
   const observer = new MutationObserver(refresh);
   include.addEventListener('change', onChange);
   source.addEventListener('change', select);
   return {
     message(value: string) {
-      return [value.trim(), include.checked && source.value].filter(Boolean).join('\n');
+      return [value.trim(), !block.hidden && !details.hidden && include.checked && source.value].filter(Boolean).join('\n');
     },
     clear() { include.checked = false; },
     start() {

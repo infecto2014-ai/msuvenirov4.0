@@ -38,7 +38,25 @@ try {
     const question = panel.locator('.chat-question').first();
     assert.equal(await panel.locator('textarea').inputValue(), await question.getAttribute('data-question'));
     release();
+    if (path) {
+      const include = panel.locator('#chat-include');
+      const toggle = panel.locator('#chat-quote-toggle');
+      await include.check();
+      await toggle.click();
+      assert.equal(await include.isChecked(), false);
+      assert.equal(await panel.locator('#chat-preview').isVisible(), false);
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      await page.keyboard.press('Escape');
+      await page.click('#workshop-chat-open');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      await toggle.click();
+      assert.ok(await panel.locator('#chat-preview').isVisible());
+      assert.equal(await include.isChecked(), false);
+      await include.check();
+      await toggle.click();
+    }
     await panel.locator('.chat-send').click();
+    assert.equal(await panel.locator('article p').first().textContent(), await question.getAttribute('data-question'));
     await panel.getByText('Павел печатает…').waitFor();
     await panel.getByText('Пример ответа').waitFor();
     assert.equal(await panel.locator('article small').filter({ hasText: /Отправлено .*Получено/ }).count(), 2);

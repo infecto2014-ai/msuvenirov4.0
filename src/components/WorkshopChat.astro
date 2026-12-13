@@ -71,9 +71,15 @@ const questions = [
           <button type="button" class="chat-control" id="workshop-chat-remove" aria-label="Убрать фото" title="Убрать фото"><Icon name="x" size={17} /></button>
         </div>
         <div id="workshop-chat-quote" hidden>
-          <label><input type="checkbox" id="chat-include" aria-describedby="chat-preview" />Добавить расчёт</label>
-          <select id="chat-source" aria-label="Какой расчёт добавить" hidden></select>
-          <div id="chat-preview"></div>
+          <button type="button" class="chat-control" id="chat-quote-toggle" aria-label="Скрыть расчёт" title="Скрыть расчёт" aria-expanded="true" aria-controls="chat-quote-details">
+            <Icon name="x" size={18} />
+            <span><Icon name="calculator" size={17} />Показать расчёт</span>
+          </button>
+          <div id="chat-quote-details">
+            <label><input type="checkbox" id="chat-include" aria-describedby="chat-preview" />Добавить расчёт</label>
+            <select id="chat-source" aria-label="Какой расчёт добавить" hidden></select>
+            <div id="chat-preview"></div>
+          </div>
         </div>
         <div class="chat-guidance">
           <p>Никому не сообщайте свои персональные данные.</p>
@@ -280,6 +286,11 @@ const questions = [
   #workshop-chat-history :global(button), .chat-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .2rem; border: 0; background: transparent; color: inherit; font: 600 .85rem/1.3 var(--font); text-decoration: underline; cursor: pointer; }
   #workshop-chat-form { display: grid; grid-template-columns: minmax(0, 1fr); flex: none; padding: 0 .55rem .55rem; background: white; }
   #workshop-chat-quote { padding: .15rem .45rem; max-height: min(9rem, calc(var(--chat-visible-height, 100dvh) * .22)); overflow: auto; }
+  #chat-quote-toggle[aria-expanded="true"] { float: right; }
+  #chat-quote-toggle[aria-expanded="true"] span, #chat-quote-toggle[aria-expanded="false"] > :global(svg) { display: none; }
+  #chat-quote-toggle[aria-expanded="false"] { width: auto; font: 600 .85rem/1.3 var(--font); }
+  #chat-quote-toggle span { display: inline-flex; align-items: center; gap: .45rem; }
+  #chat-quote-toggle:hover { background: var(--paper); }
   #workshop-chat-quote label { display: flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .9rem; font-weight: 600; cursor: pointer; }
   #chat-include { width: 18px; height: 18px; accent-color: var(--graphite); margin: 0; }
   #chat-source { width: 100%; min-height: 44px; font: inherit; font-size: 1rem; border: 1px solid #ccc; border-radius: .6rem; background: white; color: inherit; }
