@@ -78,6 +78,15 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
   const db = new DatabaseSync(databasePath);
   const expectedSecret = hash(inbox ? adminSecret : webhookSecret);
   const sessionRates = new Map();
+  // Only a visible, authenticated operator workspace polls the list every four seconds.
+  let onlineUntil = 0;
+  const typingUntil = new Map();
+  function presence(id) {
+    if (!inbox) return {};
+    const at = now();
+    return { online: onlineUntil > at, typing: onlineUntil > at && typingUntil.get(id) > at };
+  }
+
   let activeDeliveries = 0;
   let closed = false;
   const schema = `
@@ -95,6 +104,10 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
       role TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL,
       submissionId TEXT, retryToken TEXT, startedAt INTEGER, chatId INTEGER, messageId INTEGER, updateId INTEGER UNIQUE,
       UNIQUE(dialogId, submissionId), UNIQUE(chatId, messageId)
+    );
+    CREATE TABLE IF NOT EXISTS resolved_dialogs (
+      dialogId TEXT PRIMARY KEY REFERENCES dialogs(id) ON DELETE CASCADE,
+      lastId INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE
     );
     CREATE INDEX IF NOT EXISTS message_history ON messages(dialogId, id);
     CREATE INDEX IF NOT EXISTS message_pending ON messages(startedAt) WHERE status = 'sending';
@@ -117,6 +130,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     db.prepare('DELETE FROM dialogs WHERE expiresAt <= ?').run(at);
     // A worker may have died after Telegram accepted the question. Never reclaim a send for replay.
     db.prepare("UPDATE messages SET status = 'unknown' WHERE status = 'sending' AND startedAt <= ?").run(at - deliveryTimeout);
+    for (const [id, until] of typingUntil) if (until <= at) typingUntil.delete(id);
     for (const [key, rate] of sessionRates) if (rate.until <= at) sessionRates.delete(key);
   }
   try {
@@ -156,7 +170,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     const existing = getDialog(request);
     const withHistory = request.headers['x-chat-history'] === '1';
     if (existing) return respond(response, 200, { dialogId: existing.id, expiresAt: existing.expiresAt,
-      ...(withHistory && { messages: visitorHistory(existing.id) }) });
+      ...(withHistory && { messages: visitorHistory(existing.id), ...presence(existing.id) }) });
     const at = now();
     const address = rateAddress(request);
     const rate = sessionRates.get(address) ?? { count: 0, until: at + minute };
@@ -167,7 +181,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     const dialogId = randomUUID(), expiresAt = at + day;
     db.prepare('INSERT INTO dialogs (id, sessionHash, expiresAt) VALUES (?, ?, ?)')
       .run(dialogId, hash(token).toString('hex'), expiresAt);
-    respond(response, 200, { dialogId, expiresAt, ...(withHistory && { messages: [] }) }, {
+    respond(response, 200, { dialogId, expiresAt, ...(withHistory && { messages: [], ...presence(dialogId) }) }, {
       'Set-Cookie': `${sessionCookie}=${token}; Path=/api/chat; HttpOnly; SameSite=Strict${secure ? '; Secure' : ''}`,
     });
   }
@@ -267,10 +281,26 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
   }
 
   function listDialogs() {
-    const rows = db.prepare(`SELECT d.id, m.text AS lastText, m.role FROM dialogs d
+    const rows = db.prepare(`SELECT d.id, m.text AS lastText, m.role, m.id AS lastId, r.lastId AS resolvedAt FROM dialogs d
+      LEFT JOIN resolved_dialogs r ON r.dialogId = d.id
       JOIN messages m ON m.id = (SELECT id FROM messages WHERE dialogId = d.id AND status = 'accepted' ORDER BY id DESC LIMIT 1)
       WHERE d.expiresAt > ? ORDER BY m.id DESC`).all(now());
-    return rows.map(({ id, lastText, role }) => ({ id, label: 'Диалог ' + id.slice(0, 8), lastText, needsReply: role === 'client' }));
+    return rows.map(({ id, lastText, role, lastId, resolvedAt }) => ({
+      id, label: 'Диалог ' + id.slice(0, 8), lastText, lastId,
+      resolved: resolvedAt === lastId, needsReply: role === 'client' && resolvedAt !== lastId,
+    }));
+  }
+
+  function setResolved(id, { lastId, resolved }) {
+    if (!Number.isSafeInteger(lastId) || typeof resolved !== 'boolean') throw new ChatError(400);
+    transaction(() => {
+      requireDialog(id);
+      // A new message reopens the thread, even if a stale tab tries to mark it done.
+      const last = db.prepare("SELECT id FROM messages WHERE dialogId = ? AND status = 'accepted' ORDER BY id DESC LIMIT 1").get(id);
+      if (last?.id !== lastId) throw new ChatError(409);
+      if (resolved) db.prepare('INSERT OR REPLACE INTO resolved_dialogs(dialogId, lastId) VALUES (?, ?)').run(id, lastId);
+      else db.prepare('DELETE FROM resolved_dialogs WHERE dialogId = ?').run(id);
+    });
   }
 
   function requireDialog(id) {
@@ -308,13 +338,33 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     }
     if (request.url === '/operator/api/dialogs') {
       if (request.method !== 'GET') throw new ChatError(405);
-      return respond(response, 200, { dialogs: listDialogs() });
+      const dialogs = listDialogs();
+      onlineUntil = now() + 12000;
+      return respond(response, 200, { dialogs });
+    }
+    const action = request.url.match(/^\/operator\/api\/dialogs\/([a-f0-9-]+)\/(typing|resolve)$/);
+    if (action && uuid.test(action[1])) {
+      if (request.method !== 'POST') throw new ChatError(405);
+      const [, dialogId, name] = action;
+      const body = await readJson(request, 512);
+      if (name === 'typing') {
+        if (typeof body.typing !== 'boolean' || Object.keys(body).length !== 1) throw new ChatError(400);
+        requireDialog(dialogId);
+        if (body.typing) typingUntil.set(dialogId, now() + 6000);
+        else typingUntil.delete(dialogId);
+      } else {
+        if (Object.keys(body).length !== 2) throw new ChatError(400);
+        setResolved(dialogId, body);
+      }
+      return respond(response, 200, { ok: true });
     }
     const id = request.url.match(/^\/operator\/api\/dialogs\/([a-f0-9-]+)$/)?.[1];
     if (!id || !uuid.test(id)) throw new ChatError(404);
     if (request.method === 'POST') {
       const body = await readJson(request, 16 * 1024);
-      return respond(response, 200, reply(id, body));
+      const result = reply(id, body);
+      typingUntil.delete(id);
+      return respond(response, 200, result);
     }
     if (request.method !== 'GET') throw new ChatError(405);
     requireDialog(id);
@@ -373,7 +423,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
         await photos.upload(dialogId, submissionId, request);
         return respond(response, 200, { status: 'accepted' });
       }
-      if (request.method === 'GET') return respond(response, 200, { messages: visitorHistory(dialogId) });
+      if (request.method === 'GET') return respond(response, 200, { messages: visitorHistory(dialogId), ...presence(dialogId) });
       if (request.method !== 'POST') throw new ChatError(405);
       const body = await readJson(request, 16 * 1024);
       return respond(response, 200, await send(dialogId, body));

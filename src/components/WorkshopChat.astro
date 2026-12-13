@@ -1,6 +1,27 @@
 ---
 import Icon from './ui/Icon.astro';
 import { site } from '@/data/site';
+
+const topic = ({
+  '/pechat-na-futbolkah': 'печати на футболках',
+  '/pechat-na-kruzhkah': 'печати на кружках',
+  '/pechat-na-hudi': 'печати на худи',
+  '/pechat-na-kepkah': 'печати на кепках',
+  '/pechat-na-polo': 'печати на поло',
+  '/pechat-na-shopperah': 'печати на шопперах',
+  '/pechat-na-specodezhde': 'печати на спецодежде',
+  '/pechat-na-sportivnoy-forme': 'печати на спортивной форме',
+  '/vizitki': 'печати визиток',
+  '/fotopodarki': 'фотоподаркам',
+} as Record<string, string>)[Astro.url.pathname];
+const pricePage = Astro.url.pathname === '/price';
+const greeting = topic ? `Здравствуйте! Подскажу по ${topic}. Что хотите уточнить?`
+  : pricePage ? 'Здравствуйте! Помочь с расчётом нестандартного тиража?' : 'Здравствуйте! Что вас интересует?';
+const questions = [
+  ['calculator', 'Рассчитать тираж', pricePage ? 'Поможете рассчитать нестандартный тираж?' : 'Сколько будет стоить мой тираж?'],
+  ['image', 'Проверить макет', 'Подойдёт ли мой макет для печати?'],
+  ['clock', 'Уточнить сроки', 'К какой дате сможете подготовить заказ?'],
+] as const;
 ---
 
 <div class="workshop-chat">
@@ -13,15 +34,23 @@ import { site } from '@/data/site';
   </div>
   <dialog id="workshop-chat" aria-labelledby="workshop-chat-title" data-accepted-label={import.meta.env.DEV ? 'Принято имитатором Telegram' : 'Получено мастерской'}>
     <header class="chat-head">
-      <h2 id="workshop-chat-title">Менеджер Павел</h2>
+      <span class="chat-avatar" aria-hidden="true">П</span>
+      <div class="chat-person">
+        <h2 id="workshop-chat-title">Павел</h2>
+        <span id="workshop-chat-status" role="status">Мастерская сувениров</span>
+      </div>
       <a class="chat-about" href="/privacy#workshop-chat" target="_blank" rel="noopener">О чате</a>
-      <button type="button" class="chat-control" id="workshop-chat-close" aria-label="Закрыть чат" autofocus><Icon name="x" size={22} /></button>
+      <button type="button" class="chat-control" id="workshop-chat-close" aria-label="Свернуть чат" title="Свернуть чат" autofocus><svg width="20" height="20" aria-hidden="true"><path d="M3 10H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </header>
     <div id="workshop-chat-thread">
       <div class="chat-stream">
         <div class="chat-intro">
-          <img class="chat-brand" src="/img/logo-white.svg" width="136" height="36" alt="Мастерская сувениров" decoding="async" loading="lazy" />
-          <p class="chat-greeting">Здравствуйте! Что вас интересует?</p>
+          <p class="chat-greeting">{greeting}</p>
+          {questions.map(([icon, label, prompt]) => (
+            <button type="button" class="chat-question" data-question={topic ? `Вопрос по ${topic}. ${prompt}` : prompt}>
+              <Icon name={icon} size={19} />{label}
+            </button>
+          ))}
         </div>
         <div id="workshop-chat-history" role="log" aria-label="Переписка с мастерской" aria-relevant="additions text" tabindex="0">
           <div id="workshop-chat-messages"></div>
@@ -37,6 +66,11 @@ import { site } from '@/data/site';
           <Icon name="image" size={18} />
           <span id="workshop-chat-filename"></span>
           <button type="button" class="chat-control" id="workshop-chat-remove" aria-label="Убрать фото" title="Убрать фото"><Icon name="x" size={17} /></button>
+        </div>
+        <div id="workshop-chat-quote" hidden>
+          <label><input type="checkbox" id="chat-include" aria-describedby="chat-preview" />Добавить расчёт</label>
+          <select id="chat-source" aria-label="Какой расчёт добавить" hidden></select>
+          <div id="chat-preview"></div>
         </div>
         <div class="chat-guidance">
           <p>Никому не сообщайте свои персональные данные.</p>
@@ -86,15 +120,27 @@ import { site } from '@/data/site';
         refresh.addEventListener('click', openThread);
       }
     }
+    launcher.setAttribute('aria-expanded', 'false');
     launcher.hidden = false;
     launcher.addEventListener('click', () => {
-      dialog.showModal();
+      if (dialog.open) { dialog.close(); return; }
+      const besideCalculator = Array.from(document.querySelectorAll(calculators)).some(calculator => {
+        const box = calculator.getBoundingClientRect();
+        return box.height > 0 && box.top < innerHeight && box.bottom > 0;
+      });
+      dialog.toggleAttribute('data-beside-calculator', besideCalculator);
+      if (matchMedia('(max-width: 700px)').matches) dialog.showModal();
+      else dialog.show();
+      launcher.setAttribute('aria-expanded', 'true');
       void openThread();
     });
     document.getElementById('workshop-chat-order')!.addEventListener('click', () => dialog.close());
     document.getElementById('workshop-chat-close')!.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && dialog.open && !dialog.matches(':modal') && !document.querySelector('dialog:modal')) dialog.close();
+    });
     dialog.addEventListener('close', () => {
+      launcher.setAttribute('aria-expanded', 'false');
       if (!document.querySelector('dialog[open]')) launcher.focus({ preventScroll: true });
     });
 
@@ -161,20 +207,26 @@ import { site } from '@/data/site';
     border-radius: 2rem; background: #22231f; color: white; font: 700 .72rem/1 var(--font);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .chat-float .chat-launch { animation: chat-nudge .55s ease-out 1.5s 1; }
-    @keyframes chat-nudge { 35% { transform: translateY(-3px) rotate(-4deg); } 70% { transform: translateY(-1px) rotate(2deg); } }
+    #workshop-chat[open] { animation: chat-open .18s ease-out; }
+    @keyframes chat-open { from { opacity: 0; transform: translateY(10px); } }
   }
   #workshop-chat {
     position: fixed; inset: auto max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) auto;
-    margin: 0; padding: 0; width: min(25rem, calc(100% - 1rem)); height: min(33rem, calc(var(--chat-visible-height, 100dvh) - 2.5rem));
-    max-width: none; max-height: none; overflow: auto; overscroll-behavior: contain;
-    border: 1px solid #dedfd8; border-radius: 1rem; background: white; box-shadow: 0 12px 40px rgb(0 0 0 / .18);
+    margin: 0; padding: 0; width: min(25rem, calc(100% - 1rem)); height: min(38rem, calc(var(--chat-visible-height, 100dvh) - 2.5rem));
+    z-index: 50; max-width: none; max-height: none; overflow: auto; overscroll-behavior: contain;
+    border: 1px solid #dedfd8; border-radius: 1.25rem; background: white; box-shadow: 0 12px 40px rgb(0 0 0 / .18);
   }
   #workshop-chat[open] { display: flex; flex-direction: column; }
   #workshop-chat::backdrop { background: rgb(16 16 16 / .20); }
   .chat-launch:focus-visible, .workshop-chat :is(button, a, textarea, [tabindex]):focus-visible { outline: 2px solid #305e99; outline-offset: -2px; }
-  .chat-head { display: flex; align-items: center; flex: none; gap: .55rem; padding: .35rem .5rem .35rem 1rem; background: white; border-bottom: 1px solid #e8e8e2; }
-  #workshop-chat-title { margin: 0 auto 0 0; color: var(--graphite); font: 650 1.05rem/1.3 var(--font); letter-spacing: -.025em; }
+  .chat-head { display: flex; align-items: center; flex: none; gap: .6rem; padding: .8rem .5rem .8rem 1rem; background: #101010; color: white; }
+  .chat-avatar { display: grid; place-items: center; background: var(--lime); color: #101010; border-radius: 50%; width: 42px; height: 42px; font-size: 1.2rem; font-weight: 700; }
+  .chat-person { margin-right: auto; }
+  #workshop-chat-title { margin: 0; color: inherit; font: 650 1.15rem/1.3 var(--font); letter-spacing: -.025em; }
+  #workshop-chat-status { display: block; color: #ddd; font: 450 .78rem/1.4 var(--font); }
+  #workshop-chat-status[data-online] { color: var(--lime); }
+  .chat-head .chat-about { color: white; }
+  .chat-head :is(button,a):focus-visible { outline-color: var(--lime); }
   .chat-control { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: .7rem; background: transparent; color: inherit; cursor: pointer; }
   .chat-call { border-radius: 50%; }
   #workshop-chat-thread { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -184,24 +236,31 @@ import { site } from '@/data/site';
     display: flex; flex-direction: column; flex: 1; min-height: 3rem; padding: .9rem 1rem;
     overflow-y: auto; overscroll-behavior: contain; font-size: .95rem;
   }
-  .chat-intro { z-index: 1; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: .9rem; margin: auto; padding: 1rem 0; text-align: center; color: var(--graphite); }
-  .chat-brand { width: 8.5rem; height: auto; filter: brightness(0); }
-  .chat-greeting { max-width: 14rem; margin: 0; font: 550 1.1rem/1.45 var(--font); text-wrap: balance; }
+  .chat-intro { z-index: 1; display: flex; flex-direction: column; align-items: start; gap: .5rem; padding: 1.15rem; overflow: auto; }
+  .chat-greeting { max-width: 95%; margin: 0 0 .45rem; padding: .8rem 1rem; border-radius: 1rem 1rem 1rem .2rem; background: white; font: 450 .96rem/1.45 var(--font); }
+  .chat-question { display: flex; align-items: center; gap: .55rem; min-height: 44px; padding: .5rem 1rem; border: 1px solid #c9cac4; border-radius: 2rem; background: white; color: inherit; cursor: pointer; font: 550 .9rem/1.35 var(--font); }
+  .chat-question:is(:hover, :focus-visible, [aria-pressed="true"]) { background: var(--lime); border-color: var(--graphite); }
+  .chat-stream:not(:has(#workshop-chat-messages:not(:empty))) #workshop-chat-history { visibility: hidden; }
   .chat-stream:has(#workshop-chat-messages:not(:empty)) .chat-intro { display: none; }
   #workshop-chat-history :global(article) { width: fit-content; max-width: 90%; margin: 0 0 .6rem; padding: .6rem .8rem; background: white; border: 1px solid #deded7; border-radius: .2rem 1rem 1rem; }
-  #workshop-chat-history :global(article[data-role="client"]) { margin-left: auto; background: #e8f5c2; border-color: #d3e2ab; border-radius: 1rem 1rem .2rem 1rem; }
+  #workshop-chat-history :global(article[data-role="client"]) { margin-left: auto; background: var(--lime); border-color: transparent; border-radius: 1rem 1rem .2rem 1rem; }
   #workshop-chat-history :global(article p) { margin: .15rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   #workshop-chat-history :global(article img) { display: block; width: 12rem; height: 9rem; max-width: 100%; margin: .25rem 0; border-radius: .45rem; object-fit: contain; }
   #workshop-chat-history :global(small), #workshop-chat-history :global(strong) { display: block; color: #41443d; font-size: .75rem; line-height: 1.4; }
   #workshop-chat-history :global(button), .chat-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .2rem; border: 0; background: transparent; color: inherit; font: 600 .85rem/1.3 var(--font); text-decoration: underline; cursor: pointer; }
   #workshop-chat-form { display: grid; grid-template-columns: minmax(0, 1fr); flex: none; padding: 0 .55rem .55rem; background: white; }
+  #workshop-chat-quote { padding: .15rem .45rem; max-height: min(9rem, calc(var(--chat-visible-height, 100dvh) * .22)); overflow: auto; }
+  #workshop-chat-quote label { display: flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  #chat-include { width: 18px; height: 18px; accent-color: var(--graphite); margin: 0; }
+  #chat-source { width: 100%; min-height: 44px; font: inherit; font-size: 1rem; border: 1px solid #ccc; border-radius: .6rem; background: white; color: inherit; }
+  #chat-preview { color: #51524d; font-size: .82rem; padding-block: .2rem; overflow-wrap: anywhere; white-space: pre-line; }
   .chat-guidance { padding: .45rem .15rem .5rem; color: #585b52; text-align: center; font-size: .74rem; line-height: 1.4; }
   .chat-guidance p { margin: 0; }
   .chat-guidance a, .chat-about { color: #373b30; text-decoration: underline; text-underline-offset: .15em; }
   .chat-composer { display: flex; align-items: end; gap: .2rem; }
   #workshop-chat-text { flex: 1; min-width: 0; height: 44px; max-height: 5rem; padding: .65rem .6rem; border: 0; border-radius: .7rem; background: #f1f2ed; color: var(--graphite); font: 1rem/1.35 var(--font); resize: none; }
   #workshop-chat-text:focus-visible { outline: none; box-shadow: inset 0 -2px #4f6e2b; }
-  .chat-send { background: var(--lime); color: var(--graphite); }
+  .chat-send { border-radius: 50%; background: var(--lime); color: var(--graphite); }
   .chat-control:disabled { color: #6b6d64; cursor: default; }
   .chat-send:disabled { background: #edefe8; }
   .chat-selection { display: flex; align-items: center; gap: .5rem; margin-bottom: .35rem; padding-left: .55rem; border-radius: .65rem; background: var(--paper); font-size: .85rem; }
@@ -211,10 +270,25 @@ import { site } from '@/data/site';
   .chat-recovery { display: flex; gap: .75rem; }
   .chat-about { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .25rem; font-size: .75rem; }
   @media (forced-colors: active) { #workshop-chat-text:focus-visible { outline: 2px solid Highlight; } }
+  :global(body:has(#cookie-settings:not([hidden]))) .chat-launch { visibility: hidden; }
+  @media (min-width: 1024px) {
+    /* Keep the controls on the right accessible while discussing a calculation. */
+    #workshop-chat[data-beside-calculator] { right: auto; left: max(1.25rem, env(safe-area-inset-left)); }
+  }
   @media (max-width: 900px) {
     :global(body:has(.mbar)) .chat-float { bottom: calc(var(--mobilebar-h, 74px) + env(safe-area-inset-bottom) + .5rem); }
-    :global(body:has(#cookie-settings:not([hidden]))) .chat-launch { visibility: hidden; }
     #workshop-chat { right: max(.5rem, env(safe-area-inset-right)); text-align: left;
-      bottom: calc(var(--chat-keyboard, 0px) + max(.5rem, env(safe-area-inset-bottom))); height: min(33rem, calc(var(--chat-visible-height, 100dvh) - 1rem)); }
+      bottom: calc(var(--chat-keyboard, 0px) + max(.5rem, env(safe-area-inset-bottom))); height: min(38rem, calc(var(--chat-visible-height, 100dvh) - 1rem)); }
+  }
+  @media (max-width: 700px) {
+    :global(html:has(#workshop-chat[open])) { overflow: hidden; }
+    #workshop-chat { inset: auto 0 var(--chat-keyboard, 0px); width: 100%; height: var(--chat-visible-height, 100dvh); border: none; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    .chat-head { padding: .6rem .4rem .6rem .75rem; gap: .4rem; }
+    .chat-intro { padding: .85rem; }
+  }
+  @media (max-height: 500px) {
+    .chat-head { padding-block: .15rem; }
+    .chat-guidance { padding-block: .15rem; }
+    #workshop-chat-text { max-height: 3.5rem; }
   }
 </style>

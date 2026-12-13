@@ -1,5 +1,7 @@
 import { rub, type Product, type Quote, type Selection } from '@/data/pricing';
 import { site } from '@/data/site';
+import { chatQuoteText } from '@/lib/chat-quote';
+import type { EstimateItem } from '@/lib/estimate';
 import { nextRun } from '@/lib/next-run';
 import './CalculationSummary.css';
 
@@ -8,6 +10,7 @@ type Props = {
   quote?: Quote;
   product: Product;
   selection: Selection;
+  chatQuote: Pick<EstimateItem, 'title' | 'details'>;
   unit?: { short: string; per: string };
   prints?: PrintLine[];
   onQuantity: (qty: number) => void;
@@ -21,8 +24,9 @@ export function printSizeHint(id: string) {
 }
 
 export default function CalculationSummary({ quote, product, selection, unit = { short: 'шт.', per: 'за штуку' },
-  prints, onQuantity, editing, saved, onSeparate }: Props) {
+  chatQuote, prints, onQuantity, editing, saved, onSeparate }: Props) {
   const price = quote && !quote.error ? quote : undefined;
+  const chatSummary = price && chatQuoteText({ ...chatQuote, qty: selection.qty, total: price.total, from: price.from }, unit.short);
   const next = price && nextRun(product, selection, price);
   const target = next && next.qty.toLocaleString('ru-RU') + ' ' + unit.short;
   const lines = price?.breakdown.slice().sort((a, b) => (a.printIndex ?? -1) - (b.printIndex ?? -1));
@@ -66,6 +70,6 @@ export default function CalculationSummary({ quote, product, selection, unit = {
       <p>Самовывоз — {site.address.place}, {site.address.street}. {site.hours}. <a href="/o-nas">Как добраться</a></p>
       <p>Другой способ получения согласуем заранее. Вопрос по готовому заказу? <a href={site.phoneHref}>Позвоните нам</a> или посмотрите <a href="/public-offer">раздел 5 оферты</a>.</p>
     </details>
-    <div class="calc-chat-slot" />
+    <div class="calc-chat-slot" data-chat-quote={chatSummary} />
   </div>;
 }

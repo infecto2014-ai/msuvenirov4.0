@@ -5,6 +5,11 @@ const form = byId('composer');
 const input = byId('reply');
 const send = byId('send');
 const heading = byId('dialog-heading');
+const resolveButton = byId('resolve');
+const resolveStatus = byId('resolve-status');
+const template = byId('reply-template');
+const soundToggle = byId('sound-toggle');
+const soundStatus = byId('sound-status');
 const photoViewer = byId('photo-viewer');
 const fullPhoto = byId('photo-full');
 const photoError = byId('photo-error');
@@ -28,6 +33,14 @@ fullPhoto.addEventListener('error', () => {
 
 const drafts = new Map();
 const rows = new Map();
+const resolving = new Set();
+const typingRequests = new Map();
+let readInbox = false;
+let audioContext;
+let typingId;
+let typingUntil = 0;
+let lastTypingSignal = 0;
+let typingTimer;
 let selected = null;
 let listRequest;
 let threadRequest;
@@ -39,6 +52,10 @@ let pushStarted = false;
 function showLogin() {
   stopReading();
   access = 'locked';
+  readInbox = false;
+  void audioContext?.suspend().catch(() => {});
+  soundToggle.setAttribute('aria-pressed', 'false');
+  soundStatus.textContent = '';
   pushStarted = false;
   byId('workspace').hidden = byId('logout').hidden = byId('entry-status').hidden = true;
   byId('login-form').hidden = false;
@@ -145,15 +162,142 @@ function showComposer() {
   form.hidden = !selected;
   if (!selected) {
     input.value = '';
+    template.selectedIndex = 0;
     byId('send-status').textContent = '';
     return;
   }
   const draft = draftFor(selected);
   if (input.value !== draft.text) input.value = draft.text;
   input.readOnly = draft.sending;
+  template.disabled = draft.sending;
   send.disabled = !draft.text.trim() || draft.sending;
   send.textContent = draft.sending ? 'Отправляем…' : draft.pending ? 'Повторить' : 'Отправить';
   byId('send-status').textContent = draft.note;
+}
+
+soundToggle.addEventListener('click', async () => {
+  soundToggle.disabled = true;
+  try {
+    if (soundToggle.getAttribute('aria-pressed') === 'true') {
+      await audioContext.suspend();
+      soundToggle.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    audioContext ??= new AudioContext();
+    await audioContext.resume();
+    soundToggle.setAttribute('aria-pressed', 'true');
+    soundStatus.textContent = '';
+  } catch {
+    soundStatus.textContent = 'Звук недоступен в этом браузере.';
+  } finally {
+    soundToggle.disabled = false;
+  }
+});
+
+function playNewMessage() {
+  if (soundToggle.getAttribute('aria-pressed') !== 'true' || audioContext?.state !== 'running') return;
+  const start = audioContext.currentTime;
+  const tone = audioContext.createOscillator();
+  const volume = audioContext.createGain();
+  tone.frequency.setValueAtTime(660, start);
+  tone.frequency.setValueAtTime(880, start + .08);
+  volume.gain.setValueAtTime(0, start);
+  volume.gain.linearRampToValueAtTime(.12, start + .02);
+  volume.gain.exponentialRampToValueAtTime(.001, start + .22);
+  tone.connect(volume).connect(audioContext.destination);
+  tone.start(start);
+  tone.stop(start + .22);
+}
+
+function showResolve() {
+  const row = rows.get(selected);
+  const lastId = shownIds.at(-1);
+  resolveButton.hidden = !Number.isSafeInteger(row?.lastId) || row.lastId <= 0;
+  resolveButton.disabled = resolveButton.hidden || lastId !== row.lastId || resolving.has(selected);
+  resolveButton.textContent = row?.resolved ? 'Отменить' : 'Решено';
+  resolveButton.setAttribute('aria-label', row?.resolved ? 'Отменить отметку «Решено»' : 'Отметить диалог как решённый');
+  resolveButton.classList.toggle('is-resolved', Boolean(row?.resolved));
+}
+
+function postJson(path, data, controller) {
+  return request(path, {
+    controller, method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+resolveButton.addEventListener('click', async () => {
+  const id = selected;
+  const row = rows.get(id);
+  if (!row || resolveButton.disabled) return;
+  const { lastId, resolved } = row;
+  resolving.add(id);
+  resolveStatus.textContent = '';
+  showResolve();
+  try {
+    await postJson('/' + encodeURIComponent(id) + '/resolve', { resolved: !resolved, lastId });
+    if (selected === id) resolveStatus.textContent = resolved ? 'Диалог снова в работе.' : 'Диалог решён.';
+  } catch (error) {
+    if (selected === id) resolveStatus.textContent = error.status === 409
+      ? 'Поступило новое сообщение. Проверьте переписку и повторите действие.'
+      : problem(error, 'Не удалось изменить состояние диалога.');
+  } finally {
+    listRequest?.abort();
+    listRequest = null;
+    await refreshList();
+    resolving.delete(id);
+    showResolve();
+    if (selected === id) void refreshThread();
+  }
+});
+
+function sendTyping(id, typing) {
+  let state = typingRequests.get(id);
+  if (state) {
+    state.next = typing === state.sending ? null : typing;
+    return;
+  }
+  state = { sending: typing, next: null };
+  typingRequests.set(id, state);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  void postJson('/' + encodeURIComponent(id) + '/typing', { typing }, controller).catch(() => {}).finally(() => {
+    clearTimeout(timeout);
+    typingRequests.delete(id);
+    if (state.next !== null && access === 'open' && (!state.next || typingId === id)) sendTyping(id, state.next);
+  });
+}
+
+function updateTyping() {
+  if (!typingId) return;
+  const now = Date.now();
+  if (now >= typingUntil) {
+    stopTyping();
+    return;
+  }
+  if (now - lastTypingSignal >= 2500) {
+    lastTypingSignal = now;
+    sendTyping(typingId, true);
+  }
+  typingTimer = setTimeout(updateTyping, Math.min(typingUntil - now, lastTypingSignal + 2500 - now));
+}
+
+function stopTyping() {
+  clearTimeout(typingTimer);
+  if (typingId && access === 'open') sendTyping(typingId, false);
+  typingId = null;
+  lastTypingSignal = 0;
+}
+
+function trackTyping() {
+  if (document.hidden || !input.value.trim()) {
+    stopTyping();
+    return;
+  }
+  clearTimeout(typingTimer);
+  typingId = selected;
+  typingUntil = Date.now() + 4000;
+  updateTyping();
 }
 
 function createRow(id) {
@@ -182,6 +326,7 @@ async function refreshList() {
     if (listRequest !== controller) return;
     showWorkspace();
     const ids = new Set(dialogs.map(dialog => dialog.id));
+    let newMessage = false;
     for (const [id, row] of rows) {
       if (!ids.has(id)) {
         row.item.remove();
@@ -195,10 +340,21 @@ async function refreshList() {
       row.name.textContent = dialog.label;
       if (dialog.id === selected) heading.textContent = dialog.label;
       row.preview.textContent = dialog.lastText || '';
-      row.badge.hidden = !dialog.needsReply;
+      if (readInbox && dialog.needsReply && Number.isSafeInteger(dialog.lastId) && dialog.lastId > (row.lastId ?? 0)) {
+        newMessage = true;
+      }
+      if (dialog.id === selected && row.lastId !== dialog.lastId) resolveStatus.textContent = '';
+      row.lastId = dialog.lastId;
+      row.resolved = dialog.resolved === true;
+      row.badge.textContent = row.resolved ? 'Решено' : 'Нужен ответ';
+      row.badge.classList.toggle('resolved', row.resolved);
+      row.badge.hidden = !dialog.needsReply && !row.resolved;
       row.button.setAttribute('aria-current', String(dialog.id === selected));
       if (list.children[index] !== row.item) list.insertBefore(row.item, list.children[index] || null);
     }
+    readInbox = true;
+    if (newMessage) playNewMessage();
+    showResolve();
     byId('list-status').textContent = dialogs.length ? '' : 'Пока нет диалогов.';
     if (selected && !ids.has(selected)) {
       select(null);
@@ -266,6 +422,7 @@ async function refreshThread() {
     }
     if (nearBottom || delivered === id) log.scrollTop = log.scrollHeight;
     delivered = '';
+    showResolve();
   } catch (error) {
     if (threadRequest === controller) byId('thread-status').textContent = problem(error, 'Не удалось загрузить переписку. Пробуем ещё раз…');
   } finally {
@@ -276,6 +433,8 @@ async function refreshThread() {
 function select(id) {
   if (photoViewer.open) photoViewer.close();
   const previous = selected;
+  stopTyping();
+  resolveStatus.textContent = '';
   threadRequest?.abort();
   threadRequest = null;
   rows.get(previous)?.button.setAttribute('aria-current', 'false');
@@ -289,6 +448,7 @@ function select(id) {
   heading.textContent = row ? row.name.textContent : id ? 'Диалог посетителя' : 'Выберите диалог';
   document.body.classList.toggle('has-dialog', Boolean(id));
   showComposer();
+  showResolve();
   if (id) {
     heading.focus();
     void refreshThread();
@@ -297,13 +457,38 @@ function select(id) {
   }
 }
 
-input.addEventListener('input', () => {
+function updateDraft() {
   if (!selected) return;
   const draft = draftFor(selected);
   draft.text = input.value;
   if (draft.pending?.text !== draft.text.trim()) draft.pending = null;
   draft.note = '';
   showComposer();
+}
+
+input.addEventListener('input', () => {
+  updateDraft();
+  if (selected) trackTyping();
+});
+
+template.addEventListener('change', () => {
+  const text = template.value;
+  template.selectedIndex = 0;
+  if (!selected || !text || input.readOnly) return;
+  const start = input.selectionStart;
+  const end = input.selectionEnd;
+  const prefix = start && !/\s$/.test(input.value[start - 1]) ? ' ' : '';
+  const suffix = end < input.value.length && !/^\s/.test(input.value[end]) ? ' ' : '';
+  const limit = input.maxLength - input.value.length + end - start;
+  if (limit < prefix.length + text.length + suffix.length) {
+    const draft = draftFor(selected);
+    draft.note = 'Шаблон не помещается. Сократите черновик или выделите текст для замены.';
+    showComposer();
+    return;
+  }
+  input.setRangeText(prefix + text + suffix, start, end, 'end');
+  updateDraft();
+  input.focus();
 });
 
 form.addEventListener('submit', async event => {
@@ -313,6 +498,7 @@ form.addEventListener('submit', async event => {
   const draft = draftFor(id);
   const text = draft.text.trim();
   if (!text || draft.sending) return;
+  stopTyping();
   draft.pending ??= { text, submissionId: crypto.randomUUID() };
   draft.sending = true;
   draft.note = '';
@@ -363,6 +549,7 @@ function poll() {
   }
 }
 function stopReading() {
+  stopTyping();
   listRequest?.abort();
   threadRequest?.abort();
   listRequest = threadRequest = null;

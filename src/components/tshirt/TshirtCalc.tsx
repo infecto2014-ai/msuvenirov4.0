@@ -213,7 +213,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
             focusPrint(Math.min(active, prints.length - 1));
           }}>Удалить принт {active + 1}</button>}
         </div>
-        <CalculationSummary quote={print ? quote : undefined} product={product} selection={item.calc!.sel}
+        <CalculationSummary quote={print ? quote : undefined} product={product} selection={item.calc!.sel} chatQuote={item}
           prints={config.prints.flatMap((entry, index) => {
             const size = dtfPrint[entry.format];
             const sides = entry.place === 'both' ? ['left', 'right'] as const : [entry.place];

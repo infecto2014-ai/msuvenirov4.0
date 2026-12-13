@@ -154,15 +154,16 @@ async function layoutScenarios() {
     assert.ok((await call.getAttribute('href')).startsWith('tel:'));
     assert.equal(await ui(page, 'Рассчитать заказ').count(), 0);
     assert.equal(await page.locator(panel).getByText('Здравствуйте! Что вас интересует?').count(), 1);
-    assert.equal(await launcher.evaluate(el => getComputedStyle(el).position), 'fixed');
+    assert.equal(await launcher.evaluate(el => getComputedStyle(el.parentElement).position), 'fixed');
     await page.locator(input).waitFor();
     await page.waitForFunction(lazyScript);
-    assert.equal(await launcher.textContent().then(text => text.trim()), '');
+    assert.equal(await launcher.locator('.chat-launch-label').isVisible(), false);
     const size = await launcher.boundingBox();
     assert.equal(size.width, size.height);
     assert.equal(await launcher.evaluate(el => getComputedStyle(el).animationName), 'none');
-    assert.ok(await page.locator(panel).getByRole('img', {name:'Мастерская сувениров'}).isVisible());
-    assert.ok(await page.locator(panel).getByRole('heading', {name:'Менеджер Павел'}).isVisible());
+    assert.equal(await page.locator(panel).evaluate(el => el.matches(':modal')), width <= 700);
+    assert.equal(await page.locator(panel + ' [data-question]').count(), 3);
+    assert.ok(await page.locator(panel).getByRole('heading', {name:'Павел'}).isVisible());
     assert.ok(await ui(page, 'Прикрепить фото').isVisible());
     assert.equal(await page.locator(panel).getByRole('link', {name:'О чате'}).getAttribute('href'), '/privacy#workshop-chat');
     assert.ok(await page.locator(panel).getByText('Никому не сообщайте свои персональные данные.', {exact:true}).isVisible());
@@ -185,7 +186,7 @@ async function layoutScenarios() {
     if (width === 390) {
       await page.locator(input).focus();
       await page.setViewportSize({width, height:420});
-      for (const control of [page.locator(input), ui(page, 'Отправить'), ui(page,'Прикрепить фото'), ui(page,'Закрыть чат')]) {
+      for (const control of [page.locator(input), ui(page, 'Отправить'), ui(page,'Прикрепить фото'), ui(page,'Свернуть чат')]) {
         await control.waitFor();
         assertInViewport(await control.boundingBox(), page.viewportSize());
       }
@@ -198,6 +199,37 @@ async function layoutScenarios() {
     await context.close();
   }
   console.log('PASS 320/360/390/768/1024/1440: banner, links, panel, keyboard controls, returned focus, simulated 390×420 keyboard viewport');
+}
+
+async function quoteScenario() {
+  const { page, context, chatRequests } = await visit(enabled, 1440, '/pechat-na-hudi');
+  await cookies(page);
+  await page.locator('astro-island:has(.gc-quantity):not([ssr])').waitFor({ state: 'attached' });
+  await startChat(page);
+  await ui(page, 'Рассчитать тираж').click();
+  const question = await page.locator(input).inputValue();
+  assert.ok(question.includes('худи'));
+  const check = page.locator('#chat-include');
+  const preview = page.locator('#chat-preview');
+  assert.equal(await check.isChecked(), false);
+  await check.check();
+  const old = await preview.textContent();
+  await page.getByRole('button', { name: 'Увеличить тираж', exact: true }).click();
+  await page.waitForFunction(old => document.querySelector('#chat-preview').textContent !== old, old);
+  assert.equal(await check.isChecked(), false);
+  await ui(page, 'Свернуть чат').click();
+  await startChat(page);
+  assert.equal(await page.locator(input).inputValue(), question);
+  assert.equal(chatRequests.filter(([method, path]) => method === 'POST' && path.includes('/dialogs/')).length, 0);
+  const quote = await preview.textContent();
+  assert.ok(quote.includes(await page.locator('.tc-total strong').textContent()));
+  await check.check();
+  await ui(page, 'Отправить').click();
+  await page.getByText(receipt, { exact:true }).waitFor();
+  assert.equal(await page.locator(log + ' article p').textContent(), question + '\n' + quote);
+  assert.equal(await check.isChecked(), false);
+  await context.close();
+  console.log('PASS contextual question, non-modal calculator, opt-in quote, stale price cleared and draft preserved');
 }
 
 async function photoScenario() {
@@ -464,6 +496,7 @@ try {
   if (!process.argv.includes('--flag-off-only')) {
     await editorScenario();
     await layoutScenarios();
+    await quoteScenario();
     await photoScenario();
     await routingScenario();
     await failureScenarios();

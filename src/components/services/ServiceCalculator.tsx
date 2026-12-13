@@ -100,6 +100,15 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   );
   const orderable = individual || (quote !== undefined && !quote.error);
   const tiers = sheets ? product.ladder?.(selection) ?? [] : [];
+  const title = tileItemName(tile, product);
+  const details = sheets ? [sheetFormat?.label, sheetFormat?.hint, 'Без нанесения'] : [
+    tile.own ? 'Нанесение на вашей вещи' : 'Изделие с нанесением',
+    ...groups.flatMap(option => {
+      const choice = option.choices.find(value => value.id === selection.options[option.id] && value.id !== 'none');
+      return choice ? [sideLabel(option.label) + ' ' + choice.label] : [];
+    }),
+  ];
+  const detailText = details.filter(Boolean).join(' · ');
   const saved = rows.some(matchesSaved);
   const serviceHint = sheets ? 'Готовые листы для самостоятельного переноса. Без нанесения.' :
     productId === 'shopper-sub' ? 'Синтетическая ткань цвета небелёного льна, 330 г/м², от ' + numberLabel(minimum) + ' шт.' : product.short;
@@ -171,15 +180,8 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   function save(order: boolean, separate = false) {
     if (!orderable || requestedQty === undefined) return;
     if (separate || !getEstimate().some(matchesSaved)) {
-      const details = sheets ? [sheetFormat?.label, sheetFormat?.hint, 'Без нанесения'] : [
-        tile.own ? 'Нанесение на вашей вещи' : 'Изделие с нанесением',
-        ...groups.flatMap(option => {
-          const choice = option.choices.find(value => value.id === selection.options[option.id] && value.id !== 'none');
-          return choice ? [sideLabel(option.label) + ' ' + choice.label] : [];
-        }),
-      ];
       const item: Omit<EstimateItem, 'id'> = {
-        title: tileItemName(tile, product), details: details.filter(Boolean).join(' · '),
+        title, details: detailText,
         qty: requestedQty, unitPrice: quote?.unit ?? 0, total: quote?.total ?? 0, from: quote?.from,
         note: individual ? 'Индивидуальный расчёт тиража' : undefined,
         calc: { cat: category, product: productId, sel: { ...selection, qty: requestedQty } },
@@ -280,6 +282,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
     </div>
 
     <CalculationSummary quote={quote} product={product} selection={{ ...selection, qty: requestedQty ?? minimum }}
+      chatQuote={{ title, details: detailText }}
       unit={sheets ? { short: 'л.', per: 'за лист' } : undefined} onQuantity={qty => updateQuantity(String(qty))}
       prints={prints.map(({ zone, format, index }) => ({
           label: zone.label,

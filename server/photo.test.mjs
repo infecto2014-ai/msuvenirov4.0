@@ -116,7 +116,7 @@ test('отклоняет чужую загрузку, битый файл и и�
   expect((await upload(a, png.subarray(0, Math.floor(png.length / 2)), 'image/png')).status).toBe(400);
   const large = await sharp({ create: { width: 6000, height: 4001, channels: 3, background: '#fff' } }).png().toBuffer();
   expect((await upload(a, large, 'image/png')).status).toBe(400);
-  expect(await (await get(a.client, { cookie: a.cookie })).json()).toEqual({ messages: [] });
+  expect(await (await get(a.client, { cookie: a.cookie })).json()).toEqual({ messages: [], online: false, typing: false });
 });
 
 test('действует лимит числа фото одного диалога за срок хранения', async () => {

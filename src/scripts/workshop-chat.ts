@@ -1,3 +1,4 @@
+import { bindChatQuote } from './chat-quote';
 import { chatReadKey, forgetChat, readChatState, rememberChat } from '../lib/chat-unread';
 import { readChatDraft, storeChatDraft, type ChatDraft, type ChatSession } from '../lib/chat-draft';
 
@@ -72,6 +73,27 @@ function bindChat() {
   let expiryTimer: number | undefined;
   let connectionWarning = '';
   let draftStatus = 'Подтверждение не получено';
+  const status = document.getElementById('workshop-chat-status')!;
+  const questions = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-question]'));
+  const quote = bindChatQuote(updateComposer);
+  type Snapshot = { messages: Message[]; online?: boolean; typing?: boolean };
+
+  function showPresence(snapshot?: Snapshot) {
+    const label = snapshot?.typing ? 'Павел печатает…' : snapshot?.online ? 'В сети'
+      : snapshot?.online === false ? 'Сейчас не в сети' : 'Мастерская сувениров';
+    if (status.textContent !== label) status.textContent = label;
+    status.toggleAttribute('data-online', !!snapshot?.online);
+  }
+
+  function updateComposer() {
+    const text = quote.message(field.value);
+    const tooLong = text.length > field.maxLength;
+    const notice = [connectionWarning, photoNote, tooLong ? 'Сократите сообщение на ' + (text.length - field.maxLength) + ' симв.' : ''].filter(Boolean).join(' ');
+    if (note.textContent !== notice) note.textContent = notice;
+    submit.disabled = writing || verifySession || !session || !!draft || tooLong || (!text && !selectedPhoto);
+    for (const button of questions) button.setAttribute('aria-pressed', String(field.value === button.dataset.question));
+  }
+
   const active = () => dialog.open && !thread.hidden && !document.hidden;
   const path = (current: ChatSession) => '/api/chat/dialogs/' + encodeURIComponent(current.dialogId);
 
@@ -131,15 +153,13 @@ function bindChat() {
     });
     for (const row of rows.values()) row.remove();
     if (nearBottom) history.scrollTop = history.scrollHeight;
-    const notice = [connectionWarning, photoNote].filter(Boolean).join(' ');
-    if (note.textContent !== notice) note.textContent = notice;
     selection.hidden = !selectedPhoto;
     filename.textContent = selectedPhoto?.file.name ?? '';
     attach.disabled = writing || verifySession || !session;
     remove.disabled = writing;
     fallback.hidden = !connectionWarning && !visible.some(m => m.status === 'failed' || m.status === 'unknown');
     refreshButton.hidden = !connectionWarning || !!local;
-    submit.disabled = writing || verifySession || !session || !!local || (!field.value.trim() && !selectedPhoto);
+    updateComposer();
   }
 
   function showUnread() {
@@ -203,6 +223,8 @@ function bindChat() {
     lastCount = null;
     showUnread();
     session = null;
+    quote.clear();
+    showPresence();
     selectedPhoto = null;
     photoNote = '';
     messages = [];
@@ -252,18 +274,19 @@ function bindChat() {
     reading = true;
     try {
       if (session && session.expiresAt <= Date.now()) reset();
-      let snapshot: Message[] | undefined;
+      let snapshot: Snapshot | undefined;
       if (!session || verifySession) {
-        const opened = await request<ChatSession & { messages?: Message[] }>('/api/chat/session', {});
+        const opened = await request<ChatSession & Partial<Snapshot>>('/api/chat/session', {});
         acceptSession(opened);
-        snapshot = opened.messages;
+        if (opened.messages) snapshot = { ...opened, messages: opened.messages };
       }
       const current = session!;
       if (!active() && !snapshot) return;
       const version = revision;
-      const history = snapshot ?? (await request<{ messages: Message[] }>(path(current))).messages;
+      const history = snapshot ?? await request<Snapshot>(path(current));
       if (version !== revision || writing) return;
-      messages = history;
+      showPresence(history);
+      messages = history.messages;
       if (selectedPhoto && messages.some(m => m.photo && m.submissionId === selectedPhoto!.submissionId)) {
         selectedPhoto = null;
         photoNote = '';
@@ -281,6 +304,7 @@ function bindChat() {
       }
     } catch (error) {
       checkSessionAfter(error);
+      showPresence();
       connectionWarning = 'Не удалось обновить переписку. Проверьте соединение.';
     } finally {
       reading = false;
@@ -397,11 +421,13 @@ function bindChat() {
     event.preventDefault();
     if (!session || verifySession || draft || writing) return;
     if (session.expiresAt <= Date.now()) { expire(); return; }
-    const text = field.value.trim();
+    const text = quote.message(field.value);
+    if (text.length > field.maxLength) return;
     const photo = selectedPhoto;
     if (text) {
       field.value = '';
       field.style.height = '';
+      quote.clear();
       const accepted = await send({ ...session, submissionId: crypto.randomUUID(), text });
       if (!accepted) return;
     }
@@ -410,9 +436,25 @@ function bindChat() {
   field.addEventListener('input', () => {
     field.style.height = '44px';
     field.style.height = Math.max(44, field.scrollHeight) + 'px';
-    submit.disabled = writing || verifySession || !session || !!draft || (!field.value.trim() && !selectedPhoto);
+    updateComposer();
   });
-  dialog.addEventListener('close', schedule);
+  for (const button of questions) {
+    button.addEventListener('click', () => {
+      const prompt = button.dataset.question!;
+      if (!field.value.trim() || questions.some(item => item.dataset.question === field.value)) {
+        field.value = prompt;
+      } else if (!field.value.includes(prompt) && field.value.length + prompt.length + 1 <= field.maxLength) {
+        field.value += ' ' + prompt;
+      }
+      field.dispatchEvent(new Event('input'));
+      field.focus();
+    });
+  }
+  dialog.addEventListener('close', () => {
+    quote.stop();
+    showPresence();
+    schedule();
+  });
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('focus', wake);
   window.addEventListener('online', wake);
@@ -437,6 +479,7 @@ function bindChat() {
   sizePanel();
 
   return () => {
+    quote.start();
     show();
     if (matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true });
     void sync();

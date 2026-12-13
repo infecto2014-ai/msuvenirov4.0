@@ -105,6 +105,8 @@ export default function ObjectCalculator(props: CalculatorProps) {
   const more = rules.moreIn;
   const minNote = 'От ' + formatNumber(rules.min) + ' ' + unit.short;
   const currentQty = qty ?? rules.min;
+  const selectedRun = { ...selection, qty: currentQty };
+  const details = orderable ? objectDetails(product, selectedRun) : '';
   const lessQty = stepQty(rules, currentQty, -1);
   const moreQty = stepQty(rules, currentQty, 1);
 
@@ -173,13 +175,12 @@ export default function ObjectCalculator(props: CalculatorProps) {
   function save(order: boolean, separate = false) {
     if (!orderable || qty === undefined) return;
     if (separate || !getEstimate().some(matches)) {
-      const sel = { ...selection, qty };
       const item: Omit<EstimateItem, 'id'> = {
         title: product.name,
-        details: objectDetails(product, sel),
+        details,
         qty, unitPrice: quote?.unit ?? 0, total: quote?.total ?? 0, from: quote?.from,
         note: request || undefined,
-        calc: { cat: kind, product: productId, sel },
+        calc: { cat: kind, product: productId, sel: selectedRun },
       };
       setEditingId(saveCalculation(separate ? '' : editingId, item));
     }
@@ -298,7 +299,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
     </div>
 
     <CalculationSummary quote={orderable ? quote : undefined} product={product}
-      selection={{ ...selection, qty: currentQty }} unit={unit} onQuantity={value => setRun(String(value))}
+      selection={selectedRun} chatQuote={{ title: product.name, details }} unit={unit} onQuantity={value => setRun(String(value))}
       editing={!!editingId && orderable} saved={saved} onSeparate={() => saved ? setEditingId('') : save(false, true)} />
     <CalculatorFiles />
     <div class="oc-order">

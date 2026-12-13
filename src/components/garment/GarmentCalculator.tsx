@@ -63,6 +63,8 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
   const separateSides = singlePrintPerSide(kind, product.id);
   const total = quote ? `${quote.from ? 'от ' : ''}${rub(quote.total)}` : isIndividual && prints.length ? 'Индивидуально' : '—';
   const orderable = !!prints.length && !quote?.error;
+  const details = [tile?.own ? 'Только нанесение' : color?.label, sublimation ? 'Сублимация' : 'Печать DTF',
+    ...prints.map(({ zone, format }) => `${zone.label} · ${format.label}`)].filter(Boolean).join(' · ');
   const saved = items.some(matchesSaved);
 
   function matchesSaved(item: EstimateItem) {
@@ -128,8 +130,6 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     if (separate || !getEstimate().some(matchesSaved)) {
       const sel = { ...selection, options: { ...selection.options } };
       prints.forEach(({ zone, index }) => { sel.options[`place${index + 1}`] = zone.id; });
-      const details = [tile?.own ? 'Только нанесение' : color?.label, sublimation ? 'Сублимация' : 'Печать DTF',
-        ...prints.map(({ zone, format }) => `${zone.label} · ${format.label}`)].filter(Boolean).join(' · ');
       const item: Omit<EstimateItem, 'id'> = {
         title: itemName, details, qty: sel.qty, unitPrice: quote?.unit ?? 0, total: quote?.total ?? 0, from: quote?.from,
         note: isIndividual ? 'Индивидуальный расчёт тиража' : undefined,
@@ -270,6 +270,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
         </section>
         {(sample || needsSizing || linenShopper) && <details class="gc-note"><summary>Особенности печати</summary><p>{tile?.own ? ownNote : linenShopper ? 'Светлая ткань для сублимации, 330 г/м².' : 'Размеры на фото ориентировочные. Перед печатью проверим место между швами, карманами и застёжками.'}</p></details>}
         <CalculationSummary quote={quote} product={product} selection={selection} onQuantity={setQuantity}
+          chatQuote={{ title: itemName, details }}
           prints={prints.map(({ zone, format }, index) => ({
             label: zone.label, size: kind === 'cap' ? 'Тариф ' + format.label : sizeLabel(format),
             edit: () => focusPrint(index),

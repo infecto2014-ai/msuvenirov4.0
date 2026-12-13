@@ -32,7 +32,7 @@
   <main id="workspace" hidden>
     <section class="inbox" aria-labelledby="inbox-heading">
       <header class="panel-head"><h1 id="inbox-heading" tabindex="-1">Диалоги</h1></header>
-      <div class="push-settings"><button id="push-toggle" type="button" class="secondary" disabled>Включить уведомления</button><span id="push-status" role="status"></span></div>
+      <div class="push-settings"><button id="push-toggle" type="button" class="secondary" disabled>Включить уведомления</button><button id="sound-toggle" type="button" class="secondary" aria-pressed="false">Звук</button><span id="push-status" role="status"></span><span id="sound-status" role="status"></span></div>
       <p id="list-status" class="notice" role="status">Загружаем диалоги…</p>
       <ul id="dialogs" aria-label="Список диалогов"></ul>
     </section>
@@ -40,11 +40,21 @@
       <header class="panel-head">
         <button id="back" class="secondary" type="button">← Диалоги</button>
         <h2 id="dialog-heading" tabindex="-1">Выберите диалог</h2>
+        <button id="resolve" class="secondary" type="button" hidden>Решено</button>
       </header>
+      <p id="resolve-status" class="notice" role="status"></p>
       <p id="thread-status" class="notice" role="status"></p>
       <div id="messages" role="log" aria-label="Сообщения диалога" aria-relevant="additions" tabindex="0"></div>
       <form id="composer" autocomplete="off" hidden>
-        <label for="reply">Ваш ответ</label>
+        <div class="compose-tools">
+          <label for="reply">Ваш ответ</label>
+          <select id="reply-template" aria-label="Вставить шаблон ответа">
+            <option value="">Шаблоны ответа</option>
+            <option value="Здравствуйте! Подскажите, пожалуйста, что хотите заказать и в каком количестве?">Уточнить заказ</option>
+            <option value="Пришлите, пожалуйста, изображение или макет и укажите желаемый размер нанесения.">Запросить макет</option>
+            <option value="Спасибо! Уточню детали и вернусь с ответом.">Уточнить детали</option>
+          </select>
+        </div>
         <textarea id="reply" rows="2" maxlength="1500" required></textarea>
         <div class="compose-actions">
           <span id="send-status" role="status"></span>

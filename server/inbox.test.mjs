@@ -187,3 +187,45 @@ test('отдельная служба привязывается к loopback и 
     await new Promise(resolve => service.close(resolve));
   }
 });
+
+test('статус зависит от кабинета, а набор виден только собеседнику и истекает без обновлений', async () => {
+  const a = await session(), b = await session();
+  const status = async user => (await get(user.client, user.headers)).json();
+  expect(await status(a)).toMatchObject({ online: false, typing: false });
+  expect((await post(a.operator + '/typing', { typing: true }, a.headers)).status).toBe(403);
+  await get(list, operator);
+  expect((await post(a.operator + '/typing', { typing: 'да' }, operator)).status).toBe(400);
+  await post(a.operator + '/typing', { typing: true }, operator);
+  expect(await status(a)).toMatchObject({ online: true, typing: true });
+  expect(await status(b)).toMatchObject({ online: true, typing: false });
+  now += 6001;
+  expect(await status(a)).toMatchObject({ online: true, typing: false });
+  await post(a.operator + '/typing', { typing: true }, operator);
+  await post(a.operator, message('Ответ'), operator);
+  expect((await status(a)).typing).toBe(false);
+  now += 6000;
+  expect((await status(a)).online).toBe(false);
+});
+
+test('решение сохраняется до нового сообщения и не скрывает новый вопрос при гонке', async () => {
+  const a = await session();
+  const first = async () => (await (await get(list, operator)).json()).dialogs[0];
+  await post(a.client, message('Вопрос'), a.headers);
+  const { lastId } = await first();
+  const resolve = (resolved, headers = operator) => post(a.operator + '/resolve', { lastId, resolved }, headers);
+  expect((await resolve(true, a.headers)).status).toBe(403);
+  expect((await resolve(1)).status).toBe(400);
+  expect((await resolve(true)).status).toBe(200);
+  await stop();
+  await start();
+  expect(await first()).toMatchObject({ resolved: true, needsReply: false });
+  await resolve(false);
+  expect(await first()).toMatchObject({ resolved: false, needsReply: true });
+  await resolve(true);
+  await post(a.client, message('Ещё вопрос'), a.headers);
+  expect((await resolve(true)).status).toBe(409);
+  expect(await first()).toMatchObject({ resolved: false, needsReply: true });
+  now += 24 * 3600_000;
+  expect((await resolve(true)).status).toBe(404);
+  expect(await first()).toBeUndefined();
+});
