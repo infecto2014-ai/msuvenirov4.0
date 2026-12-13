@@ -60,7 +60,7 @@ const familyIdeas = [
 ];
 ---
 <BaseLayout title={title + ' — Мастерская сувениров'} {description} {path}
-  noindex={process.env.PRIVACY_PREVIEW === '1'} homeConcept
+  noindex="preview" homeConcept
   shareImage={base + '/img/new-year/campaign-1440.webp'} shareImageWidth={1440} shareImageHeight={960} shareImageAlt="Новогодние сувениры с принтами и ёлочный шар с фотографией"
   schema={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: site.url + path,
     mainEntity: { '@type': 'ItemList', name: 'Для Тайного Санты до 1 000 ₽', itemListElement: santaGifts.map((item, index) => ({
