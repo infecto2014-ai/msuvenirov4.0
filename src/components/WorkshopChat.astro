@@ -29,7 +29,17 @@ const questions = [
 <div class="workshop-chat" data-preview={preview ? 'true' : undefined}>
   <div class="chat-float">
     <button type="button" class="chat-launch" id="workshop-chat-open" aria-label="Чат с Павлом" title="Чат с Павлом" aria-haspopup="dialog" aria-controls="workshop-chat" hidden>
-      <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 18.7a9.9 9.9 0 1 0-17.8-1.6L3.5 24l6.6-2a10 10 0 0 0 12.4-3.3Z"/><path d="M9 10.4h9m-9 4.1h5.5"/></svg>
+      <svg aria-hidden="true" width="42" height="42" viewBox="0 0 44 44" fill="currentColor" stroke-linecap="round">
+        <g transform="rotate(-9 21 23)">
+          <path d="M21 7C10.8 7 3 13.6 3 22.6c0 4.9 2.2 8.7 6 11.6l-2.2 5.3c-.5 1.2.5 2.2 1.8 1.7l8.4-3.6c1.3.3 2.6.4 4 .4 10.2 0 18-6.5 18-15.4S31.2 7 21 7Z"/>
+          <g fill="var(--lime)">
+            <rect x="14" y="15" width="4" height="7" rx="2"/>
+            <rect class="chat-eye" x="24" y="15" width="4" height="7" rx="2"/>
+            <path d="M13.5 26c3.5 6 11.5 6 15 0" fill="none" stroke="var(--lime)" stroke-width="3"/>
+          </g>
+        </g>
+        <path class="chat-rays" d="M32 6l1-4m3 7 4-4m-1 8 4-1" stroke="currentColor" stroke-width="2.6"/>
+      </svg>
       <span class="chat-launch-label">Чат с Павлом</span>
       <span id="workshop-chat-unread" class="chat-unread" aria-hidden="true" hidden></span>
     </button>
@@ -226,9 +236,10 @@ const questions = [
   .chat-launch {
     position: relative; display: grid; place-items: center; width: 58px; height: 58px; padding: 0; pointer-events: auto;
     border: 1px solid var(--graphite); border-radius: 50%; background: var(--lime);
-    box-shadow: 0 4px 16px rgb(0 0 0 / .18); cursor: pointer;
+    box-shadow: 0 2px 0 var(--graphite), 0 6px 18px rgb(0 0 0 / .22); cursor: pointer;
   }
   .chat-launch-label { display: none; }
+  .chat-launch:has(.chat-unread:not([hidden])) .chat-rays { display: none; }
   .chat-launch[data-inline] {
     display: inline-flex; align-items: center; gap: .45rem; width: auto; height: auto; min-height: 44px;
     padding: .35rem .8rem; border-radius: 2rem; box-shadow: none; font: 650 .85rem/1.3 var(--font);
@@ -241,6 +252,35 @@ const questions = [
     border-radius: 2rem; background: #22231f; color: white; font: 700 .72rem/1 var(--font);
   }
   @media (prefers-reduced-motion: no-preference) {
+    .chat-float .chat-launch { transition: transform 160ms var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) {
+      .chat-float .chat-launch:hover { transform: translateY(-2px) scale(1.06); }
+    }
+    .chat-float .chat-launch:active { transform: scale(.97); }
+    .chat-float .chat-launch[aria-expanded="false"] {
+      --greeting: 8s var(--ease) 1.08s infinite;
+    }
+    .chat-float .chat-launch[aria-expanded="false"]::before {
+      content: ""; position: absolute; inset: -2px; border: 2px solid var(--lime); border-radius: 50%;
+      pointer-events: none; opacity: 0; animation: chat-wave var(--greeting);
+    }
+    .chat-float .chat-launch[aria-expanded="false"] svg { animation: chat-nod var(--greeting); }
+    .chat-float .chat-launch[aria-expanded="false"] .chat-eye {
+      transform-box: fill-box; transform-origin: center; animation: chat-wink var(--greeting);
+    }
+    @keyframes chat-wave {
+      0% { opacity: .8; animation-timing-function: linear; }
+      14%, 100% { opacity: 0; transform: scale(1.42); }
+    }
+    @keyframes chat-nod {
+      0%, 11%, 100% { transform: none; }
+      4% { transform: translateY(-5%) rotate(12deg) scale(1.06); }
+      8% { transform: rotate(-4deg); }
+    }
+    @keyframes chat-wink {
+      0%, 3%, 7%, 100% { transform: none; }
+      4%, 5.5% { transform: scale(1.5, .4); }
+    }
     #workshop-chat[open] { animation: chat-open .18s ease-out; }
     @keyframes chat-open { from { opacity: 0; transform: translateY(10px); } }
   }
