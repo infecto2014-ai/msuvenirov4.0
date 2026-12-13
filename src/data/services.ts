@@ -1,5 +1,5 @@
 import type { ServiceBlock, ServicePage } from './types';
-import { shopperAvailability, COLOR_MIN, HOODIE_BLANK, OWN_PRINT_NOTE, rub } from './pricing';
+import { findProduct, shopperAvailability, COLOR_MIN, HOODIE_BLANK, OWN_PRINT_NOTE, rub } from './pricing';
 
 /* ───────────── Общие блоки ───────────── */
 
@@ -559,7 +559,7 @@ export const services: ServicePage[] = [
     faq: [
       {
         q: 'Какой минимальный тираж значков?',
-        a: 'Закатные значки делаем от 10 штук. Точные условия для значков на цанге и стоимость разных тиражей подскажет менеджер, ориентировочные цены — в калькуляторе ниже.',
+        a: `Закатные значки делаем от ${findProduct('badges', 'badge-roll')!.qty.min} штук. Точные условия для значков на цанге и стоимость разных тиражей подскажет менеджер, ориентировочные цены — в калькуляторе ниже.`,
       },
       {
         q: 'Чем закатной значок отличается от значка на цанге?',

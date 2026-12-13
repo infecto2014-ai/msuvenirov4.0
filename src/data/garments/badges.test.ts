@@ -9,11 +9,11 @@ const category = badges.calc.category;
 test('калькулятор: оба изделия из прайса, правильные минимумы и без конструктора', () => {
   expect(badges.slug).toBe('/znachki');
   expect(badges.h1).toBe('Значки на заказ в Калининграде');
-  expect(badges.accent).toBe('от 10 штук');
+  expect(badges.accent).toBe('от 2 штук');
   expect(badges.calc.tiles.map((t) => [t.label, t.product])).toEqual([
     ['Закатной значок', 'badge-roll'], ['Значок на цанге', 'badge-pin'],
   ]);
-  expect(findProduct(category, 'badge-roll')!.qty.min).toBe(10);
+  expect(findProduct(category, 'badge-roll')!.qty.min).toBe(2);
   expect(findProduct(category, 'badge-pin')!.qty.min).toBe(25);
   expect(findProduct(category, 'badge-roll')!.qty.max).toBe(1000);
   expect(badges.showConstructor).toBe(false);
@@ -48,22 +48,23 @@ test('описания содержат все размеры и таблицы 
   expect(pin.table?.rows.length).toBeGreaterThan(0);
   expect(badges.prices.products.map((p) => p.id)).toEqual(['badge-roll', 'badge-pin']);
   expect(badges.prices.products.every((p) => findProduct(category, p.id)?.table)).toBe(true);
-  expect(badges.prices.rules.map((r) => r.text).join(' ')).toMatch(/50 шт/);
+  expect(badges.prices.rules.map((r) => r.text).join(' ')).toContain('50–99 шт');
   expect(badges.prices.rules.map((r) => r.text).join(' ')).toMatch(/1000/);
 });
 
 test('FAQ воспроизводит оригинальные ответы и берёт цены из актуального quote', () => {
-  const unit = (qty: number) => {
+  const unit = (qty: number, variant = 'd38') => {
     const product = findProduct(category, 'badge-roll')!;
     const base = defaultSelection(product);
-    return rub(product.quote({ ...base, qty, options: { ...base.options, variant: 'd38' } }).unit);
+    return rub(product.quote({ ...base, qty, options: { ...base.options, variant } }).unit);
   };
-  const expected = buildBadgeFaq({ roll38: unit(10), roll38at50: unit(50), rollMin: 10, pinMin: 25, discountFrom: 50, max: 1000 });
+  const expected = buildBadgeFaq({ smallRun: unit(2), roll38: unit(10), roll56: unit(10, 'd56'), roll38at50: unit(50), rollMin: 2, pinMin: 25, discountFrom: 50, max: 1000 });
   expect(garmentFaq(badges)).toEqual(expected);
   expect(expected).toHaveLength(8);
-  expect(expected[0].a).toContain('от 10 штук');
+  expect(expected[0].a).toContain('от 2 штук');
   expect(expected[0].a).toContain('от 25 штук');
-  expect(expected[1].a).toContain(unit(10));
+  expect(expected[1].a).toContain(`2–9 штук значки 38 и 56 мм стоят по ${unit(2)}`);
+  expect(expected[1].a).toContain(`10–49 штук значок 38 мм стоит ${unit(10)}, а 56 мм — ${unit(10, 'd56')}`);
   expect(expected[1].a).toContain(unit(50));
   expect(badges.extra!.find((section) => section.id === 'layout')!.cards).toHaveLength(4);
 });

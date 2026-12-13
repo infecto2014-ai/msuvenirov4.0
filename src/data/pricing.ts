@@ -854,8 +854,8 @@ const mugs: Category = {
 // pin badges: first discount from 50 pcs (owner, 05.11.2026; was 100), prices unchanged
 const badgeTiers = [25, 50, 200, 300, 400, 500];
 // roll badges (owner, 05.11.2026): from 50 pcs −30%, from 100 pcs −50% of the 10–49 price; 200+ unchanged
-const rollTiers = [10, 50, 100, 200, 300, 400, 500];
-const rollPrices = (base: number, rest: number[]) => [base, Math.round(base * 7) / 10, Math.round(base * 5) / 10, ...rest];
+const rollTiers = [2, 10, 50, 100, 200, 300, 400, 500];
+const rollPrices = (base: number, rest: number[]) => [150, base, Math.round(base * 7) / 10, Math.round(base * 5) / 10, ...rest];
 
 const badges: Category = {
   id: 'badges',
@@ -867,7 +867,7 @@ const badges: Category = {
       name: 'Значок закатной',
       short: 'круглый, на булавке',
       image: '/img/products/badges-640.webp',
-      qty: { min: 10, max: 1000, default: 25, individualAbove: true },
+      qty: { min: rollTiers[0], max: 1000, default: 25, individualAbove: true },
       variantLabel: 'Диаметр',
       variants: [
         { id: 'd38', label: '38 мм', tiers: tiers(rollTiers, rollPrices(85, [38, 35, 32, 30])) },

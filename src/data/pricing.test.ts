@@ -38,6 +38,13 @@ describe('pricing', () => {
   it('badges: roll −30% from 50 pcs, −50% from 100; pin first discount from 50', () => {
     const roll = findProduct('badges', 'badge-roll')!;
     const r = (qty: number, variant = 'd38') => roll.quote({ ...defaultSelection(roll), qty, options: { variant } }).unit;
+    expect(roll.table?.columns.slice(0, 2)).toEqual(['2–9 шт', '10–49 шт']);
+    for (const variant of ['d38', 'd56']) {
+      for (const qty of [2, 9]) {
+        expect(roll.quote({ ...defaultSelection(roll), qty, options: { variant } })).toMatchObject({ unit: 150, total: qty * 150 });
+      }
+    }
+    expect(r(10, 'd56')).toBe(100);
     expect([r(10), r(49), r(50), r(99), r(100), r(199), r(200), r(500)]).toEqual([85, 85, 59.5, 59.5, 42.5, 42.5, 38, 30]);
     expect([r(49, 'd56'), r(50, 'd56'), r(100, 'd56'), r(200, 'd56')]).toEqual([100, 70, 50, 45]);
     const pin = findProduct('badges', 'badge-pin')!;

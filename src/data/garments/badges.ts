@@ -17,9 +17,9 @@ const faqPrice = (id: string, qty: number, variant: string) => {
   return rub(p.quote({ ...base, qty, options: { ...base.options, variant } }).unit);
 };
 
-export const buildBadgeFaq = (p: { roll38: string; roll38at50: string; rollMin: number; pinMin: number; discountFrom: number; max: number }): Faq[] => [
+export const buildBadgeFaq = (p: { smallRun: string; roll38: string; roll56: string; roll38at50: string; rollMin: number; pinMin: number; discountFrom: number; max: number }): Faq[] => [
   { q: 'Какой минимальный тираж значков?', a: `Закатные значки делаем от ${p.rollMin} штук, значки на цанге — от ${p.pinMin} штук. С ${p.discountFrom} штук цена за значок заметно ниже, дальше снижается с ростом тиража.` },
-  { q: 'Сколько стоит закатной значок?', a: `Закатной значок 38 мм — ${p.roll38} за штуку при заказе до ${p.discountFrom - 1} штук и ${p.roll38at50} — от ${p.discountFrom} штук. В цену входят значок и подготовка макета. Точная сумма для вашего количества и размера — в калькуляторе на этой странице.` },
+  { q: 'Сколько стоит закатной значок?', a: `При заказе ${p.rollMin}–9 штук значки 38 и 56 мм стоят по ${p.smallRun} за штуку. При тираже 10–${p.discountFrom - 1} штук значок 38 мм стоит ${p.roll38}, а 56 мм — ${p.roll56}. При заказе ${p.discountFrom} значков 38 мм цена за штуку — ${p.roll38at50}. В цену входят значок и подготовка макета. Точная сумма для вашего количества и размера — в калькуляторе на этой странице.` },
   { q: 'Чем закатной значок отличается от значка на цанге?', a: 'Закатной — с картинкой под защитной плёнкой и булавкой сзади, передаёт любое изображение, крупнее (38 или 56 мм) и дешевле. Значок на цанге — металлический, компактнее (15–35 мм), крепится цангой и держится надёжнее — аккуратный вариант для формы и корпоративной символики.' },
   { q: 'Какой размер выбрать?', a: '38 мм — классика для мерча и раздачи. 56 мм — крупнее и заметнее, подходит для детальных рисунков и надписей. Значки на цанге 15–35 мм — для логотипов и символики, на лацкан и форму.' },
   { q: 'Можно ли сделать значки с разными рисунками в одном заказе?', a: 'Обычно да — например, набор закатных значков с разными персонажами. Количество рисунков и цену уточним при оформлении.' },
@@ -32,12 +32,12 @@ const rollMin = findProduct('badges', 'badge-roll')!.qty.min;
 const pinMin = findProduct('badges', 'badge-pin')!.qty.min;
 const maxRun = findProduct('badges', 'badge-roll')!.qty.max;
 
-const faq = buildBadgeFaq({ roll38: faqPrice('badge-roll', rollMin, 'd38'), roll38at50: faqPrice('badge-roll', 50, 'd38'), rollMin, pinMin, discountFrom: 50, max: maxRun });
+const faq = buildBadgeFaq({ smallRun: faqPrice('badge-roll', rollMin, 'd38'), roll38: faqPrice('badge-roll', 10, 'd38'), roll56: faqPrice('badge-roll', 10, 'd56'), roll38at50: faqPrice('badge-roll', 50, 'd38'), rollMin, pinMin, discountFrom: 50, max: maxRun });
 
 export const badges: GarmentPage = {
   slug: '/znachki',
   title: 'Значки на заказ в Калининграде — закатные и на цанге',
-  description: 'Значки на заказ в Калининграде: закатные 38 и 56 мм от 10 шт и металлические на цанге. Значки с логотипом, для выпускного и фандома. Скидка от 50 шт, счёт без НДС.',
+  description: `Значки на заказ в Калининграде. Закатные 38 и 56 мм от ${rollMin} шт и металлические на цанге. Значки с логотипом, для выпускного и фандома. Скидка от 50 шт, счёт без НДС.`,
   h1: 'Значки на заказ в Калининграде', accent: 'от ' + rollMin + ' штук',
   crumbs: [{ href: '/', label: 'Главная' }, { href: '/znachki', label: 'Значки' }],
   serviceName: 'Значки на заказ', hero: { priceLabel: 'Значок с печатью' }, showConstructor: false,
@@ -62,7 +62,7 @@ export const badges: GarmentPage = {
   worksTag: 'znachki', works: portfolio.filter((w) => (w.tags.includes('znachki') || w.tags.includes('breloki')) && !w.src.includes('portfolio-14.')).map((w) => w.src), reviewWords: ['значк'], faqSlug: '/znachki',
   prices: { title: 'Цена', accent: 'значков', lead: 'Точная стоимость зависит от вида значка, диаметра и тиража. Чем больше заказ, тем ниже цена за штуку.', products: [{ id: 'badge-roll', title: 'Закатные значки' }, { id: 'badge-pin', title: 'Значки на цанге' }], rules: [
     { icon: 'layers', text: 'Закатные значки — от ' + rollMin + ' шт, на цанге — от ' + pinMin + ' шт.' },
-    { icon: 'badge', text: 'С 50 шт дешевле: закатные — на 30%, со 100 шт — на 50% от цены до скидки.' },
+    { icon: 'badge', text: 'Скидка на закатные значки от цены за 10–49 шт. составляет 30% при заказе 50–99 шт. и 50% при заказе 100–199 шт.' },
     { icon: 'calculator', text: 'Тиражи больше ' + maxRun + ' штук рассчитаем индивидуально.' },
   ] },
   heads: { details: 'о значках', worksLead: 'Значки и брелоки с печатью на заказ' },
