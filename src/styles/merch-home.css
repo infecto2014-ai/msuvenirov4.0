@@ -97,18 +97,11 @@ body.merch-home {
   }
 
   /* Keep the type's original skew. The mask only clips the incoming line. */
-  .home-landing .print-hero h1 span,
   .home-landing h2[data-reveal="enter"]:not(:has(> span)),
   .home-landing h2[data-reveal="enter"] > span {
     animation: var(--home-heading);
   }
-  .home-landing h2[data-reveal="enter"] > span + span,
-  .home-landing .print-hero h1 span:last-child { animation-delay: var(--home-line-delay); }
-
-  @media (min-width: 48rem) {
-    .home-landing .print-hero h1 span:nth-child(2) { animation-delay: var(--home-line-delay); }
-    .home-landing .print-hero h1 span:last-child { animation-delay: calc(2 * var(--home-line-delay)); }
-  }
+  .home-landing h2[data-reveal="enter"] > span + span { animation-delay: var(--home-line-delay); }
 
   @keyframes home-heading-in {
     from { translate: 0 45px; clip-path: inset(0 -20% 100%); }

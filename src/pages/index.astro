@@ -1,5 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
+import fabric from '@/assets/merch/heron-fabric.webp';
 import hero from '@/assets/merch/heron-print.webp';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
@@ -43,9 +44,11 @@ const [avif, webp] = await Promise.all([
     <link rel="preload" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" as="image" type="image/avif" fetchpriority="high"
       imagesrcset={avif.srcSet.attribute} imagesizes={sizes} />
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href={fabric.src}
+      media="(scripting: enabled) and (prefers-reduced-motion: no-preference)" />
   </Fragment>
   <ConceptHeader giftHero slot="header" />
-  <MerchHero {avif} {webp} {sizes} />
+  <MerchHero {avif} {webp} {sizes} fabric={fabric.src} />
   {showNewYearBanner && (
     <section class="season" aria-labelledby="season-title">
       <div class="season-poster">

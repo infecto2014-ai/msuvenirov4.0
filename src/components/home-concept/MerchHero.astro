@@ -8,8 +8,9 @@ interface Props {
   avif: ImageResult;
   webp: ImageResult;
   sizes: string;
+  fabric: string;
 }
-const { avif, webp, sizes } = Astro.props;
+const { avif, webp, sizes, fabric } = Astro.props;
 ---
 
 <section class="print-hero" aria-labelledby="print-title">
@@ -22,13 +23,73 @@ const { avif, webp, sizes } = Astro.props;
       <p>Ваше фото, рисунок или&nbsp;логотип на&nbsp;футболках, худи и&nbsp;кружках.</p>
     </div>
 
-    <div class="scene">
-      <picture>
-        <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
-        <img src={webp.src} srcset={webp.srcSet.attribute} sizes={sizes}
-          width="1448" height="1086" loading="eager" fetchpriority="high"
-          alt="Чёрная футболка и белая кружка с одним рисунком — цапля над волнами на фоне лаймового солнца." />
-      </picture>
+    <div class="scene" data-fabric={fabric}>
+      <div class="still-life">
+        <div class="shirt">
+          <!-- Registered to the print on the 1448 × 1086 photo. The finished ink
+               covers these construction lines as it passes down the shirt. -->
+          <svg class="etching" viewBox="0 0 1448 1086" fill="none" stroke-linecap="round"
+            stroke-linejoin="round" stroke-width="3" aria-hidden="true">
+            <defs>
+              <radialGradient id="heron-line" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+                gradientTransform="translate(844 451) scale(106 99)">
+                <stop offset=".98" stop-color="#111112" />
+                <stop offset="1" stop-color="#fff9ee" />
+              </radialGradient>
+            </defs>
+            <ellipse class="sun" cx="844" cy="451" rx="106" ry="99" pathLength="1" />
+            <g class="bird" stroke="url(#heron-line)">
+              <path pathLength="1" d="M715 558L801 499Q860 481 880 485C918 486 924 459 910 457Q915 444 983 451L947 441Q920 427 887 445C905 442 908 441 910 442Q884 448 895 466Q875 475 855 446C840 416 853 396 828 366L798 318L811 356L783 322L802 353L760 328Q778 359 801 375L755 355Q765 389 800 393L757 387L777 409L766 419L788 421L771 436L798 433L779 453L801 448L789 471Q760 476 726 516L780 492L755 514L799 498L711 548" />
+              <path pathLength="1" d="M770 348L817 378L765 367L821 390L773 397L821 400L779 419L821 410L787 437L822 422L799 456Q846 422 821 373M778 486Q818 456 861 457M843 410Q870 420 866 448M913 442L929 440" />
+            </g>
+            <g class="surf" stroke="#fff9ee">
+              <path pathLength="1" d="M702 620C752 580 780 609 828 552C872 513 917 514 935 548C888 529 871 569 908 572C948 551 966 562 984 588C948 567 946 608 1003 623M703 594Q766 570 808 573" />
+              <path pathLength="1" d="M708 642Q748 605 792 617C873 640 885 574 946 569M740 634Q772 613 829 640Q877 658 932 632L985 639M794 604Q844 577 853 551M867 545Q849 569 880 582M907 589Q908 616 974 624M836 628Q863 630 894 602" />
+            </g>
+          </svg>
+          <picture>
+            <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+            <img src={webp.src} srcset={webp.srcSet.attribute} sizes={sizes}
+              width="1448" height="1086" loading="eager" fetchpriority="high"
+              alt="Чёрная футболка и белая кружка с одним рисунком — цапля над волнами на фоне лаймового солнца." />
+          </picture>
+        </div>
+        <div class="foreground" aria-hidden="true">
+          <div class="mug"></div>
+        </div>
+      </div>
+      <svg width="0" height="0" aria-hidden="true">
+        <clipPath id="heron-mug" clipPathUnits="objectBoundingBox">
+          <path clip-rule="evenodd" d="M0.18923 0.71363 Q0.18923 0.70626 0.19475 0.70626 C0.23273 0.70074 0.29903 0.70074 0.32873 0.70718 Q0.33564 0.70718 0.33564 0.71363 L0.33633 0.95304 C0.33564 0.97330 0.18992 0.97145 0.18992 0.95580 L0.18923 0.92357 C0.09116 0.95028 0.09116 0.71639 0.18923 0.73849 Z
+            M0.18854 0.78085 C0.12155 0.66759 0.10014 0.96501 0.18854 0.88674 Z" />
+        </clipPath>
+      </svg>
+      <script is:inline>
+        // The complete photo works on its own. Never replay the entrance over a slow connection.
+        if (matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+            !navigator.connection?.saveData && CSS.supports('mask-image', 'radial-gradient(black, transparent)')) {
+          const scene = document.currentScript.parentElement;
+          const picture = scene.querySelector('picture');
+          const photo = picture.querySelector('img');
+          const blank = new Image();
+          blank.alt = '';
+          blank.src = scene.dataset.fabric;
+          // Compare paint opportunities, not decode times. A busy main thread can
+          // resolve the decodes far apart before the first frame is even visible.
+          let firstFrame = true;
+          const ready = photo.decode().then(() => {
+            requestAnimationFrame(() => requestAnimationFrame(() => { firstFrame = false; }));
+          });
+          Promise.all([ready, blank.decode()]).then(() => {
+            const mug = picture.cloneNode(true);
+            mug.querySelector('img').alt = '';
+            scene.querySelector('.mug').append(mug);
+            picture.parentElement.prepend(blank);
+            scene.classList.add('layered');
+            if (firstFrame) scene.classList.add('develop');
+          }).catch(() => { /* The unlayered picture is already the final frame. */ });
+        }
+      </script>
     </div>
 
     <div class="actions">
@@ -40,6 +101,34 @@ const { avif, webp, sizes } = Astro.props;
   </div>
 </section>
 
+<script>
+  const scene = document.querySelector<HTMLElement>('.print-hero .scene');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  if (scene && 'IntersectionObserver' in window) {
+    // Use one offset for the whole photograph. The page itself scrolls natively.
+    const follow = () => {
+      const travel = Math.min(scene.clientHeight, Math.max(0, window.scrollY));
+      scene.style.setProperty('--travel', travel + 'px');
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && motion.matches) {
+        follow();
+        window.addEventListener('scroll', follow, { passive: true });
+      } else {
+        window.removeEventListener('scroll', follow);
+      }
+    });
+    const sync = () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', follow);
+      scene.style.removeProperty('--travel');
+      if (motion.matches) observer.observe(scene);
+    };
+    motion.addEventListener('change', sync);
+    sync();
+  }
+</script>
+
 <style>
   .print-hero {
     background: #111112;
@@ -48,8 +137,6 @@ const { avif, webp, sizes } = Astro.props;
   }
   .stage {
     display: grid;
-    align-content: center;
-    min-height: calc(100dvh - var(--merch-header-size));
     max-width: var(--layout-max);
     margin-inline: auto;
   }
@@ -129,9 +216,21 @@ const { avif, webp, sizes } = Astro.props;
       linear-gradient(90deg, transparent, black 5% 95%, transparent);
     mask-composite: intersect;
   }
-  .scene img { display: block; width: 100%; height: auto; }
+  .still-life, .shirt, .foreground, .mug, .etching, .scene :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .still-life { transition-property: none; }
+  .foreground, .etching { display: none; }
+  .shirt {
+    mask-image: linear-gradient(transparent, black 4%),
+      radial-gradient(ellipse 6% 6% at 59% 0, black 55%, transparent);
+  }
+
   /* The hanger rests on a steel peg at (853, 6) in the 1448 × 1086 photo. */
-  .scene::after {
+  .still-life::after {
     content: '';
     position: absolute;
     top: .56%;
@@ -172,13 +271,6 @@ const { avif, webp, sizes } = Astro.props;
     .scene {
       grid-area: 1 / 2 / -1;
       width: 100%;
-      align-self: center;
-    }
-  }
-
-  @media (min-width: 48rem) and (min-aspect-ratio: 3/2) and (max-height: 60rem) {
-    .stage { align-content: stretch; }
-    .scene {
       align-self: end;
       mask-image: linear-gradient(90deg, transparent, black 10% 94%, transparent);
     }
@@ -210,22 +302,108 @@ const { avif, webp, sizes } = Astro.props;
     .corporate { padding-inline: .8em; }
   }
 
-  /* Оставляем основное действие над панелью cookies на низких экранах. */
-  @media (max-width: 47.99rem) and (max-height: calc(100vw + 25rem)),
-         (min-width: 30rem) and (max-width: 47.99rem) and (max-height: 67rem) {
-    .scene { grid-row: 3; margin-top: 0; }
-    .copy { padding-top: 1.15rem; }
-  }
-  @media (min-width: 48rem) and (max-height: 49rem) {
-    .copy { padding-top: 1rem; }
-    .copy p { margin-top: .55em; }
-    h1 { font-size: min(5.8vw, 10.8svh); }
-    .actions { padding-top: .75rem; }
-  }
-  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  @media (prefers-reduced-motion: no-preference) {
+    .still-life {
+      translate: 0 calc(var(--travel, 0px) * .28);
+      transition: translate .58s cubic-bezier(.16,.68,.26,1);
+    }
+    @media (max-width: 47.99rem) {
+      .still-life { translate: 0 calc(var(--travel, 0px) * .16); }
+    }
+    h1 span { animation: headline-in .55s cubic-bezier(.18,.78,.28,1) backwards; }
+    h1 span:nth-child(2) { animation-delay: .08s; }
+    h1 span:last-child { animation-delay: .16s; }
+    @keyframes headline-in {
+      from { opacity: 0; translate: -.32em .1em; clip-path: inset(0 100% -15% -10%); }
+      to { opacity: 1; translate: 0; clip-path: inset(0 -20% -15% -10%); }
+    }
     .actions a { transition: background-color .22s; }
     .actions :global(svg) { transition: translate .22s; }
     .primary:hover :global(svg) { translate: 4px; }
     .corporate:hover :global(svg) { translate: 2px -2px; }
+
+    /* Both layers use the same responsive photograph. Only the area behind the mug
+       needs the unprinted plate after the ink has appeared. */
+    .layered .shirt picture {
+      display: block;
+      position: absolute;
+      inset: 0;
+      mask-image: linear-gradient(90deg, transparent 33.7%, black 38%),
+        linear-gradient(black 63%, transparent 69%);
+    }
+    .layered .foreground { display: block; }
+    .foreground::before {
+      content: '';
+      position: absolute;
+      inset: 94% 63% 1% 9%;
+      background: radial-gradient(ellipse closest-side, #000c, transparent);
+    }
+    .mug { clip-path: url(#heron-mug); }
+
+    /* Draw the sun and the engraved lines, then pass the actual print over
+       them. The outer mask leaves the garments and their shadows intact. */
+    .develop .etching {
+      display: block;
+      animation: clear-plate 1.93s step-end forwards;
+    }
+    .sun {
+      stroke: var(--merch-lime);
+      stroke-dasharray: 1;
+      animation: trace .62s ease-out .05s backwards, flood .52s ease .42s both;
+    }
+    .etching path {
+      stroke-dasharray: 1;
+      animation: trace .72s cubic-bezier(.33,.1,.25,1) .38s backwards;
+    }
+    .bird path:nth-child(2) { animation-delay: .56s; }
+    .surf path { animation-delay: .73s; }
+    .surf path:nth-child(2) { animation-delay: .88s; }
+    .develop .shirt picture img {
+      animation: press-ink 1.05s .85s cubic-bezier(.34,.05,.52,1) backwards;
+    }
+    .develop .foreground { animation: introduce-mug 1.05s .98s cubic-bezier(.18,.75,.22,1) backwards; }
+    .develop .mug::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 72.2% 66.45% 4.6% 19.35%;
+      background: linear-gradient(90deg, #bbb8b6, #dbd8d6 66%, #e8e7e5 86%, #c4c3c2);
+      mask: linear-gradient(104deg, transparent 44%, black 57%) 0 0 / 300% 100% no-repeat;
+      animation: wrap-print .77s 1.38s cubic-bezier(.42,0,.32,1) both;
+    }
+    .develop .mug::after {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      inset: 70% 66% 2% 19%;
+      background: linear-gradient(105deg, transparent 37%, #fff6, transparent 63%);
+      animation: catch-light .82s 1.38s cubic-bezier(.42,0,.32,1) both;
+    }
+    @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes flood {
+      from { fill: transparent; }
+      to { fill: #d7ed00; stroke: transparent; }
+    }
+    @keyframes clear-plate { to { visibility: hidden; } }
+    @keyframes press-ink {
+      from, to {
+        mask-image: linear-gradient(167deg, black 46%, transparent 54%),
+          radial-gradient(ellipse 17% 23% at 59% 45%, transparent 88%, black);
+        mask-size: 100% 200%, 100% 100%;
+        mask-repeat: no-repeat;
+      }
+      from { mask-position: center 84%, center; }
+      to { mask-position: center 21%, center; }
+    }
+    @keyframes introduce-mug {
+      from { opacity: 0; translate: -5% 0; }
+      52%, to { opacity: 1; }
+    }
+    @keyframes wrap-print { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+    @keyframes catch-light {
+      from { transform: translateX(-120%); opacity: 0; }
+      40% { opacity: .8; }
+      to { transform: translateX(120%); opacity: 0; }
+    }
   }
 </style>
