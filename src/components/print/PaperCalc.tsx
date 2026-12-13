@@ -8,7 +8,20 @@ const products = {
   notebooks: catalog.filter(product => product.id === 'notebook'),
   print: catalog.filter(product => product.id === 'flyers'),
   cards: findCategory('cards')!.products,
+  wide: findCategory('wide')!.products,
 };
+
+function WidePreview(product: Product, selection: Selection) {
+  const material = product.options![0].choices.find(choice => choice.id === selection.options.material)!;
+  return <figure class="oc-figure wide-preview">
+    <img src={`/img/print/wide-${material.id}.webp`} alt="" width="960" height="640" loading="lazy" />
+    <figcaption>
+      <div><strong>{objectDetails(product, selection)}</strong>
+        <span>Пример оформления · {material.hint}</span>
+      </div>
+    </figcaption>
+  </figure>;
+}
 
 function PaperPreview(product: Product, selection: Selection) {
   const notebook = product.id === 'notebook';
@@ -38,5 +51,6 @@ function PaperPreview(product: Product, selection: Selection) {
 }
 
 export default function PaperCalc({ section }: { section: keyof typeof products }) {
+  if (section === 'wide') return <ObjectCalculator kind="wide" products={products.wide} preview={WidePreview} />;
   return <ObjectCalculator kind={section === 'cards' ? 'cards' : 'flyers'} products={products[section]} preview={PaperPreview} />;
 }

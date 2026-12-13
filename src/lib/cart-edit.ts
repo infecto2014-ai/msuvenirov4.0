@@ -10,6 +10,7 @@ function calculatorPath(item: EstimateItem) {
     case 'mugs': return '/pechat-na-kruzhkah';
     case 'badges': return '/znachki';
     case 'stickers': return '/nakleyki';
+    case 'wide': return '/shirokoformatnaya-pechat';
     case 'calendars': return '/kalendari';
     case 'gifts': return '/fotopodarki';
     case 'transfers': return '/dtf-pechat';

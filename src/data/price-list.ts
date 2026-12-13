@@ -153,7 +153,7 @@ export const sections: { name: string; items: Service[] }[] = [
     { id: 'kalendari', name: 'Календари', tags: 'календарей', href: '/kalendari#calc-title', main: [rate('cal-desk')],
       more: [rate('cal-quarterly'), rate('cal-wall'), rate('cal-pocket', 'Тираж')], details: 'Квартальные, настенные и карманные календари' },
     { id: 'dokumenty', name: 'Печать документов', main: [rate('office', 'За лист')] },
-    { id: 'bannery', name: 'Широкоформатная печать', main: [rate('wide-print', 'Материал')], note: 'Монтаж и сложная резка — по договорённости. Укажите размеры и количество.' },
+    { id: 'bannery', name: 'Широкоформатная печать', tags: 'баннеры плёнка пленка таблички ПВХ', href: '/shirokoformatnaya-pechat#paper-calc-title', main: [rate('wide-print', 'Материал')], note: 'Монтаж и сложная резка — по договорённости. Укажите размеры и количество.' },
   ] },
 ];
 

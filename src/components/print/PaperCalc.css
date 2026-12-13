@@ -29,6 +29,9 @@
   color: #fff;
 }
 
+.oc--wide .oc-options > .calc-picker { grid-column: 1 / -1; }
+.wide-preview img { width: 100%; height: auto; }
+
 .paper-stage {
   display: grid;
   place-items: center;

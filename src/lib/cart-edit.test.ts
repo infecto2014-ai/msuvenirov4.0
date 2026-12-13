@@ -15,6 +15,7 @@ test('корзина направляет позицию в её калькул�
   expect(cartEditUrl(row('transfers', 'sub-sheet'))).toContain('/dtf-pechat?');
   expect(cartEditUrl(row('gifts', 'pillow'))).toContain('/fotopodarki?');
   expect(cartEditUrl(row('cards', 'business-cards'))).toContain('/vizitki?');
+  expect(cartEditUrl(row('wide', 'wide-print'))).toBe('/shirokoformatnaya-pechat?edit=one%20%26%20two#calc');
   const tee = row('textile', 'tshirt-sub');
   expect(cartEditUrl(tee)).toContain('/sublimacionnaya-pechat?');
   tee.calc!.sel.options.place1 = 'back';

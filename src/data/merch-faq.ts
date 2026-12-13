@@ -51,6 +51,7 @@ export const merchFaq: MerchQuestion[] = [
       { href: '/poligrafiya', label: 'Листовки и флаеры' },
       { href: '/bloknoty', label: 'Блокноты' },
       { href: '/kalendari', label: 'Календари' },
+      { href: '/shirokoformatnaya-pechat', label: 'Широкоформатная печать' },
     ],
   },
   {

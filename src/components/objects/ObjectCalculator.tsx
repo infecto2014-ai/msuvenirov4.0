@@ -61,7 +61,7 @@ function OptionField({ group, value, name, select, label = group.label, onChange
 }
 
 type CalculatorProps = { kind: ObjectKind } | {
-  kind: 'flyers' | 'cards' | 'gifts';
+  kind: 'flyers' | 'cards' | 'gifts' | 'wide';
   products: Product[];
   pickProduct?: (productId: string, choose: (id: string) => void) => ComponentChildren;
   preview: (product: Product, selection: Selection) => ComponentChildren;
@@ -267,11 +267,11 @@ export default function ObjectCalculator(props: CalculatorProps) {
 
               const title = kind === 'mugs' && group.id === 'variant' ? 'Покрытие' : group.id === 'model' && productId === 'cal-quarterly' ? 'Квартальная модель' : group.label;
               return <OptionField key={group.id} group={group} name={id + '-' + group.id}
-                label={title} select={group.id === 'model' || group.id === 'count' || (kind === 'mugs' && group.id === 'variant')}
+                label={title} select={kind === 'wide' || group.id === 'model' || group.id === 'count' || (kind === 'mugs' && group.id === 'variant')}
                 value={selection.options[group.id]} onChange={changeOption} />;
             })}
             {dims.length > 0 && <fieldset class="oc-setting oc-dimensions" disabled={customLayout}>
-              <legend>Размер стикера</legend>
+              <legend>{kind === 'wide' ? 'Размер одного изделия' : 'Размер стикера'}</legend>
               <div class="oc-dimensions-inner">
                 {dims.map(dim => {
                   const invalid = parseObjectDimension(dimText(dim), dim) === undefined;

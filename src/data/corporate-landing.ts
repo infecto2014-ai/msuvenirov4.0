@@ -48,6 +48,7 @@ export const corporateLanding: CorporateLanding = {
       links: [
         { href: '/znachki', label: 'Значки на заказ' },
         { href: '/nakleyki', label: 'Наклейки с логотипом' },
+        { href: '/shirokoformatnaya-pechat', label: 'Баннеры и таблички из ПВХ' },
       ],
     },
   ],

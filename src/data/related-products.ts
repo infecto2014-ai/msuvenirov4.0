@@ -27,6 +27,7 @@ const selections: Record<string, string[]> = {
   [sticker]: [badge, notebook, flyer],
   [notebook]: [mug, sticker, calendar],
   [calendar]: [notebook, mug, card],
+  '/shirokoformatnaya-pechat': [sticker, flyer, card],
   [flyer]: [card, sticker, badge],
   [card]: [flyer, sticker, calendar],
   '/dtf-pechat': [shirt, hoodie, bag],

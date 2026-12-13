@@ -434,6 +434,23 @@ describe('pricing', () => {
     expect(p.quote(s).next).toEqual({ qty: 5, unit: 450 });
   });
 
+  it('wide format lists five rates per square metre and keeps PVC signs as a starting price', () => {
+    const p = findProduct('wide', 'wide-print')!;
+    const choices = p.options![0].choices;
+    expect(choices.map(c => c.id)).toEqual(['film', 'film-cut', 'film-mount', 'banner', 'pvc']);
+    expect(choices.at(-1)?.label).toBe('Таблички из ПВХ 3–10 мм');
+    const quotes = choices.map(({ id }) => p.quote({ ...defaultSelection(p), options: { material: id } }));
+    expect(quotes.map(q => q.unit)).toEqual([1050, 1350, 2300, 1300, 4800]);
+    expect(quotes.filter(q => q.from).map(q => q.unit)).toEqual([4800]);
+    expect(p.table!.rows.map(r => r.cells[0].replace(/\s/g, ''))).toEqual(['1050₽', '1350₽', '2300₽', '1300₽', 'от4800₽']);
+  });
+
+  it('rounds area to hundredths and the unit price to roubles before multiplying', () => {
+    const { p, s } = sel('wide', 'wide-print', { dims: { w: 33, h: 33 }, options: { material: 'film' }, qty: 3 });
+    expect(p.quote(s)).toMatchObject({ unit: 116, total: 348 });
+    expect(p.quote({ ...s, dims: { w: 60, h: 40 }, options: { material: 'pvc' } })).toMatchObject({ unit: 1152, total: 3456, from: true });
+  });
+
   it('wide format is priced by area', () => {
     const { p, s } = sel('wide', 'wide-print', { dims: { w: 200, h: 100 }, options: { material: 'banner' }, qty: 2 });
     expect(p.quote(s).total).toBe(2 * 1300 * 2);

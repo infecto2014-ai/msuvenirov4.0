@@ -1540,18 +1540,18 @@ const wideMaterials: Record<string, { label: string; perM2: number; from?: boole
   'film-cut': { label: 'Плёнка с печатью и контурной резкой', perM2: 1350 },
   'film-mount': { label: 'Плёнка с резкой на монтажной плёнке', perM2: 2300 },
   banner: { label: 'Баннер', perM2: 1300 },
-  onevision: { label: 'OneVision (перфорированная плёнка)', perM2: 1450 },
-  pvc: { label: 'Плёнка на ПВХ 3–10 мм', perM2: 4800, from: true },
+  pvc: { label: 'Таблички из ПВХ 3–10 мм', perM2: 4800, from: true },
 };
 
 const wide: Category = {
   id: 'wide',
   name: 'Широкоформатная печать',
+  page: '/shirokoformatnaya-pechat',
   products: [
     {
       id: 'wide-print',
-      name: 'Наклейки, баннеры, плёнка',
-      short: 'цена за м²',
+      name: 'Широкоформатная печать',
+      short: 'Выберите материал и укажите ширину и высоту одного изделия в сантиметрах.',
       qty: { min: 1, max: 100, default: 1 },
       options: [
         { id: 'material', label: 'Материал', type: 'one', choices: Object.entries(wideMaterials).map(([id, m]) => ({ id, label: m.label, hint: `${m.from ? 'от ' : ''}${m.perM2.toLocaleString('ru-RU')} ₽/м²` })), default: 'film' },
@@ -1560,7 +1560,7 @@ const wide: Category = {
         { id: 'w', label: 'Ширина', unit: 'см', min: 10, max: 500, default: 100 },
         { id: 'h', label: 'Высота', unit: 'см', min: 10, max: 500, default: 100 },
       ],
-      fromPrice: 1050,
+      fromPrice: wideMaterials.film.perM2,
       fromUnit: 'м²',
       table: { columns: ['Цена за м²'], rows: Object.values(wideMaterials).map((m) => ({ label: m.label, cells: [`${m.from ? 'от ' : ''}${rub(m.perM2)}`] })) },
       quote: (sel) => {
@@ -1572,7 +1572,7 @@ const wide: Category = {
           total: unit * sel.qty,
           from: m.from,
           breakdown: [{ label: `${m.label}, ${String(area).replace('.', ',')} м²`, amount: unit, per: 'шт' }],
-          notes: [`${m.perM2.toLocaleString('ru-RU')} ₽ за м². Монтаж и сложная резка — по договорённости.`],
+          notes: [`${m.from ? 'от ' : ''}${m.perM2.toLocaleString('ru-RU')} ₽ за м². Монтаж и сложная резка — по договорённости.`],
         };
       },
     },
