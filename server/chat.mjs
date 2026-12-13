@@ -81,6 +81,8 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
   // Only a visible, authenticated operator workspace polls the list every four seconds.
   let onlineUntil = 0;
   const typingUntil = new Map();
+  const clientTyping = new Map();
+  const isTyping = id => (clientTyping.get(id) ?? 0) > now();
   function presence(id) {
     if (!inbox) return {};
     const at = now();
@@ -104,6 +106,10 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
       role TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL,
       submissionId TEXT, retryToken TEXT, startedAt INTEGER, chatId INTEGER, messageId INTEGER, updateId INTEGER UNIQUE,
       UNIQUE(dialogId, submissionId), UNIQUE(chatId, messageId)
+    );
+    CREATE TABLE IF NOT EXISTS chat_receipts (
+      messageId INTEGER PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE,
+      receivedAt INTEGER NOT NULL
     );
     CREATE TABLE IF NOT EXISTS resolved_dialogs (
       dialogId TEXT PRIMARY KEY REFERENCES dialogs(id) ON DELETE CASCADE,
@@ -130,6 +136,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     db.prepare('DELETE FROM dialogs WHERE expiresAt <= ?').run(at);
     // A worker may have died after Telegram accepted the question. Never reclaim a send for replay.
     db.prepare("UPDATE messages SET status = 'unknown' WHERE status = 'sending' AND startedAt <= ?").run(at - deliveryTimeout);
+    for (const [id, until] of clientTyping) if (until <= at) clientTyping.delete(id);
     for (const [id, until] of typingUntil) if (until <= at) typingUntil.delete(id);
     for (const [key, rate] of sessionRates) if (rate.until <= at) sessionRates.delete(key);
   }
@@ -158,12 +165,29 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
       .get(hash(token).toString('hex'), now());
   }
 
+  // Acknowledge only incoming messages rendered by the other side. Repeated polls,
+  // retries and additional devices must preserve the earliest receipt.
+  function acknowledge(id, role, body) {
+    const { lastId } = body;
+    if (!Number.isSafeInteger(lastId) || lastId < 1 || Object.keys(body).length !== 1) throw new ChatError(400);
+    return transaction(() => {
+      requireDialog(id);
+      const last = db.prepare(`SELECT id FROM messages WHERE dialogId = ? AND id = ?
+        AND role = ? AND status = 'accepted'`).get(id, lastId, role);
+      if (!last) throw new ChatError(404);
+      db.prepare(`INSERT OR IGNORE INTO chat_receipts(messageId, receivedAt)
+        SELECT id, MAX(?, COALESCE(startedAt, 0)) FROM messages
+        WHERE dialogId = ? AND id <= ? AND role = ? AND status = 'accepted'`).run(now(), id, lastId, role);
+      return db.prepare('SELECT receivedAt FROM chat_receipts WHERE messageId = ?').get(lastId);
+    });
+  }
+
   function visitorHistory(dialogId) {
-    const rows = db.prepare(`SELECT m.id, m.role, m.text, m.status, m.submissionId, m.retryToken, p.messageId AS photo
-      FROM messages m LEFT JOIN chat_photos p ON p.messageId = m.id WHERE m.dialogId = ? ORDER BY m.id`)
+    const rows = db.prepare(`SELECT m.id, m.role, m.text, m.status, m.submissionId, m.retryToken, m.startedAt AS sentAt, r.receivedAt, p.messageId AS photo
+      FROM messages m LEFT JOIN chat_receipts r ON r.messageId = m.id LEFT JOIN chat_photos p ON p.messageId = m.id WHERE m.dialogId = ? ORDER BY m.id`)
       .all(dialogId);
-    return rows.map(({ id, role, text, submissionId, photo, ...state }) =>
-      ({ id, role, text, ...statusOf(state), ...(photo && { photo: true }), ...(role === 'client' && submissionId && { submissionId }) }));
+    return rows.map(({ id, role, text, submissionId, photo, sentAt, receivedAt, ...state }) =>
+      ({ id, role, text, ...statusOf(state), ...(inbox && { sentAt, receivedAt }), ...(photo && { photo: true }), ...(role === 'client' && submissionId && { submissionId }) }));
   }
 
   function session(request, response) {
@@ -194,12 +218,12 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     if (!validText(text) || typeof submissionId !== 'string' || !uuid.test(submissionId) ||
         (retry !== undefined && typeof retry !== 'boolean') ||
         Object.keys(body).some(key => !['text', 'submissionId', 'retry', 'retryToken'].includes(key))) throw new ChatError(400);
-    const previous = db.prepare(`SELECT m.id, m.text, m.status, m.retryToken, p.messageId AS photo
+    const previous = db.prepare(`SELECT m.id, m.text, m.status, m.retryToken, m.startedAt, p.messageId AS photo
       FROM messages m LEFT JOIN chat_photos p ON p.messageId = m.id WHERE m.dialogId = ? AND m.submissionId = ?`)
       .get(dialogId, submissionId);
     if (previous) {
       if (previous.photo || previous.text !== text) throw new ChatError(409);
-      if (previous.status !== 'failed' || !retry || retryToken !== previous.retryToken) return { result: statusOf(previous) };
+      if (previous.status !== 'failed' || !retry || retryToken !== previous.retryToken) return { result: { ...statusOf(previous), ...(inbox && { sentAt: previous.startedAt }) } };
     } else if (retry) {
       throw new ChatError(409);
     }
@@ -217,7 +241,8 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
         db.prepare(`INSERT INTO messages (dialogId, role, text, status, submissionId, startedAt)
           VALUES (?, 'client', ?, 'accepted', ?, ?)`).run(dialogId, text, submissionId, at);
       }
-      return { result: { status: 'accepted' } };
+      clientTyping.delete(dialogId);
+      return { result: { status: 'accepted', sentAt: at } };
     }
     if (previous) {
       db.prepare("UPDATE messages SET status = 'sending', retryToken = NULL, chatId = ?, startedAt = ? WHERE id = ?")
@@ -283,11 +308,12 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
   function listDialogs() {
     const rows = db.prepare(`SELECT d.id, m.text AS lastText, m.role, m.id AS lastId, r.lastId AS resolvedAt FROM dialogs d
       LEFT JOIN resolved_dialogs r ON r.dialogId = d.id
-      JOIN messages m ON m.id = (SELECT id FROM messages WHERE dialogId = d.id AND status = 'accepted' ORDER BY id DESC LIMIT 1)
-      WHERE d.expiresAt > ? ORDER BY m.id DESC`).all(now());
+      LEFT JOIN messages m ON m.id = (SELECT id FROM messages WHERE dialogId = d.id AND status = 'accepted' ORDER BY id DESC LIMIT 1)
+      WHERE d.expiresAt > ? AND (m.id IS NOT NULL OR d.id IN (SELECT value FROM json_each(?)))
+      ORDER BY m.id IS NULL DESC, m.id DESC`).all(now(), JSON.stringify([...clientTyping.keys()].filter(isTyping)));
     return rows.map(({ id, lastText, role, lastId, resolvedAt }) => ({
-      id, label: 'Диалог ' + id.slice(0, 8), lastText, lastId,
-      resolved: resolvedAt === lastId, needsReply: role === 'client' && resolvedAt !== lastId,
+      id, label: 'Диалог ' + id.slice(0, 8), lastText: lastText ?? '', lastId, typing: isTyping(id),
+      resolved: lastId !== null && resolvedAt === lastId, needsReply: role === 'client' && resolvedAt !== lastId,
     }));
   }
 
@@ -342,11 +368,12 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
       onlineUntil = now() + 12000;
       return respond(response, 200, { dialogs });
     }
-    const action = request.url.match(/^\/operator\/api\/dialogs\/([a-f0-9-]+)\/(typing|resolve)$/);
+    const action = request.url.match(/^\/operator\/api\/dialogs\/([a-f0-9-]+)\/(typing|resolve|received)$/);
     if (action && uuid.test(action[1])) {
       if (request.method !== 'POST') throw new ChatError(405);
       const [, dialogId, name] = action;
       const body = await readJson(request, 512);
+      if (name === 'received') return respond(response, 200, acknowledge(dialogId, 'client', body));
       if (name === 'typing') {
         if (typeof body.typing !== 'boolean' || Object.keys(body).length !== 1) throw new ChatError(400);
         requireDialog(dialogId);
@@ -368,10 +395,10 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     }
     if (request.method !== 'GET') throw new ChatError(405);
     requireDialog(id);
-    const messages = db.prepare(`SELECT m.id, m.role, m.text, m.status, p.messageId AS photo
-      FROM messages m LEFT JOIN chat_photos p ON p.messageId = m.id
+    const messages = db.prepare(`SELECT m.id, m.role, m.text, m.status, m.startedAt AS sentAt, r.receivedAt, p.messageId AS photo
+      FROM messages m LEFT JOIN chat_receipts r ON r.messageId = m.id LEFT JOIN chat_photos p ON p.messageId = m.id
       WHERE m.dialogId = ? AND m.status = 'accepted' ORDER BY m.id`).all(id);
-    return respond(response, 200, { messages: messages.map(({ photo, ...message }) => ({ ...message, ...(photo && { photo: true }) })) });
+    return respond(response, 200, { typing: isTyping(id), messages: messages.map(({ photo, ...message }) => ({ ...message, ...(photo && { photo: true }) })) });
   }
 
   async function handle(request, response) {
@@ -403,9 +430,20 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
         if (Object.keys(await readJson(request, 1024)).length) throw new ChatError(400);
         return session(request, response);
       }
-      const route = request.url.match(/^\/api\/chat\/dialogs\/([a-f0-9-]+)(?:\/(photo|replies)|\/photos\/([1-9][0-9]{0,15}))?$/);
+      const route = request.url.match(/^\/api\/chat\/dialogs\/([a-f0-9-]+)(?:\/(photo|replies|received|typing)|\/photos\/([1-9][0-9]{0,15}))?$/);
       const dialogId = route?.[1];
       if (!dialogId || getDialog(request)?.id !== dialogId) throw new ChatError(404);
+      if (route[2] === 'typing' || route[2] === 'received') {
+        if (!inbox) throw new ChatError(404);
+        if (request.method !== 'POST') throw new ChatError(405);
+        const body = await readJson(request, 256);
+        if (route[2] === 'received') return respond(response, 200, acknowledge(dialogId, 'operator', body));
+        if (typeof body.typing !== 'boolean' || Object.keys(body).length !== 1) throw new ChatError(400);
+        requireDialog(dialogId);
+        if (body.typing) clientTyping.set(dialogId, now() + 6000);
+        else clientTyping.delete(dialogId);
+        return respond(response, 200, { ok: true });
+      }
       if (route[2] === 'replies') {
         if (request.method !== 'GET') throw new ChatError(405);
         const count = db.prepare("SELECT COUNT(*) AS replies FROM messages WHERE dialogId = ? AND role = 'operator'").get(dialogId);

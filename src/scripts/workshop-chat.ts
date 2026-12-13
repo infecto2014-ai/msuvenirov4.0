@@ -1,9 +1,10 @@
+import { bindChatComposer, showMessageTime, type ChatTimes } from './chat-composer';
 import { bindChatQuote } from './chat-quote';
 import { chatReadKey, forgetChat, readChatState, rememberChat } from '../lib/chat-unread';
 import { readChatDraft, storeChatDraft, type ChatDraft, type ChatSession } from '../lib/chat-draft';
 
 type Delivery = 'sending' | 'accepted' | 'unknown' | 'failed';
-type Message = {
+type Message = ChatTimes & {
   id: string | number;
   submissionId?: string;
   role: 'client' | 'operator';
@@ -74,11 +75,14 @@ function bindChat() {
   let connectionWarning = '';
   let draftStatus = 'Подтверждение не получено';
   const status = document.getElementById('workshop-chat-status')!;
-  const questions = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-question]'));
+  let hasInbox = false;
+  let presenceTimer: number | undefined;
   const quote = bindChatQuote(updateComposer);
   type Snapshot = { messages: Message[]; online?: boolean; typing?: boolean };
 
   function showPresence(snapshot?: Snapshot) {
+    clearTimeout(presenceTimer);
+    if (snapshot?.typing) presenceTimer = window.setTimeout(() => showPresence({ ...snapshot, typing: false }), 6000);
     const label = snapshot?.typing ? 'Павел печатает…' : snapshot?.online ? 'В сети'
       : snapshot?.online === false ? 'Сейчас не в сети' : 'Мастерская сувениров';
     if (status.textContent !== label) status.textContent = label;
@@ -91,11 +95,57 @@ function bindChat() {
     const notice = [connectionWarning, photoNote, tooLong ? 'Сократите сообщение на ' + (text.length - field.maxLength) + ' симв.' : ''].filter(Boolean).join(' ');
     if (note.textContent !== notice) note.textContent = notice;
     submit.disabled = writing || verifySession || !session || !!draft || tooLong || (!text && !selectedPhoto);
-    for (const button of questions) button.setAttribute('aria-pressed', String(field.value === button.dataset.question));
   }
 
   const active = () => dialog.open && !thread.hidden && !document.hidden;
   const path = (current: ChatSession) => '/api/chat/dialogs/' + encodeURIComponent(current.dialogId);
+
+  // Send a short-lived signal, never the input value. Serialize signals so a late
+  // "started" cannot arrive after a pause or the submission of the message.
+  let typingTimer: number | undefined;
+  let typingUntil = 0;
+  let nextSignal = 0;
+  let signalling = false;
+  let typingSession: ChatSession | null = null;
+  async function signalTyping() {
+    clearTimeout(typingTimer);
+    if (signalling) return;
+    const at = Date.now();
+    const typing = active() && !verifySession && at < typingUntil && !!session;
+    const target = typing ? session : typingSession;
+    if (!target || !hasInbox) return;
+    if (!typing || at >= nextSignal) {
+      typingSession = typing ? target : null;
+      nextSignal = typing ? at + 2500 : 0;
+      signalling = true;
+      try { await request(path(target) + '/typing', { typing }); }
+      catch { /* The server expires the signal automatically. */ }
+      finally { signalling = false; }
+      void signalTyping();
+    } else {
+      typingTimer = window.setTimeout(signalTyping, Math.min(typingUntil, nextSignal) - at);
+    }
+  }
+
+  function stopTyping() {
+    typingUntil = 0;
+    void signalTyping();
+  }
+
+  async function confirmReceipt(current: ChatSession) {
+    const incoming = messages.filter(message => message.role === 'operator' && message.sentAt && !message.receivedAt);
+    const lastId = incoming.at(-1)?.id;
+    if (!hasInbox || !active() || typeof lastId !== 'number') return;
+    try {
+      const { receivedAt } = await request<{ receivedAt: number }>(path(current) + '/received', { lastId });
+      if (current !== session) return;
+      const last = messages.find(message => message.id === lastId);
+      if (last) {
+        last.receivedAt = receivedAt;
+        show();
+      }
+    } catch { /* The next visible poll retries unconfirmed receipts. */ }
+  }
 
   function show() {
     const nearBottom = history.scrollHeight - history.clientHeight - history.scrollTop <= 24;
@@ -137,7 +187,7 @@ function bindChat() {
       const pending = local?.submissionId === key;
       const status = pending ? draftStatus : message.role === 'client' ? labels[message.status] : '';
       const state = row.querySelector('small')!;
-      if (state.textContent !== status) state.textContent = status;
+      showMessageTime(state, message, status);
       const retryable = pending || (message.status === 'failed' && !!message.retryToken);
       let retry = row.querySelector('button');
       if (retryable && !retry) {
@@ -223,6 +273,8 @@ function bindChat() {
     lastCount = null;
     showUnread();
     session = null;
+    stopTyping();
+    hasInbox = false;
     quote.clear();
     showPresence();
     selectedPhoto = null;
@@ -285,6 +337,8 @@ function bindChat() {
       const version = revision;
       const history = snapshot ?? await request<Snapshot>(path(current));
       if (version !== revision || writing) return;
+      hasInbox = typeof history.online === 'boolean';
+      if (typingUntil > Date.now()) void signalTyping();
       showPresence(history);
       messages = history.messages;
       if (selectedPhoto && messages.some(m => m.photo && m.submissionId === selectedPhoto!.submissionId)) {
@@ -298,6 +352,7 @@ function bindChat() {
       connectionWarning = '';
       if (messages.length) {
         show();
+        void confirmReceipt(current);
         const replies = messages.filter(message => message.role === 'operator').length;
         rememberChat(current, active() ? replies : 0);
         countReplies(current.dialogId, replies);
@@ -327,13 +382,13 @@ function bindChat() {
     draftStatus = labels.sending;
     show();
     try {
-      const result = await request<{ status: Delivery; retryToken?: string }>(path(current), {
+      const result = await request<ChatTimes & { status: Delivery; retryToken?: string }>(path(current), {
         submissionId: item.submissionId, text: item.text,
         ...(retryToken ? { retry: true, retryToken } : {}),
       });
       if (session !== current) return;
       const message: Message = { id: item.submissionId, submissionId: item.submissionId,
-        role: 'client', text: item.text, status: result.status, retryToken: result.retryToken };
+        role: 'client', text: item.text, status: result.status, retryToken: result.retryToken, sentAt: result.sentAt };
       const previous = messages.findIndex(m => m.submissionId === item.submissionId);
       if (previous < 0) messages.push(message);
       else messages[previous] = message;
@@ -423,6 +478,7 @@ function bindChat() {
     if (session.expiresAt <= Date.now()) { expire(); return; }
     const text = quote.message(field.value);
     if (text.length > field.maxLength) return;
+    stopTyping();
     const photo = selectedPhoto;
     if (text) {
       field.value = '';
@@ -433,29 +489,22 @@ function bindChat() {
     }
     if (photo) await sendPhoto(photo);
   });
-  field.addEventListener('input', () => {
-    field.style.height = '44px';
-    field.style.height = Math.max(44, field.scrollHeight) + 'px';
+  bindChatComposer(dialog, field, () => {
     updateComposer();
+    typingUntil = field.value.trim() ? Date.now() + 4500 : 0;
+    void signalTyping();
   });
-  for (const button of questions) {
-    button.addEventListener('click', () => {
-      const prompt = button.dataset.question!;
-      if (!field.value.trim() || questions.some(item => item.dataset.question === field.value)) {
-        field.value = prompt;
-      } else if (!field.value.includes(prompt) && field.value.length + prompt.length + 1 <= field.maxLength) {
-        field.value += ' ' + prompt;
-      }
-      field.dispatchEvent(new Event('input'));
-      field.focus();
-    });
-  }
+  field.addEventListener('blur', stopTyping);
   dialog.addEventListener('close', () => {
+    stopTyping();
     quote.stop();
     showPresence();
     schedule();
   });
-  document.addEventListener('visibilitychange', wake);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopTyping();
+    wake();
+  });
   window.addEventListener('focus', wake);
   window.addEventListener('online', wake);
   window.addEventListener('pageshow', event => { if (event.persisted) wake(); });
@@ -467,16 +516,6 @@ function bindChat() {
     schedule();
   });
   if (!dialog.open) wake();
-  const viewport = window.visualViewport;
-  function sizePanel() {
-    if (!viewport) return;
-    dialog.style.setProperty('--chat-visible-height', viewport.height + 'px');
-    const inset = document.documentElement.clientHeight - viewport.offsetTop - viewport.height;
-    dialog.style.setProperty('--chat-keyboard', Math.max(0, inset) + 'px');
-  }
-  viewport?.addEventListener('resize', sizePanel);
-  viewport?.addEventListener('scroll', sizePanel);
-  sizePanel();
 
   return () => {
     quote.start();

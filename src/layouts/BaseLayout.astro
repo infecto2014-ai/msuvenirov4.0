@@ -43,8 +43,9 @@ const pathname = (path ?? Astro.url.pathname).replace(/\.html$/, '').replace(/\/
 const canonical = `${site.url}${pathname === '/' ? '/' : pathname}`;
 const ogImage = new URL(shareImage, site.url).href;
 const ld = [localBusiness(), website(), ...schema];
-const chatEnabled = (import.meta.env.DEV && process.env.WORKSHOP_CHAT_LOCAL === '1')
-  || (import.meta.env.PROD && process.env.WORKSHOP_CHAT_MODE === 'inbox' && process.env.PRIVACY_PREVIEW !== '1');
+const chatPreview = import.meta.env.PROD && process.env.PRIVACY_PREVIEW === '1';
+const chatEnabled = chatPreview || (import.meta.env.DEV && process.env.WORKSHOP_CHAT_LOCAL === '1')
+  || (import.meta.env.PROD && process.env.WORKSHOP_CHAT_MODE === 'inbox');
 ---
 
 <!doctype html>
@@ -88,7 +89,7 @@ const chatEnabled = (import.meta.env.DEV && process.env.WORKSHOP_CHAT_LOCAL === 
     <a class="skip-link" href="#main">Перейти к содержимому</a>
     <CookieSettings analyticsPage={analytics ? canonical : undefined} productionOrigin={site.url} counter={site.metrikaId} />
     {homeConcept ? <slot name="header" /> : <Header />}
-    {chatEnabled && pathname !== '/konstruktor' && <WorkshopChat />}
+    {chatEnabled && pathname !== '/konstruktor' && <WorkshopChat preview={chatPreview} />}
     <main id="main" tabindex="-1">
       <slot />
       {!Astro.props.relatedAfterCalculator && <RelatedProducts path={pathname} />}

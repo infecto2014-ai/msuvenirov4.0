@@ -7,6 +7,14 @@ const send = byId('send');
 const heading = byId('dialog-heading');
 const resolveButton = byId('resolve');
 const resolveStatus = byId('resolve-status');
+const clientTyping = byId('client-typing');
+const clientTypingText = 'Клиент печатает…';
+const clientTypingMaxAge = 6000;
+const timeZone = 'Europe/Kaliningrad';
+const messageClock = new Intl.DateTimeFormat('ru-RU', { timeZone, hour: '2-digit', minute: '2-digit' });
+const messageDate = new Intl.DateTimeFormat('ru-RU', {
+  timeZone, year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit',
+});
 const template = byId('reply-template');
 const soundToggle = byId('sound-toggle');
 const soundStatus = byId('sound-status');
@@ -44,7 +52,11 @@ let typingTimer;
 let selected = null;
 let listRequest;
 let threadRequest;
+let receiptRequest;
+let listTypingTimer;
+let threadTypingTimer;
 let shownIds = [];
+const shownTimes = new Map();
 let delivered = '';
 let access = 'checking';
 let pushStarted = false;
@@ -300,6 +312,24 @@ function trackTyping() {
   updateTyping();
 }
 
+function showPreview(row, typing) {
+  const text = typing ? clientTypingText : row.lastText;
+  if (row.preview.textContent !== text) row.preview.textContent = text;
+  row.preview.classList.toggle('is-typing', typing);
+}
+
+function clearListTyping() {
+  clearTimeout(listTypingTimer);
+  for (const row of rows.values()) showPreview(row, false);
+}
+
+function showClientTyping(typing) {
+  clearTimeout(threadTypingTimer);
+  const text = typing ? clientTypingText : '';
+  if (clientTyping.textContent !== text) clientTyping.textContent = text;
+  if (typing) threadTypingTimer = setTimeout(() => showClientTyping(false), clientTypingMaxAge);
+}
+
 function createRow(id) {
   const item = document.createElement('li');
   const button = document.createElement('button');
@@ -331,7 +361,11 @@ async function refreshList() {
       if (!ids.has(id)) {
         row.item.remove();
         rows.delete(id);
-        drafts.delete(id);
+        if (row.lastId != null) drafts.delete(id);
+        else if (drafts.has(id)) {
+          // A first-time visitor may pause typing before sending anything.
+          setTimeout(() => { if (!rows.has(id)) drafts.delete(id); }, 60000);
+        }
       }
     }
     for (const [index, dialog] of dialogs.entries()) {
@@ -339,7 +373,8 @@ async function refreshList() {
       rows.set(dialog.id, row);
       row.name.textContent = dialog.label;
       if (dialog.id === selected) heading.textContent = dialog.label;
-      row.preview.textContent = dialog.lastText || '';
+      row.lastText = dialog.lastText || '';
+      showPreview(row, dialog.typing === true);
       if (readInbox && dialog.needsReply && Number.isSafeInteger(dialog.lastId) && dialog.lastId > (row.lastId ?? 0)) {
         newMessage = true;
       }
@@ -352,13 +387,15 @@ async function refreshList() {
       row.button.setAttribute('aria-current', String(dialog.id === selected));
       if (list.children[index] !== row.item) list.insertBefore(row.item, list.children[index] || null);
     }
+    clearTimeout(listTypingTimer);
+    listTypingTimer = setTimeout(clearListTyping, clientTypingMaxAge);
     readInbox = true;
     if (newMessage) playNewMessage();
     showResolve();
     byId('list-status').textContent = dialogs.length ? '' : 'Пока нет диалогов.';
     if (selected && !ids.has(selected)) {
       select(null);
-      byId('list-status').textContent = 'Открытый диалог завершён.';
+      byId('list-status').textContent = 'Открытый диалог сейчас недоступен.';
     }
   } catch (error) {
     if (listRequest === controller) {
@@ -367,6 +404,29 @@ async function refreshList() {
     }
   } finally {
     if (listRequest === controller) listRequest = null;
+  }
+}
+
+function createMessageTime(label, stamp) {
+  const time = document.createElement('time');
+  const date = new Date(stamp);
+  time.dateTime = date.toISOString();
+  time.title = messageDate.format(date) + ' (Калининград)';
+  time.textContent = label + ' ' + messageClock.format(date);
+  return time;
+}
+
+function updateMessageTimes({ id, sentAt, receivedAt }) {
+  const times = shownTimes.get(id);
+  if (times.sentAt === sentAt && times.receivedAt === receivedAt) return;
+  times.sentAt = sentAt;
+  times.receivedAt = receivedAt;
+  times.footer.replaceChildren();
+  times.footer.hidden = !Number.isFinite(sentAt);
+  if (times.footer.hidden) return;
+  times.footer.append(createMessageTime('Отправлено', sentAt));
+  if (Number.isFinite(receivedAt)) {
+    times.footer.append(' · ', createMessageTime('Получено', receivedAt));
   }
 }
 
@@ -399,7 +459,28 @@ function appendMessage(message) {
     thumbnail.append(image);
     article.append(thumbnail);
   }
+  const footer = document.createElement('footer');
+  footer.className = 'message-times';
+  footer.hidden = true;
+  article.append(footer);
+  shownTimes.set(message.id, { footer });
   log.append(article);
+}
+
+async function confirmReceipt(id, messages) {
+  if (receiptRequest || document.hidden || selected !== id) return;
+  const last = messages.findLast(message => message.role === 'client'
+    && Number.isFinite(message.sentAt) && !Number.isFinite(message.receivedAt));
+  if (!last) return;
+  const controller = new AbortController();
+  receiptRequest = controller;
+  try {
+    await postJson('/' + encodeURIComponent(id) + '/received', { lastId: last.id }, controller);
+  } catch {
+    // The next successful poll supplies the current receipt state and retries if needed.
+  } finally {
+    if (receiptRequest === controller) receiptRequest = null;
+  }
 }
 
 async function refreshThread() {
@@ -408,21 +489,25 @@ async function refreshThread() {
   const controller = new AbortController();
   threadRequest = controller;
   try {
-    const { messages } = await request('/' + encodeURIComponent(id), { controller });
-    if (threadRequest !== controller || selected !== id) return;
-    byId('thread-status').textContent = messages.length ? '' : 'Сообщений пока нет.';
+    const { messages, typing } = await request('/' + encodeURIComponent(id), { controller });
+    if (threadRequest !== controller || selected !== id || document.hidden) return;
     const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+    showClientTyping(typing === true);
+    byId('thread-status').textContent = messages.length ? '' : 'Сообщений пока нет.';
     if (!shownIds.every((oldId, i) => oldId === messages[i]?.id)) {
       log.replaceChildren();
       shownIds = [];
+      shownTimes.clear();
     }
     for (const message of messages.slice(shownIds.length)) {
       appendMessage(message);
       shownIds.push(message.id);
     }
+    for (const message of messages) updateMessageTimes(message);
     if (nearBottom || delivered === id) log.scrollTop = log.scrollHeight;
     delivered = '';
     showResolve();
+    void confirmReceipt(id, messages);
   } catch (error) {
     if (threadRequest === controller) byId('thread-status').textContent = problem(error, 'Не удалось загрузить переписку. Пробуем ещё раз…');
   } finally {
@@ -436,11 +521,14 @@ function select(id) {
   stopTyping();
   resolveStatus.textContent = '';
   threadRequest?.abort();
-  threadRequest = null;
+  receiptRequest?.abort();
+  threadRequest = receiptRequest = null;
+  showClientTyping(false);
   rows.get(previous)?.button.setAttribute('aria-current', 'false');
   selected = id;
   log.replaceChildren();
   shownIds = [];
+  shownTimes.clear();
   delivered = '';
   byId('thread-status').textContent = id ? 'Загружаем переписку…' : '';
   const row = rows.get(id);
@@ -552,7 +640,10 @@ function stopReading() {
   stopTyping();
   listRequest?.abort();
   threadRequest?.abort();
-  listRequest = threadRequest = null;
+  receiptRequest?.abort();
+  listRequest = threadRequest = receiptRequest = null;
+  clearListTyping();
+  showClientTyping(false);
 }
 document.addEventListener('visibilitychange', () => document.hidden ? stopReading() : poll());
 window.addEventListener('pagehide', () => {

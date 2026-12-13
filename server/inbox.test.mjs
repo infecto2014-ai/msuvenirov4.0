@@ -60,7 +60,7 @@ test('две сессии получают свои ответы после пе
   await session();
   const question = message('Вопрос A'), answer = message('Ответ A');
   for (const response of await Promise.all([post(a.client, question, a.headers), post(a.client, question, a.headers)])) {
-    expect(await response.json()).toEqual({ status: 'accepted' });
+    expect(await response.json()).toEqual({ status: 'accepted', sentAt: now });
   }
   expect((await post(a.client, { ...question, text: 'Другой вопрос' }, a.headers)).status).toBe(409);
   expect((await post(b.client, message('Вопрос Б'), b.headers)).status).toBe(200);
@@ -228,4 +228,59 @@ test('решение сохраняется до нового сообщения
   now += 24 * 3600_000;
   expect((await resolve(true)).status).toBe(404);
   expect(await first()).toBeUndefined();
+});
+
+test('набор до первого сообщения не раскрывает текст и прекращается по таймеру или после отправки', async () => {
+  const a = await session(), b = await session();
+  const typing = value => post(a.client + '/typing', { typing: value }, a.headers);
+  const dialogs = async () => (await (await get(list, operator)).json()).dialogs;
+  expect((await post(a.client + '/typing', { typing: true }, b.headers)).status).toBe(404);
+  expect((await post(a.client + '/typing', { typing: true, text: 'черновик' }, a.headers)).status).toBe(400);
+  expect((await typing(true)).status).toBe(200);
+  expect(await dialogs()).toEqual([expect.objectContaining({ id: a.id, typing: true, lastId: null, resolved: false, needsReply: false })]);
+  expect((await (await get(a.operator, operator)).json()).typing).toBe(true);
+  expect((await (await get(b.operator, operator)).json()).typing).toBe(false);
+  await typing(false);
+  expect(await dialogs()).toEqual([]);
+  await typing(true);
+  now += 6001;
+  expect(await dialogs()).toEqual([]);
+  await typing(true);
+  await post(a.client, message('Первое сообщение'), a.headers);
+  expect(await dialogs()).toEqual([expect.objectContaining({ typing: false, needsReply: true })]);
+});
+
+test('сервер отмечает отправку и первое получение только адресатом, включая повтор и перезапуск', async () => {
+  const a = await session(), b = await session();
+  const history = async (path, headers) => (await (await get(path, headers)).json()).messages;
+  const question = message('Вопрос');
+  const sentAt = now;
+  await post(a.client, question, a.headers);
+  now += 1000;
+  expect((await (await post(a.client, question, a.headers)).json()).sentAt).toBe(sentAt);
+  await post(a.client, message('Второй вопрос'), a.headers);
+  const [first, second] = await history(a.operator, operator);
+  expect(first).toMatchObject({ sentAt, receivedAt: null });
+  const receipt = { lastId: first.id };
+  expect((await post(a.client + '/received', receipt, a.headers)).status).toBe(404);
+  expect((await post(b.operator + '/received', receipt, operator)).status).toBe(404);
+  expect((await post(a.operator + '/received', receipt, a.headers)).status).toBe(403);
+  expect((await post(a.operator + '/received', { ...receipt, receivedAt: 1 }, operator)).status).toBe(400);
+  const at = now;
+  expect(await (await post(a.operator + '/received', receipt, operator)).json()).toEqual({ receivedAt: at });
+  expect((await history(a.client, a.headers))[1].receivedAt).toBeNull();
+  now += 2000;
+  await post(a.operator + '/received', { lastId: second.id }, operator);
+  await post(a.operator, message('Ответ'), operator);
+  const [, , reply] = await history(a.client, a.headers);
+  expect(reply).toMatchObject({ sentAt: now, receivedAt: null });
+  now += 1000;
+  expect((await post(a.client + '/received', { lastId: reply.id }, b.headers)).status).toBe(404);
+  expect((await post(a.client + '/received', { lastId: reply.id }, a.headers)).status).toBe(200);
+  await stop();
+  await start();
+  expect(await (await post(a.operator + '/received', receipt, operator)).json()).toEqual({ receivedAt: at });
+  for (const [path, headers] of [[a.client, a.headers], [a.operator, operator]]) {
+    expect((await history(path, headers)).map(m => m.receivedAt)).toEqual([at, at + 2000, now]);
+  }
 });

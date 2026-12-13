@@ -2,6 +2,8 @@
 import Icon from './ui/Icon.astro';
 import { site } from '@/data/site';
 
+interface Props { preview?: boolean }
+const { preview = false } = Astro.props;
 const topic = ({
   '/pechat-na-futbolkah': 'печати на футболках',
   '/pechat-na-kruzhkah': 'печати на кружках',
@@ -24,7 +26,7 @@ const questions = [
 ] as const;
 ---
 
-<div class="workshop-chat">
+<div class="workshop-chat" data-preview={preview ? 'true' : undefined}>
   <div class="chat-float">
     <button type="button" class="chat-launch" id="workshop-chat-open" aria-label="Чат с Павлом" title="Чат с Павлом" aria-haspopup="dialog" aria-controls="workshop-chat" hidden>
       <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 18.7a9.9 9.9 0 1 0-17.8-1.6L3.5 24l6.6-2a10 10 0 0 0 12.4-3.3Z"/><path d="M9 10.4h9m-9 4.1h5.5"/></svg>
@@ -32,16 +34,17 @@ const questions = [
       <span id="workshop-chat-unread" class="chat-unread" aria-hidden="true" hidden></span>
     </button>
   </div>
-  <dialog id="workshop-chat" aria-labelledby="workshop-chat-title" data-accepted-label={import.meta.env.DEV ? 'Принято имитатором Telegram' : 'Получено мастерской'}>
+  <dialog id="workshop-chat" aria-labelledby="workshop-chat-title" data-accepted-label={import.meta.env.DEV ? 'Принято имитатором Telegram' : 'Отправлено'}>
     <header class="chat-head">
       <span class="chat-avatar" aria-hidden="true">П</span>
       <div class="chat-person">
-        <h2 id="workshop-chat-title">Павел</h2>
+        <h2 id="workshop-chat-title">{preview ? 'Павел · Демо' : 'Павел'}</h2>
         <span id="workshop-chat-status" role="status">Мастерская сувениров</span>
       </div>
       <a class="chat-about" href="/privacy#workshop-chat" target="_blank" rel="noopener">О чате</a>
       <button type="button" class="chat-control" id="workshop-chat-close" aria-label="Свернуть чат" title="Свернуть чат" autofocus><svg width="20" height="20" aria-hidden="true"><path d="M3 10H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </header>
+    {preview && <p class="chat-demo">Сообщения видны только вам. <a href={site.url + '/#open-chat'} target="_blank" rel="noopener">Написать Павлу на сайте ↗</a></p>}
     <div id="workshop-chat-thread">
       <div class="chat-stream">
         <div class="chat-intro">
@@ -78,10 +81,10 @@ const questions = [
         </div>
         <div class="chat-composer">
           <input type="file" id="workshop-chat-file" accept="image/jpeg,image/png,image/webp" hidden />
-          <button type="button" class="chat-control chat-attach" id="workshop-chat-attach" aria-label="Прикрепить фото" title="Прикрепить фото" disabled>
+          <button type="button" class="chat-control chat-attach" id="workshop-chat-attach" hidden={preview} aria-label="Прикрепить фото" title="Прикрепить фото" disabled>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 13.5 6.7-6.7a2.1 2.1 0 0 1 3 3l-8.1 8.1a4 4 0 0 1-5.7-5.7L13 3.1a5.6 5.6 0 0 1 7.9 7.9l-9.2 9.2"/></svg>
           </button>
-          <textarea id="workshop-chat-text" name="message" rows="1" maxlength="1500" aria-label="Ваш вопрос" placeholder="Сообщение…"></textarea>
+          <textarea id="workshop-chat-text" rows="1" maxlength="1500" aria-label="Ваш вопрос" placeholder="Сообщение…"></textarea>
           <a class="chat-control chat-call" href={site.phoneHref} aria-label="Позвонить в мастерскую" title="Позвонить в мастерскую"><Icon name="phone" size={19} /></a>
           <button type="submit" class="chat-control chat-send" aria-label="Отправить" title="Отправить" disabled><Icon name="send" size={19}/></button>
         </div>
@@ -97,9 +100,12 @@ const questions = [
   const launcher = document.querySelector<HTMLButtonElement>('#workshop-chat-open');
   const floatingPosition = launcher?.parentElement;
   if (launcher && floatingPosition) {
-    pruneChatDraft();
-    const loadConversation = () => import('@/scripts/workshop-chat');
-    watchExistingChat(() => loadConversation().then(({ prepareChat }) => prepareChat()));
+    const preview = launcher.closest('.workshop-chat')?.hasAttribute('data-preview');
+    const loadConversation = () => preview ? import('@/scripts/chat-preview') : import('@/scripts/workshop-chat');
+    if (!preview) {
+      pruneChatDraft();
+      watchExistingChat(() => import('@/scripts/workshop-chat').then(({ prepareChat }) => prepareChat()));
+    }
     function warmConversation() { void loadConversation().catch(() => {}); }
     launcher.addEventListener('pointerenter', warmConversation, { once: true });
     launcher.addEventListener('pointerdown', warmConversation, { once: true });
@@ -108,6 +114,7 @@ const questions = [
     const note = document.getElementById('workshop-chat-note')!;
     const fallback = document.getElementById('workshop-chat-fallback')!;
     const refresh = document.getElementById('workshop-chat-refresh')!;
+    document.getElementById('workshop-chat-form')!.addEventListener('submit', event => event.preventDefault());
     async function openThread() {
       try {
         const { openConversation } = await loadConversation();
@@ -145,6 +152,7 @@ const questions = [
     });
 
     const calculators = ':is(.stc, .garment-calc, .oc, .sc)';
+    if (!preview && location.hash === '#open-chat') launcher.click();
     const slotSelector = `${calculators} .calc-chat-slot`;
     const main = document.querySelector(`main:has(${slotSelector})`);
     if (main) {
@@ -221,6 +229,8 @@ const questions = [
   .chat-launch:focus-visible, .workshop-chat :is(button, a, textarea, [tabindex]):focus-visible { outline: 2px solid #305e99; outline-offset: -2px; }
   .chat-head { display: flex; align-items: center; flex: none; gap: .6rem; padding: .8rem .5rem .8rem 1rem; background: #101010; color: white; }
   .chat-avatar { display: grid; place-items: center; background: var(--lime); color: #101010; border-radius: 50%; width: 42px; height: 42px; font-size: 1.2rem; font-weight: 700; }
+  .chat-demo { margin: 0; padding: .5rem .85rem; font-size: .82rem; background: #effacb; color: var(--graphite); }
+  .chat-demo a { color: inherit; font-weight: 650; text-decoration: underline; }
   .chat-person { margin-right: auto; }
   #workshop-chat-title { margin: 0; color: inherit; font: 650 1.15rem/1.3 var(--font); letter-spacing: -.025em; }
   #workshop-chat-status { display: block; color: #ddd; font: 450 .78rem/1.4 var(--font); }
