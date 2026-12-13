@@ -298,7 +298,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
       </div>
     </div>
 
-    <CalculationSummary quote={orderable ? quote : undefined} product={product}
+    <CalculationSummary category={kind} quote={orderable ? quote : undefined} product={product}
       selection={selectedRun} chatQuote={{ title: product.name, details }} unit={unit} onQuantity={value => setRun(String(value))}
       editing={!!editingId && orderable} saved={saved} onSeparate={() => saved ? setEditingId('') : save(false, true)} />
     <CalculatorFiles />

@@ -9,7 +9,8 @@
 <body>
   <script>
     let activeCounter;
-    const goals = new Set(['order_success', 'phone_click', 'telegram_click', 'max_click']);
+    const goals = new Set(['order_success', 'phone_click', 'telegram_click', 'max_click', 'calc_start', 'editor_start', 'estimate_add', 'estimate_repeat', 'estimate_share', 'order_open', 'order_start', 'order_submit', 'order_error']);
+    const sources = new Set(['yandex', 'google', 'yandex_maps', '2gis', 'vk', 'telegram', 'max', 'avito', 'direct_ads', 'qr', 'share', 'other']);
     function receive(event) {
       if (window.parent === window || event.source !== window.parent || event.origin !== location.origin) return;
       const { type, page, counter } = event.data ?? {};
@@ -36,7 +37,10 @@
         disableYtm: true,
         sendTitle: false,
       });
-      window.ym(counter, 'hit', url.href, { referer: '', title: '' });
+      const source = event.data.source;
+      const options = { referer: '', title: '' };
+      if (sources.has(source)) options.params = { entry_source: source };
+      window.ym(counter, 'hit', url.href, options);
       const tag = document.createElement('script');
       tag.async = true;
       tag.referrerPolicy = 'no-referrer';

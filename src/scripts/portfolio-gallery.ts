@@ -84,7 +84,9 @@ if (gallery && grid) {
 
   function rememberWork(event: MouseEvent, card: HTMLElement) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if ((event.target as Element).closest('.pf-calc-link')) saveLocation(`#${card.id}`);
+    if (!(event.target as Element).closest('.pf-calc-link')) return;
+    saveLocation(`#${card.id}`);
+    return true;
   }
 
   filter.hidden = false;
@@ -133,7 +135,8 @@ if (gallery && grid) {
     const figure = template.closest('figure')!;
     const title = dialog.querySelector<HTMLElement>('#pf-photo-title')!;
     const caption = dialog.querySelector<HTMLElement>('[data-pf-caption]')!;
-    const calculator = dialog.querySelector<HTMLElement>('[data-pf-calc]')!;
+    const calculator = dialog.querySelector<HTMLAnchorElement>('[data-pf-calc]')!;
+    const similar = dialog.querySelector<HTMLButtonElement>('[data-pf-similar]')!;
     const photoCount = dialog.querySelector<HTMLElement>('[data-pf-dialog-count]')!;
     const announcement = dialog.querySelector<HTMLElement>('[data-pf-announcement]')!;
 
@@ -146,9 +149,11 @@ if (gallery && grid) {
       title.textContent = link.dataset.title!;
       const card = cards[cardIndex];
       caption.textContent = card.querySelector('[data-pf-caption]')!.textContent;
-      const calcLink = card.querySelector('.pf-calc-link');
-      calculator.replaceChildren();
-      if (calcLink) calculator.append(calcLink.cloneNode(true));
+      const calcLink = card.querySelector<HTMLAnchorElement>('.pf-calc-link');
+      calculator.hidden = !calcLink;
+      calculator.textContent = calcLink?.textContent ?? '';
+      if (calcLink) calculator.href = calcLink.href;
+      else calculator.removeAttribute('href');
       photoCount.textContent = `${pad(current + 1)} / ${pad(visible.length)}`;
       announcement.textContent = `Работа ${current + 1} из ${visible.length}. ${link.dataset.title}`;
       if (!reduce.matches) full.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 200 });
@@ -173,7 +178,17 @@ if (gallery && grid) {
     });
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();
-      else rememberWork(event, cards[visible[current]]);
+      else if (rememberWork(event, cards[visible[current]])) {
+        opener = undefined;
+        dialog.close();
+      }
+    });
+    similar.addEventListener('click', () => {
+      const trigger = cards[visible[current]].querySelector<HTMLAnchorElement>('[data-pf-similar]')!;
+      opener = undefined;
+      dialog.close();
+      // The order form can restore focus to this card after the photo dialog closes.
+      trigger.click();
     });
     dialog.addEventListener('close', () => {
       opener?.focus({ preventScroll: true });

@@ -32,7 +32,7 @@ async function setup(choice?: 'on' | 'off', origin = 'https://msuvenirov.ru') {
     body: { append: vi.fn() },
   });
   const window = Object.assign(new EventTarget(), { setTimeout: vi.fn(() => 1), clearTimeout: vi.fn() });
-  const store = new Map(choice ? [['msuvenirov:analytics-consent:v2', JSON.stringify({ choice, at: Date.now() })]] : []);
+  const store = new Map(choice ? [['msuvenirov:analytics-consent:v3', JSON.stringify({ choice, at: Date.now() })]] : []);
   vi.stubGlobal('localStorage', { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => store.set(key, value), removeItem: (key: string) => store.delete(key) });
   vi.stubGlobal('sessionStorage', { removeItem: vi.fn() });
   vi.stubGlobal('document', document); vi.stubGlobal('window', window);
@@ -49,9 +49,9 @@ test.each([undefined, 'off'] as const)('без согласия (%s) нет ifra
   expect(f.frames).toHaveLength(0);
 });
 
-test('прежнее согласие только на просмотры не разрешает новые события', async () => {
+test('прежнее согласие версии 2 не разрешает новые события', async () => {
   const f = await setup();
-  f.store.set('msuvenirov:analytics-consent:v1', JSON.stringify({ choice: 'on', at: Date.now() }));
+  f.store.set('msuvenirov:analytics-consent:v2', JSON.stringify({ choice: 'on', at: Date.now() }));
   f.window.dispatchEvent(new Event('pageshow')); f.goal();
   expect(f.frames).toHaveLength(0);
   expect(f.banner.hidden).toBe(false);

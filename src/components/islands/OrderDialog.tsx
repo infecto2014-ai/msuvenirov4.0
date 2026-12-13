@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   ESTIMATE_EVENT,
   ORDER_OPEN_EVENT,
@@ -23,11 +23,14 @@ import {
   type EstimateItem,
   type OrderAttachment,
 } from '@/lib/estimate';
-import { ACCEPT, MAX_FILES, orderIntakeEnabled, sendOrder, validateFiles } from '@/lib/order';
+import { trackGoal } from '@/lib/analytics';
+import { giftInquiry, ACCEPT, MAX_FILES, orderIntakeEnabled, sendOrder, validateFiles } from '@/lib/order';
 import { editContactInput, formatPhone, orderContact, validateContact } from '@/lib/order-contact';
 import { findProduct, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { getDesignFiles } from '@/lib/estimate-design';
+import EstimateTools from './EstimateTools';
+import { encodeEstimate } from '@/lib/shared-estimate';
 import DesignLink from './DesignLink';
 import FileLimits from './FileLimits';
 import ConsentField from './ConsentField';
@@ -100,6 +103,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
   const [fileNotice, setFileNotice] = useState('');
   const [website, setWebsite] = useState('');
   const [consent, setConsent] = useState(false);
+  const started = useRef(false);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [drag, setDrag] = useState(false);
@@ -152,7 +156,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
       returnTo.current = sheet ? sheet.querySelector<HTMLElement>('summary') : from;
       setProduct(selectedProduct);
       setDirection(corporateDirection);
-      setStandalone(false);
+      setStandalone(corporateDirection === giftInquiry);
       setQuoteFiles([]);
       setFileError('');
       setFlyerDrafts({});
@@ -165,6 +169,8 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
         setConsent(false);
         setTouched(false);
         dlg.showModal();
+        started.current = false;
+        trackGoal('order_open');
         const focusTarget = dlg.querySelector<HTMLElement>('.order-done h2') ?? dlg.querySelector<HTMLElement>('.order-close');
         focusTarget?.focus();
       }
@@ -234,8 +240,10 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
     });
   }
   const corporate = direction === undefined ? undefined : { direction, quantity, date };
-  const corporateTitle = audienceOrderLabel ? 'Рассчитать тираж' : 'Запросить КП';
+  const groupGift = direction === giftInquiry;
+  const corporateTitle = audienceOrderLabel || groupGift ? 'Рассчитать тираж' : 'Запросить КП';
   const description = corporate ? corporateComment : [product, comment.trim()].filter(Boolean).join('\n').slice(0, 2000);
+  const shareCode = useMemo(() => hasEstimate && !fixRun ? encodeEstimate(items) : null, [items, fixRun]);
   const estimateAmount = fixRun ? 'Проверьте тираж' : items.every((item) => item.note)
     ? 'Индивидуально'
     : `${items.some((item) => item.from) ? 'от ' : ''}${rub(estimateTotal(items))}`;
@@ -256,6 +264,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
       dialog.current?.querySelector<HTMLInputElement>('input[type="file"]')?.focus();
       return;
     }
+    trackGoal('order_submit');
     setStatus({ kind: 'sending' });
     let res: Awaited<ReturnType<typeof sendOrder>>;
     try {
@@ -294,6 +303,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
       setFileError('');
       setFileNotice('');
     } else {
+      trackGoal('order_error');
       setStatus({ kind: 'error', message: res.message });
     }
   };
@@ -331,8 +341,13 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
             <button type="button" class="order-btn" onClick={close}>Хорошо</button>
           </div>
         ) : (
-          <form method="post" action="/api/orders" onSubmit={submit} noValidate>
-            {corporate && (standalone || draftItems.length > 0 || draftFiles.length > 0) && (
+          <form method="post" action="/api/orders" onSubmit={submit} noValidate
+            onInput={e => {
+              if (started.current || !(e.target instanceof Element) || !e.target.matches('.order-input, input[type="file"]')) return;
+              started.current = true;
+              trackGoal('order_start');
+            }}>
+            {corporate && (draftItems.length > 0 || draftFiles.length > 0) && (
               <div class="order-scope">
                 <label>
                   <input type="checkbox" checked={separate} disabled={status.kind === 'sending'}
@@ -467,6 +482,10 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
               </details>
             )}
 
+            {hasEstimate && !fixRun && <details class="et-toggle">
+              <summary>Поделиться, сохранить или распечатать</summary>
+              <EstimateTools code={shareCode} key={shareCode || ''} />
+            </details>}
             {items.some(i => i.design && !i.note) && <p class="order-hint">Цена предварительная. Менеджер подтвердит итоговую стоимость после проверки макета. Она может быть ниже.</p>}
             <label class="order-contact">
               <span class="order-label">Телефон или email</span>
@@ -500,11 +519,11 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
             {corporate && <div class="order-corporate-fields">
               {direction && !audienceOrderLabel && <p class="order-product">Направление: {direction}</p>}
               <label class="order-field">
-                <span class="order-label">Примерный тираж <small>необязательно</small></span>
+                <span class="order-label">{groupGift ? 'Сколько человек' : 'Примерный тираж'} <small>необязательно</small></span>
                 <input class="order-input" type="text" maxLength={40} value={quantity} onInput={(e) => setQuantity(e.currentTarget.value)} />
               </label>
               <label class="order-field">
-                <span class="order-label">Дата готовности <small>необязательно</small></span>
+                <span class="order-label">{groupGift ? 'К какой дате нужны подарки' : 'Дата готовности'} <small>необязательно</small></span>
                 <input class="order-input" type="date" name="corporate_date" value={date} onInput={(e) => setDate(e.currentTarget.value)} />
               </label>
             </div>}
@@ -516,7 +535,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                 class="order-input"
                 name="comment"
                 maxLength={2000}
-                placeholder={corporate ? 'Например, футболки с логотипом для команды' : hasEstimate ? 'Например, тираж нужен к пятнице' : 'Например, логотип на 10 футболках'}
+                placeholder={groupGift ? 'Например, по кружке каждому ученику, у всех разные имена' : corporate ? 'Например, футболки с логотипом для команды' : hasEstimate ? 'Например, тираж нужен к пятнице' : 'Например, логотип на 10 футболках'}
                 value={corporate ? corporateComment : comment}
                 onInput={(e) => (corporate ? setCorporateComment : setComment)(e.currentTarget.value)}
               />

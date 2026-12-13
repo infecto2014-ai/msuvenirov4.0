@@ -20,7 +20,7 @@ const { avif, webp, sizes, fabric } = Astro.props;
       <h1 id="print-title">
         <span>Печать</span> <span>на одежде</span> <span>и сувенирах</span>
       </h1>
-      <p>Ваше фото, рисунок или&nbsp;логотип на&nbsp;футболках, худи и&nbsp;кружках.</p>
+      <p>От одной футболки или кружки. Простой макет подготовим бесплатно.</p>
     </div>
 
     <div class="scene" data-fabric={fabric}>
@@ -95,8 +95,8 @@ const { avif, webp, sizes, fabric } = Astro.props;
     </div>
 
     <div class="actions">
-      <a class="primary" href={site.constructorUrl}>
-        Открыть конструктор <Icon name="arrow-right" size={23} />
+      <a class="primary" href="#print-series">
+        Рассчитать стоимость <Icon name="arrow-right" size={23} />
       </a>
       <a class="corporate" href="/korporativnym-klientam">Заказ для компании <Icon name="arrow-right" size={20} /></a>
     </div>
@@ -313,6 +313,32 @@ const { avif, webp, sizes, fabric } = Astro.props;
     .actions .corporate { min-height: 44px; }
   }
 
+  @media (max-width: 47.99rem) {
+    :global(#cookie-settings:not([hidden]) ~ main) .stage {
+      min-height: 0;
+      align-content: start;
+      padding-bottom: 10rem;
+    }
+    :global(#cookie-settings:not([hidden]) ~ main) .scene {
+      width: min(94%, clamp(10rem, calc((100svh - 32rem) * 1.26), 30rem));
+    }
+    :global(#cookie-settings:not([hidden]) ~ main) .copy { padding-block: .1rem; }
+    :global(#cookie-settings:not([hidden]) ~ main) .copy p { font-size: .94rem; margin-top: .5em; }
+  }
+  @media (min-width: 48rem) and (max-width: 69.99rem) {
+    :global(#cookie-settings:not([hidden]) ~ main) .stage {
+      padding-bottom: 6rem;
+      align-content: center;
+    }
+  }
+  @media (max-width: 47.99rem) and (max-height: 44rem) {
+    :global(#cookie-settings:not([hidden]) ~ main) .scene { width: min(60%, clamp(5.85rem, (100svh - 30rem) * 1.06, 12rem)); }
+    :global(#cookie-settings:not([hidden]) ~ main) h1 { font-size: min(9vw, 2.2rem); }
+  }
+  @media (min-width: 70rem) and (max-height: 53rem) {
+    :global(#cookie-settings:not([hidden]) ~ main) .stage { grid-template-rows: auto 1fr; }
+    :global(#cookie-settings:not([hidden]) ~ main) h1 { font-size: min(7.15vw, 11.25svh, 6.44rem); }
+  }
   @media (min-width: 70rem) {
     .actions { flex-direction: row; gap: .85rem; }
     .corporate { padding-inline: 1.1em; }

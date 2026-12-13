@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
-import { portfolio, portfolioWorkId } from './portfolio';
+import { portfolio, portfolioCalculator, portfolioCalculators, portfolioWorkId } from './portfolio';
 import dimensions from './portfolio-images.json';
 import sources from './portfolio-sources.json';
 
@@ -48,4 +48,46 @@ test('подборки работ ведут к расчётам по издел
       expect(anchors).toContain(`work-${file}`);
     }
   }
+});
+
+test('калькулятор соответствует изделию или отсутствует у неоднозначной работы', () => {
+  const examples = {
+    'constructivism-hoodie': '/pechat-na-hudi#g-calc-title',
+    'sad-pamyati-cap-batch': '/pechat-na-kepkah#g-calc-title',
+    'betcity-tshirt': '/pechat-na-futbolkah#tshirt-calc',
+    'v-pole-mug-batch': '/pechat-na-kruzhkah#calc',
+    'illustrated-tote': '/pechat-na-shopperah#g-calc-title',
+    'sport-jersey': '/pechat-na-sportivnoy-forme#g-calc-title',
+    'asc-workwear-pocket': '/pechat-na-specodezhde#g-calc-title',
+    'blue-logo-sticker': '/nakleyki#calc',
+    'kaliningrad-kran-calendar': '/kalendari#calc',
+    'full-works-notebooks': '/bloknoty#paper-calc-title',
+    'baltic-fleet-pennants': '/fotopodarki?calc=gifts:pennant#calc',
+    'portfolio-26': '/fotopodarki?calc=gifts:pennant#calc',
+    'portfolio-6': '/fotopodarki?calc=gifts:ball#calc',
+    'alfa-bank-pillows': '/fotopodarki?calc=gifts:pillow#calc',
+    'kyokushin-karate-bag': undefined,
+    'portfolio-1': undefined,
+    'portfolio-8': undefined,
+    'portfolio-12': undefined,
+    'grandma-pillow-and-mug': undefined,
+    'sublimation-anime': undefined,
+  };
+  for (const [file, href] of Object.entries(examples)) {
+    const work = portfolio.find(item => item.src === `/portfolio/${file}.webp`);
+    expect(work, file).toBeDefined();
+    expect(portfolioCalculator(work!)?.href, file).toBe(href);
+  }
+  const hrefs = Object.values(portfolioCalculators).map(calculator => calculator.href);
+  for (const work of portfolio) {
+    const calculator = portfolioCalculator(work);
+    if (calculator) expect(hrefs, work.src).toContain(calculator.href);
+  }
+});
+
+test('названия однозначно обозначают все 107 примеров в заявке', () => {
+  expect(portfolio).toHaveLength(107);
+  const titles = portfolio.map(work => work.title.trim());
+  expect(titles.every(Boolean)).toBe(true);
+  expect(new Set(titles).size).toBe(titles.length);
 });

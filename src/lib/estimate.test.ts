@@ -451,3 +451,19 @@ test('старый белый шоппер сохраняет цвет и тре
   expect(setEstimateQty('legacy', 4)).toBe(5);
   expect(getEstimate()[0]).toMatchObject({ qty: 5, total: 3500, note: undefined });
 });
+
+test('повтор расчёта сохраняет черновик и добавляет все строки с новыми идентификаторами', async () => {
+  const { getEstimate, appendCalculation, saveCalculation } = await load(null);
+  const { initialConfig, tshirtOrder } = await import('./tshirt-order');
+  const row = tshirtOrder(initialConfig).item;
+  const id = saveCalculation('', row);
+  appendCalculation([row, row]);
+  expect(getEstimate()[0].id).toBe(id);
+  expect(new Set(getEstimate().map(item => item.id)).size).toBe(3);
+  const previous = getEstimate();
+  expect(() => appendCalculation(Array(28).fill(row))).toThrow(/места/);
+  expect(getEstimate()).toBe(previous);
+  localStorage.setItem = () => { throw new Error('quota'); };
+  expect(() => appendCalculation([row])).toThrow(/сохранить/);
+  expect(getEstimate()).toBe(previous);
+});

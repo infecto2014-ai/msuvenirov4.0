@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
-import { portfolio, portfolioWorkId } from '@/data/portfolio';
+import { portfolio, portfolioCalculator, portfolioCalculators, portfolioWorkId } from '@/data/portfolio';
 import dimensions from '@/data/portfolio-images.json';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { site } from '@/data/site';
@@ -11,18 +11,12 @@ import '@/styles/merch-home.css';
 import '@/styles/portfolio.css';
 
 // Contiguous slices keep DOM, keyboard and static grid order identical at every breakpoint.
-const works = portfolio.map((work, index) => ({ work, index }));
+const works = portfolio.map((work, index) => ({ work, index, calculator: portfolioCalculator(work) }));
 const quarter = (i: number) => works.slice(Math.ceil(i * works.length / 4), Math.ceil((i + 1) * works.length / 4));
 const pairs = [[quarter(0), quarter(1)], [quarter(2), quarter(3)]];
 const pad = (n: number) => String(n).padStart(2, '0');
-const products = [
-  { href: '/pechat-na-futbolkah#tshirt-calc', label: 'Футболки' },
-  { href: '/pechat-na-kruzhkah#calc', label: 'Кружки' },
-  { href: '/pechat-na-polo#g-calc-title', label: 'Поло' },
-  { href: '/pechat-na-shopperah#g-calc-title', label: 'Шопперы' },
-  { href: '/pechat-na-kepkah#g-calc-title', label: 'Кепки' },
-  { href: '/pechat-na-sportivnoy-forme#g-calc-title', label: 'Спортивная форма' },
-].filter(product => portfolio.some(work => work.example?.href === product.href));
+const products = Object.values(portfolioCalculators)
+  .filter(product => works.some(work => work.calculator?.href === product.href));
 ---
 <BaseLayout
   title="Наши работы — печать на одежде и сувенирах | Мастерская сувениров"
@@ -56,7 +50,7 @@ const products = [
             Примеры с расчётом
             <select data-pf-product aria-controls="pf-grid">
               <option value="">Все работы</option>
-              {products.map(product => <option value={product.href}>{product.label}</option>)}
+              {products.map(product => <option value={product.href}>{product.filter}</option>)}
             </select>
           </label>
           <p class="visually-hidden" aria-live="polite" data-pf-selection></p>
@@ -65,10 +59,10 @@ const products = [
           <div class="pf-grid pf-shell" id="pf-grid" data-pf-grid>
             {pairs.map(pair => <div class="pf-pair">
               {pair.map(lane => <div class="pf-column">
-                {lane.map(({ work, index }) => {
+                {lane.map(({ work, index, calculator }) => {
                   const file = work.src.split('/').pop()!;
                   const [width, height] = dimensions[file as keyof typeof dimensions];
-                  return <figure class="pf-work" id={portfolioWorkId(work.src)} tabindex="-1" data-pf-work data-pf-product={work.example?.href} style={`--pf-ratio:${[.82, 1.15, .95, .76, 1.05][Math.floor(index / 4) % 5]}`}>
+                  return <figure class="pf-work" id={portfolioWorkId(work.src)} tabindex="-1" data-pf-work data-pf-product={calculator?.href} style={`--pf-ratio:${[.82, 1.15, .95, .76, 1.05][Math.floor(index / 4) % 5]}`}>
                     <a class="pf-photo" href={work.src} data-pf-photo data-index={index} data-title={work.title} aria-label={`Рассмотреть: ${work.title}`}>
                       <img src={'/portfolio/scroll/' + file} srcset={portfolioSrcset(work.src)} sizes="(min-width: 90rem) 21rem, (min-width: 1025px) 24vw, 48vw" width={width} height={height} alt={work.alt ?? work.title} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} decoding="async" />
                       <span class="pf-photo-open" aria-hidden="true">+</span>
@@ -76,7 +70,10 @@ const products = [
                     <figcaption><span class="pf-work-index" aria-hidden="true">{pad(index + 1)}</span><div>
                       <h2>{work.title}</h2>
                       <p data-pf-caption>{work.example?.caption ?? work.tech}</p>
-                      {work.example && <a class="pf-calc-link" href={work.example.href}>{work.example.label}</a>}
+                      <div class="pf-actions">
+                        <a class="pf-similar" href={site.phoneHref} data-order="" data-order-product={`Пример из портфолио · ${work.title}`} data-pf-similar aria-label={`Хочу похожее: ${work.title}`}>Хочу похожее</a>
+                        {calculator && <a class="pf-calc-link" href={calculator.href}>{calculator.label}</a>}
+                      </div>
                     </div></figcaption>
                   </figure>;
                 })}
@@ -95,7 +92,17 @@ const products = [
   </div>
   <dialog class="pf-dialog" aria-labelledby="pf-photo-title" data-pf-dialog>
     <div class="pf-dialog-toolbar"><span class="pf-dialog-count" data-pf-dialog-count></span><form method="dialog"><button class="pf-dialog-close" aria-label="Закрыть фото" autofocus>Закрыть <span aria-hidden="true">×</span></button></form></div>
-    <figure class="pf-dialog-figure"><img alt="" data-pf-full /><figcaption><h2 id="pf-photo-title"></h2><p data-pf-caption></p><div data-pf-calc></div></figcaption></figure>
+    <figure class="pf-dialog-figure">
+      <img alt="" data-pf-full />
+      <figcaption>
+        <h2 id="pf-photo-title"></h2>
+        <p data-pf-caption></p>
+        <div class="pf-actions">
+          <button type="button" class="pf-similar" data-pf-similar aria-describedby="pf-photo-title">Хочу похожее</button>
+          <a class="pf-calc-link" data-pf-calc hidden></a>
+        </div>
+      </figcaption>
+    </figure>
     <div class="pf-dialog-nav"><button type="button" data-pf-prev aria-label="Предыдущая работа">Предыдущая</button><span aria-hidden="true">/</span><button type="button" data-pf-next aria-label="Следующая работа">Следующая</button></div>
     <p class="visually-hidden" aria-live="polite" data-pf-announcement></p>
   </dialog>

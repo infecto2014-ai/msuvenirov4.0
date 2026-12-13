@@ -339,6 +339,8 @@ dialog.order:not([open])::backdrop {
   margin-top: 1rem;
 }
 
+.order-corporate-fields > label { grid-template-rows: 1fr auto; }
+.order-corporate-fields input { align-self: end; }
 .order-corporate-fields > p { grid-column: 1 / -1; }
 .order-message { margin-top: 1rem; }
 .order-label small { font-size: .75rem; font-weight: 500; color: var(--muted); }

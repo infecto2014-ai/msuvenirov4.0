@@ -1,3 +1,4 @@
+import { ANALYTICS_GOALS, SOURCES } from '../lib/analytics';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { expect, test, vi } from 'vitest';
@@ -32,11 +33,11 @@ test('один просмотр и одна загрузка при повтор
 
 test('после view принимает только разрешённые цели от родителя без параметров', () => {
   const f = frame(); f.send(view);
-  for (const goal of ['phone_click', 'telegram_click', 'max_click', 'order_success']) {
+  for (const goal of ANALYTICS_GOALS) {
     f.send({ type: 'analytics:goal', goal, contact: 'private@example.test' });
   }
   const calls = f.window.ym.a.map((args: IArguments) => Array.from(args));
-  expect(calls.slice(2)).toEqual(['phone_click', 'telegram_click', 'max_click', 'order_success'].map(goal => [108361089, 'reachGoal', goal]));
+  expect(calls.slice(2)).toEqual(ANALYTICS_GOALS.map(goal => [108361089, 'reachGoal', goal]));
 });
 
 test('игнорирует чужой origin, другое окно, неизвестную цель и цели до view', () => {
@@ -49,4 +50,14 @@ test('игнорирует чужой origin, другое окно, неизв�
   f.send({ type: 'analytics:goal', goal: 'order_success' }, undefined, {});
   f.send({ type: 'analytics:goal', goal: 'private@example.test' });
   expect(f.window.ym.a).toHaveLength(2);
+});
+
+test('источник только из разрешённого списка, без реферера, исходных меток и хэша', () => {
+  for (const source of [...SOURCES, 'evil@example.org']) {
+    const f = frame();
+    f.send({ ...view, source });
+    expect(f.window.ym.a[1][3]).toEqual({
+      referer: '', title: '', ...(source === 'evil@example.org' ? {} : { params: { entry_source: source } }),
+    });
+  }
 });

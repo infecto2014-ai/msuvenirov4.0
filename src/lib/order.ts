@@ -8,6 +8,7 @@ import { previewName } from './order-files';
 export { ACCEPT, IMAGE_ACCEPT, MAX_FILES, validateFiles } from './order-files';
 export type { ContactMethod } from './order-contact';
 
+export const giftInquiry = 'Новогодние подарки для класса или коллег';
 export const orderIntakeEnabled = import.meta.env.PUBLIC_ORDER_INTAKE_ENABLED === 'true';
 
 export interface OrderPayload {
@@ -61,7 +62,7 @@ export async function sendOrder(p: OrderPayload): Promise<{ ok: true } | { ok: f
     return { ok: false, message: 'Проверьте контакт для связи.' };
   }
   const comment = p.corporate ? [
-    'Запрос КП для компании',
+    p.corporate.direction === giftInquiry ? 'Расчёт подарков для группы' : 'Запрос КП для компании',
     p.corporate.direction.trim() && `Направление: ${p.corporate.direction.trim().slice(0, 80)}`,
     p.corporate.quantity.trim() && `Тираж: ${p.corporate.quantity.trim().slice(0, 40)}`,
     p.corporate.date && `Дата готовности: ${p.corporate.date}`,

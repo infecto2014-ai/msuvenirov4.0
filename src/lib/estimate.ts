@@ -1,5 +1,6 @@
 // Client-side estimate ("смета"): several calculator lines sent as one order.
 // Stored in localStorage; every change is broadcast with a window event.
+import { trackGoal } from './analytics';
 import { ESTIMATE_EVENT, ESTIMATE_KEY, ESTIMATE_MAX_LINES, retiredItemKind, savedCard } from './estimate-count';
 import { editorPriceFields } from './editor-price';
 import { editorVariants } from './editor-catalog';
@@ -222,8 +223,20 @@ export const addToEstimate = (item: Omit<EstimateItem, 'id'>, persistent = false
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const next = [...getEstimate(), refreshEstimatePrice({ ...item, id }, false)];
   for (const stale of write(next, persistent)) if (stale.design) void removeDesign(stale.design.key).catch(() => {});
+  trackGoal('estimate_add');
   return id;
 };
+
+/** Add a reviewed calculation atomically. Never evict another draft or its artwork. */
+export function appendCalculation(rows: Omit<EstimateItem, 'id'>[]) {
+  const active = getEstimate();
+  if (!rows.length || active.length + rows.length > ESTIMATE_MAX_LINES) {
+    throw new Error('В смете не хватает места. Можно добавить до ' + ESTIMATE_MAX_LINES + ' позиций.');
+  }
+  write([...active, ...rows.map(row => ({ ...row, id: crypto.randomUUID() }))], true);
+  trackGoal('estimate_repeat');
+  trackGoal('estimate_add');
+}
 
 export const updateEstimateItem = (id: string, item: Omit<EstimateItem, 'id'>, persistent = false): boolean => {
   const items = getEstimate();
@@ -298,7 +311,7 @@ export const clearEstimate = (submitted?: EstimateItem[]) => {
   for (const item of removed) if (item.design) void removeDesign(item.design.key).catch(() => {});
 };
 
-export const estimateTotal = (items: EstimateItem[]) => items.reduce((a, i) => a + (i.note ? 0 : i.total), 0);
+export const estimateTotal = (items: Pick<EstimateItem, 'total' | 'note'>[]) => items.reduce((a, i) => a + (i.note ? 0 : i.total), 0);
 
 /** Client-supplied attachments are shared by calculators and the order form across page loads. */
 export const FILES_EVENT = 'orderfiles:change';

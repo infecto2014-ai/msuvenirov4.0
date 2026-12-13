@@ -281,7 +281,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       </div>
     </div>
 
-    <CalculationSummary quote={quote} product={product} selection={{ ...selection, qty: requestedQty ?? minimum }}
+    <CalculationSummary category={category} quote={quote} product={product} selection={{ ...selection, qty: requestedQty ?? minimum }}
       chatQuote={{ title, details: detailText }}
       unit={sheets ? { short: 'л.', per: 'за лист' } : undefined} onQuantity={qty => updateQuantity(String(qty))}
       prints={prints.map(({ zone, format, index }) => ({

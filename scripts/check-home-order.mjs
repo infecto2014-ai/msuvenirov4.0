@@ -118,7 +118,7 @@ async function heroAndMug(page) {
   await home(page);
   assert.equal(await page.locator('.print-hero .pin, .studio, [data-choices], .works .work-proof').count(), 0);
   const hero = page.locator('.print-hero');
-  assert.equal(await hero.getByRole('link', { name: /Открыть конструктор/ }).getAttribute('href'), prefix + '/konstruktor');
+  assert.equal(await hero.getByRole('link', { name: /Рассчитать стоимость/ }).getAttribute('href'), '#print-series');
   assert.equal(await hero.getByRole('link', { name: /Заказ для компании/ }).getAttribute('href'), prefix + '/korporativnym-klientam');
   const mug = page.locator('.piece-link[href$="/pechat-na-kruzhkah"]');
   await mug.press('Enter');
@@ -260,7 +260,7 @@ async function orderAndPickup(page) {
   assert.equal(await page.locator('.order-step').count(), 4);
   assert.equal(await page.locator('.merch-footer a[href="#print-series"]').count(), 1);
   assert.match(await page.locator('.order-secondary').innerText(), /Позвонить в мастерскую/);
-  assert.equal(await page.locator('.print-hero .primary').getAttribute('href'), prefix + '/konstruktor');
+  assert.equal(await page.locator('.print-hero .primary').getAttribute('href'), '#print-series');
   assert.equal(await page.locator('.piece-link[href$="/pechat-na-kruzhkah"]').count(), 1);
   assert.ok(await page.locator('#kontakty .location-route').isVisible());
 }

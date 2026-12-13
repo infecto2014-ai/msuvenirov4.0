@@ -1,0 +1,19 @@
+.et-tools { display: grid; gap: .6rem; min-width: 0; }
+.et-note, .et-tools .et-note { margin: 0; font: 450 .84rem/1.45 var(--font); color: #55554e; }
+.et-tools input { width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; }
+.et-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.et-actions :is(a, button), .et-toggle > summary, .et-library-link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: .5rem .85rem; border: 1px solid #c8c8c0; border-radius: 2rem;
+  font: 650 .86rem/1.2 var(--font); color: #151515; background: white;
+  text-decoration: none; text-align: center; cursor: pointer;
+}
+.et-actions :is(a,button):hover, .et-toggle > summary:hover, .et-library-link:hover { background: #efffb3; }
+.et-toggle > summary { list-style: none; width: 100%; justify-content: space-between; }
+.et-toggle > summary::-webkit-details-marker { display: none; }
+.et-toggle > summary::after { content: '+'; font-size: 1.15rem; }
+.et-toggle[open] > summary::after { content: '−'; }
+.et-toggle[open] > summary { margin-bottom: .7rem; }
+.et-library-link { margin-top: 1rem; }
+.et-actions .et-primary { background: #c8ff00; border-color: #c8ff00; font-weight: 750; }
+.et-actions :disabled { opacity: .6; cursor: default; }

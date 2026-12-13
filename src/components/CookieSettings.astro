@@ -19,7 +19,7 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
   hidden
 >
   <h2 id="cookie-settings-title">Настройки cookie</h2>
-  <p>Смета сохраняется в вашем браузере. С вашего разрешения Яндекс Метрика учитывает просмотры страниц, клики по телефону, Telegram и MAX и успешный приём заявки сервером.</p>
+  <p>Смета хранится в браузере. С вашего согласия Метрика учитывает источник, просмотры, клики и этапы заказа.</p>
   <a href="/cookies">Подробнее о cookie</a>
   <div class="cookie-settings__actions" data-cookie-summary>
     <button type="button" data-cookie-choice="on">Принять все</button>
@@ -28,6 +28,7 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
   </div>
   <div data-cookie-details hidden>
     <p><strong>Необходимые.</strong> Сохраняют смету и ваш выбор.</p>
+    <p>Метрика учитывает действия в конструкторе, калькуляторе и смете, клики по контактам и этапы заявки. Контакты, макеты и текст заявки в статистику не попадают.</p>
     <label><input type="checkbox" data-cookie-analytics /> Аналитика Яндекс Метрики</label>
     <div class="cookie-settings__actions">
       <button type="button" data-cookie-save>Сохранить выбор</button>
@@ -109,7 +110,7 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
   @media (max-width: 48rem) {
     :global(html:has(.cookie-settings:not([hidden]))) { scroll-padding-bottom: min(45vh, 16rem); }
   }
-  @media (max-width: 30rem) {
+  @media (max-width: 55.99rem) {
     .cookie-settings {
       inset-inline-start: 0;
       inset-block-end: 0;
@@ -127,13 +128,17 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
     .cookie-settings h2 { font-size: 1.125rem; }
     .cookie-settings > a { grid-area: 1 / 2; justify-self: end; min-height: 28px; }
     .cookie-settings > p, .cookie-settings > div { grid-column: 1 / -1; }
-    .cookie-settings > p { margin: .25rem 0 .375rem; line-height: 1.4; }
+    .cookie-settings > p { margin: .2rem 0 .4rem; line-height: 1.28; font-size: .8125rem; }
     .cookie-settings [data-cookie-summary] {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: .375rem;
       margin-top: 0;
     }
-    .cookie-settings [data-cookie-summary] button { padding: .25rem; line-height: 1.15; }
+    .cookie-settings [data-cookie-summary] button { padding: .2rem; line-height: 1.15; font-size: clamp(.72rem, 3.55vw, .875rem); overflow-wrap: anywhere; }
+  }
+  @media (max-width: 22rem) {
+    .cookie-settings h2 { font-size: 1rem; }
+    .cookie-settings > a { font-size: .77rem; }
   }
   @media (max-width: 900px) {
     :global(body:not(.merch-home)) .cookie-settings {

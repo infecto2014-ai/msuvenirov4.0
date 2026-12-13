@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EstimateLibrary from '@/components/islands/EstimateLibrary';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import '@/styles/merch-home.css';
+---
+<BaseLayout homeConcept noindex analytics title="Мои расчёты — Мастерская сувениров" description="Проверить тираж и стоимость по текущему прайсу, сохранить расчёт и повторить заказ.">
+  <ConceptHeader slot="header" />
+  <article class="et-page">
+    <h1>Мои расчёты</h1>
+    <noscript>Для расчёта стоимости включите JavaScript или перейдите в <a href="/price">прайс</a>.</noscript>
+    <EstimateLibrary client:load />
+  </article>
+  <MerchFooter slot="footer" />
+</BaseLayout>
+<style is:global>
+  .et-page { margin: 0 auto; padding: clamp(1.2rem,4vw,4rem) 1rem 5rem; max-width: 52rem; overflow-wrap: anywhere; }
+  .et-page h1 { font: 700 clamp(2.6rem,6vw,5rem)/1.1 'Merch Oswald', Impact, sans-serif; text-transform: uppercase; }
+  .et-page h2 { font-size: clamp(1.3rem,3vw,2rem); line-height: 1.15; }
+  .et-page p { margin: .55rem 0; color: #55554e; }
+  .et-page section { margin-top: 1.6rem; }
+  .et-page li, .et-total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1rem 0; border-top: 1px solid #c8c8c0; break-inside: avoid; }
+  .et-page ol { padding: 0; margin: 1rem 0; }
+  .et-page li p { margin: .25rem 0; font-size: .9rem; }
+  .et-page li > strong { flex-shrink: 0; }
+  .et-page li button { text-decoration: underline; font-size: .88rem; min-height: 44px; }
+  .et-total { font-size: 1.25rem; border-color: currentColor; }
+  .et-page .et-actions { margin: 1.2rem 0 .6rem; }
+  .et-page .et-tools { margin-top: 1.5rem; background: #f5f5f0; border-radius: 1rem; padding: 1rem; }
+  .et-page .et-tools .et-actions { margin: 0; }
+  @media print {
+    body:has(.et-page) > :not(main), main:has(> .et-page) > :not(.et-page),
+    .et-page .et-online, .et-page h1 { display: none !important; }
+    .et-page { padding: 0; max-width: none; }
+    .et-page section { margin: 0; }
+    .et-page li { padding: .55rem 0; }
+  }
+</style>

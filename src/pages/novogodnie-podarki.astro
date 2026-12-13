@@ -2,9 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
-import { defaultSelection, findProduct, mugBoxPrice, rub } from '@/data/pricing';
 import CatalogContact from '@/components/CatalogContact.astro';
-import PhotoGiftCard from '@/components/objects/PhotoGiftCard.astro';
+import { defaultSelection, findProduct, rub, type Selection } from '@/data/pricing';
+import { giftInquiry as groupInquiry } from '@/lib/order';
 import { giftCards } from '@/data/photo-gifts';
 import { site } from '@/data/site';
 import { breadcrumbs } from '@/lib/schema';
@@ -12,210 +12,465 @@ import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 const path = '/novogodnie-podarki';
-// Пересмотреть подборку, календарную сетку, варианты и бюджет 15 января 2027 года.
+// Пересмотреть сезонную подборку 15 января 2027 года.
 const title = 'Новогодние подарки 2027 с фото в Калининграде';
-const description = 'Подарки для Тайного Санты до 1 000 ₽, ёлочные шары с фото, семейные календари и сувениры с логотипом. Заказ онлайн, самовывоз в ТЦ «Экватор» в Калининграде.';
-const heroAlt = 'Две белые кружки у ёлки. На одной семейное фото, на другой надпись «Новый год дома» и «2027».';
+const description = 'Ёлочные шары с фото, кружки для Тайного Санты, семейные календари и подарки с логотипом для класса и коллег. Цены и онлайн-расчёт, самовывоз в ТЦ «Экватор».';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const imageUrl = (name: string, width: number) => `${base}/img/new-year/new-year-${name}-${width}.webp`;
-const imageSet = (name: string, widths: number[]) => widths.map(w => `${imageUrl(name, w)} ${w}w`).join(', ');
-const photoGiftUrl = `${base}/fotopodarki`;
-const calcLink = (href: string, category: string, product: string, options: Record<string, string> = {}) =>
-  `${href}?${new URLSearchParams({ calc: category + ':' + product, qty: '1', ...options })}#calc`;
-const ornament = giftCards.find(card => card.id === 'shary')!;
-const homeGifts = [
-  { name: 'Пазл с фото', anchor: 'pazly', image: 'puzzle', alt: 'Прямоугольный пазл с зимним семейным портретом. Последняя деталь лежит рядом.', copy: 'Из любимого снимка получится подарок, который можно собрать всей семьёй. Выберите прямоугольный пазл или пазл в форме сердца.' },
-  { name: 'Подушка с фото', anchor: 'podushka', image: 'cushion', alt: 'Белая подушка с небольшим портретом золотистого ретривера в красном шарфе на фоне ёлки.', copy: 'На съёмной наволочке 40 × 40 см напечатаем портрет близкого человека или питомца. На обороте можно добавить пару слов от себя.' },
-  { name: 'Фото на камне', anchor: 'kamni', image: 'stone', alt: 'На сланцевом фотокамне с неровным краем — заснеженный домик с освещёнными окнами.', copy: 'Семейный портрет или зимний пейзаж напечатаем на натуральном сланце. У каждого камня свой неровный край.' },
+const campaignAlt = 'Новогодние сувениры с принтами и ёлочный шар с фотографией';
+const campaign = (width: number, ext: string) => `${base}/img/new-year/campaign-${width}.${ext}`;
+const campaignSet = (widths: number[], ext: string) => widths.map(width => `${campaign(width, ext)} ${width}w`).join(', ');
+const seasonImage = (name: string) => `${base}/img/new-year/${name}.webp`;
+const giftImage = (name: string) => `${base}/img/photo-gifts/${name}.webp`;
+
+function offer(category: string, id: string, page: string, options: Selection['options'] = {}, anchor = 'calc') {
+  const product = findProduct(category, id)!;
+  const selection = defaultSelection(product);
+  const quote = product.quote({ ...selection, qty: 1, options: { ...selection.options, ...options } });
+  if (product.id !== id || quote.error || !quote.total) throw new Error('Проверьте цену подарка ' + id);
+  const params = new URLSearchParams({ calc: `${category}:${id}`, qty: '1' });
+  if (typeof options.variant === 'string') params.set('variant', options.variant);
+  if (Array.isArray(options.extras)) options.extras.forEach(extra => params.append('extra', extra));
+  return { price: quote.total, href: `${base}${page}?${params}#${anchor}` };
+}
+
+function photo(cardId: string, optionIndex = 0, variant?: string) {
+  const card = giftCards.find(item => item.id === cardId)!;
+  const option = card.options[optionIndex];
+  const finish = variant ?? option.variant;
+  return {
+    ...offer('gifts', option.product, '/fotopodarki', finish ? { variant: finish } : {}),
+    image: giftImage(option.image), alt: option.alt, name: card.title, copy: option.copy,
+  };
+}
+
+interface Gift {
+  id: string;
+  type: string;
+  audiences: string;
+  image: string;
+  alt: string;
+  name: string;
+  copy: string;
+  price: number;
+  href: string;
+  unit?: string;
+}
+const catalog: Gift[] = [
+  { ...photo('shary'), id: 'gifts', type: 'ornament', audiences: 'family santa',
+    name: 'Ёлочный шар с двумя фото', image: seasonImage('new-year-ornaments-paper-480'),
+    copy: 'Прозрачный шар Ø70 мм. Поместим два снимка или фото и поздравление по разные стороны.' },
+  { ...offer('mugs', 'mug', '/pechat-na-kruzhkah', { variant: 'white' }), id: 'mug', type: 'mug', audiences: 'family santa team',
+    name: 'Кружка с фото', image: seasonImage('new-year-hero-960'),
+    alt: 'Две кружки у ёлки с семейным фото и надписью «Новый год дома»',
+    copy: 'Белая кружка 330 мл. Напечатаем фото, имя или пожелание. Для коллег можно взять общий рисунок.' },
+  { ...offer('calendars', 'cal-wall', '/kalendari', { variant: 'flip-a4' }), id: 'family', type: 'home', audiences: 'family',
+    name: 'Семейный календарь А4', image: seasonImage('calendar'),
+    alt: 'Перекидной настенный календарь на пружине с зимней семейной фотографией',
+    copy: '13 листов. Выберите снимок на обложку и по одному для каждого месяца.' },
+  { ...photo('shary', 1), id: 'ornament-color', type: 'ornament', audiences: 'family santa',
+    name: 'Цветной ёлочный шар', copy: 'Шар Ø80 мм, портрет на алюминиевом диске Ø50 мм. Цвет можно выбрать в калькуляторе.' },
+  { ...photo('shary', 2), id: 'ornament-tinsel', type: 'ornament', audiences: 'family santa',
+    name: 'Ёлочный шар с мишурой', copy: 'Прозрачный шар Ø80 мм. За круглой фотовставкой будет золотая или серебряная мишура.' },
+  { ...offer('mugs', 'mug', '/pechat-na-kruzhkah', { variant: 'white', extras: ['mug-box'] }),
+    id: 'santa-mug-box', type: 'mug', audiences: 'family santa team', name: 'Кружка с фото в коробке',
+    image: giftImage('mug-box'), alt: 'Белая кружка с еловым принтом рядом с открытой коробкой',
+    copy: 'Белая кружка 330 мл с вашим рисунком. Печать и белая коробка входят в цену.', unit: 'за кружку с коробкой' },
+  { ...photo('breloki'), id: 'santa-keychain', type: 'small', audiences: 'family santa team',
+    copy: 'Акриловый брелок 40 × 56 мм. На обороте можно напечатать второй снимок или имя.' },
+  { ...photo('magnity', 0, 'square'), id: 'santa-magnets', type: 'small', audiences: 'family santa team',
+    name: 'Квадратный акриловый магнит', copy: 'Магнит 105 × 105 мм с фотографией под прозрачной крышкой.' },
+  { ...photo('noski'), id: 'santa-socks', type: 'textile', audiences: 'family santa team',
+    copy: 'Маленький рисунок у резинки каждого носка. Подойдёт портрет питомца или логотип.', unit: 'за пару' },
+  { ...offer('mugs', 'mug', '/pechat-na-kruzhkah', { variant: 'chameleon' }), id: 'chameleon', type: 'mug', audiences: 'family team',
+    name: 'Кружка-хамелеон', image: seasonImage('new-year-chameleon-960'),
+    alt: 'Две кружки-хамелеона. Холодная чёрная, на горячей виден домик среди заснеженных елей.',
+    copy: 'Налейте горячий чай — и под тёмным покрытием проявится ваш рисунок.' },
+  { ...offer('textile', 'shopper', '/pechat-na-shopperah'), id: 'shopper', type: 'textile', audiences: 'family santa team',
+    name: 'Шоппер с принтом', image: seasonImage('new-year-shopper-960'),
+    alt: 'Светлый тканевый шоппер с ёлочкой и надписью «Секретный подарок»',
+    copy: 'Хлопковый шоппер натурального цвета с одним принтом А4. Добавьте имя или рисунок.' },
+  { ...photo('pazly'), id: 'puzzle', type: 'home', audiences: 'family santa',
+    name: 'Пазл А5 с фото', image: seasonImage('new-year-puzzle'),
+    alt: 'Прямоугольный пазл с зимним семейным портретом',
+    copy: 'Выберите любимый кадр для пазла, который можно собрать вместе.' },
+  { ...photo('podushka'), id: 'cushion', type: 'home', audiences: 'family',
+    image: seasonImage('new-year-cushion'), alt: 'Белая подушка с портретом золотистого ретривера в красном шарфе',
+    copy: 'Съёмная наволочка 40 × 40 см. Цена за печать на одной стороне подушки.' },
+  { ...photo('kamni'), id: 'stone', type: 'home', audiences: 'family',
+    image: seasonImage('new-year-stone'), alt: 'На сланцевом фотокамне с неровным краем — заснеженный домик',
+    copy: 'Квадратный сланец 20 × 20 см. У каждого камня свой рельеф края.' },
+  { ...offer('textile', 'tshirt-unisex', '/pechat-na-futbolkah', { print1: 'a6' }, 'tshirt-calc'),
+    id: 'tshirt', type: 'textile', audiences: 'family team', name: 'Футболка с принтом', image: seasonImage('shirts'),
+    alt: 'Две светлые футболки разного размера с рисунками мандаринов',
+    copy: 'Белая взрослая футболка с одним принтом А6. Можно выбрать детский размер для семейного фото.' },
+  { ...offer('textile', 'hoodie', '/pechat-na-hudi'), id: 'hoodie', type: 'textile', audiences: 'family team',
+    name: 'Худи с принтом', image: seasonImage('hoodie'),
+    alt: 'Зелёное худи с небольшим еловым принтом на груди рядом со светлой футболкой',
+    copy: 'Худи мастерской с одним принтом А4. Цвет и место печати можно изменить в калькуляторе.' },
 ];
-const gifts = [
-  { name: 'Кружка с фото', image: 'hero', alt: heroAlt, copy: 'На одной стороне кружки можно разместить семейное фото, а на другой — имя или пожелание. Если снимков несколько, соберём коллаж.', action: 'Заказать кружку' },
-  { name: 'Кружка-хамелеон', image: 'chameleon', alt: 'Две кружки-хамелеона. Холодная кружка чёрная, на горячей виден домик среди заснеженных елей.', copy: 'На холодной кружке ваше фото скрыто под тёмным покрытием. Налейте горячий чай, и рисунок проявится.', action: 'Заказать хамелеон' },
-  { name: 'Шоппер для Тайного Санты', image: 'shopper', alt: 'Светлый тканевый шоппер с ёлочкой и надписью «Секретный подарок».', copy: 'Сложите подарок в шоппер с именем получателя или надписью «Секретный подарок». После праздников с ним можно ходить за покупками.', action: 'Заказать шоппер' },
-  { name: 'Кружки для команды', image: 'team', alt: 'Восемь белых кружек с одинаковыми зелёными ёлочками рядом с гирляндой.', copy: 'Для коллег напечатаем один рисунок или логотип на всех кружках. Приложите его к заявке и укажите, сколько человек в команде.', action: 'Рассчитать тираж' },
+const itemTypes = [
+  ['ornament', 'Ёлочные шары'], ['mug', 'Кружки'], ['home', 'Подарки для дома'],
+  ['small', 'Брелоки и магниты'], ['textile', 'Одежда, носки и шопперы'],
 ];
-const santaChoices = [
-  { id: 'breloki', action: 'Рассчитать брелок' },
-  { id: 'magnity', action: 'Рассчитать магнит', name: 'Квадратный акриловый магнит', variant: 'square', copy: 'Магнит 105 × 105 мм с фотографией под прозрачной акриловой крышкой.' },
-  { id: 'noski', action: 'Рассчитать пару носков' },
-];
-const santaGifts = santaChoices.map(({ id, action, name, variant, copy }) => {
-  const card = giftCards.find(item => item.id === id)!;
-  const option = card.options[0];
-  const product = findProduct('gifts', option.product)!;
-  const selection = { ...defaultSelection(product), qty: 1 };
-  if (variant) selection.options.variant = variant;
-  return { action, name: name ?? card.title, image: option.image, alt: option.alt, price: product.quote(selection).unit,
-    unit: id === 'noski' ? 'за пару' : 'за штуку', copy: copy ?? option.copy,
-    href: calcLink(photoGiftUrl, 'gifts', product.id, variant ? { variant } : {}) };
-});
-const mug = findProduct('mugs', 'mug')!;
-santaGifts.push({ action: 'Рассчитать кружку с коробкой', name: 'Кружка с фото в коробке', image: 'mug-box', alt: 'Белая кружка с еловым принтом рядом с открытой коробкой',
-  price: mug.quote({ ...defaultSelection(mug), qty: 1, options: { variant: 'white', extras: ['mug-box'] } }).total,
-  unit: 'за комплект', copy: 'Классическая белая кружка 330 мл с вашим рисунком. В цену входит печать и белая коробка за ' + rub(mugBoxPrice) + '.',
-  href: calcLink(base + '/pechat-na-kruzhkah', 'mugs', mug.id, { variant: 'white', extra: 'mug-box' }) });
-const wallCalendar = findProduct('calendars', 'cal-wall')!;
-const flipPrice = wallCalendar.quote({ ...defaultSelection(wallCalendar), qty: 1, options: { variant: 'flip-a4' } }).total;
-const familyIdeas = [
-  { title: 'Семейный календарь А4', image: 'calendar', alt: 'Перекидной настенный календарь на пружине с зимней семейной фотографией',
-    copy: 'Выберите снимки для обложки и двенадцати месяцев. Перекидной календарь А4 на 13 листах стоит ' + rub(flipPrice) + ' за один экземпляр.', href: calcLink('/kalendari', 'calendars', wallCalendar.id, { variant: 'flip-a4' }), action: 'Рассчитать календарь А4' },
-  { title: 'Парные футболки для семейного фото', image: 'shirts', alt: 'Две светлые футболки разного размера с рисунками мандаринов',
-    copy: 'У взрослых на футболке три мандарина, у ребёнка — один. Придумаем такую пару с вашим семейным рисунком или фразой.', href: '/pechat-na-futbolkah', action: 'Выбрать футболки' },
-  { title: 'Худи с зимним принтом', image: 'hoodie', alt: 'Зелёное худи с небольшим еловым принтом на груди рядом со светлой футболкой',
-    copy: 'Маленькая ёлка на груди или общий рисунок на спине — выберите место печати и размер принта.', href: '/pechat-na-hudi', action: 'Рассчитать худи' },
-];
+const santa = catalog.filter(item => item.audiences.split(' ').includes('santa') && item.price <= 1000);
 ---
+
 <BaseLayout title={title + ' — Мастерская сувениров'} {description} {path}
   noindex="preview" homeConcept
-  shareImage={base + '/img/new-year/campaign-1440.webp'} shareImageWidth={1440} shareImageHeight={960} shareImageAlt="Новогодние сувениры с принтами и ёлочный шар с фотографией"
+  shareImage={campaign(1440, 'webp')} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={campaignAlt}
   schema={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: site.url + path,
-    mainEntity: { '@type': 'ItemList', name: 'Для Тайного Санты до 1 000 ₽', itemListElement: santaGifts.map((item, index) => ({
-      '@type': 'ListItem', position: index + 1, name: item.name, url: site.url + path + '#santa-' + item.image,
+    mainEntity: { '@type': 'ItemList', name: 'Для Тайного Санты до 1 000 ₽', itemListElement: santa.map((item, index) => ({
+      '@type': 'ListItem', position: index + 1, name: item.name, url: site.url + path + '#' + item.id,
     })) } }, breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Новогодние подарки', href: path }])]}>
   <ConceptHeader slot="header" />
-  <div class="object-page gifts">
-    <header class="gift-cover">
+  <div class="object-page holiday">
+    <header class="holiday-hero">
       <div class="ob-shell">
-        <nav class="ob-crumbs" aria-label="Хлебные крошки"><a href={`${base}/`}>Главная</a><span aria-hidden="true">/</span><span aria-current="page">Новогодние подарки</span></nav>
-        <div class="cover-grid">
-          <div class="cover-copy">
-            <h1 class="ob-headline">Новогодние подарки <span>с фото в Калининграде</span></h1>
-            <p>Портрет внуков — в шар на ёлку, любимого пса — на брелок, семейные снимки — в перекидной календарь. Пришлите фотографию или рисунок, а мы подготовим макет.</p>
-            <a class="ob-button" href="#santa">Выбрать подарок <span aria-hidden="true">↓</span></a>
+        <nav class="ob-crumbs" aria-label="Хлебные крошки">
+          <a href={`${base}/`}>Главная</a><span aria-hidden="true">/</span><span aria-current="page">Новогодние подарки</span>
+        </nav>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-location">Калининград <span aria-hidden="true">/</span> Новый год 2027</p>
+            <h1 class="ob-headline">Новогодние подарки<br /><em>с вашим фото</em></h1>
+            <p>Портрет внуков — на шар для ёлки. Шутку для Тайного Санты — на кружку. Напечатаем ваше фото, надпись или логотип.</p>
+            <div class="hero-actions">
+              <a class="ob-button" href="#podbor">Подобрать подарок <span aria-hidden="true">↓</span></a>
+              <a class="hero-link" href="#team">Для класса и коллег <span aria-hidden="true">↘</span></a>
+            </div>
           </div>
-          <div class="ob-cover-art">
-            <img src={imageUrl('hero', 960)} srcset={imageSet('hero', [480, 960, 1440])}
-              sizes="(max-width: 47.99rem) 93vw, (min-width: 90rem) 47rem, 52vw"
-              width="1440" height="960" loading="eager" fetchpriority="high" alt={heroAlt} />
-          </div>
+          <picture class="hero-art">
+            <source type="image/avif" srcset={campaignSet([480, 768, 1080, 1440], 'avif')}
+              sizes="(max-width: 48rem) 94vw, (min-width: 90rem) 47rem, 55vw" />
+            <img src={campaign(960, 'webp')} srcset={campaignSet([640, 960, 1440], 'webp')}
+              sizes="(max-width: 48rem) 94vw, (min-width: 90rem) 47rem, 55vw"
+              width="1440" height="960" loading="eager" fetchpriority="high" alt={campaignAlt} />
+          </picture>
         </div>
-        <nav class="gift-nav" aria-label="Разделы новогодней подборки">
-          <a href="#santa">Тайный Санта до 1 000 ₽</a><a href="#gifts">На ёлку</a><a href="#family">Для близких</a><a href="#team">Для класса и коллег</a><a href="#process-title">Как заказать</a>
+        <nav class="hero-nav" aria-label="Разделы новогодней витрины">
+          <a href="#santa" data-santa>Тайный Санта до 1 000 ₽</a>
+          <a href="#gifts" data-ornaments>На ёлку</a>
+          <a href="#family" data-family>Для близких</a>
+          <a href="#process-title">Как заказать</a>
         </nav>
       </div>
     </header>
-    <section class="ob-shell selection" aria-labelledby="santa">
-      <div class="section-head"><h2 class="ob-title" id="santa">Тайный Санта до 1 000 ₽</h2></div>
-      <div class="santa-grid">{santaGifts.map(item => <article id={'santa-' + item.image}>
-        <a href={item.href}><img src={base + '/img/photo-gifts/' + item.image + '.webp'} width="768" height="512" loading="lazy" decoding="async" alt={item.alt} /></a>
-        <div class="card-copy"><strong class="season-price">{rub(item.price)} <small>{item.unit}</small></strong>
-          <h3>{item.name}</h3><p>{item.copy}</p><a class="ob-link" href={item.href}>{item.action} ↗</a></div>
-      </article>)}</div>
-    </section>
-    <section class="ob-shell selection" aria-labelledby="gifts">
-      <div class="section-head">
-        <h2 class="ob-title" id="gifts" tabindex="-1">Ёлочные шары с фото</h2>
-        <a class="ob-link" href={`${photoGiftUrl}#shary`}>Посмотреть варианты шаров <span aria-hidden="true">↗</span></a>
+
+    <section class="ob-shell holiday-section" aria-labelledby="podbor">
+      <div class="selection-top">
+        <h2 class="ob-title" id="podbor" tabindex="-1">Что подарим?</h2>
+        <p>Цены указаны за один подарок с печатью в описанном варианте. Цвет, доплаты и стоимость тиража можно уточнить в калькуляторе.</p>
       </div>
-      <p class="ornament-tip">Для шара пришлите исходный снимок с запасом фона вокруг лица. Перед печатью согласуем, какая часть кадра поместится в круглую вставку.</p>
-      <PhotoGiftCard card={ornament} seasonal />
+      <div id="santa" class="picker-anchor"></div>
+      <holiday-picker>
+        <form class="picker" hidden aria-label="Подбор новогоднего подарка">
+          <label>Кому
+            <select name="audience">
+              <option value="">Любому получателю</option>
+              <option value="santa">Тайному Санте</option>
+              <option value="family">Близким</option>
+              <option value="team">Коллегам или классу</option>
+            </select>
+          </label>
+          <label>Бюджет на подарок
+            <select name="budget">
+              <option value="">Любой бюджет</option>
+              <option value="600">До 600 ₽</option>
+              <option value="1000">До 1 000 ₽</option>
+              <option value="1500">До 1 500 ₽</option>
+              <option value="above1500">Больше 1 500 ₽</option>
+            </select>
+          </label>
+          <label>Изделие
+            <select name="type">
+              <option value="">Любое изделие</option>
+              {itemTypes.map(([value, label]) => <option {value}>{label}</option>)}
+            </select>
+          </label>
+          <button type="reset">Сбросить</button>
+        </form>
+        <p class="picker-status" role="status" hidden></p>
+        <p class="picker-empty" hidden>По этому сочетанию ничего не нашлось. Измените бюджет или выберите другое изделие.</p>
+        <div class="gift-grid">
+          {catalog.map(item => (
+            <article id={item.id} class="gift-card" data-gift data-type={item.type} data-audiences={item.audiences} data-price={item.price}>
+              <img src={item.image} width="768" height="512" loading="lazy" decoding="async" alt={item.alt} />
+              <div class="gift-copy">
+                <p class="gift-price"><strong>{rub(item.price)}</strong> <span>{item.unit ?? 'за штуку'}</span></p>
+                <h3>{item.name}</h3>
+                <p class="gift-description">{item.copy}</p>
+                <a class="ob-link" href={item.href} aria-label={`Рассчитать: ${item.name.toLowerCase()}`}>Рассчитать <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </holiday-picker>
+      <p class="ornament-note">Для шара пришлите исходное фото с запасом фона вокруг лица. Перед печатью согласуем, какая часть кадра войдёт в круглую вставку.</p>
     </section>
-    <section class="ob-shell selection" aria-labelledby="family">
-      <h2 class="ob-title" id="family">Для близких</h2>
-      <div class="family-grid">{familyIdeas.map(item => <article>
-        <img src={base + '/img/new-year/' + item.image + '.webp'} width="768" height="512" loading="lazy" decoding="async" alt={item.alt} />
-        <div class="card-copy"><h3>{item.title}</h3><p>{item.copy}</p><a class="ob-link" href={base + item.href}>{item.action} ↗</a></div>
-      </article>)}</div>
-    </section>
-    <section class="home-selection selection" aria-labelledby="home-gifts">
-      <div class="ob-shell">
-        <h2 class="ob-title" id="home-gifts" tabindex="-1">Фотоподарки для дома</h2>
-        <div class="home-grid">
-          {homeGifts.map(gift => <article>
-            <a class="gift-preview" href={`${photoGiftUrl}#${gift.anchor}`}>
-              <img src={`${base}/img/new-year/new-year-${gift.image}.webp`} width="762" height="508"
-                loading="lazy" decoding="async" alt={gift.alt} />
-              <h3>{gift.name} <span aria-hidden="true">↗</span></h3>
-            </a>
-            <p>{gift.copy}</p>
-          </article>)}
+
+    <section class="holiday-team" aria-labelledby="team">
+      <div class="ob-shell team-grid">
+        <img src={seasonImage('stationery')} width="768" height="512" loading="lazy" decoding="async"
+          alt="Блокнот, кружка и круглые значки с одинаковым еловым принтом" />
+        <div class="team-copy">
+          <h2 class="ob-title" id="team">Для класса<br />и коллег</h2>
+          <ul>
+            <li><strong>Классу</strong> — значки с названием класса или кружки с общим рисунком.</li>
+            <li><strong>Коллегам</strong> — кружки или блокноты с логотипом.</li>
+          </ul>
+          <p>Укажите количество человек и дату вручения. Уточним наличие и рассчитаем тираж.</p>
+          <a class="ob-button" href={site.phoneHref} data-order="" data-corporate-inquiry={groupInquiry}>Рассчитать тираж <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
-    <section class="ob-shell selection" aria-labelledby="gift-classics">
-      <h2 class="ob-title" id="gift-classics" tabindex="-1">Кружки и шопперы</h2>
-      <div class="gift-grid">
-        {gifts.map(gift => <article>
-          <img src={imageUrl(gift.image, 960)} srcset={imageSet(gift.image, [480, 960])}
-            sizes="(max-width: 43.99rem) 93vw, (min-width: 90rem) 41rem, 46vw"
-            width="960" height="640" loading="lazy" decoding="async" alt={gift.alt} />
-          <div class="card-copy">
-            <h3>{gift.name}</h3>
-            <p>{gift.copy}</p>
-            <a class="ob-button" href={site.phoneHref} data-order="" data-order-product={`${gift.name} · Новогодняя витрина`}>{gift.action}<span aria-hidden="true">↗</span></a>
-          </div>
-        </article>)}
-      </div>
-      <div class="rates">
-        <p>Рассчитайте стоимость кружек или шопперов для своего тиража. Если понадобится сложный макет, обсудим его стоимость отдельно.</p>
-        <a class="ob-link" href={`${base}/pechat-na-kruzhkah#calc-title`}>Калькулятор кружек</a>
-        <a class="ob-link" href={`${base}/pechat-na-shopperah#g-calc-title`}>Калькулятор шопперов</a>
-      </div>
-    </section>
-    <section class="ob-shell selection team-gifts" aria-labelledby="team">
-      <img src={base + '/img/new-year/stationery.webp'} width="768" height="512" loading="lazy" decoding="async" alt="Блокнот, кружка и круглые значки с одинаковым еловым принтом" />
-      <div><h2 class="ob-title" id="team">Для класса и коллег</h2>
-        <p>Для школьного праздника можно напечатать значки с названием класса, для коллег — кружки и блокноты с логотипом. Укажите количество человек и дату вручения, чтобы мы рассчитали ваш тираж.</p>
-        <a class="ob-button" href={site.phoneHref} data-order="" data-order-product="Новогодние подарки для класса или коллег">Рассчитать мой тираж ↗</a>
-      </div>
-    </section>
-    <CatalogContact headingId="process-title" title="Как заказать новогодний подарок" copy="Выберите подарок, пришлите фото или логотип и укажите дату вручения. Проверим наличие, согласуем макет и цену, подтвердим дату готовности. Забрать заказ можно в ТЦ «Экватор»." product="Новогодний подарок" action="Прислать своё фото" />
+    <CatalogContact headingId="process-title" title="Как заказать новогодний подарок" copy="Выберите изделие, пришлите фото или логотип и укажите дату вручения. Согласуем макет и цену, подтвердим дату готовности. Стоимость сложного макета обсудим отдельно. Забрать заказ можно в ТЦ «Экватор»." product="Новогодний подарок" action="Прислать своё фото" />
   </div>
   <MerchFooter slot="footer" />
 </BaseLayout>
 
-<style>
-  .santa-grid, .family-grid { display: grid; gap: clamp(1.2rem, 2.5vw, 2.5rem); }
-  .santa-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .family-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .santa-grid article, .family-grid article { border: 0; }
-  .santa-grid h3, .family-grid h3 { font-size: clamp(1.6rem, 2.5vw, 2.6rem); }
-  .season-price { font-size: 1.22rem; margin-bottom: .45rem; }
-  .ornament-tip { max-width: 62ch; margin-bottom: 1rem; }
-  .season-price small { font-size: .82rem; font-weight: 500; }
-  .team-gifts { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; }
-  .team-gifts p { max-width: 46ch; margin: 1rem 0 1.5rem; }
-  @media (max-width: 62rem) { .santa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 42rem) { .santa-grid, .family-grid, .team-gifts { grid-template-columns: 1fr; } }
-  .gift-cover { color: var(--ob-paper); background: var(--merch-ink); }
-  .gift-cover :focus-visible, .home-selection :focus-visible { outline-color: var(--merch-lime); }
-  .ob-crumbs { color: #ddded8; }
-  .cover-grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: clamp(1.5rem, 3.5vw, 3.5rem); padding-block: 1rem clamp(2rem, 4vw, 4rem); }
-  h1, h3 { font-family: var(--ob-display); }
-  h1 { margin: 0; color: inherit; font-size: clamp(3rem, 6.7vw, 6.1rem); line-height: 1.03; letter-spacing: -.045em; }
-  h1 span { display: block; margin-top: .35em; font: 550 .47em/1.12 var(--font); letter-spacing: -.04em; }
-  .cover-copy p { margin: 1.4rem 0; max-width: 28rem; color: #ddded8; }
-  .cover-copy .ob-button { background: var(--merch-lime); color: var(--merch-ink); }
-  .cover-copy .ob-button:hover { background: var(--ob-paper); }
-  img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-  .gift-nav { display: flex; flex-wrap: wrap; gap: .1rem clamp(1rem, 3vw, 2.8rem); padding-block: .45rem; border-top: 1px solid #686963; }
-  .gift-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; font-weight: 600; text-decoration: none; }
-  .gift-nav a:hover { color: var(--merch-lime); text-decoration: underline; text-underline-offset: .25em; }
-  .selection { padding-block: clamp(2.6rem, 5vw, 5rem); }
-  h2[id] { scroll-margin-top: calc(var(--merch-header-size, 5rem) + 1rem); }
-  .section-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .85rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.9rem); }
-  .section-head .ob-title { margin: 0; }
-  .gift-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.25rem, 4vw, 4rem) clamp(1.25rem, 3vw, 3rem); }
-  article { display: flex; flex-direction: column; border-top: 1px solid var(--ob-line); }
-  .card-copy { display: flex; flex: 1; flex-direction: column; align-items: start; padding-top: 1.1rem; }
-  h3 { margin: 0; font-size: clamp(1.9rem, 3vw, 3rem); letter-spacing: -.035em; line-height: 1.14; }
-  .card-copy p { margin: .7rem 0 1.15rem; max-width: 52ch; color: var(--ob-muted); }
-  .card-copy a { margin-top: auto; }
-  .gift-preview img { object-fit: contain; background: var(--ob-fog); }
-  .home-selection { background: var(--merch-ink); color: var(--ob-paper); }
-  .home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.3rem, 3vw, 3rem); }
-  .home-grid article { border: 0; }
-  .gift-preview { color: inherit; text-decoration: none; }
-  .gift-preview h3 { display: flex; align-items: baseline; justify-content: space-between; gap: .7rem; margin-top: 1rem; }
-  .gift-preview h3 span { color: var(--merch-lime); font: 500 .65em/1 var(--font); }
-  .gift-preview:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
-  .home-grid p { margin: .75rem 0 0; color: #ddded8; max-width: 46ch; }
-  .rates { border-top: 1px solid var(--ob-line); margin-top: 2rem; padding-top: 1.25rem; display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.4rem; }
-  .rates p { flex: 1 1 25rem; margin: 0; }
-  @media (max-width: 47.99rem) {
-    .cover-grid { grid-template-columns: 1fr; gap: 1.35rem; padding-top: .25rem; }
-    .cover-copy p { margin: 1rem 0; }
-    .home-grid { grid-template-columns: 1fr; gap: 2.25rem; }
+<script>
+  class HolidayPicker extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form');
+      const status = this.querySelector<HTMLElement>('.picker-status');
+      const empty = this.querySelector<HTMLElement>('.picker-empty');
+      const section = this.closest('section');
+      if (!form || !status || !empty || !section) return;
+      const cards = [...this.querySelectorAll<HTMLElement>('[data-gift]')];
+      const audience = form.querySelector<HTMLSelectElement>('[name="audience"]')!;
+      const budget = form.querySelector<HTMLSelectElement>('[name="budget"]')!;
+      const type = form.querySelector<HTMLSelectElement>('[name="type"]')!;
+      const update = () => {
+        let count = 0;
+        for (const card of cards) {
+          const price = Number(card.dataset.price);
+          const withinBudget = budget.value === 'above1500' ? price > 1500 : !budget.value || price <= Number(budget.value);
+          const forAudience = !audience.value || card.dataset.audiences?.split(' ').includes(audience.value);
+          const matches = withinBudget && forAudience && (!type.value || card.dataset.type === type.value);
+          card.hidden = !matches;
+          if (matches) count++;
+        }
+        status.textContent = `Найдено вариантов: ${count}`;
+        empty.hidden = count > 0;
+      };
+
+      form.addEventListener('change', update);
+      form.addEventListener('reset', () => requestAnimationFrame(update));
+      form.addEventListener('submit', event => event.preventDefault());
+      const setQuickChoice = (id: string) => {
+        audience.value = id === 'santa' ? 'santa' : id === 'family' ? 'family' : '';
+        budget.value = id === 'santa' ? '1000' : '';
+        type.value = id === 'gifts' ? 'ornament' : '';
+        update();
+      };
+      this.closest('.holiday')?.querySelectorAll<HTMLAnchorElement>('[data-santa], [data-ornaments], [data-family]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          setQuickChoice(link.hash.slice(1));
+          const heading = section.querySelector<HTMLElement>('#podbor');
+          heading?.focus({ preventScroll: true });
+          heading?.scrollIntoView();
+        });
+      });
+      if (['#santa', '#gifts', '#family'].includes(location.hash)) setQuickChoice(location.hash.slice(1));
+      else update();
+      form.hidden = false;
+      status.hidden = false;
+    }
   }
-  @media (max-width: 43.99rem) { .gift-grid { grid-template-columns: 1fr; } }
+  customElements.define('holiday-picker', HolidayPicker);
+</script>
+
+<style>
+  .holiday-hero,
+  .holiday-team {
+    background: var(--merch-ink);
+    color: var(--ob-paper);
+  }
+
+  .holiday-hero :focus-visible,
+  .holiday-team :focus-visible {
+    outline-color: var(--merch-lime);
+  }
+
+  .ob-crumbs { color: #d3d4ca; }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: clamp(1.5rem, 3.3vw, 3.5rem);
+    align-items: center;
+    padding-block: .9rem clamp(1.75rem, 4vw, 3.5rem);
+  }
+
+  .hero-copy { padding-block: clamp(.4rem, 1.8vw, 2rem); }
+  .hero-location { margin: 0 0 .85rem; color: #d3d4ca; font-size: .88rem; font-weight: 650; }
+  .hero-location span { margin-inline: .35rem; color: var(--merch-lime); }
+  .hero-copy h1 { margin: 0; font-size: clamp(3rem, 5.65vw, 6.25rem); }
+  .hero-copy h1 em { color: var(--merch-lime); font-style: normal; }
+  .hero-copy > p:not(.hero-location) { max-width: 39ch; margin: 1.3rem 0 1.65rem; color: #e3e3da; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.25rem; }
+
+  .hero-art {
+    display: block;
+    overflow: hidden;
+    background: #22241d;
+    border-radius: .3rem;
+  }
+
+  .hero-art img,
+  .gift-card img,
+  .team-grid > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .holiday-hero .ob-button,
+  .holiday-team .ob-button { background: var(--merch-lime); color: var(--merch-ink); }
+
+  .holiday-hero .ob-button:hover,
+  .holiday-team .ob-button:hover { background: var(--ob-paper); }
+
+  .hero-link,
+  .hero-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 2.75rem;
+    color: inherit;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .hero-link { text-decoration: underline; text-underline-offset: .26em; }
+  .hero-link:hover,
+  .hero-nav a:hover { color: var(--merch-lime); text-decoration: underline; text-underline-offset: .26em; }
+
+  .hero-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(1rem, 3vw, 2.4rem);
+    border-top: 1px solid #67685f;
+    padding-block: .32rem;
+  }
+
+  .holiday-section { padding-block: clamp(2.6rem, 6vw, 6rem); }
+
+  .selection-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .56fr);
+    align-items: end;
+    gap: .7rem 2rem;
+    margin-bottom: clamp(1.2rem, 3vw, 2.15rem);
+  }
+
+  .selection-top .ob-title,
+  .team-copy .ob-title { margin: 0; }
+  .selection-top p { max-width: 41ch; margin: 0; color: var(--ob-muted); }
+  holiday-picker { display: block; }
+
+  #podbor,
+  #team,
+  .picker-anchor,
+  .gift-card[id] { scroll-margin-top: calc(var(--merch-header-size, 5rem) + 1rem); }
+
+  .picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: .7rem;
+    padding: clamp(.85rem, 2vw, 1.45rem);
+    border: 1px solid var(--ob-line);
+    border-radius: .5rem;
+    background: var(--ob-fog);
+  }
+
+  .picker label { display: grid; gap: .32rem; font-size: .85rem; font-weight: 700; }
+  .picker select,
+  .picker button {
+    min-height: 2.9rem;
+    font: inherit;
+    color: var(--merch-ink);
+    border-radius: .3rem;
+    border: 1px solid #808079;
+    background: var(--ob-paper);
+  }
+
+  .picker select { width: 100%; padding-inline: .7rem; font-size: .95rem; font-weight: 500; }
+  .picker button { padding-inline: .85rem; font-weight: 700; cursor: pointer; }
+  .picker button:hover { border-color: var(--merch-ink); background: var(--merch-lime); }
+  .picker-status { margin: .85rem 0 1.2rem; color: var(--ob-muted); font-size: .87rem; }
+  .picker-empty { margin: 0; padding: 1rem; border: 1px dashed var(--ob-line); border-radius: .3rem; }
+
+  .gift-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(.8rem, 1.7vw, 1.55rem);
+  }
+
+  .gift-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--ob-line);
+    border-radius: .45rem;
+    overflow: hidden;
+    background: var(--ob-paper);
+  }
+
+  .picker[hidden],
+  .picker-status[hidden],
+  .picker-empty[hidden],
+  .gift-card[hidden] { display: none; }
+
+  .gift-card img { background: var(--ob-fog); }
+  .gift-copy { display: flex; flex: 1; flex-direction: column; align-items: start; padding: clamp(.8rem, 1.7vw, 1.35rem); }
+  .gift-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .12rem .45rem; margin: 0 0 .55rem; }
+  .gift-price strong { font-size: 1.16rem; }
+  .gift-price span { font-size: .74rem; color: var(--ob-muted); }
+  .gift-copy h3 { margin: 0; font: 660 clamp(1.36rem, 2.1vw, 2rem)/1.14 var(--ob-display); letter-spacing: -.025em; }
+  .gift-copy .gift-description { margin: .62rem 0 .65rem; color: var(--ob-muted); font-size: .92rem; }
+  .gift-copy .ob-link { display: inline-flex; gap: .35rem; align-items: center; min-height: 2.75rem; margin-top: auto; }
+  .ornament-note { max-width: 67ch; margin: 1.35rem 0 0; color: var(--ob-muted); font-size: .9rem; }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .83fr);
+    gap: clamp(1.4rem, 5vw, 5.4rem);
+    align-items: center;
+    padding-block: clamp(2.25rem, 5vw, 4.7rem);
+  }
+
+  .team-grid > img { border-radius: .35rem; }
+  .team-copy ul { display: grid; gap: .4rem; margin: 1.1rem 0; padding-inline-start: 1.15rem; }
+  .team-copy li::marker { color: var(--merch-lime); }
+  .team-copy p { margin: 0 0 1.45rem; max-width: 40ch; color: #e3e3da; }
+
+  @media (max-width: 70rem) {
+    .gift-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 48rem) {
+    .hero-grid,
+    .selection-top,
+    .team-grid { grid-template-columns: 1fr; }
+    .hero-grid { padding-top: 0; }
+    .hero-copy h1 { font-size: clamp(3.2rem, 9.5vw, 5.4rem); }
+    .hero-copy > p:not(.hero-location) { margin: .9rem 0 1.15rem; }
+    .team-grid > img { max-width: 34rem; }
+    .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 27rem) {
+    .hero-grid { gap: .85rem; }
+    .hero-nav { column-gap: .85rem; font-size: .82rem; }
+    .gift-copy { padding: .6rem; }
+    .gift-copy h3 { font-size: 1.28rem; }
+    .picker select { padding-inline: .35rem; font-size: .85rem; }
+  }
 </style>

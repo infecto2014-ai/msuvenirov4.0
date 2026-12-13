@@ -85,6 +85,8 @@ export function editorQuote({ doc, quantity, placements }: EditorQuoteInput) {
   }
   const quote = product.quote(sel);
   return quote.error ? null : {
+    // Only catalogue values can be used to repeat the estimate, never editor content.
+    calc: { cat: mug ? 'mugs' : textile ? 'textile' : variant?.category ?? (doc.productId === 'magnet' ? 'magnets' : 'gifts'), product: product.id, sel },
     perItem: quote.unit, total: quote.total, quantity, approx: true, printSizes,
     lines: quote.breakdown.map(line => ({ title: line.label, price: line.amount })),
   };

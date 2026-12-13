@@ -1,6 +1,6 @@
-import { ANALYTICS_EVENT, ANALYTICS_GOALS, goalForLink, type AnalyticsGoal } from '../lib/analytics';
+import { entrySource, ANALYTICS_EVENT, ANALYTICS_GOALS, goalForLink, type AnalyticsGoal } from '../lib/analytics';
 
-const KEY = 'msuvenirov:analytics-consent:v2';
+const KEY = 'msuvenirov:analytics-consent:v3';
 const MAX_AGE = 180 * 24 * 60 * 60 * 1000;
 type Choice = 'on' | 'off';
 type Decision = { choice: Choice; at: number };
@@ -88,6 +88,7 @@ function reconcile() {
       type: 'analytics:view',
       page: publicPage.href,
       counter: Number(analyticsCounter),
+      source: entrySource(new URL(location.href), document.referrer),
     }, '*');
     frameReady = true;
     for (const goal of pendingGoals) isolated.contentWindow?.postMessage({ type: 'analytics:goal', goal }, '*');
@@ -110,6 +111,22 @@ window.addEventListener('click', event => {
   const link = event.target.closest('a[href]');
   if (link) sendGoal(goalForLink(link.getAttribute('href')!));
 });
+
+// Count the first meaningful interaction per tool and page, never its values.
+const started = new Set<AnalyticsGoal>();
+function startTool(event: Event) {
+  if (!frame || !(event.target instanceof Element) || !event.isTrusted) return;
+  const control = event.target.closest('button,input,select,textarea,canvas,[role="button"],[role="radio"]');
+  if (!control || control.closest('dialog')) return;
+  const goal = control.closest('#konstruktor') ? 'editor_start'
+    : control.closest('#calc,#tshirt-calc,#hoodie-calc,.clothing-calculator') ? 'calc_start' : null;
+  if (goal && !started.has(goal)) {
+    started.add(goal);
+    sendGoal(goal);
+  }
+}
+document.addEventListener('click', startTool, true);
+document.addEventListener('input', startTool, true);
 
 function closeSettings() {
   banner.hidden = true;

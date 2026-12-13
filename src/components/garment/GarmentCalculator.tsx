@@ -125,11 +125,12 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     setActive(0);
   }
 
+  const sel = { ...selection, options: { ...selection.options } };
+  prints.forEach(({ zone, index }) => { sel.options[`place${index + 1}`] = zone.id; });
+
   function save(order: boolean, separate = false) {
     if (!orderable) return;
     if (separate || !getEstimate().some(matchesSaved)) {
-      const sel = { ...selection, options: { ...selection.options } };
-      prints.forEach(({ zone, index }) => { sel.options[`place${index + 1}`] = zone.id; });
       const item: Omit<EstimateItem, 'id'> = {
         title: itemName, details, qty: sel.qty, unitPrice: quote?.unit ?? 0, total: quote?.total ?? 0, from: quote?.from,
         note: isIndividual ? 'Индивидуальный расчёт тиража' : undefined,
@@ -269,7 +270,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
           {print && kind !== 'cap' && <p class="tc-hint">{printSizeHint(print.format.id)} · {sizeLabel(print.format)}</p>}
         </section>
         {(sample || needsSizing || linenShopper) && <details class="gc-note"><summary>Особенности печати</summary><p>{tile?.own ? ownNote : linenShopper ? 'Светлая ткань для сублимации, 330 г/м².' : 'Размеры на фото ориентировочные. Перед печатью проверим место между швами, карманами и застёжками.'}</p></details>}
-        <CalculationSummary quote={quote} product={product} selection={selection} onQuantity={setQuantity}
+        <CalculationSummary category={category} quote={quote} product={product} selection={sel} onQuantity={setQuantity}
           chatQuote={{ title: itemName, details }}
           prints={prints.map(({ zone, format }, index) => ({
             label: zone.label, size: kind === 'cap' ? 'Тариф ' + format.label : sizeLabel(format),

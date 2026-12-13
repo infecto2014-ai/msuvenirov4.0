@@ -21,3 +21,50 @@ export const portfolio: PortfolioItem[] = [
 export function portfolioWorkId(src: string) {
   return `work-${src.replace(/^\/portfolio\//, '').replace(/\.webp$/, '')}`;
 }
+
+export const portfolioCalculators = {
+  futbolki: { href: '/pechat-na-futbolkah#tshirt-calc', filter: 'Футболки', label: 'Рассчитать печать на футболках' },
+  kruzhki: { href: '/pechat-na-kruzhkah#calc', filter: 'Кружки', label: 'Рассчитать печать на кружках' },
+  polo: { href: '/pechat-na-polo#g-calc-title', filter: 'Поло', label: 'Рассчитать печать на поло' },
+  shoppery: { href: '/pechat-na-shopperah#g-calc-title', filter: 'Шопперы', label: 'Рассчитать печать на шопперах' },
+  kepki: { href: '/pechat-na-kepkah#g-calc-title', filter: 'Кепки', label: 'Рассчитать печать на кепках' },
+  sport: { href: '/pechat-na-sportivnoy-forme#g-calc-title', filter: 'Спортивная форма', label: 'Рассчитать печать на спортивной форме' },
+  hudi: { href: '/pechat-na-hudi#g-calc-title', filter: 'Худи', label: 'Рассчитать печать на худи' },
+  workwear: { href: '/pechat-na-specodezhde#g-calc-title', filter: 'Спецодежда', label: 'Рассчитать печать на спецодежде' },
+  stickers: { href: '/nakleyki#calc', filter: 'Наклейки', label: 'Рассчитать тираж наклеек' },
+  calendars: { href: '/kalendari#calc', filter: 'Календари', label: 'Рассчитать тираж календарей' },
+  notebooks: { href: '/bloknoty#paper-calc-title', filter: 'Блокноты', label: 'Рассчитать тираж блокнотов' },
+  pennants: { href: '/fotopodarki?calc=gifts:pennant#calc', filter: 'Вымпелы', label: 'Рассчитать вымпел' },
+  ornaments: { href: '/fotopodarki?calc=gifts:ball#calc', filter: 'Ёлочные шары', label: 'Рассчитать ёлочный шар' },
+  pillows: { href: '/fotopodarki?calc=gifts:pillow#calc', filter: 'Подушки', label: 'Рассчитать подушку с печатью' },
+};
+
+const garmentAndMugTags = ['futbolki', 'kruzhki', 'shoppery', 'kepki', 'hudi'] as const;
+const calculatorByWork: Record<string, keyof typeof portfolioCalculators> = {
+  'work-asc-workwear-pocket': 'workwear',
+  'work-asc-logo-closeup': 'workwear',
+  'work-nf-motors-workwear': 'workwear',
+  'work-blue-logo-sticker': 'stickers',
+  'work-mug-and-heart-sticker-sets': 'stickers',
+  'work-kaliningrad-kran-calendar': 'calendars',
+  'work-full-works-notebooks': 'notebooks',
+  'work-baltic-fleet-pennants': 'pennants',
+  'work-portfolio-26': 'pennants',
+  'work-portfolio-6': 'ornaments',
+  'work-alfa-bank-pillows': 'pillows',
+};
+const worksWithoutCalculator = new Set([
+  'work-portfolio-12', // Mixed merchandise, with no single product to price.
+  'work-grandma-pillow-and-mug',
+  'work-sublimation-anime', // The T-shirt calculator prices individual print placements.
+]);
+
+export function portfolioCalculator(work: PortfolioItem) {
+  if (work.example) return work.example;
+  const id = portfolioWorkId(work.src);
+  if (worksWithoutCalculator.has(id)) return;
+  const explicit = calculatorByWork[id];
+  if (explicit) return portfolioCalculators[explicit];
+  const matchingProducts = garmentAndMugTags.filter(tag => work.tags.includes(tag));
+  if (matchingProducts.length === 1) return portfolioCalculators[matchingProducts[0]];
+}
