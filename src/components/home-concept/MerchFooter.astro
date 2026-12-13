@@ -289,6 +289,13 @@ const socials = [
     .footer-name:hover { --slit: 0em; }
   }
 
+  @media (max-width: 42rem) and (scripting: enabled) {
+    /* Keep the last line above the floating chat button at the end of the page. */
+    :global(.workshop-chat) ~ .merch-footer .footer-inner {
+      padding-bottom: calc(4.25rem + max(1.25rem, env(safe-area-inset-bottom)));
+    }
+  }
+
   @media (max-width: 42rem) {
     :global(.home-landing) .footer-inner { padding-top: 1.35rem; }
     :global(.home-landing) .footer-phone { white-space: normal; }

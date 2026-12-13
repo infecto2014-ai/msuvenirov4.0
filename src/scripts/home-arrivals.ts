@@ -2,8 +2,9 @@ const preference = matchMedia('(prefers-reduced-motion: reduce)');
 
 if (document.body.classList.contains('home-landing')) {
   revealHome();
+  observeSharedSections('.footer-name-line');
 } else {
-  observeSharedSections();
+  observeSharedSections('[data-arrive]');
 }
 
 function revealHome() {
@@ -17,7 +18,7 @@ function revealHome() {
     '.why-title', '.why-figure', '.why-item', '.order-title', '.order-actions', '.ticket-slot',
     '.faq-title', '.faq-lead', '.faq-about', '.faq-item', '#merch-location-title',
     '.location-details', '.location-map', '.location-contacts', '.footer-brand', '.footer-contacts',
-    '.footer-legal', '.footer-name',
+    '.footer-legal',
   ].join(','));
 
   const observer = new IntersectionObserver(entries => {
@@ -54,9 +55,9 @@ function revealHome() {
   }, { once: true });
 }
 
-// Other pages reuse the footer and retain their existing section effects.
-function observeSharedSections() {
-  const elements = [...document.querySelectorAll<HTMLElement>('[data-arrive]')];
+// On the home page only the two footer lines use this effect.
+function observeSharedSections(selector: string) {
+  const elements = [...document.querySelectorAll<HTMLElement>(selector)];
   const pageEnd = document.querySelector('[data-page-end]');
   let observer: IntersectionObserver;
   let pageEndObserver: IntersectionObserver;
@@ -117,7 +118,7 @@ function observeSharedSections() {
   preference.addEventListener('change', observeArrivals);
   document.addEventListener('focusin', event => {
     if (!(event.target instanceof Element)) return;
-    const element = event.target.closest<HTMLElement>('[data-arrive]');
+    const element = event.target.closest<HTMLElement>(selector);
     if (element) finish(element, false);
   });
 }
