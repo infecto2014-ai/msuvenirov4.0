@@ -14,7 +14,7 @@ import type { GarmentPage } from '@/data/garments/types';
 import { catalogEditorial } from '@/data/catalog-editorial';
 import { orderSteps } from '@/data/merch-order';
 import { site } from '@/data/site';
-import { rub } from '@/data/pricing';
+import { defaultSelection, findProduct, rub, type Product } from '@/data/pricing';
 import { breadcrumbs, faqPage, service } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/catalog-page.css';
@@ -29,9 +29,16 @@ const steps = firstOrderStep ? [firstOrderStep, ...orderSteps.slice(1)] : orderS
 const faq = garmentFaq(page);
 const reviews = garmentReviews(page).items.slice(0,2);
 const lowPrice = garmentFrom(page);
+const sheet = page.slug === '/dtf-pechat' ? findProduct('transfers', 'dtf-sheet') : undefined;
+function sheetRate(product: Product, variant: string) {
+  const selection = defaultSelection(product);
+  selection.options.variant = variant;
+  const tier = product.ladder?.(selection).find(t => t.price === product.fromPrice);
+  return tier ? `За лист при заказе от ${tier.from} шт.` : 'За лист · по тиражу';
+}
 const presets = page.presets.map(p=>({ ...p, price:presetPrice(p,page.calc.category), config:JSON.stringify({product:p.product,options:p.options,dims:p.dims,qty:p.qty,printZones:p.printZones}) }));
-const schema = [breadcrumbs(page.crumbs.map(({label:name,href})=>({name,href}))),service({name:page.serviceName,description:page.description,url:page.slug,lowPrice,priceUnit:page.hero.priceUnit}),...(faq.length?[faqPage(faq)]:[])];
-const rateNote = isService ? serviceKind==='transfers' ? 'За лист · зависит от формата и тиража' : 'Только нанесение · зависит от формата и тиража' : kind==='workwear'||kind==='sport' ? 'Только нанесение на вашу вещь · по тиражу' : 'Изделие с одним принтом · по тиражу';
+const schema = [breadcrumbs(page.crumbs.map(({label:name,href})=>({name,href}))),service({name:page.serviceName,description:page.description,url:page.slug,lowPrice,priceUnit:page.hero.priceUnit ?? (sheet ? 'лист' : 'шт.')}),...(faq.length?[faqPage(faq)]:[])];
+const rateNote = isService ? serviceKind==='transfers' ? sheetRate(findProduct('transfers', 'sub-sheet')!, 'a4') : 'Только нанесение · зависит от формата и тиража' : kind==='workwear'||kind==='sport' ? 'Только нанесение на вашу вещь · по тиражу' : 'Изделие с одним принтом · по тиражу';
 ---
 <BaseLayout relatedAfterCalculator title={page.title} description={page.description} path={page.slug} {schema} homeConcept
   shareImage={`/img/catalog/${e.key}-hero.webp`} shareImageAlt={e.alt}>
@@ -52,12 +59,17 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
           <a class="catalog-button" data-page-motion="row" href="#g-calc-title">{serviceKind==='transfers'&&isService?'Рассчитать листы':'Рассчитать печать'}<span aria-hidden="true">↓</span></a>
         </div></div>
       </div>
-      <div class="catalog-wrap catalog-hero-meta"><dl class="catalog-rate"><div data-page-motion="row"><dt>{page.hero.priceLabel}<small>{rateNote}</small></dt><dd>от {rub(lowPrice)}</dd></div></dl><p>Пример оформления</p></div>
+      <div class="catalog-wrap catalog-hero-meta"><dl class="catalog-rate">
+        {sheet && <div data-page-motion="row"><dt>DTF 28 × 38 см<small>{sheetRate(sheet, 'a3')}</small></dt><dd>от {rub(sheet.fromPrice)}</dd></div>}
+        <div data-page-motion="row"><dt>{page.hero.priceLabel}<small>{rateNote}</small></dt><dd>от {rub(lowPrice)}</dd></div></dl><p>Пример оформления</p></div>
     </section>
     <slot name="after-hero" />
     <section class="catalog-wrap catalog-section catalog-calculator" aria-labelledby="g-calc-title">
       <h2 class="catalog-heading" id="g-calc-title" tabindex="-1" data-page-motion="heading">{isService&&serviceKind==='transfers'?'Рассчитайте тираж листов':'Рассчитайте печать'}</h2>
       <p class="catalog-lead" data-page-motion="text">{page.calc.lead}</p>
+      {isService && <a class="catalog-link catalog-service-crosslink" href={sheet ? '/pechat-na-odezhde' : '/pechat-na-kruzhkah'}>
+        {sheet ? 'Нужна печать на одежде с нанесением?' : 'Выбрать кружку для сублимации'} <span aria-hidden="true">↗</span>
+      </a>}
       {kind?<GarmentCalculator client:load {kind} category={page.calc.category} tiles={page.calc.tiles}/>:<ServiceCalculator client:load kind={serviceKind} category={page.calc.category} tiles={page.calc.tiles}/>}
       <noscript><style is:inline>.catalog-calculator #calc{display:none!important}.catalog-preset-body [data-catalog-preset]{display:none!important}.catalog-prices:not([open])>summary{font-weight:750}</style><p>Для онлайн-расчёта включите JavaScript. Цены для разных тиражей приведены ниже. Телефон мастерской <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
       <details class="catalog-prices" id="ceny"><summary>Цены по тиражам<span aria-hidden="true">+</span></summary><GarmentPrices {page}/></details>
@@ -66,7 +78,7 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
     <section class="catalog-band catalog-story"><div class="catalog-wrap catalog-section">
       <div class="catalog-story-heading"><h2 class="catalog-heading" data-page-motion="heading">{e.statement}</h2><p class="catalog-lead" data-page-motion="text">{e.intro}</p></div>
       <div class="catalog-feature-list">{e.facts.map(f=><article data-page-motion="row"><h3>{f.title}</h3><p>{f.text}</p></article>)}</div>
-      {isService&&<a class="catalog-link catalog-service-crosslink" href={serviceKind==='transfers'?'/sublimacionnaya-pechat':'/dtf-pechat'}>{serviceKind==='transfers'?'Нужно нанесение на изделие?':'Нужны только готовые листы?'}<span aria-hidden="true">↗</span></a>}
+      {isService&&<a class="catalog-link catalog-service-crosslink" href={serviceKind==='transfers'?'/sublimacionnaya-pechat':'/dtf-pechat'}>{serviceKind==='transfers'?'Сублимация на светлой синтетике':'Нужны только готовые листы?'}<span aria-hidden="true">↗</span></a>}
     </div></section>
     <slot name="before-details" />
     {presets.length>0&&<section class="catalog-wrap catalog-section catalog-ideas" aria-labelledby="tp-title">
@@ -77,7 +89,7 @@ const rateNote = isService ? serviceKind==='transfers' ? 'За лист · за�
       </details>)}</div>
     </section>}
     <CatalogDetails {page} editorial={e}/>
-    {reviews.length>0&&<section class="catalog-wrap catalog-section catalog-testimonials"><h2 class="catalog-heading" data-page-motion="heading">Отзывы клиентов</h2><div class="catalog-reviews">{reviews.map(r=><figure data-page-motion="quote"><blockquote>«{r.text}»</blockquote><figcaption>{r.name}{r.source&&` · ${r.source}`}</figcaption></figure>)}</div></section>}
+    {reviews.length>0&&<section class="catalog-wrap catalog-section catalog-testimonials"><h2 class="catalog-heading" data-page-motion="heading">Отзывы клиентов</h2><a class="catalog-link" href="/otzyvy">Все отзывы о мастерской ↗</a><div class="catalog-reviews">{reviews.map(r=><figure data-page-motion="quote"><blockquote>«{r.text}»</blockquote><figcaption>{r.name}{r.source&&` · ${r.source}`}</figcaption></figure>)}</div></section>}
     <section class="catalog-band"><div class="catalog-wrap catalog-section"><h2 class="catalog-heading" data-page-motion="heading">Как заказать</h2><ol class="catalog-steps">{steps.map(s=><li data-page-motion="row"><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol></div></section>
     {faq.length>0&&<section class="catalog-wrap catalog-section" id="faq"><h2 class="catalog-heading" id="faq-title" data-page-motion="heading">Частые вопросы</h2><div class="catalog-faq">{faq.map(({q,a})=><details><summary data-page-motion="row">{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>}
     <CatalogContact id="kontakty" title={e.cta} copy={e.orderLead} product={page.serviceName} directions="Как добраться" />

@@ -24,6 +24,7 @@ await once(service, 'listening');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
+  context.setDefaultTimeout(8000);
   const errors = [];
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
@@ -53,9 +54,9 @@ try {
   for (const width of [1440, 1024, 768, 360]) {
     await page.setViewportSize({ width, height: 820 });
     await open();
-    assert.equal(await dialog.locator('h2').first().innerText(), 'Обсудить заказ');
+    assert.equal(await dialog.locator('h2').first().textContent(), 'Обсудить заказ');
     assert.equal(await agree.isChecked(), false);
-    assert.equal(await dialog.getByText('Что хотите напечатать?', {exact:true}).count(), 1);
+    assert.match(await dialog.locator('.order-message .order-label').textContent(), /Что хотите напечатать/);
     assert.equal(await dialog.locator('input[name=contact]:visible').count(), 1);
     assert.equal(await dialog.locator('[name=name]').count(), 0);
     await page.evaluate(() => document.fonts.ready);
@@ -63,7 +64,8 @@ try {
     const box = await dialog.boundingBox();
     assert.ok(box.x >= -1 && box.x + box.width <= width + 1);
     if (width === 360) {
-      assert.ok(box.height >= 820 * .85);
+      assert.ok(box.y >= -1 && box.y + box.height <= 821);
+      assert.ok(await contact.isVisible() && await submit.isVisible());
       await contact.focus();
       await page.setViewportSize({ width, height: 430 });
       await page.waitForFunction(() => document.querySelector('dialog.order').style.getPropertyValue('--order-height') === '430px');
@@ -77,56 +79,87 @@ try {
     await dialog.waitFor({state:'hidden'});
   }
   await page.setViewportSize({ width: 1440, height: 920 });
-  for (const [method, value, responseText] of [
-    ['telegram','@order_example','Ответим в Telegram'],
-    ['max','https://max.ru/u/qa_example','Ответим в MAX'],
-    ['email','client@example.test','Ответим по почте'],
-  ]) {
-    await open();
-    await dialog.locator('label').filter({ has: page.locator('input[value="' + method + '"]') }).click();
-    await contact.fill(value);
-    if (method === 'telegram') {
-      await dialog.locator('input[type=file]').setInputFiles({name:'idea.txt', mimeType:'text/plain',buffer:Buffer.from('Print sample')});
-      await submit.click();
-      assert.equal(await agree.getAttribute('aria-invalid'), 'true');
-      assert.equal(received.length, 0);
-    } else {
-      await dialog.locator('textarea').fill('Тестовое описание печати');
-    }
-    await agree.check();
-    if (method === 'telegram') {
-      rejectMail = true;
-      const failed = page.waitForResponse(res => res.url().endsWith('/api/orders') && res.status() === 503);
-      await submit.click();
-      await failed;
-      assert.equal(await contact.inputValue(), value);
-      rejectMail = false;
-    }
-    await submit.click();
-    await dialog.getByText(responseText, {exact:false}).waitFor();
-    assert.equal(received.at(-1).order.contact, value);
-    if (method === 'telegram') assert.equal(received.at(-1).files[0].toString(), 'Print sample');
-    await close.click();
-  }
+  const attach = (name, data) => dialog.locator('input[type=file]').setInputFiles({
+    name, mimeType: 'text/plain', buffer: Buffer.from(data),
+  });
+  const done = dialog.getByText('Заявка отправлена', { exact: true });
+  const email = 'client@example.test';
+  await open();
+  await contact.fill(email);
+  await attach('unsupported.xyz', 'wrong type');
+  await dialog.getByText(/Этот формат не поддерживается/).waitFor();
+  await attach('idea.txt', 'Print sample');
+  await dialog.getByText('idea.txt', { exact: true }).waitFor();
+  await submit.click();
+  assert.equal(await agree.getAttribute('aria-invalid'), 'true');
+  assert.equal(received.length, 0);
+  await agree.check();
+  rejectMail = true;
+  const failed = page.waitForResponse(res => res.url().endsWith('/api/orders') && res.status() === 503);
+  await submit.click();
+  await failed;
+  assert.equal(await contact.inputValue(), email);
+  rejectMail = false;
+  await submit.click();
+  await done.waitFor();
+  assert.equal(received.at(-1).order.contact, email);
+  assert.equal(received.at(-1).files[0].toString(), 'Print sample');
+  await close.click();
+
+  const openQuote = async () => {
+    await page.goto(origin + '/korporativnym-klientam');
+    await page.locator('astro-island:not([ssr]) dialog.order').waitFor({ state: 'attached' });
+    await page.locator('[data-corporate-inquiry]:visible').filter({ hasText: 'Запросить КП' }).first().click();
+    await dialog.waitFor({ state: 'visible' });
+  };
+  const standalone = dialog.locator('.order-scope input');
+  await openQuote();
+  assert.equal(await standalone.count(), 0);
+  await close.click();
   await page.goto(origin + '/pechat-na-futbolkah');
   const calc = page.locator('#tshirt-calc');
-  await calc.getByRole('button',{name:'Добавить принт'}).click();
-  await calc.getByRole('button',{name:'На левом плече'}).click();
-  await calc.getByRole('spinbutton',{name:'Тираж, штук'}).fill('10');
+  await calc.getByRole('button', { name: /Добавить принт/ }).click();
+  await calc.getByRole('button', { name: 'На плечах', exact: true }).click();
+  await calc.locator('#stc-qty').fill('10');
   await calc.locator('.tc-order').click();
-  await dialog.getByText('Что добавить к заказу?',{exact:true}).waitFor();
-  const summary = await dialog.locator('summary').innerText();
-  assert.match(summary,/10/);
-  assert.match(summary,/на левом плече/i);
-  await dialog.locator('label').filter({has:page.locator('input[value="phone"]')}).click();
+  const summary = dialog.locator('.order-items summary');
+  assert.match(await summary.innerText(), /10/);
+  assert.match(await summary.innerText(), /плеч/i);
+  await attach('draft.txt', 'Saved file');
+  await dialog.getByText('draft.txt', { exact: true }).waitFor();
+  await close.click();
+
+  await openQuote();
+  await dialog.getByText('draft.txt', { exact: true }).waitFor();
+  await agree.check();
+  await standalone.check();
+  assert.equal(await agree.isChecked(), false);
+  assert.equal(await summary.count(), 0);
+  assert.equal(await dialog.locator('.order-files li').count(), 0);
+  await attach('quote.txt', 'Only quote');
+  await contact.fill(email);
+  await agree.check();
+  await submit.click();
+  await done.waitFor();
+  assert.equal(received.at(-1).order.kind, 'compact');
+  assert.deepEqual(received.at(-1).order.estimate, []);
+  assert.deepEqual(received.at(-1).files.map(file => file.toString()), ['Only quote']);
+  await close.click();
+
+  await openQuote();
+  await dialog.getByText('draft.txt', { exact: true }).waitFor();
+  assert.equal(await standalone.isChecked(), false);
+  assert.match(await summary.innerText(), /10/);
   await contact.fill('+7 900 000-00-00');
   await agree.check();
   await submit.click();
-  await dialog.getByText('Заявка отправлена',{exact:true}).waitFor();
-  assert.equal(received.at(-1).order.estimate[0].qty,10);
-  assert.equal(received.length,4);
-  assert.deepEqual(errors,[]);
-  console.log('Четыре канала, смета калькулятора, файл, согласие, повтор после ошибки и четыре размера экрана проверены.');
+  await done.waitFor();
+  assert.equal(received.at(-1).order.contactMethod, 'phone');
+  assert.equal(received.at(-1).order.estimate[0].qty, 10);
+  assert.deepEqual(received.at(-1).files.map(file => file.toString()), ['Saved file']);
+  assert.equal(received.length, 3);
+  assert.deepEqual(errors, []);
+  console.log('Проверены четыре ширины, два способа связи, согласие, повтор, вложения и оба варианта запроса КП.');
 } finally {
   await browser.close();
   await new Promise(resolve => service.close(resolve));

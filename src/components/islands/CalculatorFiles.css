@@ -74,3 +74,7 @@
   font-size: var(--fs-xs);
   line-height: 1.45;
 }
+
+.file-limits { margin-block: .3rem; overflow-wrap: anywhere; }
+.file-limits summary { cursor: pointer; font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }
+.file-limits p { margin: .35rem 0; }

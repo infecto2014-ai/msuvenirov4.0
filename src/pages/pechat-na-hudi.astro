@@ -34,7 +34,7 @@ const examples = hoodie.presets.map((preset, index) => ({
 }));
 const schema = [
   breadcrumbs(hoodie.crumbs.map(({ label: name, href }) => ({ name, href }))),
-  service({ name: hoodie.serviceName, description: hoodie.description, url: hoodie.slug, lowPrice: price }),
+  service({ name: hoodie.serviceName, description: hoodie.description, url: hoodie.slug, lowPrice: price, priceUnit: 'шт.' }),
   faqPage(faq),
 ];
 const photo = (name: 'hero' | 'detail', width: number) => `/img/objects/hoodie-${name}-${width}.webp`;

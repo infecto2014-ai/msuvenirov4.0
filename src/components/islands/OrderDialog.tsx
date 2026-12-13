@@ -29,6 +29,7 @@ import { findProduct, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { getDesignFiles } from '@/lib/estimate-design';
 import DesignLink from './DesignLink';
+import FileLimits from './FileLimits';
 import ConsentField from './ConsentField';
 import './OrderDialog.css';
 
@@ -66,7 +67,7 @@ type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; method: k
 
 export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [items, setItems] = useState<EstimateItem[]>([]);
+  const [draftItems, setItems] = useState<EstimateItem[]>([]);
   const [flyerDrafts, setFlyerDrafts] = useState<Record<string, string>>({});
   const [contactInput, setContactInput] = useState('');
   const [comment, setComment] = useState('');
@@ -75,7 +76,13 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
   const [corporateComment, setCorporateComment] = useState('');
   const [quantity, setQuantity] = useState('');
   const [date, setDate] = useState('');
-  const [files, setFilesState] = useState<OrderAttachment[]>([]);
+  const [draftFiles, setFilesState] = useState<OrderAttachment[]>([]);
+  // A standalone quote never writes to the shared estimate or its IndexedDB attachments.
+  const [standalone, setStandalone] = useState(false);
+  const [quoteFiles, setQuoteFiles] = useState<OrderAttachment[]>([]);
+  const separate = direction !== undefined && standalone;
+  const items = separate ? [] : draftItems;
+  const files = separate ? quoteFiles : draftFiles;
   const refreshFiles = () => restoreOrderFiles().catch(() => setFileNotice('В этом браузере вложения доступны до закрытия вкладки.'));
   // Files live in a shared store so a calculator can attach them before the form opens.
   useEffect(() => {
@@ -107,6 +114,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
     const dlg = dialog.current;
     if (!dlg) return;
     const onClose = () => {
+      setQuoteFiles([]);
       setStatus(previous => previous.kind === 'done' ? { kind: 'idle' } : previous);
       const el = returnTo.current;
       returnTo.current = null;
@@ -144,6 +152,9 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
       returnTo.current = sheet ? sheet.querySelector<HTMLElement>('summary') : from;
       setProduct(selectedProduct);
       setDirection(corporateDirection);
+      setStandalone(false);
+      setQuoteFiles([]);
+      setFileError('');
       setFlyerDrafts({});
       setItems(getEstimate());
       // the mobile menu sheet lies under the dialog: close it so it does not hang behind
@@ -193,6 +204,10 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
     const err = validateFiles(next);
     setFileError(err ?? '');
     if (!err) {
+      if (separate) {
+        setQuoteFiles(previous => [...previous, ...incoming.map(file => ({ id: crypto.randomUUID(), file }))]);
+        return;
+      }
       void addOrderFiles(incoming).catch(() => setFileNotice('Файлы прикреплены. Отправьте заявку до закрытия этой вкладки.'));
     }
   };
@@ -244,8 +259,8 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
     setStatus({ kind: 'sending' });
     let res: Awaited<ReturnType<typeof sendOrder>>;
     try {
-      await refreshFiles();
-      const current = getOrderFiles();
+      if (!separate) await refreshFiles();
+      const current = separate ? quoteFiles : getOrderFiles();
       if (current.length !== files.length || current.some((f, index) => f.id !== files[index].id)) {
         throw new Error('Список вложений изменился. Проверьте файлы и отправьте заявку ещё раз.');
       }
@@ -260,7 +275,8 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
     if (res.ok) {
       if (hasEstimate) clearEstimate(items);
       let cleanupFailed = false;
-      if (files.length) {
+      if (separate) setQuoteFiles([]);
+      else if (files.length) {
         try { await removeOrderFiles(files); }
         catch { cleanupFailed = true; }
       }
@@ -316,10 +332,29 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
           </div>
         ) : (
           <form method="post" action="/api/orders" onSubmit={submit} noValidate>
-            {hasRetiredGifts() && <aside class="order-card-notice" aria-label="Изменение в смете">
+            {corporate && (standalone || draftItems.length > 0 || draftFiles.length > 0) && (
+              <div class="order-scope">
+                <label>
+                  <input type="checkbox" checked={separate} disabled={status.kind === 'sending'}
+                    onChange={event => {
+                      setStandalone(event.currentTarget.checked);
+                      setConsent(false);
+                      setFileError('');
+                      setStatus({ kind: 'idle' });
+                    }} />
+                  Отдельный запрос без сохранённой сметы и файлов
+                </label>
+                <p class="order-hint" aria-live="polite">
+                  {separate
+                    ? 'Смета и её файлы останутся в браузере. Для этого запроса прикрепите файлы ниже.'
+                    : `В запрос войдут позиции сметы (${draftItems.length}) и прикреплённые файлы (${draftFiles.length}). Проверьте состав перед отправкой.`}
+                </p>
+              </div>
+            )}
+            {!separate && hasRetiredGifts() && <aside class="order-card-notice" aria-label="Изменение в смете">
               <p>Часть фотоподарков из вашей сметы снята с заказа. Эти позиции сохранены в браузере и исключены из суммы заявки.</p>
             </aside>}
-            {hasRetiredCards() && <aside class="order-card-notice" aria-label="Изменение в смете">
+            {!separate && hasRetiredCards() && <aside class="order-card-notice" aria-label="Изменение в смете">
               <p>Прежний вариант визиток снят с заказа. Теперь визитки печатаем на матовой бумаге 300 г/м².</p>
               <div>
                 <a href="/vizitki#calc" onClick={() => { dismissRetiredCards(); close(); }}>Выбрать матовые визитки</a>
@@ -524,13 +559,21 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                 Прикрепите исходное изображение. Если есть только скриншот или картинка нечёткая, присылайте её — поможем улучшить качество.{' '}
                 <a href="/pechat-na-futbolkah#foto-dlya-pechati" target="_blank" rel="noopener noreferrer">Какое фото подойдёт?</a>
               </p>}
-              <p class="order-hint" id="order-file-hint">Файлы сохраняются в этом браузере. Их можно убрать из черновика.</p>
+              <div class="order-hint" id="order-file-hint">
+                <FileLimits />
+                {separate ? 'Эти файлы доступны до закрытия формы.' : 'Файлы сохраняются в этом браузере. Их можно убрать из черновика.'}
+              </div>
               {files.length > 0 && (
                 <ul class="order-files">
                   {files.map(f => (
                     <li key={f.id}>
                       <span>{f.file.name}</span>
                       <button type="button" aria-label={`Убрать файл ${f.file.name}`} onClick={() => {
+                        if (separate) {
+                          setQuoteFiles(previous => previous.filter(entry => entry.id !== f.id));
+                          setFileError('');
+                          return;
+                        }
                         void removeOrderFiles([f]).catch(() => setFileNotice('Файл убран в этой вкладке. После перезагрузки он может появиться снова.'));
                         setFileError('');
                       }}>
@@ -547,7 +590,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                 </p>
               )}
             </div>
-            {fileNotice && <p class="order-hint" role="status">{fileNotice}</p>}
+            {!separate && fileNotice && <p class="order-hint" role="status">{fileNotice}</p>}
 
             {/* honeypot: hidden from people, bots fill it */}
             <label class="order-hp" aria-hidden="true">

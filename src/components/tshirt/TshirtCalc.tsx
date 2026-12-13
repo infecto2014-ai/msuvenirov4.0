@@ -86,6 +86,12 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     };
     const previous = calculatorReturnState()?.studioTshirt;
     if (previous) { setConfig(previous.config); setActive(previous.active); setEditingId(previous.itemId ?? ''); modified.current = true; }
+    else {
+      const params = new URLSearchParams(location.search);
+      if (params.get('calc') === 'textile:tshirt-unisex' && params.get('blank') === 'own') {
+        setConfig({ ...initialConfig, model: 'own' });
+      }
+    }
     refresh();
     // Only accept edits after restoring a configuration on browser back.
     setReady(true);

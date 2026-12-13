@@ -149,3 +149,7 @@
     @keyframes rg-drift { from { transform: translateY(.45rem); } to { transform: translateY(-.45rem); } }
   }
 }
+
+.rp-sources { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; padding-block: 1.5rem; }
+.rp-sources p { max-width: 62ch; font-size: .94rem; line-height: 1.45; color: var(--merch-muted); }
+.rp-ratings small { display: block; color: var(--merch-muted); margin-top: .5rem; font-size: .8rem; }

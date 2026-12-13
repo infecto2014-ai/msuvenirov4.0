@@ -20,6 +20,7 @@ const crumbs = [
   { name: 'Компаниям', href: '/korporativnym-klientam' },
   { name: page.label, href: path },
 ];
+const otherAudiences = audiences.filter(item => item.slug !== page.slug);
 const image = audienceImage(page.image, 1440);
 const sources = `${audienceImage(page.image, 720)} 720w, ${image} 1440w`;
 ---
@@ -75,6 +76,10 @@ const sources = `${audienceImage(page.image, 720)} 720w, ${image} 1440w`;
       <div class="team-terms">
         <h2 class="team-display">{page.briefTitle}</h2>
         <ul class="aud-brief">{page.brief.map(item => <li>{item}</li>)}</ul>
+        <nav class="team-related" aria-label="Другие направления и условия заказа">
+          <a href="/korporativnym-klientam#kp">Условия заказа для организаций и состав КП</a>
+          {otherAudiences.map(item => <a href={'/' + item.slug}>{item.label}</a>)}
+        </nav>
       </div>
       <div class="team-faq">
         <h2 class="team-display">Частые вопросы</h2>

@@ -9,11 +9,15 @@ export const portfolio: PortfolioItem[] = [
   {"src":"/portfolio/portfolio-22.webp","title":"Футболка с детскими фотографиями","tech":"DTF-печать","tags":["futbolki","podarki"],"alt":"Две детские фотографии в светлых рамках напечатаны на чёрной футболке."},
   {"src":"/portfolio/portfolio-16.webp","title":"Наградная медаль на заказ","tech":"УФ-печать","tags":["sport","podarki"],"alt":"Золотистая медаль с поздравительной надписью на ленте в цветах российского флага."},
   {"src":"/portfolio/kpop-tshirt.webp","title":"K-pop футболка с авторским дизайном","tech":"DTF-печать","tags":["futbolki","fandom"],"alt":"Чёрная футболка с портретом музыканта и надписью на русском языке."},
-  {"src":"/portfolio/sport-jersey.webp","title":"Брендирование спортивной формы","tech":"DTF-печать","tags":["sport","korporativ"],"alt":"Жёлтая спортивная футболка с номером 86, чёрным орлом и российским флагом."},
-  {"src":"/portfolio/corporate-polo.webp","title":"Корпоративное поло для ресторана","tech":"DTF-печать","tags":["korporativ"],"alt":"Тёмно-синее поло с логотипом пиццерии «Папаша Беппе» на спине."},
+  {"src":"/portfolio/sport-jersey.webp","title":"Брендирование спортивной формы","tech":"DTF-печать","tags":["sport","korporativ"],"alt":"Жёлтая спортивная футболка с номером 86, чёрным орлом и российским флагом.","example":{"caption":"На жёлтую спортивную футболку DTF-печатью нанесли номер 86 и изображение орла.","href":"/pechat-na-sportivnoy-forme#g-calc-title","label":"Рассчитать печать на спортивной форме"}},
+  {"src":"/portfolio/corporate-polo.webp","title":"Корпоративное поло для ресторана","tech":"DTF-печать","tags":["korporativ"],"alt":"Тёмно-синее поло с логотипом пиццерии «Папаша Беппе» на спине.","example":{"caption":"Логотип ресторана на спине тёмно-синего поло выполнен DTF-печатью.","href":"/pechat-na-polo#g-calc-title","label":"Рассчитать печать на поло"}},
   {"src":"/portfolio/wedding-tshirts.webp","title":"Парные свадебные футболки","tech":"DTF-печать","tags":["futbolki","svadba","podarki"],"alt":"Чёрная и белая парные футболки с надписью о свадьбе и датой 4.02.26."},
-  {"src":"/portfolio/branded-caps.webp","title":"Брендированные кепки для бизнеса","tech":"DTF-печать","tags":["kepki","korporativ"],"alt":"Чёрные кепки с жёлтой нашивкой и надписью Shaurmeals на передней панели."},
+  {"src":"/portfolio/branded-caps.webp","title":"Брендированные кепки для бизнеса","tech":"DTF-печать","tags":["kepki","korporativ"],"alt":"Чёрные кепки с жёлтой нашивкой и надписью Shaurmeals на передней панели.","example":{"caption":"Жёлтый логотип расположен на передней панели чёрных кепок.","href":"/pechat-na-kepkah#g-calc-title","label":"Рассчитать печать на кепках"}},
   {"src":"/portfolio/shopper-bags.webp","title":"Дизайнерские шопперы с авторским принтом","tech":"DTF-печать","tags":["shoppery"],"alt":"Два чёрных шоппера с яркими иллюстрациями медведя и персонажа в космическом шлеме."},
   {"src":"/portfolio/dtf-bestdad.webp","title":"Футболка «Best Dad» с семейным фотоколлажем","tech":"DTF-печать","tags":["futbolki","podarki"],"alt":"Чёрная футболка с семейным фотоколлажем и надписью Best Dad на спине."},
   {"src":"/portfolio/sublimation-anime.webp","title":"Футболки с аниме-принтами на всю поверхность","tech":"Сублимация","tags":["futbolki","fandom"],"alt":"Светлые футболки с крупными цветными аниме-иллюстрациями на всей поверхности."},
 ];
+
+export function portfolioWorkId(src: string) {
+  return `work-${src.replace(/^\/portfolio\//, '').replace(/\.webp$/, '')}`;
+}

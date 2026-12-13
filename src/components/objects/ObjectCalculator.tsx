@@ -11,7 +11,7 @@ import CalculatorFiles from '../islands/CalculatorFiles';
 import ObjectPreview from './ObjectPreview';
 import CalcPicker from './CalcPicker';
 import { mugFinishes, selectedMugFinish } from '@/data/mug-finishes';
-import { calendarDescriptions, objectDescriptions, objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, parseObjectDimension, type ObjectKind } from './object-model';
+import { calendarDescriptions, objectDescriptions, objectDetails, objectGroups, objectLabels, objectQuote, objectRules, objectSelection, objectUnit, objectUrlPreset, parseObjectDimension, type ObjectKind } from './object-model';
 import './ObjectCalculator.css';
 import '../islands/catalog-calculator.css';
 
@@ -140,12 +140,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       });
     };
-    const [cat, wanted] = new URLSearchParams(window.location.search).get('calc')?.split(':') ?? [];
-    const target = cat === kind ? products.find(item => item.id === wanted) : undefined;
-    if (target) {
-      const variant = kind === 'gifts' && new URLSearchParams(window.location.search).get('variant');
-      restore({ product: target.id, qty: target.qty.default, options: variant ? { variant } : {} });
-    }
+    restore(objectUrlPreset(window.location.search, kind, products));
     restore(calculatorReturnState()?.studioPreset);
     restore(takeCalcPreset(window));
     refresh();
@@ -308,7 +303,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
     <CalculatorFiles />
     <div class="oc-order">
       <div class="oc-amount" aria-live="polite" aria-atomic="true">
-        <span>{orderable ? 'Итого за ' + formatNumber(qty!) + ' ' + unit.short : 'Стоимость тиража'}</span>
+        <span>{orderable ? productId === 'printed-socks' ? 'Итого за заказ' : 'Итого за ' + formatNumber(qty!) + ' ' + unit.short : 'Стоимость тиража'}</span>
         <strong data-request={!!request}>{orderable && request ? 'По запросу' :
           orderable && quote ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
         <small>{orderable && quote ? discrete ? 'за весь тираж' :

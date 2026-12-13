@@ -1,4 +1,5 @@
 import { rub, type Product, type Quote, type Selection } from '@/data/pricing';
+import { site } from '@/data/site';
 import { nextRun } from '@/lib/next-run';
 import './CalculationSummary.css';
 
@@ -56,6 +57,15 @@ export default function CalculationSummary({ quote, product, selection, unit = {
       <span>{saved ? 'Позиция в смете' : 'При оформлении заменим прежний расчёт в смете'}</span>
       <button type="button" onClick={onSeparate}>{saved ? 'Новая позиция' : 'Добавить отдельной строкой'}</button>
     </div>}
+    <details class="calc-terms">
+      <summary>Срок, оплата и самовывоз</summary>
+      <p>{!price || price.from ? 'Итоговую стоимость уточним по заявке. ' : ''}
+        Перед печатью согласуем макет, цену и срок. Если заказ нужен к определённому часу, укажите его в комментарии. Готовность подтвердим отдельно.</p>
+      <p>Для частного заказа предоплата 50%, остаток при получении. Обычно изготовление занимает 1–3 рабочих дня после утверждения макета и предоплаты.</p>
+      <p><a href="/korporativnym-klientam">Для организаций</a> выставляем счёт без НДС. Срок оплаты согласуем в договоре.</p>
+      <p>Самовывоз — {site.address.place}, {site.address.street}. {site.hours}. <a href="/o-nas">Как добраться</a></p>
+      <p>Другой способ получения согласуем заранее. Вопрос по готовому заказу? <a href={site.phoneHref}>Позвоните нам</a> или посмотрите <a href="/public-offer">раздел 5 оферты</a>.</p>
+    </details>
     <div class="calc-chat-slot" />
   </div>;
 }

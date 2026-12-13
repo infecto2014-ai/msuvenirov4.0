@@ -16,7 +16,13 @@ if (gallery && grid) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const toolbar = gallery.querySelector<HTMLElement>('.pf-toolbar')!;
   const nativeTimeline = CSS.supports('animation-timeline: view()');
+  const filter = gallery.querySelector<HTMLElement>('[data-pf-filter]')!;
+  const product = filter.querySelector<HTMLSelectElement>('[data-pf-product]')!;
+  const selection = gallery.querySelector<HTMLElement>('[data-pf-selection]')!;
+  const targetCard = () => cards.find(card => location.hash === `#${card.id}`);
+  const still = () => staticMode || Boolean(product.value) || reduce.matches;
   let staticMode = false;
+  let visible = cards.map((_, index) => index);
   let frame = 0;
   let current = 0;
   let opener: HTMLAnchorElement | undefined;
@@ -24,7 +30,7 @@ if (gallery && grid) {
 
   function updateProgress() {
     frame = 0;
-    if (staticMode || reduce.matches) return;
+    if (still()) return;
     const bounds = gallery!.getBoundingClientRect();
     const travel = Math.max(0, bounds.height - document.documentElement.clientHeight);
     const offset = Math.max(0, Math.min(-bounds.top, travel));
@@ -37,27 +43,74 @@ if (gallery && grid) {
   }
 
   function queueProgress() {
-    if (!frame && !staticMode && !reduce.matches) frame = requestAnimationFrame(updateProgress);
+    if (!frame && !still()) frame = requestAnimationFrame(updateProgress);
   }
 
   function applyMode() {
-    gallery!.toggleAttribute('data-static', staticMode);
-    mode.hidden = reduce.matches;
+    gallery!.toggleAttribute('data-static', still());
+    mode.hidden = reduce.matches || Boolean(product.value);
     mode.textContent = staticMode ? 'Включить движение' : 'Обычная сетка';
-    hint.textContent = staticMode || reduce.matches ? 'Нажмите на фото, чтобы рассмотреть' : 'Листайте — колонки движутся навстречу';
-    if (staticMode || reduce.matches) counter.textContent = pad(1);
+    hint.textContent = still() ? 'Нажмите на фото, чтобы рассмотреть' : 'Листайте — колонки движутся навстречу';
+    if (still()) counter.textContent = pad(1);
     else queueProgress();
   }
+
+  function applyProduct() {
+    visible = cards.flatMap((card, index) => {
+      card.hidden = Boolean(product.value) && card.dataset.pfProduct !== product.value;
+      return card.hidden ? [] : [index];
+    });
+    gallery!.toggleAttribute('data-filtered', Boolean(product.value));
+    applyMode();
+  }
+
+  function saveLocation(hash: string) {
+    history.replaceState({ ...history.state, pfProduct: product.value, pfStatic: staticMode }, '', hash);
+  }
+
+  function restoreLocation() {
+    const card = targetCard();
+    product.value = history.state?.pfProduct ?? '';
+    if (card && product.value && card.dataset.pfProduct !== product.value) product.value = '';
+    staticMode = Boolean(history.state?.pfStatic || card);
+    applyProduct();
+    if (card) {
+      requestAnimationFrame(() => {
+        card.focus({ preventScroll: true });
+        card.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+    }
+  }
+
+  function rememberWork(event: MouseEvent, card: HTMLElement) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if ((event.target as Element).closest('.pf-calc-link')) saveLocation(`#${card.id}`);
+  }
+
+  filter.hidden = false;
+  restoreLocation();
+  window.addEventListener('popstate', restoreLocation);
+  product.addEventListener('change', () => {
+    applyProduct();
+    saveLocation('#gallery');
+    selection.textContent = `Найдено работ: ${visible.length}`;
+    gallery.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  grid.addEventListener('click', event => {
+    const card = (event.target as Element).closest<HTMLElement>('[data-pf-work]');
+    if (card) rememberWork(event, card);
+  });
 
   mode.addEventListener('click', () => {
     const top = gallery.getBoundingClientRect().top + scrollY;
     staticMode = !staticMode;
     applyMode();
+    saveLocation('#gallery');
     scrollTo({ top, behavior: 'instant' });
   });
   grid.addEventListener('focusin', event => {
     const link = (event.target as Element).closest<HTMLAnchorElement>('a');
-    if (!link?.matches(':focus-visible') || staticMode || reduce.matches) return;
+    if (!link?.matches(':focus-visible') || still()) return;
     staticMode = true;
     applyMode();
     link.scrollIntoView({ block: 'nearest', behavior: 'instant' });
@@ -73,7 +126,6 @@ if (gallery && grid) {
   });
   resize.observe(gallery);
   resize.observe(toolbar);
-  applyMode();
 
   if (dialog && typeof dialog.showModal === 'function') {
     const template = dialog.querySelector<HTMLImageElement>('[data-pf-full]')!;
@@ -86,18 +138,19 @@ if (gallery && grid) {
     const announcement = dialog.querySelector<HTMLElement>('[data-pf-announcement]')!;
 
     const showPhoto = (index: number) => {
-      current = (index + photos.length) % photos.length;
-      const link = photos[current];
+      current = (index + visible.length) % visible.length;
+      const cardIndex = visible[current];
+      const link = photos[cardIndex];
       const thumb = link.querySelector('img')!;
       const full = present(thumb, link.href);
       title.textContent = link.dataset.title!;
-      const card = cards[current];
+      const card = cards[cardIndex];
       caption.textContent = card.querySelector('[data-pf-caption]')!.textContent;
       const calcLink = card.querySelector('.pf-calc-link');
       calculator.replaceChildren();
       if (calcLink) calculator.append(calcLink.cloneNode(true));
-      photoCount.textContent = `${pad(current + 1)} / ${pad(photos.length)}`;
-      announcement.textContent = `Работа ${current + 1} из ${photos.length}. ${link.dataset.title}`;
+      photoCount.textContent = `${pad(current + 1)} / ${pad(visible.length)}`;
+      announcement.textContent = `Работа ${current + 1} из ${visible.length}. ${link.dataset.title}`;
       if (!reduce.matches) full.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 200 });
     };
 
@@ -107,17 +160,21 @@ if (gallery && grid) {
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       opener = link;
-      showPhoto(Number(link.dataset.index));
+      showPhoto(visible.indexOf(Number(link.dataset.index)));
       dialog.showModal();
     });
     dialog.querySelector('[data-pf-prev]')!.addEventListener('click', () => showPhoto(current - 1));
     dialog.querySelector('[data-pf-next]')!.addEventListener('click', () => showPhoto(current + 1));
     dialog.addEventListener('keydown', event => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if ((event.target as Element).closest('.pf-calc-link')) return;
       event.preventDefault();
       showPhoto(current + (event.key === 'ArrowRight' ? 1 : -1));
     });
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+      else rememberWork(event, cards[visible[current]]);
+    });
     dialog.addEventListener('close', () => {
       opener?.focus({ preventScroll: true });
     });

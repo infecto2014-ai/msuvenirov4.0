@@ -1,8 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { findProduct } from '@/data/pricing';
-import { objectDetails, objectQuote, objectSelection, parseObjectDimension } from './object-model';
+import { objectDetails, objectQuote, objectSelection, objectUrlPreset, parseObjectDimension } from './object-model';
 
 describe('object calculator pricing', () => {
+  it.each([
+    ['calendars', 'cal-wall', 'variant=flip-a4', { variant: 'flip-a4' }, 765],
+    ['mugs', 'mug', 'variant=white&extra=mug-box', { variant: 'white', extras: ['mug-box'] }, 700],
+    ['gifts', 'photo-magnet', 'variant=square', { variant: 'square' }, 250],
+  ] as const)('opens a seasonal link on the matching %s price', (kind, id, query, options, total) => {
+    const product = findProduct(kind, id)!;
+    const preset = objectUrlPreset(`?calc=${kind}:${id}&qty=1&${query}`, kind, [product]);
+    expect(preset).toMatchObject({ product: id });
+    const selection = objectSelection(product, preset);
+    expect(selection.options).toMatchObject(options);
+    expect(selection.qty).toBe(1);
+    expect(objectQuote(product, selection, String(selection.qty))).toMatchObject({ status: 'priced', quote: { total } });
+  });
+
+  it('ignores a mismatched category, unknown product, or invalid link options', () => {
+    const product = findProduct('mugs', 'mug')!;
+    expect(objectUrlPreset('?calc=gifts:mug', 'mugs', [product])).toBeUndefined();
+    expect(objectUrlPreset('?calc=mugs:unknown', 'mugs', [product])).toBeUndefined();
+    const preset = objectUrlPreset('?calc=mugs:mug&variant=unsupported&extra=unknown', 'mugs', [product]);
+    expect(objectSelection(product, preset)).toEqual(objectSelection(product));
+  });
+
   it('keeps the exact price and quantity of a discrete pocket-calendar run', () => {
     const product = findProduct('calendars', 'cal-pocket')!;
     const selection = objectSelection(product, { qty: 105 });

@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
-import { portfolio } from '@/data/portfolio';
+import { portfolio, portfolioWorkId } from '@/data/portfolio';
 import dimensions from '@/data/portfolio-images.json';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { site } from '@/data/site';
@@ -15,6 +15,14 @@ const works = portfolio.map((work, index) => ({ work, index }));
 const quarter = (i: number) => works.slice(Math.ceil(i * works.length / 4), Math.ceil((i + 1) * works.length / 4));
 const pairs = [[quarter(0), quarter(1)], [quarter(2), quarter(3)]];
 const pad = (n: number) => String(n).padStart(2, '0');
+const products = [
+  { href: '/pechat-na-futbolkah#tshirt-calc', label: 'Футболки' },
+  { href: '/pechat-na-kruzhkah#calc', label: 'Кружки' },
+  { href: '/pechat-na-polo#g-calc-title', label: 'Поло' },
+  { href: '/pechat-na-shopperah#g-calc-title', label: 'Шопперы' },
+  { href: '/pechat-na-kepkah#g-calc-title', label: 'Кепки' },
+  { href: '/pechat-na-sportivnoy-forme#g-calc-title', label: 'Спортивная форма' },
+].filter(product => portfolio.some(work => work.example?.href === product.href));
 ---
 <BaseLayout
   title="Наши работы — печать на одежде и сувенирах | Мастерская сувениров"
@@ -40,17 +48,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <section class="pf-gallery" id="gallery" aria-label="Галерея работ мастерской" data-portfolio>
       <div class="pf-stage">
         <div class="pf-toolbar pf-shell">
-          <p class="pf-scroll-hint"><span class="pf-motion-mark" aria-hidden="true">↕</span><span data-pf-hint>Нажмите на фото, чтобы рассмотреть</span></p>
-          <div class="pf-view-tools"><span class="pf-progress"><span data-pf-progress>01</span><span class="pf-count-separator">/</span>{pad(portfolio.length)}</span><button class="pf-mode" type="button" data-pf-mode hidden>Обычная сетка</button></div>
+          <div class="pf-toolbar-info">
+            <p class="pf-scroll-hint"><span class="pf-motion-mark" aria-hidden="true">↕</span><span data-pf-hint>Нажмите на фото, чтобы рассмотреть</span></p>
+            <div class="pf-view-tools"><span class="pf-progress"><span data-pf-progress>01</span><span class="pf-count-separator">/</span>{pad(portfolio.length)}</span><button class="pf-mode" type="button" data-pf-mode hidden>Обычная сетка</button></div>
+          </div>
+          <label class="pf-filter" data-pf-filter hidden>
+            Примеры с расчётом
+            <select data-pf-product aria-controls="pf-grid">
+              <option value="">Все работы</option>
+              {products.map(product => <option value={product.href}>{product.label}</option>)}
+            </select>
+          </label>
+          <p class="visually-hidden" aria-live="polite" data-pf-selection></p>
         </div>
         <div class="pf-window">
-          <div class="pf-grid pf-shell" data-pf-grid>
+          <div class="pf-grid pf-shell" id="pf-grid" data-pf-grid>
             {pairs.map(pair => <div class="pf-pair">
               {pair.map(lane => <div class="pf-column">
                 {lane.map(({ work, index }) => {
                   const file = work.src.split('/').pop()!;
                   const [width, height] = dimensions[file as keyof typeof dimensions];
-                  return <figure class="pf-work" data-pf-work style={`--pf-ratio:${[.82, 1.15, .95, .76, 1.05][Math.floor(index / 4) % 5]}`}>
+                  return <figure class="pf-work" id={portfolioWorkId(work.src)} tabindex="-1" data-pf-work data-pf-product={work.example?.href} style={`--pf-ratio:${[.82, 1.15, .95, .76, 1.05][Math.floor(index / 4) % 5]}`}>
                     <a class="pf-photo" href={work.src} data-pf-photo data-index={index} data-title={work.title} aria-label={`Рассмотреть: ${work.title}`}>
                       <img src={'/portfolio/scroll/' + file} srcset={portfolioSrcset(work.src)} sizes="(min-width: 90rem) 21rem, (min-width: 1025px) 24vw, 48vw" width={width} height={height} alt={work.alt ?? work.title} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} decoding="async" />
                       <span class="pf-photo-open" aria-hidden="true">+</span>

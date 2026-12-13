@@ -105,6 +105,10 @@ const { analyticsPage, counter, productionOrigin } = Astro.props;
     }
     :global(.home-landing) [data-cookie-summary] button { padding-inline: clamp(.55rem, 1.1vw, 1rem); }
   }
+  /* Keep keyboard navigation and anchor jumps clear of the mobile notice. */
+  @media (max-width: 48rem) {
+    :global(html:has(.cookie-settings:not([hidden]))) { scroll-padding-bottom: min(45vh, 16rem); }
+  }
   @media (max-width: 30rem) {
     .cookie-settings {
       inset-inline-start: 0;

@@ -12,6 +12,7 @@ import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 const path = '/novogodnie-podarki';
+// Пересмотреть подборку, календарную сетку, варианты и бюджет 15 января 2027 года.
 const title = 'Новогодние подарки 2027 с фото в Калининграде';
 const description = 'Подарки для Тайного Санты до 1 000 ₽, ёлочные шары с фото, семейные календари и сувениры с логотипом. Заказ онлайн, самовывоз в ТЦ «Экватор» в Калининграде.';
 const heroAlt = 'Две белые кружки у ёлки. На одной семейное фото, на другой надпись «Новый год дома» и «2027».';
@@ -19,6 +20,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const imageUrl = (name: string, width: number) => `${base}/img/new-year/new-year-${name}-${width}.webp`;
 const imageSet = (name: string, widths: number[]) => widths.map(w => `${imageUrl(name, w)} ${w}w`).join(', ');
 const photoGiftUrl = `${base}/fotopodarki`;
+const calcLink = (href: string, category: string, product: string, options: Record<string, string> = {}) =>
+  `${href}?${new URLSearchParams({ calc: category + ':' + product, qty: '1', ...options })}#calc`;
 const ornament = giftCards.find(card => card.id === 'shary')!;
 const homeGifts = [
   { name: 'Пазл с фото', anchor: 'pazly', image: 'puzzle', alt: 'Прямоугольный пазл с зимним семейным портретом. Последняя деталь лежит рядом.', copy: 'Из любимого снимка получится подарок, который можно собрать всей семьёй. Выберите прямоугольный пазл или пазл в форме сердца.' },
@@ -32,27 +35,30 @@ const gifts = [
   { name: 'Кружки для команды', image: 'team', alt: 'Восемь белых кружек с одинаковыми зелёными ёлочками рядом с гирляндой.', copy: 'Для коллег напечатаем один рисунок или логотип на всех кружках. Приложите его к заявке и укажите, сколько человек в команде.', action: 'Рассчитать тираж' },
 ];
 const santaChoices = [
-  { id: 'breloki', action: 'Выбрать брелок' },
-  { id: 'magnity', action: 'Выбрать магнит' },
-  { id: 'noski', action: 'Выбрать носки' },
+  { id: 'breloki', action: 'Рассчитать брелок' },
+  { id: 'magnity', action: 'Рассчитать магнит', name: 'Квадратный акриловый магнит', variant: 'square', copy: 'Магнит 105 × 105 мм с фотографией под прозрачной акриловой крышкой.' },
+  { id: 'noski', action: 'Рассчитать пару носков' },
 ];
-const santaGifts = santaChoices.map(({ id, action }) => {
+const santaGifts = santaChoices.map(({ id, action, name, variant, copy }) => {
   const card = giftCards.find(item => item.id === id)!;
   const option = card.options[0];
   const product = findProduct('gifts', option.product)!;
-  return { action, name: card.title, image: option.image, alt: option.alt, price: product.quote(defaultSelection(product)).unit,
-    unit: id === 'noski' ? 'за пару' : 'за штуку', copy: option.copy, href: photoGiftUrl + '#' + card.id };
+  const selection = { ...defaultSelection(product), qty: 1 };
+  if (variant) selection.options.variant = variant;
+  return { action, name: name ?? card.title, image: option.image, alt: option.alt, price: product.quote(selection).unit,
+    unit: id === 'noski' ? 'за пару' : 'за штуку', copy: copy ?? option.copy,
+    href: calcLink(photoGiftUrl, 'gifts', product.id, variant ? { variant } : {}) };
 });
 const mug = findProduct('mugs', 'mug')!;
-santaGifts.push({ action: 'Выбрать кружку', name: 'Кружка с фото в коробке', image: 'mug-box', alt: 'Белая кружка с еловым принтом рядом с открытой коробкой',
+santaGifts.push({ action: 'Рассчитать кружку с коробкой', name: 'Кружка с фото в коробке', image: 'mug-box', alt: 'Белая кружка с еловым принтом рядом с открытой коробкой',
   price: mug.quote({ ...defaultSelection(mug), qty: 1, options: { variant: 'white', extras: ['mug-box'] } }).total,
   unit: 'за комплект', copy: 'Классическая белая кружка 330 мл с вашим рисунком. В цену входит печать и белая коробка за ' + rub(mugBoxPrice) + '.',
-  href: base + '/pechat-na-kruzhkah#upakovka' });
+  href: calcLink(base + '/pechat-na-kruzhkah', 'mugs', mug.id, { variant: 'white', extra: 'mug-box' }) });
 const wallCalendar = findProduct('calendars', 'cal-wall')!;
 const flipPrice = wallCalendar.quote({ ...defaultSelection(wallCalendar), qty: 1, options: { variant: 'flip-a4' } }).total;
 const familyIdeas = [
-  { title: 'Семейный календарь на 2027 год', image: 'calendar', alt: 'Перекидной настенный календарь на пружине с зимней семейной фотографией',
-    copy: 'Выберите снимки для обложки и двенадцати месяцев. Перекидной календарь А4 на 13 листах стоит ' + rub(flipPrice) + ' за один экземпляр.', href: '/kalendari', action: 'Посмотреть календари' },
+  { title: 'Семейный календарь А4', image: 'calendar', alt: 'Перекидной настенный календарь на пружине с зимней семейной фотографией',
+    copy: 'Выберите снимки для обложки и двенадцати месяцев. Перекидной календарь А4 на 13 листах стоит ' + rub(flipPrice) + ' за один экземпляр.', href: calcLink('/kalendari', 'calendars', wallCalendar.id, { variant: 'flip-a4' }), action: 'Рассчитать календарь А4' },
   { title: 'Парные футболки для семейного фото', image: 'shirts', alt: 'Две светлые футболки разного размера с рисунками мандаринов',
     copy: 'У взрослых на футболке три мандарина, у ребёнка — один. Придумаем такую пару с вашим семейным рисунком или фразой.', href: '/pechat-na-futbolkah', action: 'Выбрать футболки' },
   { title: 'Худи с зимним принтом', image: 'hoodie', alt: 'Зелёное худи с небольшим еловым принтом на груди рядом со светлой футболкой',
@@ -74,7 +80,7 @@ const familyIdeas = [
         <div class="cover-grid">
           <div class="cover-copy">
             <h1 class="ob-headline">Новогодние подарки <span>с фото в Калининграде</span></h1>
-            <p>Портрет внуков — в шар на ёлку, любимого пса — на брелок, семейные снимки — в календарь на 2027 год. Пришлите фотографию или рисунок, а мы подготовим макет.</p>
+            <p>Портрет внуков — в шар на ёлку, любимого пса — на брелок, семейные снимки — в перекидной календарь. Пришлите фотографию или рисунок, а мы подготовим макет.</p>
             <a class="ob-button" href="#santa">Выбрать подарок <span aria-hidden="true">↓</span></a>
           </div>
           <div class="ob-cover-art">
@@ -101,6 +107,7 @@ const familyIdeas = [
         <h2 class="ob-title" id="gifts" tabindex="-1">Ёлочные шары с фото</h2>
         <a class="ob-link" href={`${photoGiftUrl}#shary`}>Посмотреть варианты шаров <span aria-hidden="true">↗</span></a>
       </div>
+      <p class="ornament-tip">Для шара пришлите исходный снимок с запасом фона вокруг лица. Перед печатью согласуем, какая часть кадра поместится в круглую вставку.</p>
       <PhotoGiftCard card={ornament} seasonal />
     </section>
     <section class="ob-shell selection" aria-labelledby="family">
@@ -152,7 +159,7 @@ const familyIdeas = [
         <a class="ob-button" href={site.phoneHref} data-order="" data-order-product="Новогодние подарки для класса или коллег">Рассчитать мой тираж ↗</a>
       </div>
     </section>
-    <CatalogContact headingId="process-title" title="Как заказать новогодний подарок" copy="Выберите подарок и пришлите фото или логотип. Согласуем макет, цену и срок. Готовый заказ можно забрать в ТЦ «Экватор»." product="Новогодний подарок" action="Прислать своё фото" />
+    <CatalogContact headingId="process-title" title="Как заказать новогодний подарок" copy="Выберите подарок, пришлите фото или логотип и укажите дату вручения. Проверим наличие, согласуем макет и цену, подтвердим дату готовности. Забрать заказ можно в ТЦ «Экватор»." product="Новогодний подарок" action="Прислать своё фото" />
   </div>
   <MerchFooter slot="footer" />
 </BaseLayout>
@@ -164,6 +171,7 @@ const familyIdeas = [
   .santa-grid article, .family-grid article { border: 0; }
   .santa-grid h3, .family-grid h3 { font-size: clamp(1.6rem, 2.5vw, 2.6rem); }
   .season-price { font-size: 1.22rem; margin-bottom: .45rem; }
+  .ornament-tip { max-width: 62ch; margin-bottom: 1rem; }
   .season-price small { font-size: .82rem; font-weight: 500; }
   .team-gifts { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; }
   .team-gifts p { max-width: 46ch; margin: 1rem 0 1.5rem; }

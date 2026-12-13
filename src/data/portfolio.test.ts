@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
-import { portfolio } from './portfolio';
+import { portfolio, portfolioWorkId } from './portfolio';
 import dimensions from './portfolio-images.json';
 import sources from './portfolio-sources.json';
 
@@ -26,5 +26,26 @@ test('все 96 исходников учтены, повтор кадра не 
   for (const work of sources) {
     expect(work.sources, work.src).toContain(work.source);
     expect(portfolio.some(item => item.src === work.src), work.src).toBe(true);
+  }
+});
+
+test('подборки работ ведут к расчётам по изделию и имеют уникальные якоря', () => {
+  const anchors = portfolio.map(work => portfolioWorkId(work.src));
+  expect(new Set(anchors).size).toBe(portfolio.length);
+  const links = {
+    '/pechat-na-futbolkah#tshirt-calc': ['portfolio-28', 'landscape-tshirt-batch', 'spiral-lettering-tshirt'],
+    '/pechat-na-kruzhkah#calc': ['portfolio-25', 'march-8-mugs', 'kiss-print-mugs'],
+    '/pechat-na-polo#g-calc-title': ['corporate-polo'],
+    '/pechat-na-shopperah#g-calc-title': ['portfolio-7'],
+    '/pechat-na-kepkah#g-calc-title': ['branded-caps'],
+    '/pechat-na-sportivnoy-forme#g-calc-title': ['sport-jersey'],
+  };
+  for (const [href, files] of Object.entries(links)) {
+    for (const file of files) {
+      const work = portfolio.find(item => item.src === `/portfolio/${file}.webp`);
+      expect(work?.example?.href, file).toBe(href);
+      expect(work?.example?.caption.trim(), file).toBeTruthy();
+      expect(anchors).toContain(`work-${file}`);
+    }
   }
 });

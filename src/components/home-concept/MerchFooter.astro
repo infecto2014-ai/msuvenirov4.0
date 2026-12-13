@@ -19,6 +19,7 @@ const socials = [
           <Logo inverse size={46} />
         </a>
         <p data-arrive>Печатаем на одежде и сувенирах в Калининграде с {site.founded} года.</p>
+        <a href="/price" class="footer-price">Цены на печать ↗</a>
         <ul class="footer-social" role="list" aria-label="Соцсети и мессенджеры мастерской" data-arrive>
           {socials.map(({ label, href }) => (
             <li><a href={href} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a></li>
@@ -66,6 +67,7 @@ const socials = [
 </script>
 
 <style>
+  .footer-brand .footer-price { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
   .merch-footer {
     position: relative;
     border-top: 1px solid rgb(255 255 255 / .2);

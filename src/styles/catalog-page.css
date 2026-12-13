@@ -26,6 +26,7 @@
 .catalog-link{text-decoration:underline;text-underline-offset:.25em}
 .catalog-hero-meta{padding-top:1rem}.catalog-hero-meta>p{font-size:.72rem;color:var(--merch-muted);text-align:right;padding-top:.5rem}
 .catalog-rate>div{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;border-bottom:1px solid var(--catalog-rule);padding-bottom:1rem}
+.catalog-rate>div+div{padding-top:1rem}
 .catalog-rate dt{font-weight:650;font-size:clamp(.95rem,1.3vw,1.25rem)}
 .catalog-rate dt small{display:block;font-size:.8rem;font-weight:400;margin-top:.25rem;color:var(--merch-muted)}
 .catalog-rate dd{white-space:nowrap;font:650 clamp(2rem,3.6vw,4rem)/1.1 'Merch Oswald',var(--font);letter-spacing:-.03em}
@@ -119,7 +120,7 @@
  .catalog-stage,.catalog-cap .catalog-stage,.catalog-transfers .catalog-stage,.catalog-sublimation .catalog-stage{height:auto;display:flex;flex-direction:column;background:#eeefeb}
  .catalog-hero-picture{position:relative;inset:auto;z-index:auto;aspect-ratio:1.3;width:100%}
  .catalog-hero-picture img{display:block;object-fit:cover;object-position:center}
- .catalog-stage-inner{height:auto;display:block}.catalog-copy,.catalog-transfers .catalog-copy,.catalog-sublimation .catalog-copy{max-width:none;padding-block:1.4rem 1.7rem;gap:1rem}
+ .catalog-stage-inner{height:auto;display:block;order:-1}.catalog-copy,.catalog-transfers .catalog-copy,.catalog-sublimation .catalog-copy{max-width:none;padding-block:1.4rem 1.7rem;gap:1rem}
  .catalog-copy p{max-width:40ch;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.3}
  .catalog-hero-meta>p{text-align:left}.catalog-rate dt small{font-size:.73rem;max-width:24ch}.catalog-rate dd{font-size:2rem}
  .catalog-page .catalog-heading{font-size:clamp(2.45rem,7.5vw,4.5rem)}

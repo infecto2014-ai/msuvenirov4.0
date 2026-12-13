@@ -37,6 +37,7 @@ const selections: Record<string, string[]> = {
   '/korporativnym-klientam': [],
   '/otzyvy': [],
   '/portfolio': [],
+  '/price': [],
   '/dlya-svoih': [shirt, bag, badge],
   '/konstruktor': [],
 };

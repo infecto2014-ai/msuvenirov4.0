@@ -83,7 +83,7 @@ const schema = [
               {d.links.map(link => <a href={link.href}>{link.label}</a>)}
             </div>
             <a class="team-text-action" data-order="" data-corporate-inquiry={d.title} href={site.phoneHref}>
-              Запросить расчёт <span aria-hidden="true">↗</span>
+              {page.request.button} <span aria-hidden="true">↗</span>
             </a>
           </article>
         ))}
@@ -129,6 +129,10 @@ const schema = [
         <h2 class="team-display" id="team-terms-title">Заказ для компании</h2>
         <div class="team-term-list">
           {page.terms.map(term => <div><h3>{term.title}</h3><p>{term.text}</p></div>)}
+          <div id="kp">
+            <h3>Что войдёт в коммерческое предложение</h3>
+            <ul class="aud-brief">{page.quoteExample.map(item => <li>{item}</li>)}</ul>
+          </div>
         </div>
       </div>
       <div class="team-faq">

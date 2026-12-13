@@ -5,7 +5,22 @@ import { audiences } from '@/data/audiences';
 interface Props { path: string }
 const { path } = Astro.props;
 const products = audiences.some(page => '/' + page.slug === path) ? [] : relatedProducts(path);
-const audience = audiences.find(page => page.backlinkFrom === path);
+const links = {
+  '/pechat-na-futbolkah': ['portfolio-28', 'Футболки с принтом'],
+  '/pechat-na-kruzhkah': ['portfolio-25', 'Кружки с печатью'],
+  '/pechat-na-polo': ['corporate-polo', 'Поло с логотипом'],
+  '/pechat-na-shopperah': ['portfolio-7', 'Шопперы с принтом'],
+  '/pechat-na-kepkah': ['branded-caps', 'Кепки с логотипом'],
+  '/pechat-na-sportivnoy-forme': ['sport-jersey', 'Форма с номером'],
+} as const;
+const work = links[path as keyof typeof links];
+const moreForGroups: Record<string, string> = {
+  '/pechat-na-sportivnoy-forme': 'merch-dlya-studiy-i-sekciy',
+  '/pechat-na-polo': 'pechat-dlya-kafe-i-restoranov',
+  '/pechat-na-futbolkah': 'pechat-dlya-shkol-i-detsadov',
+  '/znachki': 'pechat-dlya-shkol-i-detsadov',
+};
+const audience = audiences.find(page => page.backlinkFrom === path || page.slug === moreForGroups[path]);
 ---
 
 {products.length > 0 && <nav class="also-order" aria-labelledby="also-order-title">
@@ -21,7 +36,10 @@ const audience = audiences.find(page => page.backlinkFrom === path);
         </a></li>
       ))}
     </ul>
-    {audience && <p class="audience-link"><a href={'/' + audience.slug}>{audience.h1} ↗</a></p>}
+    {(work || audience) && <div class="audience-link">
+      {work && <a href={`/portfolio#work-${work[0]}`}>{work[1]} в портфолио ↗</a>}
+      {audience && <a href={'/' + audience.slug}>{audience.h1} ↗</a>}
+    </div>}
   </div>
 </nav>}
 
@@ -65,7 +83,7 @@ const audience = audiences.find(page => page.backlinkFrom === path);
     border-radius: 50%; font: 500 .9rem/1 var(--font);
   }
   a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .audience-link { grid-column: 1 / -1; }
+  .audience-link { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .25rem 2rem; }
   .audience-link a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; background: none; text-decoration: underline; text-underline-offset: .15em; }
   a:focus-visible b { color: #171814; background: var(--accent); }
   @media (hover: hover) { a:hover b { color: #171814; background: var(--accent); } }

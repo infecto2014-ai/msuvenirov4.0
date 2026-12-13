@@ -1,5 +1,5 @@
 import { flyerDensity, NOTEBOOK_SHEETS, type DimInput, type Product, type Quote, type Selection } from '@/data/pricing';
-import { applyPreset, type CalcPreset } from '@/lib/calc-preset';
+import { applyPreset, type CalcApplyDetail, type CalcPreset } from '@/lib/calc-preset';
 import { roundUpFixedRun } from '@/lib/estimate';
 
 export type ObjectKind = 'mugs' | 'badges' | 'stickers' | 'calendars';
@@ -67,6 +67,21 @@ export function objectSelection(product: Product, preset: CalcPreset = {}): Sele
   if (rules.individualAbove && usable !== undefined && usable > rules.max) selection.qty = usable;
   selection.qty = roundUpFixedRun(rules, selection.qty);
   return selection;
+}
+
+export function objectUrlPreset(search: string, kind: string, products: Product[]): CalcApplyDetail | undefined {
+  const params = new URLSearchParams(search);
+  const [category, productId] = params.get('calc')?.split(':') ?? [];
+  const product = category === kind ? products.find(item => item.id === productId) : undefined;
+  if (!product) return;
+  const quantity = params.get('qty');
+  const qty = quantity && /^\d+$/.test(quantity) ? Number(quantity) : product.qty.default;
+  const variant = params.get('variant');
+  const extras = params.getAll('extra');
+  const options: CalcApplyDetail['options'] = {};
+  if (variant) options.variant = variant;
+  if (extras.length) options.extras = extras;
+  return { product: product.id, qty, options };
 }
 
 export function parseObjectDimension(value: string, dim?: DimInput) {

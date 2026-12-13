@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'preact/hooks';
 import { FILES_EVENT, addOrderFiles, getOrderFiles, removeOrderFiles, restoreOrderFiles, type OrderAttachment } from '@/lib/estimate';
 import { ACCEPT, validateFiles } from '@/lib/order';
-import './CalculatorFiles.css';
+import FileLimits from './FileLimits';
 
 export default function CalculatorFiles() {
   /** files attached right here; the order form gets the same list */
@@ -43,7 +43,7 @@ export default function CalculatorFiles() {
         </svg>
         <span>{files.length ? 'Добавить ещё файл' : 'Прикрепить макет или фото'}</span>
       </label>
-      <p class="calc-files-note" id={hintId}>Файлы сохраняются в этом браузере и будут отправлены с заявкой. Убрать файл можно крестиком рядом с его именем.</p>
+      <div class="calc-files-note" id={hintId}><FileLimits />Файлы сохраняются в этом браузере и будут отправлены с заявкой. Убрать файл можно крестиком рядом с его именем.</div>
       {fileError && (
         <p class="calc-files-err" role="alert">
           {fileError}

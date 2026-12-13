@@ -13,9 +13,9 @@ import PageMotion from '@/components/ui/PageMotion.astro';
 import { objectStories } from '@/data/object-stories';
 import { garmentFrom } from '@/data/garments/select';
 import type { GarmentPage } from '@/data/garments/types';
-import { findProduct, mugBoxPrice, rub } from '@/data/pricing';
+import { findProduct, mugBoxPrice, rub, STICKER_MIN_SUM, vinylTiers } from '@/data/pricing';
 import { site } from '@/data/site';
-import { breadcrumbs, service, faqPage } from '@/lib/schema';
+import { breadcrumbs, service, localService, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
@@ -44,7 +44,11 @@ const modelPrices = page.prices.products.flatMap(item => {
   const table = findProduct(page.calc.category, item.id)?.table;
   return table ? [{title:item.title,table}] : [];
 });
-const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href}))), service({name:page.serviceName,description:story.description,url:page.slug,lowPrice:garmentFrom(page),priceUnit:page.hero.priceUnit}), faqPage(story.faq)];
+const details = { name: page.serviceName, description: story.description, url: page.slug };
+// Pocket calendars are priced per run. A rounded unit rate is not a purchasable offer.
+const offer = kind === 'calendars' ? localService(details)
+  : service({ ...details, lowPrice: garmentFrom(page), priceUnit: page.hero.priceUnit ?? 'шт.' });
+const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href}))), offer, faqPage(story.faq)];
 ---
 <BaseLayout relatedAfterCalculator title={story.title} description={story.description} path={page.slug} {schema} homeConcept
   shareImage={`/img/objects/${kind}-hero-1440.webp`} shareImageAlt={story.heroAlt}>
@@ -67,6 +71,8 @@ const schema = [breadcrumbs(page.crumbs.map(({label:name,href}) => ({name,href})
 
     <section class="ob-shell ob-section" aria-labelledby="calc-title">
       <h2 class="ob-title" id="calc-title" tabindex="-1" data-page-motion="heading">Рассчитайте тираж</h2>
+      {kind === 'stickers' && <p>Виниловые наклейки — {vinylTiers.map(tier => `от ${tier.from} шт. по ${rub(tier.price)} за см²`).join(', ')}. Минимальная сумма — {rub(STICKER_MIN_SUM)}. Количество зависит от размера наклейки.</p>}
+      {kind === 'calendars' && <p>Для карманных календарей указана стоимость всего тиража. Для остальных моделей можно сравнить цену за штуку.</p>}
       <ObjectCalculator kind={kind} client:load />
       <noscript><style is:inline>.object-page #calc,.ob-look-link{display:none}</style><p>Цены по тиражам приведены в таблице ниже. Обсудить заказ можно по телефону <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
       <details class="ob-prices" id="object-rates"><summary>Цены по тиражам</summary>

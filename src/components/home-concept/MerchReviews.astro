@@ -59,7 +59,7 @@ const stories = [
             <span>{review.name} · {review.source}</span>
             {sourceLink && (
               <a href={sourceLink} target="_blank" rel="noopener noreferrer">
-                На площадке <span aria-hidden="true">↗</span>
+                Все отзывы на площадке <span aria-hidden="true">↗</span>
                 <span class="visually-hidden"> ({review.source}, новая вкладка)</span>
               </a>
             )}
@@ -81,7 +81,7 @@ const stories = [
             <span>{review.name} · {review.source}</span>
             {sourceLink && (
               <a href={sourceLink} target="_blank" rel="noopener noreferrer">
-                На площадке <span aria-hidden="true">↗</span>
+                Все отзывы на площадке <span aria-hidden="true">↗</span>
                 <span class="visually-hidden"> ({review.source}, новая вкладка)</span>
               </a>
             )}
@@ -91,10 +91,11 @@ const stories = [
     </div>
 
     <ul class="reviews-ratings" role="list" aria-label="Оценки на площадках">
-      {site.ratings.map(({ href, platform, rating }) => (
+      {site.ratings.map(({ href, platform, rating, checked }) => (
         <li data-arrive>
           <a href={href} target="_blank" rel="noopener noreferrer">
             {platform} <span class="rating-score">{rating.toFixed(1).replace('.', ',')} <span aria-hidden="true">↗</span></span>
+            <small class="rating-checked">на <time datetime={checked}>{checked.split('-').reverse().join('.')}</time></small>
             <span class="visually-hidden"> (новая вкладка)</span>
           </a>
         </li>
@@ -263,6 +264,7 @@ const stories = [
     line-height: 1.2;
   }
 
+  .rating-checked { display: block; font: 500 .75rem/1.5 var(--font); }
   .rating-score { white-space: nowrap; }
 
   :global(html:has(.merch-review-dialog[open])) { overflow: hidden; }

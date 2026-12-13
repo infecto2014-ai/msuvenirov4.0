@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchLocation from '@/components/home-concept/MerchLocation.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
-import { aboutTechnologies, aboutFaq } from '@/data/about';
+import { aboutTechnologies, aboutFaq, aboutJourney } from '@/data/about';
 import { site } from '@/data/site';
 import { breadcrumbs, faqPage, BUSINESS_ID } from '@/lib/schema';
 import '@/styles/merch-home.css';
@@ -22,13 +22,21 @@ const schema = [
       <div class="intro-row">
         <h1 data-arrive>О мастерской</h1>
         <div class="intro-copy" data-arrive>
-          <p>С {site.founded} года печатаем на одежде и сувенирах в Калининграде. В ТЦ «Экватор» можно посмотреть образцы, обсудить макет и забрать заказ.</p>
+          <p>Мастерская открылась в Калининграде в {site.founded} году. Печатаем на одежде и сувенирах. В ТЦ «Экватор» можно посмотреть образцы, обсудить макет и забрать заказ.</p>
           <a href="/portfolio">Посмотреть наши работы <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </div>
   </header>
   <div id="contacts"><MerchLocation /></div>
+  <section class="practical" aria-labelledby="process-title">
+    <div class="practical-inner">
+      <h2 id="process-title" data-arrive>Как готовим заказ</h2>
+      <ol class="journey">
+        {aboutJourney.map(({ title, text }) => <li><h3>{title}</h3><p>{text}</p></li>)}
+      </ol>
+    </div>
+  </section>
   <section class="practical" aria-labelledby="practical-title">
     <div class="practical-inner">
       <h2 id="practical-title" data-arrive>Вопросы о заказах</h2>
@@ -57,6 +65,9 @@ const schema = [
   .intro-copy a { display: inline-flex; align-items: center; gap: .8rem; margin-top: .4rem; min-height: 44px; font-weight: 600; }
   .practical-inner { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 2rem; padding-block: clamp(2.25rem,4vw,4.5rem); }
   .practical h2 { font-size: clamp(2.2rem,4vw,4rem); transform: skewX(-11deg); transform-origin: left bottom; align-self: start; }
+  .journey { margin: 0; padding-inline-start: 1.3rem; max-width: 36rem; line-height: 1.55; }
+  .journey li + li { margin-top: 1rem; }
+  .journey h3 { font-weight: 600; }
   .questions details { border-top: 1px solid #b5b6af; }
   .questions details:last-child { border-bottom: 1px solid #b5b6af; }
   .questions summary { min-height: 48px; padding: .95rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-weight: 600; cursor: pointer; list-style: none; }

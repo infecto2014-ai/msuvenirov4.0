@@ -90,3 +90,8 @@
 @media (max-height: 32rem) {
   .stc .stc-result, .garment-calc .tc-result, :is(.oc, .sc) > :is(.oc-order, .sc-order) { position: static; }
 }
+
+.calc-summary .calc-terms { color: #333; font-size: .88rem; line-height: 1.45; }
+.calc-summary .calc-terms summary { cursor: pointer; font-weight: 650; padding-block: .5rem; }
+.calc-summary .calc-terms p { margin: .4rem 0 .75rem; }
+.calc-summary .calc-terms a, .calc-summary .calc-terms summary { text-decoration: underline; text-underline-offset: .2em; }
