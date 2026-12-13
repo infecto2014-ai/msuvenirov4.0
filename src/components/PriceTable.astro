@@ -1,0 +1,25 @@
+---
+import { runBounds, type Rate } from '@/data/price-list';
+interface Props { rate: Rate }
+const { rate } = Astro.props;
+const bounds = runBounds(rate);
+---
+<div class="price-table">
+  <h3>{rate.title}</h3>
+  <div class="price-scroll" tabindex="0" role="region" aria-label={rate.title}>
+    <table>
+      <thead>
+        <tr><th scope="col">{rate.unit}</th>
+          {rate.columns.map((label, i) => <th scope="col" data-min={bounds[i]?.min} data-max={bounds[i]?.max}>{label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rate.rows.map((row, i) => <tr data-run={rate.runs?.[i]}>
+          <th scope="row">{row.label}</th>
+          {row.cells.map(cell => <td>{cell}</td>)}
+        </tr>)}
+      </tbody>
+    </table>
+  </div>
+  {rate.note && <p class="price-note">{rate.note}</p>}
+</div>

@@ -3,57 +3,109 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
+import PriceTable from '@/components/PriceTable.astro';
 import { priceGroups } from '@/data/price-examples';
-import { rub, OWN_PRINT_NOTE } from '@/data/pricing';
+import { sections } from '@/data/price-list';
+import { rub } from '@/data/pricing';
+import { site } from '@/data/site';
 import { breadcrumbs } from '@/lib/schema';
 import '@/styles/merch-home.css';
+import '@/styles/price.css';
 
 const path = '/price';
-const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Цены', href: path }])];
+const items = sections.flatMap(group => group.items);
+const examples = priceGroups.flatMap(group => group.items);
+const schema = [
+  breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Цены', href: path }]),
+  {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: 'Цены на печать и сувениры',
+    itemListElement: items.map(({ name, id }, i) => ({
+      '@type': 'ListItem', position: i + 1, name, url: site.url + path + '#' + id,
+    })),
+  },
+];
+const cover = '/img/price/cover-1200.webp';
+const alt = 'Футболка с цаплей, кружка с маяком, визитки и стикеры';
 ---
-<BaseLayout homeConcept {path} {schema} title="Цены на печать и сувениры в Калининграде | Мастерская сувениров"
-  description="Сколько стоит печать на футболках, худи и кружках, тираж визиток, блокнотов и значков. Примеры с ценой за весь заказ и переходом в калькулятор.">
+<BaseLayout homeConcept {path} {schema} title="Цены на печать и сувениры в Калининграде — Мастерская сувениров"
+  description="Прайс мастерской в Калининграде. Сравните цены по тиражам на печать на одежде, кружках, сувенирах, визитках и наклейках. Выберите изделие для расчёта заказа."
+  shareImage={cover} shareImageWidth={1200} shareImageHeight={800} shareImageAlt={alt}>
   <ConceptHeader slot="header" />
-  <article class="prices">
-    <nav aria-label="Хлебные крошки"><a href="/">Главная</a> / <span aria-current="page">Цены</span></nav>
-    <h1>Цены на печать</h1>
-    <p>В каждой строке указана сумма за весь тираж. Выберите изделие, чтобы рассчитать свой вариант.</p>
-    {priceGroups.map(group => <section>
-      <h2>{group.title}</h2>
-      <ul role="list">
-        {group.items.map(item => <li><a href={item.path}>
-          <span><strong>{item.title}</strong><small>{item.detail}</small></span>
-          <span class="run">{item.qty} {item.unit}</span>
-          <strong class="total">{rub(item.total)} <span aria-hidden="true">↗</span></strong>
-        </a></li>)}
-      </ul>
-    </section>)}
-    <details>
-      <summary>Как считается печать на своей одежде?</summary>
-      <p>{OWN_PRINT_NOTE}</p>
-    </details>
-    <p>Согласуем макет, итоговую стоимость и дату выдачи до оплаты. Для частных заказов предоплата 50%, остаток при получении. <a href="/korporativnym-klientam">Условия для компаний ↗</a></p>
+  <article class="prices" id="price">
+    <noscript><style is:inline>.price-tip { display: none; } .price-tools { position: relative; } .price-menu nav { position: static; }</style></noscript>
+    <div class="price-hero">
+      <div>
+        <nav aria-label="Хлебные крошки"><a href="/">Главная</a> / <span aria-current="page">Цены</span></nav>
+        <h1>Цены на печать<br/>и сувениры</h1>
+        <p>Сравните цены на печать в Калининграде. <span class="price-tip">Введите тираж, чтобы подсветить нужный столбец.</span></p>
+      </div>
+      <img src={cover} srcset={`/img/price/cover-600.webp 600w, ${cover} 1200w`} sizes="(max-width: 640px) 94vw, 46vw"
+        width="1200" height="800" fetchpriority="high" {alt} />
+    </div>
+
+    <div class="price-tools">
+      <details class="price-menu">
+        <summary>Разделы <span aria-hidden="true">↓</span></summary>
+        <nav aria-label="Разделы прайса">
+          {sections.map(group => <div>
+            <strong>{group.name}</strong>
+            {group.items.map(item => <a href={'#' + item.id}>{item.name}</a>)}
+          </div>)}
+        </nav>
+      </details>
+      <div class="price-filters" hidden>
+        <label class="price-find">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
+          <input type="search" aria-label="Найти услугу или товар" placeholder="Поиск" autocomplete="off" />
+        </label>
+        <label class="price-qty">Тираж <input type="number" min="1" step="1" inputmode="numeric" placeholder="шт." aria-label="Подсветить цены для тиража в штуках" /></label>
+      </div>
+      <a class="price-up" href="#price" aria-label="В начало прайса">↑</a>
+    </div>
+    <p class="price-status" role="status"></p>
+    <div class="price-content">
+      <nav class="price-index" aria-label="Быстрый переход">
+        {sections.map(group => <div>
+          <strong>{group.name}</strong>
+          {group.items.map(item => <a href={'#' + item.id}>{item.name}</a>)}
+        </div>)}
+      </nav>
+      <div class="price-list">
+        {items.map(item => {
+          const samples = examples.filter(row => row.path.split(/[?#]/)[0] === item.href?.split('#')[0]);
+          const action = !item.href ? 'Обсудить заказ' : item.href.includes('#calc') || item.href.includes('-calc') ? 'Рассчитать' : 'Перейти в раздел';
+          return <section id={item.id} tabindex="-1" data-tags={item.tags ?? ''} aria-labelledby={'price-' + item.id}>
+            <a class="price-banner" href={item.href ?? site.phoneHref}
+              data-order={item.href ? undefined : ''} data-order-product={item.href ? undefined : item.name}>
+              <div>
+                <h2 id={'price-' + item.id}>{item.name}</h2>
+                <span>{action} <b aria-hidden="true">↗</b></span>
+              </div>
+              <img src={'/img/price/' + item.id + '.webp'} width="540" height="540" loading="lazy" decoding="async" alt="" />
+            </a>
+            {item.main.map(rate => <PriceTable {rate} />)}
+            {item.note && <p class="price-note">{item.note}</p>}
+            {item.more && <details class="price-more">
+              <summary>{item.details ?? 'Дополнительные принты и варианты'}<span aria-hidden="true">+</span></summary>
+              {item.moreNote && <p class="price-note">{item.moreNote}</p>}
+              {item.more.map(rate => <PriceTable {rate} />)}
+            </details>}
+            {samples.length > 0 && <div class="price-samples">
+              <h3>Пример расчёта за весь тираж</h3>
+              {samples.map(row => <a href={row.path}>
+                <span>{row.title} · {row.qty} {row.unit}<small>{row.detail}</small></span>
+                <strong>{rub(row.total)} ↗</strong>
+              </a>)}
+            </div>}
+          </section>;
+        })}
+      </div>
+    </div>
+    <p class="price-terms">Согласуем макет, итоговую стоимость и дату выдачи до оплаты. Для частных заказов предоплата 50%, остаток при получении. <a href="/korporativnym-klientam">Условия для компаний ↗</a></p>
   </article>
   <CatalogContact title="Нужен другой тираж?" copy="Укажите изделие, количество и нужную дату. К заявке можно приложить макет." product="Расчёт стоимости" action="Запросить расчёт" directions="Как добраться" />
   <MerchFooter slot="footer" />
 </BaseLayout>
-<style>
-  .prices { width: min(68rem, 90%); margin: 0 auto; padding: 1rem 0 clamp(3rem,7vw,7rem); color: var(--merch-ink); }
-  nav, small, .run { font-size: .9rem; color: var(--merch-muted); }
-  h1, h2 { font: italic 700 clamp(3rem,8vw,7rem)/1.1 'Merch Oswald', var(--font); text-transform: uppercase; letter-spacing: -.04em; margin: 1.5rem 0 1rem; }
-  h2 { font-size: clamp(2rem,4vw,3rem); margin-top: 2.5rem; }
-  p { max-width: 62ch; line-height: 1.5; margin-top: 1rem; }
-  p a, nav a, summary { text-decoration: underline; text-underline-offset: .2em; }
-  ul { list-style: none; padding: 0; border-top: 2px solid; }
-  li a { display: grid; align-items: center; grid-template-columns: 1fr 6rem 9rem; gap: .4rem; border-bottom: 1px solid #ccc; padding: 1rem .25rem; text-decoration: none; }
-  li a:is(:hover,:focus-visible) { background: var(--merch-lime); }
-  li a:is(:hover,:focus-visible) :is(small,.run) { color: inherit; }
-  small { display: block; margin-top: .2rem; }
-  .total { text-align: right; white-space: nowrap; }
-  summary { padding: .8rem 0; font-weight: 650; cursor: pointer; }
-  details { margin-top: 1.75rem; }
-  @media(max-width: 38rem) {
-    li a { grid-template-columns: 1fr auto; }
-    li a > span:first-child { grid-column: 1 / -1; }
-  }
-</style>
+<script>
+  import '@/scripts/price';
+</script>

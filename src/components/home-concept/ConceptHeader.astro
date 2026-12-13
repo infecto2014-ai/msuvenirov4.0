@@ -8,6 +8,7 @@ interface Props { corporateInquiry?: string; giftHero?: boolean }
 const { corporateInquiry, giftHero = false } = Astro.props;
 
 const links = [
+  { href: '/price', label: 'Цены' },
   { href: '/korporativnym-klientam', label: 'Компаниям' },
   { href: '/portfolio', label: 'Наши работы' },
   { href: '/o-nas', label: 'О нас' },
@@ -293,9 +294,10 @@ const inCatalog = groups.some(group => group.current);
     .header-actions .order { gap: .22em; font-size: inherit; }
   }
 
-  @media (min-width: 62rem) and (max-width: 67rem) {
-    .desktop-nav { gap: 1.08rem; }
-    .header-line { gap: .85rem; }
+  @media (min-width: 62rem) and (max-width: 72rem) {
+    .desktop-nav { gap: clamp(.7rem, calc(5vw - 2.45rem), 1.15rem); }
+    .header-line { gap: .75rem; }
+    .brand :global(.logo svg) { width: min(13vw, 9.4rem); }
   }
 
   .nav-panel {
