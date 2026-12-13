@@ -5,7 +5,7 @@
   padding-bottom: clamp(3rem, 6vw, 6rem);
   font-size: 1rem;
 }
-.prices [hidden] { display: none; }
+.prices [hidden], .prices .price-index a[hidden] { display: none; }
 .prices a { color: inherit; text-decoration: none; }
 .prices :is(summary, a) { touch-action: manipulation; }
 .price-hero {
@@ -75,7 +75,7 @@
 .price-tools input:focus { outline: none; }
 .price-tools label:focus-within { outline: 2px solid; outline-offset: -2px; }
 .price-qty input { max-width: 6rem; text-align: right; }
-.price-status:not(:empty) { margin-top: 1rem; }
+.price-status:not(:empty) { margin-top: 1rem; line-height: 1.45; }
 .price-content { display: grid; grid-template-columns: 22% minmax(0, 1fr); gap: 5%; margin-top: 2rem; }
 .price-index { position: sticky; top: calc(var(--bar) + 1rem); max-height: calc(100dvh - var(--bar) - 2rem); align-self: start; overflow-y: auto; scrollbar-width: thin; }
 .price-index div + div { margin-top: 1.5rem; }
