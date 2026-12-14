@@ -294,6 +294,19 @@ const { avif, webp, sizes, fabric } = Astro.props;
     }
   }
 
+  @media (min-width: 90rem) {
+    .scene {
+      /* Extend the 59% column into the right gutter, leaving room above the hanger. */
+      justify-self: start;
+      width: min(67.5rem, calc(50vw + 8.1rem));
+      max-width: max(100%, calc((100dvh - var(--merch-header-size) - 2rem) * 4 / 3));
+    }
+    :global(#cookie-settings:not([hidden]) ~ main) .scene {
+      max-width: max(42rem, calc((100dvh - var(--merch-header-size) - 7rem) * 4 / 3));
+      margin-bottom: 6rem;
+    }
+  }
+
   @media (min-width: 48rem) and (min-aspect-ratio: 3/2) and (max-height: 60rem) {
     .stage { align-content: stretch; }
     .scene {

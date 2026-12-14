@@ -19,7 +19,7 @@ import '@/styles/merch-home.css';
 
 const showNewYearBanner = true;
 
-const sizes = '(min-width: 90rem) 53.1rem, (min-width: 48rem) 59vw, (min-width: 35rem) 35rem, 100vw';
+const sizes = '(min-width: 90rem) min(67.5rem, 50vw + 8.1rem, max(53.1rem, (100vh - 6.75rem) * 4 / 3)), (min-width: 48rem) 59vw, (min-width: 35rem) 35rem, 100vw';
 const options = { src: hero, widths: [360, 480, 640, 800, 900, 1080, 1448], sizes };
 const [avif, webp] = await Promise.all([
   getImage({ ...options, format: 'avif', quality: 62 }),
