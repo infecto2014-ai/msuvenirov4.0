@@ -1,4 +1,5 @@
 // JSON-LD builders. Every page links to the same LocalBusiness by @id.
+import { DELIVERY_NOTE } from '@/data/pricing';
 import { site } from '@/data/site';
 import type { Faq } from '@/data/types';
 
@@ -17,6 +18,11 @@ export const localBusiness = () => ({
   priceRange: '₽₽',
   paymentAccepted: 'Наличные, банковская карта, оплата по QR-коду, безналичный расчёт',
   currenciesAccepted: 'RUB',
+  // The terms differ for personal designs and standard purchases.
+  hasMerchantReturnPolicy: {
+    '@type': 'MerchantReturnPolicy',
+    merchantReturnLink: `${site.url}/public-offer`,
+  },
   foundingDate: String(site.founded),
   address: {
     '@type': 'PostalAddress',
@@ -69,26 +75,37 @@ type PageDetails = { name: string; description: string; url: string };
 
 type ProductDetails = PageDetails & { image: string; price: number; qty?: number };
 
+export function workshopOffer(url: string, price: number) {
+  if (!Number.isFinite(price) || price <= 0) throw new Error('Проверьте цену для ' + url);
+  return {
+    '@type': 'Offer',
+    url: new URL(url, site.url).href,
+    price,
+    priceCurrency: 'RUB',
+    seller: { '@id': BUSINESS_ID },
+    availability: 'https://schema.org/InStock',
+    // A variable city-only rate cannot be represented as a fixed shipping rate for RU.
+    availableDeliveryMethod: [
+      'https://schema.org/OnSitePickup',
+      { '@type': 'ParcelService', name: 'Доставка по Калининграду', description: DELIVERY_NOTE },
+    ],
+    availableAtOrFrom: { '@id': BUSINESS_ID },
+  };
+}
+
 export function productSchema({ name, description, url, image, price, qty = 1 }: ProductDetails) {
-  if (!Number.isFinite(price) || price <= 0 || !Number.isSafeInteger(qty) || qty < 1) {
-    throw new Error('Проверьте цену и тираж для ' + name);
-  }
-  const href = new URL(url, site.url).href;
+  if (!Number.isSafeInteger(qty) || qty < 1) throw new Error('Проверьте тираж для ' + name);
+  const offers = workshopOffer(url, price);
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    '@id': href + '#product',
+    '@id': offers.url + '#product',
+    brand: { '@type': 'Brand', name: site.name },
     name: qty > 1 ? name + ', ' + qty + ' шт.' : name,
     description,
-    url: href,
+    url: offers.url,
     image: new URL(image, site.url).href,
-    offers: {
-      '@type': 'Offer',
-      url: href,
-      price,
-      priceCurrency: 'RUB',
-      seller: { '@id': BUSINESS_ID },
-    },
+    offers,
   };
 }
 

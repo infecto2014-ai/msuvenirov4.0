@@ -7,7 +7,7 @@ import { defaultSelection, findProduct } from '@/data/pricing';
 import { site } from '@/data/site';
 import { objectSelection, objectUrlPreset } from '@/components/objects/object-model';
 import { catalogProducts, configuredProduct } from './catalog-schema';
-import { BUSINESS_ID } from './schema';
+import { BUSINESS_ID, localBusiness, workshopOffer } from './schema';
 
 test('у изделия есть абсолютные ссылки и предложение мастерской за выбранную комплектацию', () => {
   const product = findProduct('textile', 'hoodie')!;
@@ -16,11 +16,27 @@ test('у изделия есть абсолютные ссылки и предл
   const url = site.url + hoodie.slug;
   expect(schema).toMatchObject({
     '@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product',
+    brand: { '@type': 'Brand', name: site.name },
     name: hoodie.hero.priceLabel, image: site.url + image, url,
     offers: {
       '@type': 'Offer', seller: { '@id': BUSINESS_ID }, url, priceCurrency: 'RUB',
+      availability: 'https://schema.org/InStock',
+      availableAtOrFrom: { '@id': BUSINESS_ID },
+      availableDeliveryMethod: [
+        'https://schema.org/OnSitePickup',
+        { '@type': 'ParcelService', description: expect.stringMatching(/Калининграду.*Яндекса.*дороже 5\s000 ₽/) },
+      ],
       price: product.quote(defaultSelection(product)).total,
     },
+  });
+  expect(schema.offers).not.toHaveProperty('shippingDetails');
+  expect(schema).not.toHaveProperty('aggregateRating');
+  expect(schema).not.toHaveProperty('review');
+});
+
+test('условия возврата ведут на оферту мастерской без общего запрета на возврат', () => {
+  expect(localBusiness().hasMerchantReturnPolicy).toEqual({
+    '@type': 'MerchantReturnPolicy', merchantReturnLink: site.url + '/public-offer',
   });
 });
 
@@ -54,6 +70,9 @@ test('ссылка каждого фотоподарка открывает ва
   const urls = new Set<string>();
   for (const option of giftCards.flatMap(card => card.options)) {
     const { product, url, price } = giftOffer(option);
+    expect(workshopOffer(url, price)).toMatchObject({
+      '@type': 'Offer', url: site.url + url, price, priceCurrency: 'RUB', availability: 'https://schema.org/InStock',
+    });
     expect(urls.has(url)).toBe(false);
     urls.add(url);
     const preset = objectUrlPreset(new URL(url, site.url).search, 'gifts', [product]);
