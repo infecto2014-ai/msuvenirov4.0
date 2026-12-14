@@ -2,8 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import OfferMeta from '@/components/OfferMeta.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
-import { defaultSelection, findProduct, rub, type Selection } from '@/data/pricing';
+import { COLOR_MIN, defaultSelection, findProduct, rub, type Selection } from '@/data/pricing';
 import { giftInquiry as groupInquiry } from '@/lib/order';
 import { giftCards } from '@/data/photo-gifts';
 import { site } from '@/data/site';
@@ -26,7 +27,7 @@ function offer(category: string, id: string, page: string, options: Selection['o
   const product = findProduct(category, id)!;
   const selection = defaultSelection(product);
   const quote = product.quote({ ...selection, qty: 1, options: { ...selection.options, ...options } });
-  if (product.id !== id || quote.error || !quote.total) throw new Error('Проверьте цену подарка ' + id);
+  if (product.id !== id || quote.error || quote.from || !Number.isFinite(quote.total) || quote.total <= 0) throw new Error('Проверьте цену подарка ' + id);
   const params = new URLSearchParams({ calc: `${category}:${id}`, qty: '1' });
   if (typeof options.variant === 'string') params.set('variant', options.variant);
   if (Array.isArray(options.extras)) options.extras.forEach(extra => params.append('extra', extra));
@@ -106,24 +107,24 @@ const catalog: Gift[] = [
   { ...offer('textile', 'hoodie', '/pechat-na-hudi'), id: 'hoodie', type: 'textile', audiences: 'family team',
     name: 'Худи с принтом', image: seasonImage('hoodie'),
     alt: 'Зелёное худи с небольшим еловым принтом на груди рядом со светлой футболкой',
-    copy: 'Худи мастерской с одним принтом А4. Цвет и место печати можно изменить в калькуляторе.' },
+    copy: `Цена за белое или чёрное худи с одним принтом А4. Цветные худи, как на фото, заказывают от ${COLOR_MIN.hoodie} шт.` },
 ];
 const itemTypes = [
   ['ornament', 'Ёлочные шары'], ['mug', 'Кружки'], ['home', 'Подарки для дома'],
   ['small', 'Брелоки и магниты'], ['textile', 'Одежда, носки и шопперы'],
 ];
-const santa = catalog.filter(item => item.audiences.split(' ').includes('santa') && item.price <= 1000);
 ---
 
 <BaseLayout title={title + ' — Мастерская сувениров'} {description} {path}
   noindex="preview" homeConcept
   shareImage={campaign(1440, 'webp')} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={campaignAlt}
   schema={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: site.url + path,
-    mainEntity: { '@type': 'ItemList', name: 'Для Тайного Санты до 1 000 ₽', itemListElement: santa.map((item, index) => ({
+    mainEntity: { '@type': 'ItemList', name: title, itemListElement: catalog.map((item, index) => ({
       '@type': 'ListItem', position: index + 1, name: item.name, url: site.url + path + '#' + item.id,
     })) } }, breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Новогодние подарки', href: path }])]}>
   <ConceptHeader slot="header" />
-  <div class="object-page holiday">
+  <div class="object-page holiday" itemscope itemtype="https://schema.org/OfferCatalog">
+    <link itemprop="image" href={site.url + campaign(1440, 'webp')} />
     <header class="holiday-hero">
       <div class="ob-shell">
         <nav class="ob-crumbs" aria-label="Хлебные крошки">
@@ -132,8 +133,8 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
         <div class="hero-grid">
           <div class="hero-copy">
             <p class="hero-location">Калининград <span aria-hidden="true">/</span> Новый год 2027</p>
-            <h1 class="ob-headline">Новогодние подарки<br /><em>с вашим фото</em></h1>
-            <p>Портрет внуков — на шар для ёлки. Шутку для Тайного Санты — на кружку. Напечатаем ваше фото, надпись или логотип.</p>
+            <h1 itemprop="name" class="ob-headline">Новогодние подарки <br /><em>с вашим фото</em></h1>
+            <p itemprop="description">Портрет внуков — на шар для ёлки. Шутку для Тайного Санты — на кружку. Напечатаем ваше фото, надпись или логотип.</p>
             <div class="hero-actions">
               <a class="ob-button" href="#podbor">Подобрать подарок <span aria-hidden="true">↓</span></a>
               <a class="hero-link" href="#team">Для класса и коллег <span aria-hidden="true">↘</span></a>
@@ -198,13 +199,14 @@ const santa = catalog.filter(item => item.audiences.split(' ').includes('santa')
         <p class="picker-empty" hidden>По этому сочетанию ничего не нашлось. Измените бюджет или выберите другое изделие.</p>
         <div class="gift-grid">
           {catalog.map(item => (
-            <article id={item.id} class="gift-card" data-gift data-type={item.type} data-audiences={item.audiences} data-price={item.price}>
+            <article itemprop="itemListElement" itemscope itemtype="https://schema.org/Offer" id={item.id} class="gift-card" data-gift data-type={item.type} data-audiences={item.audiences} data-price={item.price}>
+              <OfferMeta price={item.price} image={item.image} />
               <img src={item.image} width="768" height="512" loading="lazy" decoding="async" alt={item.alt} />
               <div class="gift-copy">
                 <p class="gift-price"><strong>{rub(item.price)}</strong> <span>{item.unit ?? 'за штуку'}</span></p>
-                <h3>{item.name}</h3>
-                <p class="gift-description">{item.copy}</p>
-                <a class="ob-link" href={item.href} aria-label={`Рассчитать: ${item.name.toLowerCase()}`}>Рассчитать <span aria-hidden="true">↗</span></a>
+                <h3 itemprop="name">{item.name}</h3>
+                <p itemprop="description" class="gift-description">{item.copy}</p>
+                <a itemprop="url" class="ob-link" href={item.href} aria-label={`Рассчитать: ${item.name.toLowerCase()}`}>Рассчитать <span aria-hidden="true">↗</span></a>
               </div>
             </article>
           ))}

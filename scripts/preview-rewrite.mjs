@@ -1,7 +1,7 @@
 // Prepares dist/ for the test preview on GitHub Pages (https://<user>.github.io/<repo>/):
 // adds the repo prefix to internal links and hides the copy from search engines.
 // Usage: node scripts/preview-rewrite.mjs /msuvenirov4.0
-import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { rmSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 const base = (process.argv[2] || '').replace(/\/$/, '');
@@ -9,6 +9,8 @@ if (!base.startsWith('/')) throw new Error('Pass the base path, e.g. /msuvenirov
 const owner = process.env.GITHUB_REPOSITORY_OWNER;
 const pagesRoot = owner && `https://${owner.toLowerCase()}.github.io${base}`;
 const dist = 'preview-dist';
+// Only the primary domain should serve the Business feed.
+rmSync(join(dist, 'yandex-business.xml'), { force: true });
 
 // Top-level names in dist: page slugs (portfolio.html -> portfolio) and folders/files (_astro, img, ...)
 const names = readdirSync(dist).map((n) => n.replace(/\.html$/, ''));

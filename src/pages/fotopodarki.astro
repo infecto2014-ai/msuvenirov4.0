@@ -31,14 +31,15 @@ const coverAlt = 'Подушка с портретом собаки, фотоп�
   shareImage={giftImage('cover')} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={coverAlt}
   {schema}>
   <ConceptHeader slot="header" />
-  <div class="object-page photo-gifts">
+  <div class="object-page photo-gifts" itemscope itemtype="https://schema.org/OfferCatalog">
+    <link itemprop="image" href={site.url + giftImage('cover')} />
     <header class="gift-hero">
       <div class="ob-shell">
         <nav class="ob-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Фотоподарки</span></nav>
         <div class="gift-cover">
           <div class="hero-copy">
-            <h1>Фото<span>подарки</span></h1>
-            <p class="ob-lead">Снимок с моря — на пазл. Портрет любимого пса — на подушку. В мастерской в Калининграде печатаем даже один экземпляр.</p>
+            <h1 itemprop="name">Фото<span>подарки</span></h1>
+            <p itemprop="description" class="ob-lead">Снимок с моря — на пазл. Портрет любимого пса — на подушку. В мастерской в Калининграде печатаем даже один экземпляр.</p>
             <div class="ob-cover-actions">
               <a class="ob-button" href="#katalog">Выбрать подарок <span aria-hidden="true">↓</span></a>
               <a class="ob-link" href="#calc-title">Рассчитать цену</a>

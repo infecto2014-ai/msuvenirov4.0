@@ -33,6 +33,7 @@ jobs:
       - run: npm run build:preview
         env:
           OPERATOR_POSTAL_ADDRESS: ${{ vars.OPERATOR_POSTAL_ADDRESS }}
+      - run: npm run check:seo -- preview-dist
       - run: npm run check:links -- preview-dist
       - run: node scripts/preview-rewrite.mjs "/${{ github.event.repository.name }}"
       - uses: actions/upload-pages-artifact@v3

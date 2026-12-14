@@ -7,7 +7,7 @@ export const BUSINESS_ID = `${site.url}/#business`;
 
 export const localBusiness = () => ({
   '@context': 'https://schema.org',
-  '@type': ['LocalBusiness', 'Store'],
+  '@type': ['Organization', 'LocalBusiness', 'Store'],
   '@id': BUSINESS_ID,
   name: site.name,
   url: `${site.url}/`,
@@ -40,6 +40,7 @@ export const localBusiness = () => ({
       closes: site.closes,
     },
   ],
+  areaServed: { '@type': 'City', name: site.address.city },
   hasMap: site.yandexMapsOrg,
   sameAs: [site.social.vk, site.social.telegram, site.yandexMapsOrg, site.twoGis, site.avito],
 });
@@ -91,16 +92,16 @@ export function productSchema({ name, description, url, image, price, qty = 1, b
   }
   const offers = {
     '@type': 'Offer',
+    '@id': canonical.href + '#offer',
+    name: qty > 1 ? name + ', ' + qty + ' шт.' : name,
     url: canonical.href,
     price,
     priceCurrency: 'RUB',
     seller: { '@id': BUSINESS_ID },
     ...(availability ? { availability: 'https://schema.org/' + availability } : {}),
     // A variable city-only rate cannot be represented as a fixed shipping rate for RU.
-    availableDeliveryMethod: [
-      'https://schema.org/OnSitePickup',
-      { '@type': 'ParcelService', name: 'Доставка по Калининграду', description: DELIVERY_NOTE },
-    ],
+    description: DELIVERY_NOTE,
+    availableDeliveryMethod: ['https://schema.org/OnSitePickup', 'https://schema.org/ParcelService'],
     availableAtOrFrom: { '@id': BUSINESS_ID },
   };
   return {
@@ -108,7 +109,10 @@ export function productSchema({ name, description, url, image, price, qty = 1, b
     '@type': 'Product',
     '@id': offers.url + '#product',
     ...(brand?.trim() ? { brand: { '@type': 'Brand', name: brand.trim() } } : {}),
-    name: qty > 1 ? name + ', ' + qty + ' шт.' : name,
+    name: offers.name,
+    ...(qty > 1 ? { additionalProperty: {
+      '@type': 'PropertyValue', name: 'Тираж', value: qty, unitCode: 'H87', unitText: 'шт.',
+    } } : {}),
     description,
     url: offers.url,
     image: new URL(image, site.url).href,
@@ -116,24 +120,29 @@ export function productSchema({ name, description, url, image, price, qty = 1, b
   };
 }
 
-export const localService = (args: PageDetails) => ({
+// Unit rates and volume discounts are not standalone, orderable offers.
+export const localService = (args: PageDetails & { image: string; serviceType?: string }) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
+  '@id': site.url + args.url + '#service',
   name: args.name,
+  serviceType: args.serviceType ?? args.name,
   description: args.description,
-  url: `${site.url}${args.url}`,
+  image: new URL(args.image, site.url).href,
+  url: site.url + args.url,
   areaServed: { '@type': 'City', name: site.address.city },
   provider: { '@id': BUSINESS_ID },
 });
 
-export const service = (args: PageDetails & { lowPrice: number; priceUnit?: string; highPrice?: number; offerCount?: number }) => ({
-  ...localService(args),
-  offers: {
-    '@type': 'AggregateOffer',
-    priceCurrency: 'RUB',
-    lowPrice: args.lowPrice,
-    ...(args.priceUnit ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: args.lowPrice, priceCurrency: 'RUB', unitText: args.priceUnit } } : {}),
-    ...(args.highPrice ? { highPrice: args.highPrice } : {}),
-    ...(args.offerCount ? { offerCount: args.offerCount } : {}),
-  },
-});
+export function pageSchema(page: PageDetails & { image: string }, entities: object[]) {
+  const typed = entities as { '@type'?: string; '@id'?: string }[];
+  const specialized = typed.find(e => ['AboutPage', 'CollectionPage'].includes(e['@type'] ?? ''));
+  const subject = typed.find(e => e['@type'] === 'Product') ?? typed.find(e => e['@type'] === 'Service');
+  return [{
+    '@context': 'https://schema.org', '@type': 'WebPage',
+    '@id': page.url + '#webpage', ...page, inLanguage: 'ru-RU',
+    isPartOf: { '@id': site.url + '/#website' },
+    ...(subject ? { mainEntity: { '@id': subject['@id'] } } : {}),
+    ...specialized,
+  }, ...entities.filter(e => e !== specialized)];
+}

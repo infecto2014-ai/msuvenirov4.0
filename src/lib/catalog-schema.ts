@@ -1,7 +1,7 @@
 import { applyGarmentPreset, type GarmentKind } from '@/components/garment/garment-prints';
 import { objectDetails, objectQuote, objectSelection } from '@/components/objects/object-model';
 import type { GarmentPage } from '@/data/garments/types';
-import { findProduct, type Product, type Selection } from '@/data/pricing';
+import { defaultSelection, findProduct, type Product, type Selection } from '@/data/pricing';
 import { site } from '@/data/site';
 import { productSchema, type ProductFacts } from './schema';
 
@@ -22,9 +22,14 @@ export function configuredProduct(page: Page, product: Product, selection: Selec
   if (run.status !== 'priced' || run.qty !== selection.qty || run.quote.from || selection.options.blank === 'own') {
     throw new Error('Нет точной цены изделия для ' + page.url);
   }
+  const facts = confirmed[product.id];
+  const initial = defaultSelection(product);
+  // A stock confirmation only covers the initial configuration, never another colour or run.
+  const matches = selection.qty === initial.qty && Object.entries(initial.options)
+    .every(([key, value]) => JSON.stringify(selection.options[key]) === JSON.stringify(value));
   const details = objectDetails(product, selection);
   return productSchema({
-    ...page, ...confirmed[product.id], name, qty: selection.qty, price: run.quote.total,
+    ...page, brand: facts?.brand, availability: matches ? facts?.availability : undefined, name, qty: selection.qty, price: run.quote.total,
     description: [details, page.description].filter(Boolean).join('. '),
   });
 }

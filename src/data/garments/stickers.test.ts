@@ -3,7 +3,7 @@ import { stickers } from './stickers';
 import { applyPreset, tileFromLabel } from '../../lib/calc-preset';
 import { findProduct, STICKER_MIN_SUM } from '../pricing';
 import { garmentFrom, presetPrice } from './select';
-import { service } from '../../lib/schema';
+import { localService } from '../../lib/schema';
 
 test('все пять изделий и их таблицы доступны; нет конструктора одежды', () => {
   expect(stickers.calc.tiles.map(t => t.product)).toEqual(['sticker-3d', 'sticker-pack', 'sticker-set', 'vinyl-sticker', 'vinyl-pack']);
@@ -41,14 +41,14 @@ test('размеры применяются до расчёта минимума
   }
 });
 
-test('ставка за площадь не подменяется ценой изделия; единица явно указана в hero и schema', () => {
+test('ставка за площадь не подменяется ценой изделия; единица видна в hero, в schema нет цены без тиража', () => {
   const vinyl = findProduct('stickers', 'vinyl-sticker')!;
   const tile = stickers.calc.tiles.find(t => t.product === vinyl.id)!;
   expect(tileFromLabel(vinyl, tile)).toBe('от 0,2 ₽/см²');
   expect(garmentFrom(stickers)).toBe(0.2);
   expect(stickers.hero.priceUnit).toBe('см²');
-  const schema = service({ name: stickers.serviceName, description: stickers.description, url: stickers.slug, lowPrice: garmentFrom(stickers), priceUnit: stickers.hero.priceUnit });
-  expect(schema.offers.priceSpecification).toMatchObject({ unitText: 'см²', price: 0.2 });
+  const schema = localService({ name: stickers.serviceName, description: stickers.description, url: stickers.slug, image: '/img/objects/stickers-hero-1440.webp' });
+  expect(schema).not.toHaveProperty('offers');
 });
 
 test('вопросы объясняют минимальный заказ и цену; чужих работ нет', () => {

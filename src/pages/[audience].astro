@@ -4,7 +4,7 @@ import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { audiences, audienceImage } from '@/data/audiences';
 import { site } from '@/data/site';
-import { breadcrumbs, faqPage } from '@/lib/schema';
+import { breadcrumbs, faqPage, localService } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/corporate-team.css';
 import '@/styles/audiences.css';
@@ -25,7 +25,7 @@ const image = audienceImage(page.image, 1440);
 const sources = `${audienceImage(page.image, 720)} 720w, ${image} 1440w`;
 ---
 <BaseLayout title={page.title} description={page.description} {path} audienceOrderLabel={page.orderLabel}
-  schema={[breadcrumbs(crumbs), faqPage(page.faq)]} homeConcept
+  schema={[breadcrumbs(crumbs), localService({ name: page.title, description: page.description, url: path, image }), faqPage(page.faq)]} homeConcept
   shareImage={image} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={page.alt}>
   <link slot="head" rel="preload" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin />
   <ConceptHeader slot="header" corporateInquiry={page.label} />

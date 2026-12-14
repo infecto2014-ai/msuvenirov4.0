@@ -24,10 +24,8 @@ test('у изделия есть абсолютные ссылки и предл
       '@type': 'Offer', seller: { '@id': BUSINESS_ID }, url, priceCurrency: 'RUB',
       availability: 'https://schema.org/InStock',
       availableAtOrFrom: { '@id': BUSINESS_ID },
-      availableDeliveryMethod: [
-        'https://schema.org/OnSitePickup',
-        { '@type': 'ParcelService', description: expect.stringMatching(/Калининграду.*Яндекса.*дороже 5\s000 ₽/) },
-      ],
+      description: expect.stringMatching(/Калининграду.*Яндекса.*дороже 5\s000 ₽/),
+      availableDeliveryMethod: ['https://schema.org/OnSitePickup', 'https://schema.org/ParcelService'],
       price: product.quote(defaultSelection(product)).total,
     },
   });

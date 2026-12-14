@@ -9,14 +9,14 @@ import CatalogDetails from '@/components/garment/CatalogDetails.astro';
 import GarmentPrices from '@/components/garment/GarmentPrices.astro';
 import GarmentCalculator from '@/components/garment/GarmentCalculator';
 import ServiceCalculator from '@/components/services/ServiceCalculator';
-import { garmentFaq, garmentFrom, garmentReviews, presetPrice } from '@/data/garments/select';
+import { garmentFaq, garmentFrom, garmentFromTerms, garmentReviews, presetPrice } from '@/data/garments/select';
 import type { GarmentPage } from '@/data/garments/types';
 import { catalogEditorial } from '@/data/catalog-editorial';
 import { orderSteps } from '@/data/merch-order';
 import { site } from '@/data/site';
 import { defaultSelection, findProduct, rub, type Product } from '@/data/pricing';
 import { catalogProducts } from '@/lib/catalog-schema';
-import { breadcrumbs, faqPage, service } from '@/lib/schema';
+import { breadcrumbs, faqPage, localService } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/catalog-page.css';
 interface Props { page: GarmentPage; firstOrderStep?: { title: string; text: string } }
@@ -41,11 +41,17 @@ const presets = page.presets.map(p=>({ ...p, price:presetPrice(p,page.calc.categ
 const image = '/img/catalog/' + e.key + '-hero.webp';
 const schema = [
   breadcrumbs(page.crumbs.map(({ label: name, href }) => ({ name, href }))),
-  service({ name: page.serviceName, description: page.description, url: page.slug, lowPrice, priceUnit: page.hero.priceUnit ?? (sheet ? 'лист' : 'шт.') }),
+  localService({ name: page.serviceName, description: page.description, url: page.slug, image }),
   ...catalogProducts(page, kind, image),
   ...(faq.length ? [faqPage(faq)] : []),
 ];
-const rateNote = isService ? serviceKind==='transfers' ? sheetRate(findProduct('transfers', 'sub-sheet')!, 'a4') : 'Только нанесение · зависит от формата и тиража' : kind==='workwear'||kind==='sport' ? 'Только нанесение на вашу вещь · по тиражу' : 'Изделие с одним принтом · по тиражу';
+function textileRate() {
+  const { id, format, run } = garmentFromTerms(page);
+  const scope = id === 'shopper-sub' ? 'Сублимация на шоппере'
+    : id === 'own-item' ? 'На вашей вещи' : id === 'sub-print' ? 'Принт' : 'Изделие с принтом';
+  return scope + ' ' + format + ' · ' + run + ' шт.';
+}
+const rateNote = sheet ? sheetRate(findProduct('transfers', 'sub-sheet')!, 'a4') : textileRate();
 ---
 <BaseLayout relatedAfterCalculator title={page.title} description={page.description} path={page.slug} {schema} homeConcept
   shareImage={image} shareImageAlt={e.alt}>

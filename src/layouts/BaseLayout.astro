@@ -10,7 +10,7 @@ import MobileBar from '@/components/MobileBar.astro';
 import CookieSettings from '@/components/CookieSettings.astro';
 import WorkshopChat from '@/components/WorkshopChat.astro';
 import OrderDialog from '@/components/islands/OrderDialog';
-import { localBusiness, website } from '@/lib/schema';
+import { localBusiness, website, pageSchema } from '@/lib/schema';
 import { site } from '@/data/site';
 
 interface Props {
@@ -42,7 +42,7 @@ const { shareTitle = title, shareDescription = description, shareImageWidth, sha
 const pathname = (path ?? Astro.url.pathname).replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const canonical = `${site.url}${pathname === '/' ? '/' : pathname}`;
 const ogImage = new URL(shareImage, site.url).href;
-const ld = [localBusiness(), website(), ...schema];
+const ld = [localBusiness(), website(), ...pageSchema({ name: title, description, url: canonical, image: ogImage }, schema)];
 const chatPreview = import.meta.env.PROD && process.env.PRIVACY_PREVIEW === '1';
 const chatEnabled = chatPreview || (import.meta.env.DEV && process.env.WORKSHOP_CHAT_LOCAL === '1')
   || (import.meta.env.PROD && process.env.WORKSHOP_CHAT_MODE === 'inbox');
@@ -83,7 +83,7 @@ const chatEnabled = chatPreview || (import.meta.env.DEV && process.env.WORKSHOP_
     <meta name="twitter:image" content={ogImage} />
     {shareImageAlt && <meta name="twitter:image:alt" content={shareImageAlt} />}
 
-    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj).replace(/</g, '\\u003c')} />)}
   </head>
   <body class:list={{ 'merch-home': homeConcept, 'home-landing': pathname === '/' }}>
     <a class="skip-link" href="#main">Перейти к содержимому</a>

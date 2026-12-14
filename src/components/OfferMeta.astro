@@ -1,0 +1,12 @@
+---
+import { site } from '@/data/site';
+import { BUSINESS_ID } from '@/lib/schema';
+
+interface Props { price: number; image: string }
+const { price, image } = Astro.props;
+---
+<meta itemprop="price" content={String(price)} />
+<meta itemprop="priceCurrency" content="RUB" />
+<link itemprop="image" href={new URL(image, site.url).href} />
+<link itemprop="availability" href="https://schema.org/MadeToOrder" />
+<link itemprop="seller" href={BUSINESS_ID} />

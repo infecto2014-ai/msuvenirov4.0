@@ -3,7 +3,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readLlms } from './llms.mjs';
 
-async function collectPages(output, origin, preview = false) {
+export async function collectPages(output, origin, preview = false) {
   const pages = await readdir(output, { withFileTypes: true, recursive: true });
   const urls = await Promise.all(pages.filter((page) => page.isFile() && page.name.endsWith('.html')).map(async (page) => {
     const path = join(page.parentPath, page.name);

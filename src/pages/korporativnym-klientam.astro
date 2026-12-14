@@ -8,7 +8,7 @@ import { audiences, audienceImage } from '@/data/audiences';
 import { portfolio } from '@/data/portfolio';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { site } from '@/data/site';
-import { BUSINESS_ID, breadcrumbs, faqPage } from '@/lib/schema';
+import { localService, breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/corporate-team.css';
 import '@/styles/audiences.css';
@@ -27,15 +27,8 @@ const works = ['corporate-polo', 'branded-caps', 'portfolio-7'].map((id) =>
 const schema = [
   breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Компаниям', href: path }]),
   faqPage(page.faq),
-  {
-    '@context': 'https://schema.org', '@type': 'Service', name: page.title,
-    description: page.description, url: site.url + path,
-    serviceType: 'Брендирование одежды и сувениров',
-    areaServed: { '@type': 'City', name: site.address.city },
-    provider: { '@id': BUSINESS_ID },
-    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Корпоративный мерч',
-      itemListElement: page.directions.map(d => ({ '@type': 'OfferCatalog', name: d.title, description: d.lead })) },
-  },
+  localService({ name: page.title, description: page.description, url: path, image: imageDir + '/hero-1600.webp',
+    serviceType: 'Брендирование одежды и сувениров' }),
 ];
 ---
 <BaseLayout title={page.title} description={page.description} path={path} schema={schema} shareImage={imageDir + '/hero-1600.webp'} shareImageAlt={heroAlt} homeConcept>

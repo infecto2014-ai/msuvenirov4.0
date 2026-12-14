@@ -40,9 +40,28 @@ export const garmentReviews = (page: GarmentPage): { items: Review[]; topped: bo
 /** the page's questions: its own `faq` if given, else its entry of services.ts */
 export const garmentFaq = (page: GarmentPage): Faq[] => page.faq ?? services.find((s) => s.slug === page.faqSlug)?.faq ?? [];
 
-/** the cheapest product of the page's tiles with a print — the first screen's «от» and the JSON-LD lowPrice */
+/** the cheapest product of the page's tiles with a print — the first screen's «от» */
 export const garmentFrom = (page: GarmentPage): number =>
   Math.min(...tileProducts(page.calc.tiles).map((id) => findProduct(page.calc.category, id)!.fromPrice));
+
+/** Find the real first run behind a textile headline, including blank and print tiers. */
+export function garmentFromTerms(page: GarmentPage) {
+  const price = garmentFrom(page);
+  for (const id of tileProducts(page.calc.tiles)) {
+    const product = findProduct(page.calc.category, id);
+    if (!product || product.id !== id || product.fromPrice !== price) continue;
+    const formats = product.options?.find(group => group.id === 'print1')?.choices ?? [];
+    for (const format of formats) {
+      const selection = applyPreset(product, { options: { print1: format.id } });
+      const tier = product.ladder?.(selection).find(t => t.price === price && t.from >= product.qty.min);
+      if (tier && product.quote({ ...selection, qty: tier.from }).unit === price) {
+        const run = product.qty.individualAbove ? tier.from + '–' + product.qty.max : 'от ' + tier.from;
+        return { id, format: format.label, run };
+      }
+    }
+  }
+  throw new Error('Нет подтверждённого тиража для ' + page.slug);
+}
 
 /** the colour list of «Подробнее»: colours of `colors.product` in pricing.ts, «в наличии» or «от N шт» by its rules */
 export const garmentColors = (page: GarmentPage): { id: string; label: string; swatch?: string; note: string; free: boolean }[] =>

@@ -1,5 +1,6 @@
 ---
 import { giftImage, giftOffer, giftOption, type GiftCard } from '@/data/photo-gifts';
+import OfferMeta from '@/components/OfferMeta.astro';
 import { rub } from '@/data/pricing';
 interface Props { card: GiftCard; seasonal?: boolean }
 const { card, seasonal = false } = Astro.props;
@@ -21,14 +22,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     // Multiple finishes may share the same photograph and panel.
     const variants = product.options?.find(group => group.id === 'variant')?.choices
       .filter(choice => giftOption(product.id, choice.id) === option).map(choice => choice.id);
-    return <div data-gift-panel>
+    return <div data-gift-panel itemprop="itemListElement" itemscope itemtype="https://schema.org/Offer">
+      <OfferMeta {price} image={giftImage(option.image)} />
+      <meta itemprop="name" content={card.title + ', ' + option.label} />
       <div class:list={['item-photo', { framed: ['kamni', 'vympel'].includes(card.id) }]}>
         <img src={base + giftImage(option.image)} alt={option.alt} width="768" height="512" loading="lazy" decoding="async" />
       </div>
       <div class="item-copy">
         <div class="item-spec"><span>{option.label}</span><strong>{rub(price)}{product.id === 'printed-socks' ? ' / пара' : ''}</strong></div>
-        <p>{option.copy}{backPrint && ` Печать на второй стороне +${rub(backPrint)}.`}</p>
-        <a class="ob-look-link" href={href} data-gift={seasonal ? undefined : product.id} data-variant={option.variant}
+        <p itemprop="description">{option.copy}{backPrint && ` Печать на второй стороне +${rub(backPrint)}.`}</p>
+        <a itemprop="url" class="ob-look-link" href={href} data-gift={seasonal ? undefined : product.id} data-variant={option.variant}
           data-gift-variants={seasonal ? undefined : variants?.join(' ')}>
           {seasonal ? 'Выбрать шар' : 'Рассчитать стоимость'} <span aria-hidden="true">↗</span>
         </a>

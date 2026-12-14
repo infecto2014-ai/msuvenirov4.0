@@ -9,16 +9,17 @@ import GarmentCalculator from '@/components/garment/GarmentCalculator';
 import GarmentPrices from '@/components/garment/GarmentPrices.astro';
 import HoodieZones from '@/components/hoodie/HoodieZones.astro';
 import { hoodie } from '@/data/garments/hoodie';
-import { garmentColors, garmentFaq, garmentFrom, presetPrice } from '@/data/garments/select';
+import { garmentColors, garmentFaq, garmentFrom, garmentFromTerms, presetPrice } from '@/data/garments/select';
 import { COLOR_MIN, HOODIE_BLANK, rub } from '@/data/pricing';
 import { orderSteps } from '@/data/merch-order';
 import { site } from '@/data/site';
 import { catalogProducts } from '@/lib/catalog-schema';
-import { breadcrumbs, faqPage, service } from '@/lib/schema';
+import { breadcrumbs, faqPage, localService } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/hoodie-page.css';
 
 const price = garmentFrom(hoodie);
+const rate = garmentFromTerms(hoodie);
 const colors = garmentColors(hoodie);
 const sizes = hoodie.sizes!.adult!;
 const faq = garmentFaq(hoodie);
@@ -36,7 +37,7 @@ const examples = hoodie.presets.map((preset, index) => ({
 const photo = (name: 'hero' | 'detail', width: number) => `/img/objects/hoodie-${name}-${width}.webp`;
 const schema = [
   breadcrumbs(hoodie.crumbs.map(({ label: name, href }) => ({ name, href }))),
-  service({ name: hoodie.serviceName, description: hoodie.description, url: hoodie.slug, lowPrice: price, priceUnit: 'шт.' }),
+  localService({ name: hoodie.serviceName, description: hoodie.description, url: hoodie.slug, image: photo('hero', 1440) }),
   ...catalogProducts(hoodie, 'hoodie', '/img/catalog/previews/hoodie-front.webp'),
   faqPage(faq),
 ];
@@ -72,7 +73,7 @@ const sources = (name: 'hero' | 'detail') => `${photo(name, 720)} 720w, ${photo(
           <figcaption>Пример оформления</figcaption>
         </figure>
         <dl class="hd-hero-facts">
-          <div data-page-motion="row"><dt>Худи с печатью в тираже</dt><dd>от {rub(price)}</dd></div>
+          <div data-page-motion="row"><dt>Худи с принтом {rate.format} · {rate.run} шт.</dt><dd>от {rub(price)}</dd></div>
           <div data-page-motion="row"><dt>Белые и чёрные худи</dt><dd>от 1 штуки</dd></div>
           <div data-page-motion="row"><dt>Нанесений на одном худи</dt><dd>до 5 принтов</dd></div>
         </dl>
