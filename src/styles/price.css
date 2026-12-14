@@ -16,7 +16,7 @@
   padding: clamp(1.25rem, 3vw, 3rem) 0;
 }
 .price-hero nav { font-size: .9rem; color: var(--merch-muted); }
-.prices :is(.price-hero nav, .price-terms) a { text-decoration: underline; text-underline-offset: .2em; }
+.prices :is(.price-hero nav, .price-hero p, .price-terms) a { text-decoration: underline; text-underline-offset: .2em; }
 .prices :is(h1, h2) {
   font: italic 700 clamp(3rem, 6.1vw, 5.55rem)/1.04 'Merch Oswald', var(--font);
   font-synthesis: style;

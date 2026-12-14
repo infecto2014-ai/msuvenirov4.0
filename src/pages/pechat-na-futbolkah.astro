@@ -42,7 +42,7 @@ const price = (item: (typeof products)[number], format: string, qty: number) =>
   rub(item.product.quote(selection(item, format, qty)).unit);
 const tiers = products[0].product.ladder!(selection(products[0], 'a6', 1)).map(({ from }) => from);
 const columns = qtyLabels(tiers, products[0].product.qty);
-const description = `Белая футболка с принтом А6 — ${price(products[0], 'a6', 1)} за 1 шт. Одну обычную футболку печатаем в среднем за 30 минут. До 10 штук в день заказа по согласованию. Калининград, ТЦ «Экватор».`;
+const description = `Белая футболка с принтом А6 — ${price(products[0], 'a6', 1)}. С готовым макетом напечатаем одну в среднем за 30 минут. До 10 шт. в день заказа по согласованию.`;
 const schema = [
   breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name, href }))),
   localService({ name: tshirt.serviceName, description, url: tshirt.slug, image: hero.src }),

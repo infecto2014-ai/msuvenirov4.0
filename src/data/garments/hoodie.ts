@@ -78,7 +78,7 @@ export const hoodie: GarmentPage = {
   slug: '/pechat-na-hudi',
   title: 'Печать на худи в Калининграде | Мастерская сувениров',
   // owner, 16.11.2026: white, black and coloured hoodies (coloured from 5 pcs) + the customer's own
-  description: `Печать DTF на белых, чёрных и цветных худи. Можно принести своё. Белое или чёрное худи можно заказать в одном экземпляре, цветные — от пяти штук. ТЦ «Экватор», ${site.phone}.`,
+  description: `DTF на белых, чёрных и цветных худи в Калининграде. Белые и чёрные — от 1 шт., цветные — от ${COLOR_MIN.hoodie} шт. Можно принести своё. ${site.phone}.`,
   h1: 'Печать на худи в Калининграде',
   accent: 'от 1 штуки',
   crumbs: [

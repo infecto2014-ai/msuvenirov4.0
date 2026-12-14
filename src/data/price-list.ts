@@ -63,7 +63,7 @@ interface Service {
 }
 
 const discount = Math.round((1 - extraPrintFactor[1]) * 100);
-const discountNote = 'Самый дорогой DTF-принт оплачивается полностью, остальные на той же вещи — со скидкой ' + discount + '%.';
+export const discountNote = 'Самый дорогой DTF-принт оплачивается полностью, остальные на той же вещи — со скидкой ' + discount + '%.';
 const ownNote = OWN_PRINT_NOTE + ' ' + discountNote;
 
 function apparel(id: string, name: string, href: string, key: keyof typeof COLOR_MIN, model: string): Service {

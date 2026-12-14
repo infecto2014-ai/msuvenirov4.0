@@ -1,0 +1,28 @@
+---
+import type { Faq } from '@/data/types';
+import '@/styles/object-pages.css';
+
+interface Props {
+  title: string;
+  faq: Faq[];
+}
+const { title, faq } = Astro.props;
+---
+<section class="object-page" id="faq" aria-labelledby="faq-title">
+  <div class="ob-shell ob-section ob-help">
+    <h2 class="ob-title" id="faq-title">{title}</h2>
+    <div class="ob-faq">
+      {faq.map(({ q, a }) => (
+        <details>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  #faq summary:focus-visible { outline-offset: 1px; }
+  .ob-faq p { padding-top: .35rem; }
+</style>

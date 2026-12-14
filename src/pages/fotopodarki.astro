@@ -3,17 +3,37 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import PhotoGiftCalculator from '@/components/objects/PhotoGiftCalculator';
+import CatalogFaq from '@/components/CatalogFaq.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
 import PhotoGiftCard from '@/components/objects/PhotoGiftCard.astro';
 import { giftCards, giftImage } from '@/data/photo-gifts';
 import { site } from '@/data/site';
-import { breadcrumbs } from '@/lib/schema';
+import { breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 const path = '/fotopodarki';
-const description = 'Фотоподарки на заказ в Калининграде. Акриловые магниты двух размеров, брелоки с фото, носки с принтом, пазлы и ёлочные шары. Рассчитайте цену и пришлите снимок онлайн.';
+const description = 'Печатаем фото на подушках, пазлах, магнитах и ёлочных шарах в Калининграде от одной штуки. Рассчитайте цену онлайн и пришлите снимок для макета.';
+const faq = [
+  {
+    q: 'Можно заказать один подарок со своим фото?',
+    a: 'Да, можно напечатать даже один пазл, магнит или подушку. Выберите изделие и размер в калькуляторе, чтобы узнать цену.',
+  },
+  {
+    q: 'Как выбрать фото для пазла в форме сердца?',
+    a: 'Подойдёт снимок, где лица ближе к центру, а по краям есть свободный фон. Пришлите оригинал в полном размере. Перед печатью покажем, как фото впишется в контур сердца.',
+  },
+  {
+    q: 'Можно напечатать разные фото с двух сторон подушки?',
+    a: 'Да. Прикрепите оба снимка и укажите, какой из них поместить на лицевую сторону наволочки, а какой на оборот.',
+  },
+  {
+    q: 'Когда можно забрать фотоподарок?',
+    a: 'Укажите, к какому дню нужен подарок. Проверим наличие выбранного изделия и согласуем с вами макет и дату выдачи в ТЦ «Экватор» в Калининграде.',
+  },
+];
 const schema = [
+  faqPage(faq),
   breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Фотоподарки', href: path }]),
   {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Фотоподарки', description, url: site.url + path,
@@ -27,7 +47,7 @@ const schema = [
 ];
 const coverAlt = 'Подушка с портретом собаки, фотопазл с морским пейзажем и круглое зеркальце с принтом';
 ---
-<BaseLayout homeConcept {path} title="Фотоподарки с вашим фото в Калининграде — Мастерская сувениров" {description}
+<BaseLayout homeConcept {path} title="Фотоподарки на заказ в Калининграде — от 1 штуки" {description}
   shareImage={giftImage('cover')} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={coverAlt}
   {schema}>
   <ConceptHeader slot="header" />
@@ -61,7 +81,8 @@ const coverAlt = 'Подушка с портретом собаки, фотоп�
       <div class="gift-grid">{giftCards.map(card => <PhotoGiftCard {card} />)}</div>
       <a class="ob-link season-link" href="/novogodnie-podarki">Новогодняя витрина ↗</a>
     </section>
-    <CatalogContact title="Есть фото?" copy="Прикрепите оригинал снимка и укажите изделие. Для шара или пазла в форме сердца оставьте запас фона вокруг лиц. Покажем кадрирование на макете перед печатью и подтвердим наличие и дату готовности." product="Фотоподарки" />
+    <CatalogFaq title="О фотоподарках" {faq} />
+    <CatalogContact title="Есть фото?" copy="Укажите, на чём хотите напечатать фото, и прикрепите оригинал снимка. Покажем макет и подтвердим дату готовности." product="Фотоподарки" />
   </div>
   <MerchFooter slot="footer" />
 </BaseLayout>

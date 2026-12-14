@@ -6,15 +6,15 @@ export const portfolio: PortfolioItem[] = [
   ...refreshed,
   {"src":"/portfolio/portfolio-12.webp","title":"Фанатский мерч Stray Kids","tech":"DTF-печать","tags":["futbolki","fandom"],"alt":"Футболки, кружки, брелоки и стикеры с участниками Stray Kids на тёмном фоне."},
   {"src":"/portfolio/portfolio-21.webp","title":"Футболка с фотоколлажем на заказ","tech":"DTF-печать","tags":["futbolki","podarki"],"alt":"Чёрная футболка с семейным фотоколлажем и повторяющейся надписью VLADIMIROVICH."},
-  {"src":"/portfolio/portfolio-22.webp","title":"Футболка с детскими фотографиями","tech":"DTF-печать","tags":["futbolki","podarki"],"alt":"Две детские фотографии в светлых рамках напечатаны на чёрной футболке."},
+  {"src":"/portfolio/portfolio-22.webp","title":"Футболка с детскими фотографиями","tech":"DTF-печать","tags":["futbolki","podarki"],"alt":"Две детские фотографии в светлых рамках напечатаны на чёрной футболке.","example":{"caption":"Два детских снимка напечатали на чёрной футболке. Светлые рамки отделяют фотографии от тёмной ткани.","href":"/pechat-na-futbolkah#tshirt-calc","label":"Рассчитать печать на футболках"}},
   {"src":"/portfolio/portfolio-16.webp","title":"Наградная медаль на заказ","tech":"УФ-печать","tags":["sport","podarki"],"alt":"Золотистая медаль с поздравительной надписью на ленте в цветах российского флага."},
   {"src":"/portfolio/kpop-tshirt.webp","title":"K-pop футболка с авторским дизайном","tech":"DTF-печать","tags":["futbolki","fandom"],"alt":"Чёрная футболка с портретом музыканта и надписью на русском языке."},
-  {"src":"/portfolio/sport-jersey.webp","title":"Брендирование спортивной формы","tech":"DTF-печать","tags":["sport","korporativ"],"alt":"Жёлтая спортивная футболка с номером 86, чёрным орлом и российским флагом.","example":{"caption":"На жёлтую спортивную футболку DTF-печатью нанесли номер 86 и изображение орла.","href":"/pechat-na-sportivnoy-forme#g-calc-title","label":"Рассчитать печать на спортивной форме"}},
-  {"src":"/portfolio/corporate-polo.webp","title":"Корпоративное поло для ресторана","tech":"DTF-печать","tags":["korporativ"],"alt":"Тёмно-синее поло с логотипом пиццерии «Папаша Беппе» на спине.","example":{"caption":"Логотип ресторана на спине тёмно-синего поло выполнен DTF-печатью.","href":"/pechat-na-polo#g-calc-title","label":"Рассчитать печать на поло"}},
+  {"src":"/portfolio/sport-jersey.webp","title":"Брендирование спортивной формы","tech":"DTF-печать","tags":["sport","korporativ"],"alt":"Жёлтая спортивная футболка с номером 86, чёрным орлом и российским флагом.","example":{"caption":"На жёлтой спортивной футболке объединили номер 86, чёрного орла и российский флаг.","href":"/pechat-na-sportivnoy-forme#g-calc-title","label":"Рассчитать печать на спортивной форме"}},
+  {"src":"/portfolio/corporate-polo.webp","title":"Корпоративное поло для ресторана","tech":"DTF-печать","tags":["korporativ"],"alt":"Тёмно-синее поло с логотипом пиццерии «Папаша Беппе» на спине.","example":{"caption":"Логотип пиццерии разместили на спине тёмно-синего поло.","href":"/pechat-na-polo#g-calc-title","label":"Рассчитать печать на поло"}},
   {"src":"/portfolio/wedding-tshirts.webp","title":"Парные свадебные футболки","tech":"DTF-печать","tags":["futbolki","svadba","podarki"],"alt":"Чёрная и белая парные футболки с надписью о свадьбе и датой 4.02.26."},
   {"src":"/portfolio/branded-caps.webp","title":"Брендированные кепки для бизнеса","tech":"DTF-печать","tags":["kepki","korporativ"],"alt":"Чёрные кепки с жёлтой нашивкой и надписью Shaurmeals на передней панели.","example":{"caption":"Жёлтый логотип расположен на передней панели чёрных кепок.","href":"/pechat-na-kepkah#g-calc-title","label":"Рассчитать печать на кепках"}},
-  {"src":"/portfolio/shopper-bags.webp","title":"Дизайнерские шопперы с авторским принтом","tech":"DTF-печать","tags":["shoppery"],"alt":"Два чёрных шоппера с яркими иллюстрациями медведя и персонажа в космическом шлеме."},
-  {"src":"/portfolio/dtf-bestdad.webp","title":"Футболка «Best Dad» с семейным фотоколлажем","tech":"DTF-печать","tags":["futbolki","podarki"],"alt":"Чёрная футболка с семейным фотоколлажем и надписью Best Dad на спине."},
+  {"src":"/portfolio/shopper-bags.webp","title":"Дизайнерские шопперы с авторским принтом","tech":"DTF-печать","tags":["shoppery"],"alt":"Два чёрных шоппера с яркими иллюстрациями медведя и персонажа в космическом шлеме.","example":{"caption":"Для двух чёрных сумок выбрали разные рисунки. На одной напечатали медведя, на другой — персонажа в космическом шлеме.","href":"/pechat-na-shopperah#g-calc-title","label":"Рассчитать печать на шопперах"}},
+  {"src":"/portfolio/dtf-bestdad.webp","title":"Футболка «Best Dad» с семейным фотоколлажем","tech":"DTF-печать","tags":["futbolki","podarki"],"alt":"Чёрная футболка с семейным фотоколлажем и надписью Best Dad на спине.","example":{"caption":"Семейные снимки собрали в один коллаж и напечатали на спине чёрной футболки вместе с надписью Best Dad.","href":"/pechat-na-futbolkah#tshirt-calc","label":"Рассчитать печать на футболках"}},
   {"src":"/portfolio/sublimation-anime.webp","title":"Футболки с аниме-принтами на всю поверхность","tech":"Сублимация","tags":["futbolki","fandom"],"alt":"Светлые футболки с крупными цветными аниме-иллюстрациями на всей поверхности."},
 ];
 
@@ -49,7 +49,6 @@ const calculatorByWork: Record<string, keyof typeof portfolioCalculators> = {
   'work-kaliningrad-kran-calendar': 'calendars',
   'work-full-works-notebooks': 'notebooks',
   'work-baltic-fleet-pennants': 'pennants',
-  'work-portfolio-26': 'pennants',
   'work-portfolio-6': 'ornaments',
   'work-alfa-bank-pillows': 'pillows',
 };

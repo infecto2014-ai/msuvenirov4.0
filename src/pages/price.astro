@@ -2,20 +2,40 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import CatalogFaq from '@/components/CatalogFaq.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
 import PriceTable from '@/components/PriceTable.astro';
 import { priceGroups } from '@/data/price-examples';
-import { sections } from '@/data/price-list';
-import { rub } from '@/data/pricing';
+import { sections, discountNote } from '@/data/price-list';
+import { OWN_PRINT_NOTE, rub } from '@/data/pricing';
 import { site } from '@/data/site';
-import { breadcrumbs } from '@/lib/schema';
+import { breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/price.css';
 
 const path = '/price';
 const items = sections.flatMap(group => group.items);
 const examples = priceGroups.flatMap(group => group.items);
+const faq = [
+  {
+    q: 'Как узнать стоимость всего тиража?',
+    a: 'Найдите столбец для вашего количества и проверьте, за что указана цена. Если в таблице стоит цена за штуку, умножьте её на количество изделий. В примерах под таблицами уже указана сумма за весь тираж.',
+  },
+  {
+    q: 'Входит ли сама футболка в цену печати?',
+    a: 'В первой таблице раздела «Футболки» указана цена футболки мастерской с одним DTF-принтом. Если принесёте свою футболку, посмотрите раздел «Печать на своей одежде». Там указана только стоимость нанесения.',
+  },
+  {
+    q: 'Как посчитать принты на груди и на спине?',
+    a: `Это два нанесения. ${discountNote} В таблице дополнительных принтов скидка уже учтена.`,
+  },
+  {
+    q: 'Как считается печать на моей вещи?',
+    a: `${OWN_PRINT_NOTE} В разделе «Печать на своей одежде» эта надбавка уже учтена.`,
+  },
+];
 const schema = [
+  faqPage(faq),
   breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Цены', href: path }]),
   {
     '@context': 'https://schema.org', '@type': 'ItemList', name: 'Цены на печать и сувениры',
@@ -27,7 +47,7 @@ const schema = [
 const cover = '/img/price/cover-1200.webp';
 const alt = 'Футболка с цаплей, кружка с маяком, визитки и стикеры';
 ---
-<BaseLayout homeConcept {path} {schema} title="Цены на печать и сувениры в Калининграде — Мастерская сувениров"
+<BaseLayout homeConcept {path} {schema} title="Цены на печать в Калининграде — одежда и сувениры"
   description="Прайс мастерской в Калининграде. Сравните цены по тиражам на печать на одежде, кружках, сувенирах, визитках и наклейках. Выберите изделие для расчёта заказа."
   shareImage={cover} shareImageWidth={1200} shareImageHeight={800} shareImageAlt={alt}>
   <ConceptHeader slot="header" />
@@ -36,8 +56,8 @@ const alt = 'Футболка с цаплей, кружка с маяком, в�
     <div class="price-hero">
       <div>
         <nav aria-label="Хлебные крошки"><a href="/">Главная</a> / <span aria-current="page">Цены</span></nav>
-        <h1>Цены на печать<br/>и сувениры</h1>
-        <p>Сравните цены на печать в Калининграде. <span class="price-tip">Введите тираж, чтобы подсветить нужный столбец.</span></p>
+        <h1>Цены на печать <br/>и сувениры</h1>
+        <p><span class="price-tip">Введите тираж, чтобы подсветить нужный столбец. </span><a href="#faq">Как читать прайс</a></p>
         <a class="et-library-link" href="/smeta">Мои расчёты ↗</a>
       </div>
       <img src={cover} srcset={`/img/price/cover-600.webp 600w, ${cover} 1200w`} sizes="(max-width: 640px) 94vw, 46vw"
@@ -104,6 +124,7 @@ const alt = 'Футболка с цаплей, кружка с маяком, в�
     </div>
     <p class="price-terms">Согласуем макет, итоговую стоимость и дату выдачи до оплаты. Для частных заказов предоплата 50%, остаток при получении. <a href="/korporativnym-klientam">Условия для компаний ↗</a></p>
   </article>
+  <CatalogFaq title="Как читать прайс" {faq} />
   <CatalogContact title="Нужен другой тираж?" copy="Укажите изделие, количество и нужную дату. К заявке можно приложить макет." product="Расчёт стоимости" action="Запросить расчёт" directions="Как добраться" />
   <MerchFooter slot="footer" />
 </BaseLayout>

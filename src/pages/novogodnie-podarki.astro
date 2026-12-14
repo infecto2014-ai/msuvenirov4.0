@@ -3,12 +3,13 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import OfferMeta from '@/components/OfferMeta.astro';
+import CatalogFaq from '@/components/CatalogFaq.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
 import { COLOR_MIN, defaultSelection, findProduct, rub, type Selection } from '@/data/pricing';
 import { giftInquiry as groupInquiry } from '@/lib/order';
 import { giftCards } from '@/data/photo-gifts';
 import { site } from '@/data/site';
-import { breadcrumbs } from '@/lib/schema';
+import { breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
@@ -17,6 +18,24 @@ const path = '/novogodnie-podarki';
 const title = 'Новогодние подарки 2027 с фото в Калининграде';
 const description = 'Ёлочные шары с фото, кружки для Тайного Санты, семейные календари и подарки с логотипом для класса и коллег. Цены и онлайн-расчёт, самовывоз в ТЦ «Экватор».';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const faq = [
+  {
+    q: 'Успеете сделать подарки к празднику?',
+    a: 'Напишите, что вы выбрали, сколько нужно подарков и когда планируете их вручить. Проверим наличие и загрузку мастерской, затем подтвердим дату выдачи.',
+  },
+  {
+    q: 'Что прислать для расчёта подарков на весь класс?',
+    a: 'Укажите количество детей и выберите подарок, например значки или кружки. Приложите общий рисунок или напишите, какую надпись добавить. Рассчитаем стоимость всего тиража.',
+  },
+  {
+    q: 'Можно заказать подарки с логотипом для сотрудников?',
+    a: 'Да, нанесём логотип на кружки или обложки блокнотов. Пришлите файл и количество изделий. До печати согласуем расположение логотипа и стоимость заказа.',
+  },
+  {
+    q: 'Сколько фотографий нужно для семейного календаря?',
+    a: 'Для перекидного календаря А4 выберите один снимок на обложку и по одному на каждый месяц. Всего понадобится 13 фотографий.',
+  },
+];
 const campaignAlt = 'Новогодние сувениры с принтами и ёлочный шар с фотографией';
 const campaign = (width: number, ext: string) => `${base}/img/new-year/campaign-${width}.${ext}`;
 const campaignSet = (widths: number[], ext: string) => widths.map(width => `${campaign(width, ext)} ${width}w`).join(', ');
@@ -115,13 +134,13 @@ const itemTypes = [
 ];
 ---
 
-<BaseLayout title={title + ' — Мастерская сувениров'} {description} {path}
+<BaseLayout title={title} {description} {path}
   noindex="preview" homeConcept
   shareImage={campaign(1440, 'webp')} shareImageWidth={1440} shareImageHeight={960} shareImageAlt={campaignAlt}
   schema={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: site.url + path,
     mainEntity: { '@type': 'ItemList', name: title, itemListElement: catalog.map((item, index) => ({
       '@type': 'ListItem', position: index + 1, name: item.name, url: site.url + path + '#' + item.id,
-    })) } }, breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Новогодние подарки', href: path }])]}>
+    })) } }, faqPage(faq), breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Новогодние подарки', href: path }])]}>
   <ConceptHeader slot="header" />
   <div class="object-page holiday" itemscope itemtype="https://schema.org/OfferCatalog">
     <link itemprop="image" href={site.url + campaign(1440, 'webp')} />
@@ -230,6 +249,7 @@ const itemTypes = [
         </div>
       </div>
     </section>
+    <CatalogFaq title="Вопросы о подарках" {faq} />
     <CatalogContact headingId="process-title" title="Как заказать новогодний подарок" copy="Выберите изделие, пришлите фото или логотип и укажите дату вручения. Согласуем макет и цену, подтвердим дату готовности. Стоимость сложного макета обсудим отдельно. Забрать заказ можно в ТЦ «Экватор»." product="Новогодний подарок" action="Прислать своё фото" />
   </div>
   <MerchFooter slot="footer" />

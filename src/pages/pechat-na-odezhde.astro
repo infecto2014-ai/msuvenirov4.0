@@ -1,4 +1,5 @@
 ---
+import CatalogFaq from '@/components/CatalogFaq.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import RelatedProducts from '@/components/RelatedProducts.astro';
@@ -13,14 +14,16 @@ import { shopper } from '@/data/garments/shopper';
 import { workwear } from '@/data/garments/workwear';
 import { sport } from '@/data/garments/sport';
 import { OWN_PRINT_NOTE } from '@/data/pricing';
+import { services } from '@/data/services';
 import { serviceNav, site } from '@/data/site';
-import { breadcrumbs } from '@/lib/schema';
+import { breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 
 const path = '/pechat-na-odezhde';
 const section = serviceNav.flatMap(group => group.links).find(link => link.href === path)!;
 const trail = [{ name: 'Главная', href: '/' }, { name: section.label, href: path }];
-const description = 'Печать на одежде в Калининграде. Принесите свою вещь или выберите футболку или худи в мастерской. По согласованию напечатаем до 10 предметов одежды в день заказа.';
+const description = 'Печать на одежде в Калининграде. Можно принести свою вещь или выбрать нашу. По согласованию напечатаем до 10 изделий в день заказа.';
+const { faq } = services.find(service => service.slug === path)!;
 const artworks: Record<string, { file: string; text: string; pivotX: number; pivotY: number }> = {
   '/pechat-na-futbolkah': { file: 'tshirt', pivotX: 300, pivotY: 10, text: 'Напечатаем фото или надпись на взрослой или детской футболке. Можно принести свою.' },
   '/pechat-na-polo': { file: 'polo', pivotX: 300, pivotY: 10, text: 'Классическое поло из пике с логотипом на груди или спине.' },
@@ -43,7 +46,7 @@ const groups = garmentPages.map(([kind, page]) => ({
 const photos = await tshirtPhotos();
 ---
 <BaseLayout relatedAfterCalculator title="Печать на одежде в Калининграде — Мастерская сувениров" {description} {path} shareImage="/img/catalog/hoodie-hero.webp"
-  schema={[breadcrumbs(trail), {
+  schema={[breadcrumbs(trail), faqPage(faq), {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: section.label,
     mainEntity: { '@type': 'ItemList', itemListElement: garments.map(({ href, label }, index) => ({
       '@type': 'ListItem', name: label, position: index + 1, url: site.url + href,
@@ -97,6 +100,7 @@ const photos = await tshirtPhotos();
       </article>
     </div>
   </section>
+  <CatalogFaq title="Вопросы о печати" {faq} />
   <CatalogContact headingId="own-title" title="Есть своя вещь?" copy="Пришлите фото одежды и рисунок. Подскажем, где разместить принт, и рассчитаем печать на вашей вещи." product="Печать на своей вещи" action="Обсудить заказ" />
   <MerchFooter slot="footer" />
 </BaseLayout>
