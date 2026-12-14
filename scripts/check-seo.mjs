@@ -5,7 +5,7 @@ import { basename, join } from 'node:path';
 import { parse } from 'parse5';
 import sax from 'sax';
 import sharp from 'sharp';
-import { businessCategories, businessOffers, configurations } from '../src/lib/business-offers';
+import { businessCategories, businessOffers, businessProduct, configurations } from '../src/lib/business-offers';
 import { site } from '../src/data/site';
 import { findProduct, rub } from '../src/data/pricing';
 import { objectSelection, objectUrlPreset } from '../src/components/objects/object-model';
@@ -75,25 +75,31 @@ async function checkYml() {
     assert(expected && node.name === 'offer' && /^[a-z0-9.-]{1,80}$/.test(id) && !ids.has(id), context);
     ids.add(id);
     const fields = { name: expected.name, vendor: expected.vendor, categoryId: String(expected.category),
-      price: String(expected.price), currencyId: 'RUB', url: expected.url, picture: expected.picture,
+      price: String(expected.price), currencyId: 'RUB', ...(expected.url ? { url: expected.url } : {}), picture: expected.picture,
       description: expected.description, shortDescription: expected.shortDescription };
     check(node.children.length === Object.keys(fields).length, 'лишние поля');
     for (const [key, value] of Object.entries(fields)) {
       const field = single(node, key);
       check(value.trim() && field.text === value && !field.children.length, 'значение ' + key);
     }
-    check(available === (expected.confirm ? 'unknown' : undefined), 'наличие');
-    check(groups.has(fields.categoryId) && fields.name.length <= 250 && fields.url.length <= 512, 'категория или длина');
+    check(available === undefined, 'наличие');
+    check(groups.has(fields.categoryId) && fields.name.length <= 250 && (!fields.url || fields.url.length <= 512), 'категория или длина');
     check(fields.shortDescription.length <= 250 && fields.description.length <= 3000 &&
       !/https?:|@|\+7[\s(]|8\s?\(\d{3}\)/i.test(fields.description + fields.shortDescription), 'описание');
     check(/^\d+(\.\d+)?$/.test(fields.price) && fields.price.length <= 20 && Number(fields.price) > 0, 'числовая цена');
-    const product = findProduct(expected.source, expected.key);
+    const product = businessProduct(expected.source, expected.key);
     const quote = product.quote(expected.selection);
-    check(!quote.error && !quote.from && expected.qty >= expected.min && quote.total === expected.price, 'расчёт');
-    if (expected.qty > 1) check(fields.name.includes(expected.qty + ' шт.') && fields.description.includes(expected.qty + ' шт.'), 'тираж');
-    local(fields.url);
-    const target = new URL(fields.url);
-    if (target.search) {
+    check(!quote.error && Boolean(quote.from) === expected.starting && expected.qty >= expected.min && quote.total === expected.total, 'расчёт');
+    if (['sticker-3d', 'vinyl-sticker'].includes(expected.key)) {
+      check(fields.name.includes('см²') && fields.description.includes('см²') && fields.name.includes(expected.qty + ' шт.'), 'площадь');
+    } else {
+      check(expected.price === (expected.key === 'cal-pocket' ? quote.total : quote.unit), 'цена за единицу');
+      if (expected.qty > 1) check(fields.name.includes(expected.qty + ' шт.') && fields.description.includes(expected.qty + ' шт.') &&
+        fields.description.includes(rub(quote.total)), 'тираж');
+    }
+    if (fields.url) local(fields.url);
+    const target = fields.url && new URL(fields.url);
+    if (target?.search) {
       const preset = objectUrlPreset(target.search, expected.source, [product]);
       check(preset?.product === expected.key, 'ссылка на другой товар');
       assert.deepEqual(objectSelection(product, preset), expected.selection, context + ' — ссылка открывает другой вариант');
@@ -224,7 +230,7 @@ async function checkSchema() {
       const match = configurations.find(o => o.url === canonical);
       check(p.name && p.description && p.brand?.name && p.image && p['@id'] === canonical + '#product' && p.url === canonical, 'данные товара');
       check(offer.url === canonical && offer.seller?.['@id'] === BUSINESS_ID && offer.priceCurrency === 'RUB' && offer.availability, 'данные предложения');
-      check(typeof offer.price === 'number' && offer.price > 0 && match?.price === offer.price && visible.includes(clean(rub(offer.price))), 'цена товара');
+      check(typeof offer.price === 'number' && offer.price > 0 && match?.total === offer.price && visible.includes(clean(rub(offer.price))), 'цена товара');
       if (match?.qty > 1) check(p.name.includes(match.qty + ' шт.') && p.additionalProperty?.value === match.qty, 'тираж товара');
     }
     const catalogs = select('itemtype', 'https://schema.org/OfferCatalog');

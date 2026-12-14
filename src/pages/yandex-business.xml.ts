@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
   if (!ids.size || ids.size !== businessOffers.length || ids.size > 10000) throw Error('Проверьте ID Яндекс Бизнеса');
   const categories = [...new Set(businessOffers.map(o => o.category))].map(id =>
     `      <category id="${id}">${xml(businessCategories[id])}</category>`);
-  const offers = businessOffers.map(o => `      <offer id="${xml(o.id)}"${o.confirm ? ' available="unknown"' : ''}>
+  const offers = businessOffers.map(o => `      <offer id="${xml(o.id)}">
         <name>${xml(o.name)}</name>
         <vendor>${xml(o.vendor)}</vendor>
         <price>${o.price}</price>
@@ -18,8 +18,8 @@ export const GET: APIRoute = () => {
         <categoryId>${o.category}</categoryId>
         <picture>${xml(o.picture)}</picture>
         <description>${xml(o.description)}</description>
-        <shortDescription>${xml(o.shortDescription)}</shortDescription>
-        <url>${xml(o.url)}</url>
+        <shortDescription>${xml(o.shortDescription)}</shortDescription>${o.url ? `
+        <url>${xml(o.url)}</url>` : ''}
       </offer>`);
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <yml_catalog>

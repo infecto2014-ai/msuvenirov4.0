@@ -1,39 +1,48 @@
 import { expect, test } from 'vitest';
 import { objectSelection } from '@/components/objects/object-model';
-import { giftCards, giftOffer } from '@/data/photo-gifts';
+import { businessCards, businessCategories } from '@/data/business-cards';
 import { findProduct } from '@/data/pricing';
-import { site } from '@/data/site';
-import { businessOffer, businessOffers } from './business-offers';
+import { businessOffer, businessOffers, businessProduct } from './business-offers';
 import { configuredProduct } from './catalog-schema';
 import { initialConfig, tshirtOrder } from './tshirt-order';
 
-test('розничная футболка в фиде воспроизводится в калькуляторе, все тиражи оплачиваются целиком', () => {
+test('розничная футболка в фиде воспроизводится в калькуляторе, условия заказа указаны явно', () => {
   const tee = businessOffers.find(o => o.key === 'tshirt-unisex')!;
   expect(tee.price).toBe(tshirtOrder(initialConfig).quote!.total);
   expect(tee.selection.options.print1).toBe(initialConfig.prints[0].format);
   expect(new Set(businessOffers.map(o => o.id)).size).toBe(businessOffers.length);
   for (const o of businessOffers) {
-    const p = findProduct(o.source, o.key)!;
+    const p = businessProduct(o.source, o.key);
     const q = p.quote(o.selection);
     expect(q.error).toBeFalsy();
-    expect(o.price).toBe(q.total);
+    expect(o.total).toBe(q.total);
     expect(o.qty).toBeGreaterThanOrEqual(o.min);
     if (o.qty > 1) expect(o.name).toContain(o.qty + ' шт.');
   }
 });
 
-test('фотоподарки не обещают наличие и совпадают с выбором в карточке', () => {
-  const options = giftCards.flatMap(card => card.options.map(giftOffer));
-  for (const o of businessOffers.filter(item => item.source === 'gifts')) {
-    expect(o.confirm).toBe(true);
-    const option = options.find(item => site.url + item.url + '#calc' === o.url)!;
-    expect(o.price).toBe(option.price);
-    expect(o.selection).toEqual(option.selection);
+test('сохраняем 87 карточек из профиля и единицы расчёта', () => {
+  expect(businessOffers).toHaveLength(87);
+  expect(new Set(businessOffers.map(o => o.category)).size).toBe(27);
+  expect(new Set(businessOffers.map(o => o.picture)).size).toBe(87);
+  expect(businessOffers.filter(o => o.popular)).toHaveLength(8);
+  for (const o of businessOffers) {
+    expect(businessCategories[o.category]).toBeTruthy();
+    expect(o.name + o.description).not.toContain('{price}');
+    if (o.source === 'gifts') expect(o.description).toContain('Наличие заготовки уточним');
+    if (o.starting) expect(o.name).toMatch(/от .+ ₽/);
   }
+  for (const [id, price, total] of [
+    ['cards-matte-one-48', 8, 384], ['notebook-a5-20', 150, 3000], ['roll-38-25', 85, 2125],
+    ['pocket-100', 815, 815], ['vinyl-100cm2', 25, 2500], ['epoxy-cm2', 5, 2400],
+    ['sport-own-a4', 920, 920], ['sub-print-a4', 460, 460], ['workwear-own-a6', 690, 690],
+  ]) expect(businessOffers.find(o => o.id === id)).toMatchObject({ price, total });
+  const base = businessCards.find(c => c.id === 'wide-pvc')!;
+  expect(() => businessOffer({ ...base, starting: false })).toThrow();
 });
 
 test('подмена товара, округление количества, неверный вариант и ориентировочная цена блокируют выгрузку', () => {
-  const offer = { id: 'check', category: 12, kind: 'product', name: 'Шоппер', source: 'textile',
+  const offer = { id: 'check', category: 12, name: 'Шоппер', source: 'textile',
     product: 'shopper', qty: 1, path: '/pechat-na-shopperah', details: 'Принт А4' } as const;
   expect(businessOffer({ ...offer, options: { color: 'natural' } }).min).toBe(1);
   expect(businessOffer({ ...offer, qty: 10, options: { color: 'white' } }).min).toBe(10);

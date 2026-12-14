@@ -284,6 +284,18 @@ function fixed(id: string, name: string, price: number, opts: { short?: string; 
   };
 }
 
+// Услуги из действующего прайса мастерской, которых нет в калькуляторах.
+// Не добавляем их в меню и корзину без настроенных форм заказа.
+export const workshopRates = [
+  fixed('car-decal', 'Наклейка на автомобиль', 700, { from: true }),
+  fixed('onevision', 'Печать на плёнке OneVision, 1 м²', 1450),
+  fixed('frosted-beer', 'Пивная кружка с матированием', 950, { from: true }),
+  fixed('frosted-glass', 'Бокал с матированной надписью', 950, { from: true }),
+  fixed('sequin-pillow', 'Подушка с пайетками', 1200),
+  fixed('medal', 'Сувенирная медаль', 400),
+  fixed('velour-cap', 'Велюровая бейсболка с печатью', 1250),
+];
+
 // ---------------------------------------------------------------- textile
 
 /** DTF transfer price per print by format; tiers 1–4 / 5–19 / 20+. */
