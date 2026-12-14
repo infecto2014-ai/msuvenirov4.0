@@ -110,6 +110,7 @@ test('JPEG, PNG и WebP, проверка содержимого и лимито
 });
 
 test('отклоняет чужую загрузку, битый файл и изображение сверх лимита пикселей', async () => {
+  now = Date.parse('2026-12-14T09:00:00+02:00');
   const a = await session(), b = await session();
   const png = await raster().png().toBuffer();
   expect((await upload({ ...a, cookie: b.cookie }, png, 'image/png')).status).toBe(404);
