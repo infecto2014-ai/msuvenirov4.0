@@ -10,9 +10,8 @@ const layout = home ? [
   { file: 'full-works-tshirts', href: '/pechat-na-futbolkah', action: 'Рассчитать печать на футболках', wide: true, position: '50% 45%' },
   { file: 'portfolio-7', href: '/pechat-na-shopperah', action: 'Рассчитать печать на шопперах', position: '50% 70%' },
   { file: 'portfolio-2', href: '/pechat-na-kruzhkah', action: 'Рассчитать печать на кружках', position: '50% 52%' },
-  { file: 'full-works-notebooks', href: '/bloknoty', action: 'Рассчитать стоимость блокнотов', wide: true, position: '50% 57%' },
+  { file: 'full-works-notebooks', href: '/bloknoty', action: 'Рассчитать стоимость блокнотов', position: '50% 57%' },
   { file: 'branded-caps', href: '/pechat-na-kepkah', action: 'Рассчитать печать на бейсболках', position: '50% 45%' },
-  { file: 'grandma-pillow-and-mug', href: '/fotopodarki#podushka', action: 'Посмотреть подушки с принтом', position: '50% 66%' },
 ] : [
   { file: 'constructivism-hoodie', href: '/pechat-na-hudi', action: 'Рассчитать печать на худи', wide: true, position: '50% 50%' },
   { file: 'v-pole-mug-batch', href: '/pechat-na-kruzhkah', action: 'Рассчитать печать на кружках', position: '50% 50%' },
@@ -53,7 +52,7 @@ const works = layout.map((item) => {
       <a href="/portfolio">Все работы <span aria-hidden="true">↗</span></a>
     </header>
 
-    <ul class="works-grid" aria-label="Фотографии работ мастерской" role="list" data-works-grid>
+    <ul class:list={['works-grid', { 'works-mosaic': home }]} aria-label="Фотографии работ мастерской" role="list" data-works-grid>
       {works.map(({ width, height, wide, position, description, work, srcset, action, target }) => (
         <li class:list={['works-item', { 'works-item--wide': wide }]}>
           <a
@@ -148,6 +147,8 @@ const works = layout.map((item) => {
     cursor: zoom-in;
   }
 
+  .works-mosaic .work-photo { border-radius: .75rem; }
+
   .work-proof {
     position: absolute;
     z-index: 1;
@@ -194,6 +195,10 @@ const works = layout.map((item) => {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-auto-rows: clamp(9rem, 20cqi, 21rem);
       reading-flow: grid-rows;
+    }
+
+    .works-mosaic .works-item--wide {
+      grid-row: span 2;
     }
 
     .works-item--wide:not(:first-child) {

@@ -1,7 +1,7 @@
 const section = document.querySelector<HTMLElement>('[data-merch-works]');
 const grid = section?.querySelector<HTMLElement>('[data-works-grid]');
 
-if (grid && !CSS.supports('reading-flow', 'grid-rows')) {
+if (grid && !grid.classList.contains('works-mosaic') && !CSS.supports('reading-flow', 'grid-rows')) {
   const desktop = matchMedia('(min-width: 45rem)');
   const secondWide = grid.querySelector<HTMLElement>('.works-item--wide ~ .works-item--wide')!;
   const mobileNeighbor = secondWide.nextElementSibling;

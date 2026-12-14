@@ -9,78 +9,71 @@ const dialog = document.querySelector<HTMLDialogElement>('[data-pf-dialog]');
 if (gallery && grid) {
   const cards = [...grid.querySelectorAll<HTMLElement>('[data-pf-work]')];
   const photos = cards.map(card => card.querySelector<HTMLAnchorElement>('[data-pf-photo]')!);
-  const mode = gallery.querySelector<HTMLButtonElement>('[data-pf-mode]')!;
-  const hint = gallery.querySelector<HTMLElement>('[data-pf-hint]')!;
-  const counter = gallery.querySelector<HTMLElement>('[data-pf-progress]')!;
-  const meter = gallery.querySelector<HTMLElement>('[data-pf-meter]')!;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const toolbar = gallery.querySelector<HTMLElement>('.pf-toolbar')!;
-  const nativeTimeline = CSS.supports('animation-timeline: view()');
   const filter = gallery.querySelector<HTMLElement>('[data-pf-filter]')!;
   const product = filter.querySelector<HTMLSelectElement>('[data-pf-product]')!;
+  const shortcuts = [...filter.querySelectorAll('button')];
   const selection = gallery.querySelector<HTMLElement>('[data-pf-selection]')!;
-  const targetCard = () => cards.find(card => location.hash === `#${card.id}`);
-  const still = () => staticMode || Boolean(product.value) || reduce.matches;
-  let staticMode = false;
-  let visible = cards.map((_, index) => index);
-  let frame = 0;
+  const more = gallery.querySelector<HTMLButtonElement>('[data-pf-more]')!;
+  const batch = 12;
+  let limit = batch;
+  let visible: number[] = [];
   let current = 0;
   let opener: HTMLAnchorElement | undefined;
   const pad = (n: number) => String(n).padStart(2, '0');
 
-  function updateProgress() {
-    frame = 0;
-    if (still()) return;
-    const bounds = gallery!.getBoundingClientRect();
-    const travel = Math.max(0, bounds.height - document.documentElement.clientHeight);
-    const offset = Math.max(0, Math.min(-bounds.top, travel));
-    const progress = travel ? offset / travel : 0;
-    const count = pad(1 + Math.round(progress * (cards.length - 1)));
-    if (counter.textContent !== count) counter.textContent = count;
-    meter.style.transform = `scaleX(${progress})`;
-    // Browsers without scroll timelines use the same start and end positions.
-    if (!nativeTimeline) grid!.style.setProperty('--pf-offset', `${2 * offset}px`);
-  }
-
-  function queueProgress() {
-    if (!frame && !still()) frame = requestAnimationFrame(updateProgress);
-  }
-
-  function applyMode() {
-    gallery!.toggleAttribute('data-static', still());
-    mode.hidden = reduce.matches || Boolean(product.value);
-    mode.textContent = staticMode ? 'Включить движение' : 'Обычная сетка';
-    hint.textContent = still() ? 'Нажмите на фото, чтобы рассмотреть' : 'Листайте — колонки движутся навстречу';
-    if (still()) counter.textContent = pad(1);
-    else queueProgress();
-  }
-
-  function applyProduct() {
-    visible = cards.flatMap((card, index) => {
-      card.hidden = Boolean(product.value) && card.dataset.pfProduct !== product.value;
-      return card.hidden ? [] : [index];
+  function render() {
+    visible = [];
+    cards.forEach((card, index) => {
+      const match = !product.value || card.dataset.pfProduct === product.value;
+      if (match) visible.push(index);
+      card.hidden = !match || visible.length > limit;
     });
-    gallery!.toggleAttribute('data-filtered', Boolean(product.value));
-    applyMode();
+    shortcuts.forEach(button => button.setAttribute('aria-pressed', String(button.value === product.value)));
+    selection.textContent = `${Math.min(limit, visible.length)} из ${visible.length}`;
+    more.hidden = limit >= visible.length;
   }
 
   function saveLocation(hash: string) {
-    history.replaceState({ ...history.state, pfProduct: product.value, pfStatic: staticMode }, '', hash);
+    history.replaceState({ ...history.state, pfProduct: product.value, pfLimit: limit }, '', hash);
   }
 
   function restoreLocation() {
-    const card = targetCard();
+    const card = cards.find(item => location.hash === '#' + item.id);
     product.value = history.state?.pfProduct ?? '';
     if (card && product.value && card.dataset.pfProduct !== product.value) product.value = '';
-    staticMode = Boolean(history.state?.pfStatic || card);
-    applyProduct();
+    limit = history.state?.pfLimit || batch;
+    render();
     if (card) {
-      requestAnimationFrame(() => {
-        card.focus({ preventScroll: true });
-        card.scrollIntoView({ block: 'start', behavior: 'instant' });
-      });
+      if (card.hidden) {
+        limit = batch * Math.ceil((visible.indexOf(cards.indexOf(card)) + 1) / batch);
+        render();
+      }
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }
+
+  function applyProduct() {
+    limit = batch;
+    render();
+    saveLocation('#gallery');
+  }
+
+  filter.hidden = false;
+  restoreLocation();
+  window.addEventListener('popstate', restoreLocation);
+  product.addEventListener('change', applyProduct);
+  shortcuts.forEach(button => button.addEventListener('click', () => {
+    product.value = button.value;
+    applyProduct();
+  }));
+  more.addEventListener('click', () => {
+    const next = photos[visible[limit]];
+    limit += batch;
+    render();
+    saveLocation('#gallery');
+    next.focus({ preventScroll: true });
+  });
 
   function rememberWork(event: MouseEvent, card: HTMLElement) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -89,45 +82,10 @@ if (gallery && grid) {
     return true;
   }
 
-  filter.hidden = false;
-  restoreLocation();
-  window.addEventListener('popstate', restoreLocation);
-  product.addEventListener('change', () => {
-    applyProduct();
-    saveLocation('#gallery');
-    selection.textContent = `Найдено работ: ${visible.length}`;
-    gallery.scrollIntoView({ block: 'start', behavior: 'instant' });
-  });
   grid.addEventListener('click', event => {
     const card = (event.target as Element).closest<HTMLElement>('[data-pf-work]');
     if (card) rememberWork(event, card);
   });
-
-  mode.addEventListener('click', () => {
-    const top = gallery.getBoundingClientRect().top + scrollY;
-    staticMode = !staticMode;
-    applyMode();
-    saveLocation('#gallery');
-    scrollTo({ top, behavior: 'instant' });
-  });
-  grid.addEventListener('focusin', event => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>('a');
-    if (!link?.matches(':focus-visible') || still()) return;
-    staticMode = true;
-    applyMode();
-    link.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-  });
-  reduce.addEventListener('change', applyMode);
-  window.addEventListener('scroll', queueProgress, { passive: true });
-  window.addEventListener('resize', queueProgress);
-  const resize = new ResizeObserver(entries => {
-    for (const entry of entries) {
-      if (entry.target === toolbar) gallery.style.setProperty('--pf-toolbar-height', `${toolbar.offsetHeight}px`);
-    }
-    queueProgress();
-  });
-  resize.observe(gallery);
-  resize.observe(toolbar);
 
   if (dialog && typeof dialog.showModal === 'function') {
     const template = dialog.querySelector<HTMLImageElement>('[data-pf-full]')!;
@@ -138,6 +96,7 @@ if (gallery && grid) {
     const calculator = dialog.querySelector<HTMLAnchorElement>('[data-pf-calc]')!;
     const similar = dialog.querySelector<HTMLButtonElement>('[data-pf-similar]')!;
     const photoCount = dialog.querySelector<HTMLElement>('[data-pf-dialog-count]')!;
+    const navigation = dialog.querySelector<HTMLElement>('.pf-dialog-nav')!;
     const announcement = dialog.querySelector<HTMLElement>('[data-pf-announcement]')!;
 
     const showPhoto = (index: number) => {
@@ -145,7 +104,7 @@ if (gallery && grid) {
       const cardIndex = visible[current];
       const link = photos[cardIndex];
       const thumb = link.querySelector('img')!;
-      const full = present(thumb, link.href);
+      present(thumb, link.href);
       title.textContent = link.dataset.title!;
       const card = cards[cardIndex];
       caption.textContent = card.querySelector('[data-pf-caption]')!.textContent;
@@ -154,11 +113,13 @@ if (gallery && grid) {
       calculator.textContent = calcLink?.textContent ?? '';
       if (calcLink) calculator.href = calcLink.href;
       else calculator.removeAttribute('href');
+      navigation.hidden = visible.length < 2;
       photoCount.textContent = `${pad(current + 1)} / ${pad(visible.length)}`;
       announcement.textContent = `Работа ${current + 1} из ${visible.length}. ${link.dataset.title}`;
-      if (!reduce.matches) full.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 200 });
     };
 
+    // Only collapse captions when both actions are available in the photo dialog.
+    grid.dataset.enhanced = '';
     photos.forEach(link => link.setAttribute('aria-haspopup', 'dialog'));
     grid.addEventListener('click', event => {
       const link = (event.target as Element).closest<HTMLAnchorElement>('[data-pf-photo]');
@@ -185,9 +146,8 @@ if (gallery && grid) {
     });
     similar.addEventListener('click', () => {
       const trigger = cards[visible[current]].querySelector<HTMLAnchorElement>('[data-pf-similar]')!;
-      opener = undefined;
       dialog.close();
-      // The order form can restore focus to this card after the photo dialog closes.
+      opener?.focus({ preventScroll: true });
       trigger.click();
     });
     dialog.addEventListener('close', () => {

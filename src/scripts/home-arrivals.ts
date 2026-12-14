@@ -13,8 +13,7 @@ function revealHome() {
   // Observe whole blocks. Scrolling starts each entrance once and never drives its progress.
   const blocks = document.querySelectorAll<HTMLElement>([
     '.season h2', '.season-link', '.series-intro h2', '.series-nav', '.series-intro .terms', '.series-links',
-    '.showcase', '.works-header h2', '.works-header a', '.works-item',
-    '.reviews-heading h2', '.reviews-all', '.reviews-desktop', '.review-story', '.reviews-ratings',
+    '.showcase',
     '.why-title', '.why-figure', '.why-item', '.order-title', '.order-actions', '.ticket-slot',
     '.faq-title', '.faq-lead', '.faq-about', '.faq-item', '#merch-location-title',
     '.location-details', '.location-map', '.location-contacts', '.footer-brand', '.footer-contacts',

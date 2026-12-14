@@ -17,10 +17,8 @@ if (reviews) {
     marker.style.transform = `translateY(${tab.offsetTop + inset}px) scaleY(${height / 100})`;
   };
 
-  const select = (index: number, animate: boolean) => {
+  const select = (index: number) => {
     if (index === selected) return;
-    reviews.toggleAttribute('data-review-motion', animate);
-    reviews.toggleAttribute('data-review-instant', !animate);
     tabs[selected].setAttribute('aria-selected', 'false');
     tabs[selected].tabIndex = -1;
     panels[selected].dataset.selected = 'false';
@@ -39,7 +37,7 @@ if (reviews) {
   const observer = new ResizeObserver(moveMarker);
   tabs.forEach((tab, index) => {
     observer.observe(tab);
-    tab.addEventListener('click', event => select(index, event.detail > 0));
+    tab.addEventListener('click', () => select(index));
     tab.addEventListener('keydown', event => {
       let next: number;
       switch (event.key) {
@@ -50,7 +48,7 @@ if (reviews) {
         default: return;
       }
       event.preventDefault();
-      select(next, false);
+      select(next);
       tabs[next].focus();
     });
   });

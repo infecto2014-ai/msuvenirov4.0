@@ -17,7 +17,7 @@ for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-work-di
   function transition(closingPhoto: boolean) {
     flight?.cancel();
     const thumb = trigger?.querySelector(':scope > img') as HTMLImageElement | null;
-    if (!motion.matches || !thumb || !trigger?.matches('.work-photo')) return;
+    if (section.querySelector('.works-mosaic') || !motion.matches || !thumb || !trigger?.matches('.work-photo')) return;
     const box = trigger.getBoundingClientRect();
     const dest = enlarged.getBoundingClientRect();
     if (!dest.width || !dest.height) return;

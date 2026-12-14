@@ -92,6 +92,52 @@ async function earlyQuantity(page, direct) {
 async function fromCard(page) { await earlyQuantity(page, false); }
 async function fromLink(page) { await earlyQuantity(page, true); }
 
+async function galleries(page) {
+  await page.goto(base + '/portfolio');
+  await page.locator('[data-cookie-choice="off"]').click();
+  const works = page.locator('.pf-work:visible');
+  const more = page.locator('[data-pf-more]');
+  const photos = works.locator('.pf-photo');
+  assert.equal(await works.count(), 12);
+  await more.press('Enter');
+  assert.equal(await works.count(), 24);
+  assert.ok(await photos.nth(12).evaluate(el => el === document.activeElement));
+  const select = page.locator('select[data-pf-product]');
+  await select.selectOption({ label: 'Кружки' });
+  assert.ok(await works.count() > 0);
+  assert.ok(await works.evaluateAll(els => els.every(el => el.dataset.pfProduct.includes('pechat-na-kruzhkah'))));
+  await photos.first().press('Enter');
+  const dialog = page.locator('.pf-dialog[open]');
+  await dialog.waitFor();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await dialog.locator('h2').textContent(), await photos.nth(1).getAttribute('data-title'));
+  assert.ok((await dialog.locator('[data-pf-calc]').getAttribute('href')).includes('pechat-na-kruzhkah'));
+  await page.keyboard.press('Escape');
+  assert.ok(await photos.first().evaluate(el => el === document.activeElement));
+  await select.selectOption({ index: 0 });
+  const last = page.locator('.pf-work').last();
+  await page.goto(base + '/portfolio#' + await last.getAttribute('id'));
+  await last.waitFor({ state: 'visible' });
+  assert.equal(await works.count(), await page.locator('.pf-work').count());
+
+  await page.goto(base + '/otzyvy');
+  const cards = page.locator('.rg-card:visible');
+  assert.equal(await cards.count(), 6);
+  await page.locator('.gallery-more').press('Enter');
+  assert.equal(await cards.count(), 12);
+  const toggle = page.locator('.rg-toggle:visible').first();
+  await toggle.press('Enter');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  await toggle.press('Enter');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  for (const button of await page.locator('.gallery-filters button[value]:not([value=""])').all()) {
+    await button.click();
+    const source = await button.getAttribute('value');
+    assert.ok(await cards.count() > 0);
+    assert.ok(await cards.evaluateAll((els, name) => els.every(el => el.dataset.reviewSource === name), source));
+  }
+}
+
 async function reviewSources(page) {
   await home(page);
   if (page.viewportSize().width >= 1024) {
@@ -133,7 +179,7 @@ async function heroAndMug(page) {
 async function sectionMotion(page) {
   await home(page);
   await page.evaluate(() => document.fonts.ready);
-  await page.locator('.works-item[data-reveal="waiting"]').first().waitFor({ state: 'attached' });
+  await page.locator('.order-title[data-reveal="waiting"]').first().waitFor({ state: 'attached' });
   assert.equal(await page.locator('.works img').first().evaluate(img => getComputedStyle(img).filter), 'none');
   await page.evaluate(() => {
     window.entrances = [];
@@ -149,11 +195,13 @@ async function sectionMotion(page) {
       window.scrollTo({ top: scrollY + el.getBoundingClientRect().top - innerHeight * .65, behavior: 'instant' });
     });
   };
-  await reveal('.works-header');
-  await page.waitForFunction(() => window.entrances.some(([section, name]) => section === 'works' && name === 'home-rise'));
-  const grid = await page.evaluate(() => window.entrances.filter(([section]) => section === 'works'));
-  assert.ok(grid.some(([, name, duration]) => name === 'home-heading-in' && duration === '0.8s'));
-  assert.ok(grid.some(([, name, duration]) => name === 'home-rise' && duration.includes('0.6s')));
+  for (const selector of ['.works', '.merch-reviews']) {
+    await reveal(selector);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.locator(selector + ' [data-reveal]').count(), 0);
+    assert.deepEqual(await page.locator(selector).evaluate(el =>
+      el.getAnimations({ subtree: true }).map(animation => animation.animationName)), []);
+  }
   await reveal('.order-title');
   await page.waitForFunction(() => window.entrances.filter(([section, name]) => section === 'order-guide' && name === 'home-heading-in').length === 2);
   const title = page.locator('.order-title');
@@ -164,7 +212,8 @@ async function sectionMotion(page) {
   await reveal('.order-title');
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.equal(await title.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
-  assert.equal(await page.locator('[data-entered], [data-arrive="waiting"], .work-proof').count(), 0);
+  // The shared footer still animates its two wordmarks independently of the landing sections.
+  assert.equal(await page.locator('[data-entered]:not(.footer-name-line), [data-arrive="waiting"]:not(.footer-name-line), .work-proof').count(), 0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('[data-reveal]').first().waitFor({ state: 'detached' });
   assert.equal(await title.evaluate(el => getComputedStyle(el).opacity), '1');
@@ -226,8 +275,9 @@ async function showcaseAndWorks(page) {
   await page.keyboard.press('Escape');
   const destinations = [
     '/pechat-na-futbolkah#tshirt-calc', '/pechat-na-shopperah#g-calc-title', '/pechat-na-kruzhkah#calc-title',
-    '/bloknoty#paper-calc-title', '/pechat-na-kepkah#g-calc-title', '/fotopodarki#podushka',
+    '/bloknoty#paper-calc-title', '/pechat-na-kepkah#g-calc-title',
   ];
+  assert.equal(await page.locator('.works [data-work-photo]').count(), destinations.length);
   for (const [i, href] of destinations.entries()) {
     const image = page.locator('.works [data-work-photo]').nth(i);
     await image.press('Enter');
@@ -270,6 +320,7 @@ try {
     await check(fromLink, width, 900);
     await check(fromCard, width, 900);
   }
+  for (const width of [360, 1440]) await check(galleries, width, 800, { reducedMotion: 'no-preference' });
   await check(reviewSources, 360, 800);
   await check(reviewSources, 1440, 900);
   await check(heroAndMug, 360, 800);

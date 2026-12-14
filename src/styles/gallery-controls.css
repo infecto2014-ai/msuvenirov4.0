@@ -1,0 +1,41 @@
+.gallery-filters:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.gallery-filters :is(button,select), .gallery-more {
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 2rem;
+  padding: .55rem 1rem;
+  font: 500 .9rem/1.3 var(--font);
+  cursor: pointer;
+  min-height: 44px;
+}
+.gallery-filters select { color-scheme: dark; max-width: 100%; }
+.gallery-filters option { color: var(--merch-paper); background: var(--merch-ink); }
+.gallery-filters button[aria-pressed=true] {
+  background: var(--merch-lime);
+  color: var(--merch-ink);
+  border-color: var(--merch-lime);
+}
+.gallery-more:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: clamp(1.25rem, 3vw, 2.5rem) auto 0;
+  padding-inline: 1.5rem;
+}
+.gallery-more span { font-size: 1.25rem; }
+.gallery-filters :is(button,select):hover, .gallery-more:hover { border-color: currentColor; }
+@media (max-width: 55rem) {
+  .pf-toolbar .gallery-filters button { display: none; }
+  .pf-toolbar .gallery-filters { flex: 1; min-width: 0; }
+  .pf-toolbar .gallery-filters select { width: 100%; max-width: 20rem; }
+}
+@media (max-width: 44.99rem) {
+  .rg-gallery .gallery-filters { gap: .3rem; margin-bottom: 1rem; }
+  .rg-gallery .gallery-filters button { flex: auto; font-size: .8125rem; padding-inline: .45rem; }
+  .gallery-filters select { font-size: 1rem; }
+}

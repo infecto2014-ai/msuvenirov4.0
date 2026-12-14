@@ -1,30 +1,35 @@
 ---
 import { reviews } from '@/data/reviews';
 import { site } from '@/data/site';
+import '@/styles/gallery-controls.css';
+
+const platforms = site.ratings.filter(item => reviews.some(review => review.source === item.platform));
 ---
-<section class="rg-gallery" id="customer-reviews" aria-label="Галерея отзывов клиентов" data-review-gallery>
-  <div class="rg-stage">
-    <div class="rg-toolbar rp-shell">
-      <p><span aria-hidden="true">↕</span> <span data-rg-hint>Отзывы клиентов</span></p>
-      <button class="rg-mode" type="button" hidden>Без движения</button>
+<section class="rg-gallery" id="customer-reviews" aria-label="Отзывы клиентов" data-review-gallery>
+  <div class="rp-shell">
+    <div class="gallery-filters" role="group" aria-label="Площадка отзывов" hidden>
+      <button type="button" value="" aria-pressed="true">Все</button>
+      {platforms.map(({ platform }) => <button type="button" value={platform} aria-pressed="false">{platform}</button>)}
     </div>
-    <div class="rg-window">
-      <div class="rg-grid rp-shell">
-        {reviews.map((review, index) => {
-          const platform = site.ratings.find(item => item.platform === review.source)!;
-          return <article class="rg-card" data-review-source={review.source}>
-            <div class="rg-byline"><span>{review.source}</span><span aria-hidden="true" class="rg-mark">“</span></div>
-            <div class="rg-quote" id={`review-text-${index}`}><blockquote><p>{review.text}</p></blockquote></div>
-            <footer class="rg-signature">
-              <div><h2>{review.name}</h2><p>{review.date}</p></div>
-              <button type="button" class="rg-toggle" hidden aria-controls={`review-text-${index}`} aria-expanded="false" aria-label={`Отзыв — ${review.name}`}><span aria-hidden="true">+</span></button>
-            </footer>
-            <a class="rg-source" href={platform.href} target="_blank" rel="noopener noreferrer">Все отзывы на площадке <span aria-hidden="true">↗</span><span class="visually-hidden"> (новая вкладка)</span></a>
-          </article>;
-        })}
-      </div>
+    <p class="visually-hidden" aria-live="polite" data-rg-count></p>
+    <div class="rg-grid" id="review-list">
+      {reviews.map((review, index) => {
+        const platform = platforms.find(item => item.platform === review.source)!;
+        return <article class="rg-card" data-review-source={review.source}>
+          <div class="rg-byline">
+            <span aria-hidden="true" class="rg-mark">“</span>
+            <a href={platform.href} target="_blank" rel="noopener noreferrer">
+              {review.source} <span aria-hidden="true">↗</span>
+              <span class="visually-hidden"> (все отзывы на площадке, новая вкладка)</span>
+            </a>
+          </div>
+          <blockquote class="rg-quote" id={`review-text-${index}`}><p>{review.text}</p></blockquote>
+          <button type="button" class="rg-toggle" hidden aria-controls={`review-text-${index}`} aria-expanded="false">Читать целиком</button>
+          <footer class="rg-signature"><h2>{review.name}</h2><p>{review.date}</p></footer>
+        </article>;
+      })}
     </div>
-    <div class="rg-meter" aria-hidden="true"><span></span></div>
+    <button class="gallery-more" type="button" hidden aria-controls="review-list">Показать ещё <span aria-hidden="true">↓</span></button>
   </div>
 </section>
 <script>

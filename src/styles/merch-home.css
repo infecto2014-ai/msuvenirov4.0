@@ -62,7 +62,6 @@ body.merch-home {
 [data-selection-editor][hidden] { display: none; }
 
 .home-landing {
-  --review-word-animation: none;
   --faq-answer-animation: home-text-in;
   --faq-answer-duration: 220ms;
 }
