@@ -1,5 +1,5 @@
 ---
-import { giftImage, giftOffer, type GiftCard } from '@/data/photo-gifts';
+import { giftImage, giftOffer, giftOption, type GiftCard } from '@/data/photo-gifts';
 import { rub } from '@/data/pricing';
 interface Props { card: GiftCard; seasonal?: boolean }
 const { card, seasonal = false } = Astro.props;
@@ -17,7 +17,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const { product, selection, price, url } = giftOffer(option);
     const backPrint = product.id === 'pillow'
       ? product.quote({ ...selection, options: { extras: ['second-side'] } }).unit - price : undefined;
-    const href = seasonal ? base + url + '#calc' : '#calc';
+    const href = base + url + '#calc';
+    // Multiple finishes may share the same photograph and panel.
+    const variants = product.options?.find(group => group.id === 'variant')?.choices
+      .filter(choice => giftOption(product.id, choice.id) === option).map(choice => choice.id);
     return <div data-gift-panel>
       <div class:list={['item-photo', { framed: ['kamni', 'vympel'].includes(card.id) }]}>
         <img src={base + giftImage(option.image)} alt={option.alt} width="768" height="512" loading="lazy" decoding="async" />
@@ -25,7 +28,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <div class="item-copy">
         <div class="item-spec"><span>{option.label}</span><strong>{rub(price)}{product.id === 'printed-socks' ? ' / пара' : ''}</strong></div>
         <p>{option.copy}{backPrint && ` Печать на второй стороне +${rub(backPrint)}.`}</p>
-        <a class="ob-look-link" href={href} data-gift={seasonal ? undefined : product.id} data-variant={option.variant}>
+        <a class="ob-look-link" href={href} data-gift={seasonal ? undefined : product.id} data-variant={option.variant}
+          data-gift-variants={seasonal ? undefined : variants?.join(' ')}>
           {seasonal ? 'Выбрать шар' : 'Рассчитать стоимость'} <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -33,11 +37,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   })}
 </article>
 <script>
+  const params = new URLSearchParams(location.search);
+  const variant = params.get('variant') ?? '';
   document.querySelectorAll<HTMLElement>('[data-gift-card]').forEach(card => {
     const controls = card.querySelector<HTMLElement>('[data-gift-controls]');
     const select = controls?.querySelector('select');
-    if (!controls || !select) return;
     const panels = card.querySelectorAll<HTMLElement>('[data-gift-panel]');
+    // The calculator reads the query independently. Select the same catalog panel on arrival.
+    const match = Array.from(panels).findIndex(panel => {
+      const link = panel.querySelector<HTMLAnchorElement>('a[data-gift]');
+      if (!link || params.get('calc') !== 'gifts:' + link.dataset.gift) return false;
+      if (!variant) return true;
+      if (!link.dataset.giftVariants?.split(' ').includes(variant)) return false;
+      const target = new URL(link.href);
+      target.searchParams.set('variant', variant);
+      link.href = target.href;
+      link.dataset.variant = variant;
+      return true;
+    });
+    if (!controls || !select) return;
+    if (match >= 0) select.selectedIndex = match;
     const update = () => panels.forEach((panel, i) => { panel.hidden = i !== select.selectedIndex; });
     update();
     controls.hidden = false;

@@ -5,30 +5,23 @@ import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import PhotoGiftCalculator from '@/components/objects/PhotoGiftCalculator';
 import CatalogContact from '@/components/CatalogContact.astro';
 import PhotoGiftCard from '@/components/objects/PhotoGiftCard.astro';
-import { giftCards, giftImage, giftOffer } from '@/data/photo-gifts';
+import { giftCards, giftImage } from '@/data/photo-gifts';
 import { site } from '@/data/site';
-import { breadcrumbs, workshopOffer } from '@/lib/schema';
+import { breadcrumbs } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 const path = '/fotopodarki';
 const description = 'Фотоподарки на заказ в Калининграде. Акриловые магниты двух размеров, брелоки с фото, носки с принтом, пазлы и ёлочные шары. Рассчитайте цену и пришлите снимок онлайн.';
-// A collection of different gifts shares a single canonical page.
-const offers = giftCards.flatMap(card => card.options.map(option => {
-  const { price, url } = giftOffer(option);
-  return {
-    ...workshopOffer(url, price),
-    name: card.title + ' — ' + option.label, description: option.copy,
-    image: site.url + giftImage(option.image),
-  };
-}));
 const schema = [
   breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Фотоподарки', href: path }]),
   {
     '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Фотоподарки', description, url: site.url + path,
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: offers.map((item, index) => ({ '@type': 'ListItem', position: index + 1, item })),
+      itemListElement: giftCards.map((card, index) => ({
+        '@type': 'ListItem', position: index + 1, name: card.title, url: site.url + path + '#' + card.id,
+      })),
     },
   },
 ];
@@ -74,8 +67,24 @@ const coverAlt = 'Подушка с портретом собаки, фотоп�
 <script>
   import { CALC_APPLY_EVENT, queueCalcPreset, type CalcApplyDetail } from '@/lib/calc-preset';
   document.querySelectorAll<HTMLAnchorElement>('[data-gift]').forEach(link => {
+    const target = new URL(link.href);
+    new URLSearchParams(location.search).forEach((value, key) => {
+      if (/^utm_/i.test(key)) target.searchParams.append(key, value);
+    });
+    link.href = target.href;
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const next = new URL(location.href);
+      const params = new URL(link.href).searchParams;
+      for (const key of ['calc', 'variant', 'qty', 'extra']) {
+        next.searchParams.delete(key);
+        const value = params.get(key);
+        if (value) next.searchParams.set(key, value);
+      }
+      next.hash = 'calc';
+      history.replaceState(history.state, '', next);
+      document.getElementById('calc')?.scrollIntoView({ block: 'start' });
       const detail: CalcApplyDetail = { product: link.dataset.gift!, options: link.dataset.variant ? { variant: link.dataset.variant } : {}, qty: 1 };
       queueCalcPreset(window, detail);
       window.dispatchEvent(new CustomEvent(CALC_APPLY_EVENT, { detail }));

@@ -12,16 +12,24 @@ export interface GiftOption {
 }
 
 export function giftOffer(option: GiftOption) {
-  const product = findProduct('gifts', option.product)!;
+  const product = findProduct('gifts', option.product);
+  if (!product || product.id !== option.product) throw new Error('Нет подарка ' + option.product);
   const selection = defaultSelection(product);
   const params = new URLSearchParams({ calc: 'gifts:' + product.id });
   if (option.variant) {
+    const variants = product.options?.find(group => group.id === 'variant');
+    if (!variants?.choices.some(choice => choice.id === option.variant)) {
+      throw new Error('Нет варианта подарка ' + product.id + ': ' + option.variant);
+    }
     selection.options.variant = option.variant;
     params.set('variant', option.variant);
   }
   const quote = product.quote(selection);
-  if (quote.error || quote.from) throw new Error('Проверьте цену подарка ' + product.id);
-  return { product, selection, price: quote.unit, url: '/fotopodarki?' + params };
+  if (selection.qty !== 1 || quote.error || quote.from || !Number.isFinite(quote.total) ||
+      quote.total <= 0 || quote.total !== quote.unit) {
+    throw new Error('Проверьте цену подарка ' + product.id);
+  }
+  return { product, selection, price: quote.total, url: '/fotopodarki?' + params };
 }
 
 export interface GiftCard {

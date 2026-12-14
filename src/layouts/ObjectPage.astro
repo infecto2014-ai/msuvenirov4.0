@@ -15,7 +15,6 @@ import { garmentFrom } from '@/data/garments/select';
 import type { GarmentPage } from '@/data/garments/types';
 import { findProduct, mugBoxPrice, rub, STICKER_MIN_SUM, vinylTiers } from '@/data/pricing';
 import { site } from '@/data/site';
-import { configuredProduct } from '@/lib/catalog-schema';
 import { breadcrumbs, service, localService, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
@@ -53,7 +52,6 @@ const image = '/img/objects/' + kind + '-hero-1440.webp';
 const schema = [
   breadcrumbs(page.crumbs.map(({ label: name, href }) => ({ name, href }))),
   offer,
-  configuredProduct({ url: page.slug, description: story.description, image }, findProduct(kind)!),
   faqPage(story.faq),
 ];
 ---

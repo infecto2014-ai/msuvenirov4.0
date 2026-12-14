@@ -14,7 +14,6 @@ import { tshirt } from '@/data/garments/tshirt';
 import { COLOR_MIN, dtfPrint, findProduct, GARMENT_MAX, OWN_PRINT_NOTE, qtyLabels, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { applyPreset } from '@/lib/calc-preset';
-import { configuredProduct } from '@/lib/catalog-schema';
 import { breadcrumbs, localService } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/tshirt-calc.css';
@@ -47,10 +46,6 @@ const description = `Белая футболка с принтом А6 — ${pri
 const schema = [
   breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name, href }))),
   localService({ name: tshirt.serviceName, description, url: tshirt.slug }),
-  configuredProduct(
-    { url: tshirt.slug, description, image: hero.src },
-    products[0].product, selection(products[0], 'a6', 1), 'Взрослая футболка с принтом А6',
-  ),
 ];
 ---
 

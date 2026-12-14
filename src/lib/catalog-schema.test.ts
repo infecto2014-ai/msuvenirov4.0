@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest';
+import { cap } from '@/data/garments/cap';
+import { shopper } from '@/data/garments/shopper';
 import { hoodie } from '@/data/garments/hoodie';
 import { transfers } from '@/data/garments/transfers';
 import { workwear } from '@/data/garments/workwear';
@@ -7,7 +9,7 @@ import { defaultSelection, findProduct } from '@/data/pricing';
 import { site } from '@/data/site';
 import { objectSelection, objectUrlPreset } from '@/components/objects/object-model';
 import { catalogProducts, configuredProduct } from './catalog-schema';
-import { BUSINESS_ID, localBusiness, workshopOffer } from './schema';
+import { BUSINESS_ID, localBusiness, productSchema } from './schema';
 
 test('у изделия есть абсолютные ссылки и предложение мастерской за выбранную комплектацию', () => {
   const product = findProduct('textile', 'hoodie')!;
@@ -42,7 +44,12 @@ test('условия возврата ведут на оферту мастер�
 
 test('готовый DTF-лист имеет свою цену, печать на спецодежде заказчика остаётся услугой', () => {
   const sheet = findProduct('transfers', 'dtf-sheet')!;
-  const [schema] = catalogProducts(transfers, undefined, '/img/catalog/transfers-hero.webp');
+  const image = '/img/catalog/transfers-hero.webp';
+  const schema = configuredProduct({ url: transfers.slug, description: transfers.description, image }, sheet);
+  expect(catalogProducts(transfers, undefined, image)).toEqual([]);
+  expect(catalogProducts(shopper, 'shopper', image)).toEqual([]);
+  expect(schema).not.toHaveProperty('brand');
+  expect(schema.offers).not.toHaveProperty('availability');
   expect(schema.offers.price).toBe(sheet.quote(defaultSelection(sheet)).total);
   expect(catalogProducts(workwear, 'workwear', '/img/catalog/workwear-hero.webp')).toEqual([]);
 });
@@ -70,9 +77,6 @@ test('ссылка каждого фотоподарка открывает ва
   const urls = new Set<string>();
   for (const option of giftCards.flatMap(card => card.options)) {
     const { product, url, price } = giftOffer(option);
-    expect(workshopOffer(url, price)).toMatchObject({
-      '@type': 'Offer', url: site.url + url, price, priceCurrency: 'RUB', availability: 'https://schema.org/InStock',
-    });
     expect(urls.has(url)).toBe(false);
     urls.add(url);
     const preset = objectUrlPreset(new URL(url, site.url).search, 'gifts', [product]);
@@ -80,4 +84,37 @@ test('ссылка каждого фотоподарка открывает ва
     if (option.variant) expect(preset?.options.variant).toBe(option.variant);
     expect(product.quote(objectSelection(product, preset)).total).toBe(price);
   }
+});
+
+test('марка кепки из характеристик, наличие указывается только явно', () => {
+  const [hat] = catalogProducts(cap, 'cap', '/img/catalog/cap-hero.webp');
+  expect(hat.brand).toEqual({ '@type': 'Brand', name: 'TEXTILLER' });
+  const details = { name: 'Test', description: 'Test', url: '/test', image: '/test.webp', price: 1 };
+  expect(productSchema(details).offers).not.toHaveProperty('availability');
+  expect(productSchema(details)).not.toHaveProperty('brand');
+  expect(productSchema({ ...details, availability: 'OutOfStock' }).offers.availability)
+    .toBe('https://schema.org/OutOfStock');
+  for (const url of ['/test/', '/test.html', '/test?calc=1', '/test#calc', '/test?', '/test#', 'https://example.org/test']) {
+    expect(() => productSchema({ ...details, url })).toThrow('канонический URL');
+  }
+  for (const price of [0, -1, NaN, Infinity]) expect(() => productSchema({ ...details, price })).toThrow('цену');
+});
+
+test('нельзя подписать округлённый тираж исходным количеством или принять индивидуальный расчёт за цену', () => {
+  const page = { url: '/test', description: 'Test', image: '/test.webp' };
+  const pocket = findProduct('calendars', 'cal-pocket')!;
+  const selection = objectSelection(pocket, { qty: 101 });
+  expect(selection.qty).toBe(200);
+  const run = configuredProduct(page, pocket, selection);
+  expect(run.name).toContain('200 шт.');
+  expect(run.offers.price).toBe(pocket.quote(selection).total);
+  expect(() => configuredProduct(page, pocket, { ...selection, qty: 101 })).toThrow('Нет точной цены');
+  const cards = findProduct('cards', 'business-cards')!;
+  expect(() => configuredProduct(page, cards, objectSelection(cards, { qty: 49 }))).toThrow('Нет точной цены');
+});
+
+test('нельзя незаметно подставить другой подарок или вариант', () => {
+  const example = giftCards[0].options[0];
+  expect(() => giftOffer({ ...example, product: 'missing' })).toThrow('Нет подарка');
+  expect(() => giftOffer({ ...example, product: 'stone', variant: 'missing' })).toThrow('Нет варианта');
 });

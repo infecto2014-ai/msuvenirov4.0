@@ -73,17 +73,29 @@ export const faqPage = (faq: Faq[]) => ({
 
 type PageDetails = { name: string; description: string; url: string };
 
-type ProductDetails = PageDetails & { image: string; price: number; qty?: number };
+export type ProductFacts = {
+  brand?: string;
+  availability?: 'InStock' | 'OutOfStock' | 'LimitedAvailability' | 'PreOrder' | 'BackOrder';
+};
+type ProductDetails = PageDetails & ProductFacts & { image: string; price: number; qty?: number };
 
-export function workshopOffer(url: string, price: number) {
-  if (!Number.isFinite(price) || price <= 0) throw new Error('Проверьте цену для ' + url);
-  return {
+export function productSchema({ name, description, url, image, price, qty = 1, brand, availability }: ProductDetails) {
+  if (!Number.isFinite(price) || price <= 0 || !Number.isSafeInteger(qty) || qty < 1) {
+    throw new Error('Проверьте цену и тираж для ' + name);
+  }
+  const canonical = new URL(url, site.url);
+  if (canonical.origin !== site.url || canonical.href !== site.url + canonical.pathname ||
+      canonical.pathname.endsWith('/') || canonical.pathname.endsWith('.html') ||
+      (url !== canonical.pathname && url !== canonical.href)) {
+    throw new Error('Нужен канонический URL товара: ' + url);
+  }
+  const offers = {
     '@type': 'Offer',
-    url: new URL(url, site.url).href,
+    url: canonical.href,
     price,
     priceCurrency: 'RUB',
     seller: { '@id': BUSINESS_ID },
-    availability: 'https://schema.org/InStock',
+    ...(availability ? { availability: 'https://schema.org/' + availability } : {}),
     // A variable city-only rate cannot be represented as a fixed shipping rate for RU.
     availableDeliveryMethod: [
       'https://schema.org/OnSitePickup',
@@ -91,16 +103,11 @@ export function workshopOffer(url: string, price: number) {
     ],
     availableAtOrFrom: { '@id': BUSINESS_ID },
   };
-}
-
-export function productSchema({ name, description, url, image, price, qty = 1 }: ProductDetails) {
-  if (!Number.isSafeInteger(qty) || qty < 1) throw new Error('Проверьте тираж для ' + name);
-  const offers = workshopOffer(url, price);
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
     '@id': offers.url + '#product',
-    brand: { '@type': 'Brand', name: site.name },
+    ...(brand?.trim() ? { brand: { '@type': 'Brand', name: brand.trim() } } : {}),
     name: qty > 1 ? name + ', ' + qty + ' шт.' : name,
     description,
     url: offers.url,

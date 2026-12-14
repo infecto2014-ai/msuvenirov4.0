@@ -37,7 +37,7 @@ const photo = (name: 'hero' | 'detail', width: number) => `/img/objects/hoodie-$
 const schema = [
   breadcrumbs(hoodie.crumbs.map(({ label: name, href }) => ({ name, href }))),
   service({ name: hoodie.serviceName, description: hoodie.description, url: hoodie.slug, lowPrice: price, priceUnit: 'шт.' }),
-  ...catalogProducts(hoodie, 'hoodie', photo('hero', 1440)),
+  ...catalogProducts(hoodie, 'hoodie', '/img/catalog/previews/hoodie-front.webp'),
   faqPage(faq),
 ];
 const heroAlt = 'Чёрное худи с крупным лаймовым принтом в виде волны на спине';
