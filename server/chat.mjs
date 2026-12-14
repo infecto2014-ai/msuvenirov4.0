@@ -7,6 +7,9 @@ import { createPhotos, photoSchema, PhotoError } from './photo.mjs';
 const day = 24 * 3600_000;
 const minute = 60_000;
 const deliveryTimeout = 12_000;
+const kaliningradHour = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Kaliningrad', hour: '2-digit', hourCycle: 'h23',
+});
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const sessionCookie = 'workshop_chat';
 const hash = (value) => createHash('sha256').update(value).digest();
@@ -79,14 +82,17 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
   const expectedSecret = hash(inbox ? adminSecret : webhookSecret);
   const sessionRates = new Map();
   // Only a visible, authenticated operator workspace polls the list every four seconds.
-  let onlineUntil = 0;
+  let operatorActiveUntil = 0;
   const typingUntil = new Map();
   const clientTyping = new Map();
   const isTyping = id => (clientTyping.get(id) ?? 0) > now();
   function presence(id) {
     if (!inbox) return {};
     const at = now();
-    return { online: onlineUntil > at, typing: onlineUntil > at && typingUntil.get(id) > at };
+    return {
+      online: Number(kaliningradHour.format(at)) >= 10,
+      typing: operatorActiveUntil > at && typingUntil.get(id) > at,
+    };
   }
 
   let activeDeliveries = 0;
@@ -365,7 +371,7 @@ export async function createChat({ mode = 'telegram', adminSecret, origin, datab
     if (request.url === '/operator/api/dialogs') {
       if (request.method !== 'GET') throw new ChatError(405);
       const dialogs = listDialogs();
-      onlineUntil = now() + 12000;
+      operatorActiveUntil = now() + 12000;
       return respond(response, 200, { dialogs });
     }
     const action = request.url.match(/^\/operator\/api\/dialogs\/([a-f0-9-]+)\/(typing|resolve|received)$/);

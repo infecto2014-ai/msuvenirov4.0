@@ -188,10 +188,26 @@ test('отдельная служба привязывается к loopback и 
   }
 });
 
-test('статус зависит от кабинета, а набор виден только собеседнику и истекает без обновлений', async () => {
+test('чат в сети с 10:00 до полуночи по Калининграду', async () => {
+  now = Date.parse('2026-12-14T07:59:59Z');
+  const a = await session();
+  const status = async () => (await get(a.client, a.headers)).json();
+  expect((await status()).online).toBe(false);
+  now += 1000;
+  expect((await status()).online).toBe(true);
+
+  now = Date.parse('2026-12-14T21:59:59Z');
+  expect((await status()).online).toBe(true);
+  await get(list, operator);
+  now += 1000;
+  expect((await status()).online).toBe(false);
+});
+
+test('набор виден только собеседнику и истекает без обновлений', async () => {
+  now = Date.parse('2026-12-14T12:00:00Z');
   const a = await session(), b = await session();
   const status = async user => (await get(user.client, user.headers)).json();
-  expect(await status(a)).toMatchObject({ online: false, typing: false });
+  expect(await status(a)).toMatchObject({ online: true, typing: false });
   expect((await post(a.operator + '/typing', { typing: true }, a.headers)).status).toBe(403);
   await get(list, operator);
   expect((await post(a.operator + '/typing', { typing: 'да' }, operator)).status).toBe(400);
@@ -204,7 +220,7 @@ test('статус зависит от кабинета, а набор виде�
   await post(a.operator, message('Ответ'), operator);
   expect((await status(a)).typing).toBe(false);
   now += 6000;
-  expect((await status(a)).online).toBe(false);
+  expect(await status(a)).toMatchObject({ online: true, typing: false });
 });
 
 test('решение сохраняется до нового сообщения и не скрывает новый вопрос при гонке', async () => {
