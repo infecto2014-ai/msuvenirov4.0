@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { shopper } from './shopper';
 import { garmentColors, garmentFaq, garmentFrom, garmentReviews, garmentWorks, presetPrice } from './select';
 import { services } from '../services';
-import { findProduct } from '../pricing';
+import { findProduct, shopperAvailability } from '../pricing';
+import { catalogEditorial } from '../catalog-editorial';
 import { applyPreset } from '@/lib/calc-preset';
 import { SHAPES } from './shapes';
 
@@ -65,6 +66,8 @@ test('фото вариантов: настоящие работы с тегом
 test('цветной шоппер в готовом варианте поднимает количество до 10', () => {
   expect(applyPreset(cotton, { options: { color: 'red' }, qty: 1 }).qty).toBe(10);
   expect(applyPreset(cotton, { options: { color: 'black' }, qty: 1 }).qty).toBe(1);
+  expect(applyPreset(cotton, { options: { color: 'natural' }, qty: 1 }).qty).toBe(1);
+  expect(applyPreset(cotton, { options: { color: 'white' }, qty: 9 }).qty).toBe(10);
 });
 
 test('шоппер для сублимации ниже 10 шт — без цены (подсказка), с 10 — цена', () => {
@@ -72,11 +75,11 @@ test('шоппер для сублимации ниже 10 шт — без це�
   expect(applyPreset(sub, { qty: 1 }).qty).toBe(10);
 });
 
-test('цвета хлопкового: натуральный и чёрный в наличии, белый от пяти; без «светлого» и «от 20»', () => {
+test('цвета хлопкового: натуральный и чёрный в наличии, белый от десяти; без «светлого» и «от 20»', () => {
   const c = garmentColors(shopper);
   expect(c).toHaveLength(12);
   expect(c.filter((x) => x.free).map((x) => x.id)).toEqual(['natural', 'black']);
-  expect(c.find(x => x.id === 'white')?.note).toBe('от 5 шт');
+  expect(c.find(x => x.id === 'white')?.note).toBe('от 10 шт');
   expect(c.filter(x => !x.free && x.id !== 'white').every(x => x.note === 'от 10 шт')).toBe(true);
   const all = JSON.stringify(shopper);
   expect(all).not.toMatch(/как лён|от 20 шт|светлый \(|или чёрный;/i);
@@ -89,7 +92,7 @@ test('«Подробнее»: два вида шоппера и «DTF или с�
   expect(kinds.map((k) => k.title)).toEqual(['Хлопковый шоппер', 'Светлый шоппер цвета льна']);
   const row = (i: number, label: string) => kinds[i].rows!.find((r) => r.label === label)!.value;
   expect(row(0, 'Материал')).toBe('100% хлопок, саржа, 240 г/м²');
-  expect(row(0, 'Цвет')).toBe('Натуральные и чёрные — от 1 шт., белые — от 5 шт., остальные — от 10 шт.');
+  expect(row(0, 'Цвет')).toBe('Натуральные и чёрные — от 1 шт., белые — от 10 шт., остальные — от 10 шт.');
   expect(row(0, 'Размер')).toBe('38 × 42 см');
   expect(row(1, 'Цвет')).toBe('небелёный лён');
   expect(row(1, 'Ручки')).toBe('70 см');
@@ -113,6 +116,12 @@ test('размеры принтов на контуре шоппера: А6–А
     expect(s.top + p.h).toBeLessThanOrEqual(42);
   }
   expect(shopper.sizes).toBeUndefined();
+});
+
+test('единые условия заказа в описании, блоке «Хлопок и DTF» и FAQ', () => {
+  expect(shopper.description).toContain(shopperAvailability);
+  expect(catalogEditorial[shopper.slug].facts.find(f => f.title === 'Хлопок и DTF')?.text).toContain(shopperAvailability);
+  expect(garmentFaq(shopper).some(item => item.a.includes(shopperAvailability))).toBe(true);
 });
 
 test('рекомендации по уходу за шоппером', () => {
@@ -139,7 +148,7 @@ test('таблица цен «Цена печати на шопперах» — 
   expect(`${shopper.prices.title} ${shopper.prices.accent}`).toBe('Цена печати на шопперах');
   expect(shopper.prices.products.map((p) => p.id)).toEqual(['shopper', 'shopper-sub']);
   for (const p of shopper.prices.products) expect(findProduct(cat, p.id)?.table, p.id).toBeTruthy();
-  expect(shopper.prices.rules[0].text).toBe('Натуральные и чёрные — от 1 шт., белые — от 5 шт., остальные — от 10 шт.');
+  expect(shopper.prices.rules[0].text).toBe('Натуральные и чёрные — от 1 шт., белые — от 10 шт., остальные — от 10 шт.');
 });
 
 test('заголовок, акцент и адрес в данных каталога', () => {

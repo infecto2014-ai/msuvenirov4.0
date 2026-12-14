@@ -460,14 +460,14 @@ test('снятая строка не вытесняет ни одну из 30 а
   expect(JSON.parse(raw).at(-1)).toMatchObject({ id: retiredId, title: 'Медаль' });
 });
 
-test('старый белый шоппер сохраняет цвет и требует пяти штук в смете', async () => {
+test('старый белый шоппер сохраняет цвет и требует десяти штук в смете', async () => {
   const row = { id: 'legacy', title: 'Шоппер', details: 'Белый', qty: 1, unitPrice: 1, total: 1,
     design: { key: 'demo', productId: 'shopper', color: 'white', placements: [{ w: 70, h: 55 }] } };
   const { getEstimate, shopperRunError, setEstimateQty } = await load(JSON.stringify([row]));
   expect(getEstimate()[0]).toMatchObject({ qty: 1, total: 0, design: { color: 'white' } });
-  expect(shopperRunError(getEstimate()[0])).toContain('5 шт');
-  expect(setEstimateQty('legacy', 4)).toBe(5);
-  expect(getEstimate()[0]).toMatchObject({ qty: 5, total: 3500, note: undefined });
+  expect(shopperRunError(getEstimate()[0])).toContain('10 шт');
+  expect(setEstimateQty('legacy', 9)).toBe(10);
+  expect(getEstimate()[0]).toMatchObject({ qty: 10, total: 7000, note: undefined });
 });
 
 test('повтор расчёта сохраняет черновик и добавляет все строки с новыми идентификаторами', async () => {

@@ -1,3 +1,5 @@
+import { shopperAvailability } from './pricing';
+
 /** Editorial presentation only. Prices, specifications and production rules stay in garments/ and pricing.ts. */
 export interface CatalogEditorial {
   key: string;
@@ -53,7 +55,7 @@ export const catalogEditorial: Record<string, CatalogEditorial> = {
     statement: 'Хлопок или светлая синтетика',
     intro: 'Для хлопковых сумок используем DTF. На светлых синтетических шопперах рисунок можно напечатать сублимацией.',
     facts: [
-      { title: 'Хлопок и DTF', text: 'Саржа 240 г/м², размер 38 × 42 см. До двух принтов А6–А4. Белый и чёрный — от одной штуки, цветные — от десяти.' },
+      { title: 'Хлопок и DTF', text: `Саржа 240 г/м², размер 38 × 42 см. До двух принтов А6–А4. ${shopperAvailability}` },
       { title: 'Светлая сумка и сублимация', text: 'Синтетическая ткань цвета небелёного льна, 330 г/м². Заказ от десяти штук. На каждой стороне доступны А6–А3.' },
       { title: 'Печать с двух сторон', text: 'Можно разместить разные изображения спереди и сзади. На хлопке второй принт стоит дешевле первого. При сублимации каждую сторону считаем отдельно.' },
     ],

@@ -67,6 +67,19 @@ const sources = `${audienceImage(page.image, 720)} 720w, ${image} 1440w`;
       </div>
     </section>
 
+    {page.mugOffer && <section class="team-wrap aud-gift" aria-labelledby="aud-gift-title">
+      <figure>
+        <img src={page.mugOffer.image} width="960" height="640" loading="lazy" decoding="async" alt={page.mugOffer.alt} />
+        <figcaption>Пример оформления</figcaption>
+      </figure>
+      <div>
+        <h2 class="team-display" id="aud-gift-title">{page.mugOffer.title}</h2>
+        <p>{page.mugOffer.text}</p>
+        <p>{page.mugOffer.note}</p>
+        <a class="team-button" href={page.mugOffer.href}>Рассчитать тираж кружек <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>}
+
     {page.supply && <section class="team-wrap aud-scenarios" aria-labelledby="aud-supply-title">
       <h2 class="team-display" id="aud-supply-title">Свои вещи или подбор формы</h2>
       <div class="aud-grid">{page.supply.map(item => <article><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>

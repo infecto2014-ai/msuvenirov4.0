@@ -131,7 +131,7 @@ test('бейсболка использует цвет, тираж и до че�
 
 test.each([
   ['natural', 1, true], ['black', 1, true], ['white', 1, false], ['white', 4, false],
-  ['white', 5, true], ['red', 9, false], ['red', 10, true],
+  ['white', 5, false], ['white', 9, false], ['white', 10, true], ['red', 9, false], ['red', 10, true],
 ] as const)('шоппер %s, %i шт. — калькулятор, переход и макет', (color, qty, allowed) => {
   const product = findProduct('textile', 'shopper')!;
   const sel = defaultSelection(product);

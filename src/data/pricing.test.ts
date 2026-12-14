@@ -353,7 +353,7 @@ describe('pricing', () => {
         const { p, s } = sel('textile', id, { options: { color } });
         return p.minQty!(s);
       };
-      expect([at('white'), at('black'), at('red'), at('lilac')], id).toEqual([id === 'shopper' ? 5 : 1, 1, min, min]);
+      expect([at('white'), at('black'), at('red'), at('lilac')], id).toEqual([id === 'shopper' ? 10 : 1, 1, min, min]);
     }
   });
 
@@ -388,7 +388,7 @@ describe('pricing', () => {
       const ch = findProduct('textile', id)!.options!.find((g) => g.id === 'color')!.choices;
       const common = GARMENT_COLORS.map(c => c.id);
       expect(ch.map(c => c.id), id).toEqual(id === 'shopper' ? ['natural', ...common] : common);
-      const hints = id === 'shopper' ? [undefined, 'от 5 шт', undefined] : [undefined, undefined];
+      const hints = id === 'shopper' ? [undefined, 'от 10 шт', undefined] : [undefined, undefined];
       expect(ch.map(c => c.hint), id).toEqual([...hints, ...Array(9).fill(`от ${min} шт`)]);
     }
   });
@@ -401,8 +401,13 @@ describe('pricing', () => {
       };
       expect(err('red', min - 1), id).toBe(`${noun} — от ${min} шт`);
       expect(err('red', min), id).toBeUndefined();
-      expect(err('white', 1), id).toBe(id === 'shopper' ? 'Белые шопперы — от 5 шт' : undefined);
+      expect(err('white', 1), id).toBe(id === 'shopper' ? 'Белые шопперы — от 10 шт' : undefined);
       expect(err('black', 1), id).toBeUndefined();
+      if (id === 'shopper') {
+        expect(err('natural', 1)).toBeUndefined();
+        expect(err('white', 9)).toBe('Белые шопперы — от 10 шт');
+        expect(err('white', 10)).toBeUndefined();
+      }
     }
   });
 
@@ -574,7 +579,7 @@ describe('colorChoices: цвета изделия и их минимум — и�
       const c = colorChoices('textile', id);
       expect(c, id).toHaveLength(id === 'shopper' ? 12 : 11);
       expect(c.some((x) => x.id === 'other'), id).toBe(false);
-      expect(c.filter((x) => x.min > 1).map((x) => x.min), id).toEqual([...(id === 'shopper' ? [5] : []), ...Array(9).fill(10)]);
+      expect(c.filter((x) => x.min > 1).map((x) => x.min), id).toEqual([...(id === 'shopper' ? [10] : []), ...Array(9).fill(10)]);
     }
   });
   it('у изделия без цветов — пусто', () => {
