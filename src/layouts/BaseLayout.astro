@@ -40,6 +40,7 @@ const noindex = Astro.props.noindex === true || (previewOnly && process.env.PRIV
 const { title, description, path, analytics = !noindex, schema = [], homeConcept = false, shareImage = '/og-image.jpg' } = Astro.props;
 const { shareTitle = title, shareDescription = description, shareImageWidth, shareImageHeight, shareImageAlt } = Astro.props;
 const pathname = (path ?? Astro.url.pathname).replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const deferOrder = ['/', '/price', '/portfolio', '/otzyvy', '/o-nas'].includes(pathname);
 const canonical = `${site.url}${pathname === '/' ? '/' : pathname}`;
 const ogImage = new URL(shareImage, site.url).href;
 const ld = [localBusiness(), website(), ...pageSchema({ name: title, description, url: canonical, image: ogImage }, schema)];
@@ -96,7 +97,17 @@ const chatEnabled = chatPreview || (import.meta.env.DEV && process.env.WORKSHOP_
     </main>
     {homeConcept ? <slot name="footer" /> : <Footer />}
     {!homeConcept && <MobileBar />}
-    <OrderDialog client:load audienceOrderLabel={Astro.props.audienceOrderLabel} />
+    {deferOrder ? <div>
+      <div class="order-load-note" data-order-loading hidden>
+        <p data-order-loading-text role="status"></p>
+        <div data-order-loading-actions hidden>
+          <button type="button" data-order-retry>Повторить</button>
+          <button type="button" data-order-reload>Обновить страницу</button>
+          <a href={site.phoneHref}>Позвонить в мастерскую</a>
+        </div>
+      </div>
+      <OrderDialog client:order deferred={true} audienceOrderLabel={Astro.props.audienceOrderLabel} />
+    </div> : <OrderDialog client:load audienceOrderLabel={Astro.props.audienceOrderLabel} />}
 
     <script>
       import '@/scripts/estimate-badge';
@@ -114,3 +125,41 @@ const chatEnabled = chatPreview || (import.meta.env.DEV && process.env.WORKSHOP_
     </script>
   </body>
 </html>
+
+<style>
+  .order-load-note:not([hidden]) {
+    position: fixed;
+    z-index: 45;
+    inset-inline: var(--s-4);
+    bottom: calc(var(--mobilebar-h) + var(--s-3) + env(safe-area-inset-bottom));
+    max-width: 24rem;
+    margin-inline: auto;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+    font-size: var(--fs-sm);
+  }
+  .order-load-note p { margin: 0; }
+  .order-load-note [data-order-loading-actions]:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+    margin-top: var(--s-1);
+  }
+  .order-load-note button,
+  .order-load-note a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  .order-load-note button {
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+</style>

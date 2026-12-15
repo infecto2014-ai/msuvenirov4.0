@@ -3,14 +3,14 @@ import { defaultSelection, findProduct } from '@/data/pricing';
 import { initialConfig, tshirtOrder } from './tshirt-order';
 import { nextRun } from './next-run';
 
-test('выгода по сумме заказа отличается от снижения цены за штуку', () => {
+test('следующая ступень снижает цену штуки и сохраняет рост общей суммы', () => {
   const offer = (qty: number) => {
     const { item, product, quote } = tshirtOrder({ ...initialConfig, qty });
     return nextRun(product, item.calc!.sel, quote!);
   };
-  expect(offer(1)).toEqual({ qty: 5, unit: 1000, total: 5000, saving: 0 });
-  expect(offer(4)).toEqual({ qty: 5, unit: 1000, total: 5000, saving: 400 });
-  expect(offer(5)?.qty).toBe(20);
+  expect(offer(1)).toEqual({ qty: 3, unit: 1220, total: 3660, saving: 0 });
+  expect(offer(4)).toEqual({ qty: 5, unit: 1000, total: 5000, saving: 0 });
+  expect(offer(5)?.qty).toBe(7);
   expect(offer(20)).toBeUndefined();
 });
 
@@ -20,8 +20,8 @@ test('принты сопоставляются с местами до сорт�
   ] });
   expect(quote?.breakdown).toMatchObject([
     { printIndex: 2, amount: 750 },
-    { printIndex: 0, amount: 280, discount: { percent: 30, original: 405 } },
-    { printIndex: 1, amount: 280, discount: { percent: 30, original: 405 } },
+    { printIndex: 0, amount: 280, discount: { percent: 30, original: 400 } },
+    { printIndex: 1, amount: 280, discount: { percent: 30, original: 400 } },
   ]);
 });
 

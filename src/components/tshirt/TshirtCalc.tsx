@@ -1,3 +1,4 @@
+import { textileUrlPreset } from '@/lib/textile-url';
 import CartButton from '../islands/CartButton';
 import { cartPreset } from '@/lib/cart-edit';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -98,10 +99,8 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       setEditingId(cart.itemId);
     } else if (previous) { setConfig(previous.config); setActive(previous.active); setEditingId(previous.itemId ?? ''); modified.current = true; }
     else {
-      const params = new URLSearchParams(location.search);
-      if (params.get('calc') === 'textile:tshirt-unisex' && params.get('blank') === 'own') {
-        setConfig({ ...initialConfig, model: 'own' });
-      }
+      const preset = textileUrlPreset(location.search);
+      if (preset && ['tshirt-unisex', 'tshirt-kids'].includes(preset.product)) update(fromPreset(preset), true);
     }
     refresh();
     // Only accept edits after restoring a configuration on browser back.

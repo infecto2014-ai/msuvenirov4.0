@@ -44,7 +44,7 @@ test('сохраняем 87 карточек из профиля и единиц
     if (o.starting) expect(o.name).toMatch(/от .+ ₽/);
   }
   for (const [id, price, total] of [
-    ['cards-matte-one-48', 8, 384], ['notebook-a5-20', 150, 3000], ['roll-38-25', 85, 2125],
+    ['cards-matte-one-48', 8, 384], ['notebook-a5-20', 150, 3000], ['roll-38-25', 70, 1750],
     ['pocket-100', 815, 815], ['vinyl-100cm2', 25, 2500], ['epoxy-cm2', 5, 2400],
     ['sport-own-a4', 920, 920], ['sub-print-a4', 460, 460], ['workwear-own-a6', 690, 690],
   ]) expect(businessOffers.find(o => o.id === id)).toMatchObject({ price, total });

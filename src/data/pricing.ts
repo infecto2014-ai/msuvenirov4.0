@@ -70,7 +70,7 @@ export interface Selection {
 }
 
 export interface Quote {
-  /** price per piece */
+  /** Price per piece, rounded average for smooth runs. Charge total. */
   unit: number;
   total: number;
   /** price is a lower bound ("от"); exact price confirmed by the manager */
@@ -158,7 +158,8 @@ const round = (n: number) => Math.round(n * 100) / 100;
 export const rub = (n: number): string =>
   `${n.toLocaleString('ru-RU', { maximumFractionDigits: n % 1 ? 2 : 0, minimumFractionDigits: n % 1 ? 1 : 0 })} ₽`;
 
-export const DELIVERY_NOTE = `По Калининграду доставляем по тарифу Яндекса. Заказы дороже ${rub(5000)} доставляем по городу бесплатно.`;
+export const FREE_CITY_DELIVERY_ABOVE = 5000;
+export const DELIVERY_NOTE = `По Калининграду доставляем по тарифу Яндекса. Заказы дороже ${rub(FREE_CITY_DELIVERY_ABOVE)} доставляем по городу бесплатно.`;
 
 /** Labels for price tiers: exact print runs for presets, ranges for free quantities. */
 export const qtyLabels = (from: number[], qty: QtyConfig): string[] => {
@@ -188,6 +189,17 @@ const tiers = (from: number[], prices: number[]): Tier[] => from.map((f, i) => (
 
 const minPrice = (t: Tier[]) => Math.min(...t.map((x) => x.price));
 
+const tens = (price: number) => Math.round(price / 10) * 10;
+
+// For large runs a 10 ₽ step in the unit price can make a larger order cheaper.
+// Interpolate whole-run totals between published runs. Only the total is payable.
+function runPrice(points: Tier[], qty: number) {
+  const upper = points.findIndex(t => t.from > qty);
+  if (upper <= 0) return tierPrice(points, qty) * qty;
+  const a = points[upper - 1], b = points[upper];
+  return a.price * a.from + (b.price * b.from - a.price * a.from) * (qty - a.from) / (b.from - a.from);
+}
+
 /** Simple product: price per piece depends on a variant and on quantity. */
 function tiered(args: {
   id: string;
@@ -195,6 +207,7 @@ function tiered(args: {
   short?: string;
   image?: string;
   qty: QtyConfig;
+  smooth?: boolean;
   variantLabel?: string;
   variants: { id: string; label: string; hint?: string; tiers: Tier[] }[];
   extras?: { id: string; label: string; price: number }[];
@@ -233,7 +246,10 @@ function tiered(args: {
     options: groups,
     fromPrice: Math.min(...args.variants.map((v) => minPrice(v.tiers))),
     table: {
-      columns: qtyLabels(args.variants[0].tiers.map((t) => t.from), args.qty),
+      columns: args.smooth ? args.variants[0].tiers.map((t, i, all) =>
+        i === all.length - 1 ? t.from + '–' + args.qty.max + ' шт' : t.from + ' шт')
+        : qtyLabels(args.variants[0].tiers.map((t) => t.from), args.qty),
+      ...(args.smooth && { note: 'Цены за штуку для указанных тиражей. Для другого количества калькулятор рассчитает сумму партии с округлением до 10 ₽. Свыше ' + args.qty.max + ' шт. — по запросу.' }),
       rows: [
         ...args.variants.map((v) => ({ label: args.variants.length > 1 ? v.label : args.name, cells: v.tiers.map((t) => rub(t.price)) })),
         ...(args.extras ?? []).map((e) => ({ label: `+ ${e.label}`, cells: args.variants[0].tiers.map(() => `+${rub(e.price)}`) })),
@@ -242,7 +258,8 @@ function tiered(args: {
     ladder: (sel) => variantOf(sel).tiers,
     quote: (sel) => {
       const v = variantOf(sel);
-      const base = tierPrice(v.tiers, sel.qty);
+      const run = args.smooth ? tens(runPrice(v.tiers, sel.qty)) : undefined;
+      const base = run === undefined ? tierPrice(v.tiers, sel.qty) : tens(run / sel.qty);
       const breakdown: Quote['breakdown'] = [{ label: args.variants.length > 1 ? v.label : args.name, amount: base, per: 'шт' }];
       let unit = base;
       for (const id of many(sel, 'extras')) {
@@ -252,10 +269,17 @@ function tiered(args: {
           breakdown.push({ label: e.label, amount: e.price, per: 'шт' });
         }
       }
-      const nt = nextTier(v.tiers, sel.qty);
+      const nt = args.smooth ? v.tiers.find(t => t.from > sel.qty && t.price < base) : nextTier(v.tiers, sel.qty);
+      const total = run === undefined ? Math.round(unit * sel.qty) : run + (unit - base) * sel.qty;
+      if (run !== undefined && total !== unit * sel.qty) {
+        for (const line of breakdown) {
+          line.per = 'заказ';
+          line.amount = line === breakdown[0] ? run : line.amount * sel.qty;
+        }
+      }
       return {
         unit,
-        total: Math.round(unit * sel.qty),
+        total,
         breakdown,
         next: nt ? { qty: nt.from, unit: unit - base + nt.price } : undefined,
         notes: args.notes ?? [],
@@ -298,12 +322,13 @@ export const workshopRates = [
 
 // ---------------------------------------------------------------- textile
 
-/** DTF transfer price per print by format; tiers 1–4 / 5–19 / 20+. */
+// Shared breakpoints keep published columns, the calculator and presets in sync.
+const textileRuns = [1, 3, 4, 5, 7, 9, 11, 13, 15, 17, 20];
 export const dtfPrint: Record<'a6' | 'a5' | 'a4' | 'a3', { label: string; size: string; tiers: Tier[] }> = {
-  a6: { label: 'А6', size: '10×15 см', tiers: tiers([1, 5, 20], [600, 350, 280]) },
-  a5: { label: 'А5', size: '15×21 см', tiers: tiers([1, 5, 20], [600, 450, 330]) },
-  a4: { label: 'А4', size: '21×28 см', tiers: tiers([1, 5, 20], [800, 650, 450]) },
-  a3: { label: 'А3', size: '28×38 см', tiers: tiers([1, 5, 20], [1100, 900, 680]) },
+  a6: { label: 'А6', size: '10×15 см', tiers: tiers(textileRuns, [600, 510, 420, 350, 340, 330, 320, 310, 300, 290, 280]) },
+  a5: { label: 'А5', size: '15×21 см', tiers: tiers(textileRuns, [600, 550, 500, 450, 410, 390, 370, 360, 350, 340, 330]) },
+  a4: { label: 'А4', size: '21×28 см', tiers: tiers(textileRuns, [800, 750, 700, 650, 590, 540, 510, 490, 470, 460, 450]) },
+  a3: { label: 'А3', size: '28×38 см', tiers: tiers(textileRuns, [1100, 1040, 970, 900, 840, 800, 760, 730, 710, 690, 680]) },
 };
 type Format = keyof typeof dtfPrint;
 
@@ -315,13 +340,13 @@ type Format = keyof typeof dtfPrint;
 export const extraPrintFactor = [1, 0.7, 0.7];
 
 export const OWN_PRINT_SURCHARGE_PERCENT = 15;
-export const OWN_PRINT_NOTE = `На вашей вещи каждое нанесение стоит на ${OWN_PRINT_SURCHARGE_PERCENT}% дороже, чем на вещи мастерской. После скидок округляем цену каждого нанесения до ближайших 5 ₽.`;
+export const OWN_PRINT_NOTE = `На вашей вещи каждое нанесение стоит на ${OWN_PRINT_SURCHARGE_PERCENT}% дороже, чем на вещи мастерской. После скидок округляем цену каждого нанесения до ближайших 10 ₽.`;
 
-/** Apply both percentages before rounding each placement to the nearest 5 ₽. */
+/** Apply both percentages before rounding each placement to the nearest 10 ₽. */
 export function textilePrintPrice(base: number, own: boolean, discountFactor = 1): number {
   const percent = own ? 100 + OWN_PRINT_SURCHARGE_PERCENT : 100;
   const discountedPercent = Math.round(discountFactor * 100);
-  return Math.round(base * percent * discountedPercent / (100 * 100 * 5)) * 5;
+  return tens(base * percent * discountedPercent / 10_000);
 }
 
 /** Default minimum for coloured blanks. The shopper's natural and white cotton have their own rules. */
@@ -437,7 +462,7 @@ function garment(args: {
     return u;
   };
   const breakpoints = (sel: Selection) => {
-    const set = new Set<number>([1, 5, 20]);
+    const set = new Set<number>(textileRuns);
     args.blank?.forEach((t) => set.add(t.from));
     return [...set].sort((a, b) => a - b).map((from) => ({ from, price: unitAt(sel, from) }));
   };
@@ -455,7 +480,7 @@ function garment(args: {
   const blankMin = args.blank ? minPrice(args.blank) : 0;
   const maxQty = args.max ?? GARMENT_MAX;
   // price table columns: DTF tiers plus the blank's own tiers (caps: 1 / 10 / 30)
-  const cols = [...new Set([1, 5, 20, ...(args.blank ?? []).map((t) => t.from)])].sort((a, b) => a - b);
+  const cols = [...new Set([...textileRuns, ...(args.blank ?? []).map((t) => t.from)])].sort((a, b) => a - b);
   return {
     id: args.id,
     name: args.name,
@@ -599,7 +624,7 @@ const textile: Category = {
       name: 'Футболка унисекс',
       short: '160–180 г/м², белая или чёрная',
       image: '/img/products/tshirts-640.webp',
-      blank: tiers([1, 5, 20], [750, 650, 550]),
+      blank: tiers(textileRuns, [750, 710, 680, 650, 640, 630, 610, 600, 580, 570, 550]),
       formats: ['a6', 'a5', 'a4', 'a3'],
       // owner, 16.11.2026: up to 5 prints (was 4)
       places: 5,
@@ -611,7 +636,7 @@ const textile: Category = {
       name: 'Футболка детская',
       short: '100% хлопок, размеры 98–164',
       image: '/img/products/tshirts-640.webp',
-      blank: tiers([1, 5, 20], [750, 550, 500]),
+      blank: tiers(textileRuns, [750, 680, 610, 550, 540, 530, 520, 510, 510, 500, 500]),
       // owner, 16.11.2026: up to 5 prints and up to А3 (was 2 prints up to А4)
       formats: ['a6', 'a5', 'a4', 'a3'],
       places: 5,
@@ -647,7 +672,7 @@ const textile: Category = {
       name: 'Поло',
       short: 'Premium · пике, 200 г/м²',
       image: '/img/catalog/previews/polo-front.webp',
-      blank: tiers([1, 5, 10], [1830, 1525, 1220]),
+      blank: tiers([1, 3, 4, 5, 7, 9, 10], [1830, 1730, 1630, 1530, 1400, 1300, 1220]),
       colors: { min: COLOR_MIN.polo, noun: 'Цветные поло' },
       own: 'поло',
       ownForms: { ours: 'Наше поло', own: 'Своё поло', it: 'его', onIt: 'нём' },
@@ -660,8 +685,7 @@ const textile: Category = {
       name: 'Бейсболка',
       short: 'TEXTILLER, 100% хлопок, саржа, 5 панелей',
       image: '/img/products/caps-640.webp',
-      // owner, 06.11.2026: 1–9 — 650, 10–29 — 550, 30–100 — 450; print priced as DTF A6; more than 100 — individually
-      blank: tiers([1, 10, 30], [650, 550, 450]),
+      blank: tiers([1, 7, 9, 10, 13, 15, 17, 20, 25, 30], [650, 610, 580, 550, 530, 510, 490, 470, 460, 450]),
       formats: ['a6'],
       // owner, 06.11.2026: front (≈11×6 cm), side (size depends on the cap), back above the clasp; own cap — print only
       // owner, 16.11.2026: up to 4 prints, all А6 (was 3)
@@ -676,7 +700,7 @@ const textile: Category = {
       name: 'Шоппер',
       short: 'хлопковая сумка',
       image: '/portfolio/scroll/illustrated-tote.webp',
-      blank: tiers([1, 5, 20], [450, 350, 250]),
+      blank: tiers(textileRuns, [450, 410, 380, 350, 320, 300, 290, 280, 270, 260, 250]),
       // owner, 16.11.2026: up to 2 prints, up to А4
       formats: ['a6', 'a5', 'a4'],
       places: 2,
@@ -741,7 +765,7 @@ const textile: Category = {
 
 // ---------------------------------------------------------------- mugs
 
-// Tiers: 1–4 / 5–9 / 10–49 / 50–199 / 200+ — price includes the mug and the print.
+// Anchor runs include the mug and printing. Boxes are charged separately.
 const mugTiers = [1, 5, 10, 50, 200];
 
 export const mugBoxPrice = 50;
@@ -753,17 +777,18 @@ const mugs: Category = {
   products: [
     tiered({
       id: 'mug',
+      smooth: true,
       name: 'Кружка 330 мл',
       short: 'классическая, d=82 мм — кружка и печать в цене',
       image: '/img/mug-finishes/white.png',
       qty: { min: 1, max: 300, default: 1, individualAbove: true },
       variantLabel: 'Вид кружки',
       variants: [
-        { id: 'white', label: 'Белая', hint: '330 мл', tiers: tiers(mugTiers, [650, 450, 350, 315, 250]) },
-        { id: 'color', label: 'Цветная ручка и внутри', tiers: tiers(mugTiers, [750, 550, 470, 425, 340]) },
-        { id: 'chameleon', label: 'Хамелеон', hint: 'рисунок проявляется от горячего', tiers: tiers(mugTiers, [1100, 980, 890, 815, 650]) },
-        { id: 'glitter', label: 'Глиттер', hint: 'градиент с мелкими блёстками', tiers: tiers(mugTiers, [1630, 980, 890, 815, 650]) },
-        { id: 'marble', label: 'Мрамор, зеркальное золото или серебро', hint: '3 цвета мрамора', tiers: tiers(mugTiers, [1945, 1170, 1070, 970, 780]) },
+        { id: 'white', label: 'Белая', hint: '330 мл', tiers: tiers(mugTiers, [650, 450, 350, 320, 250]) },
+        { id: 'color', label: 'Цветная ручка и внутри', tiers: tiers(mugTiers, [750, 550, 470, 430, 340]) },
+        { id: 'chameleon', label: 'Хамелеон', hint: 'рисунок проявляется от горячего', tiers: tiers(mugTiers, [1100, 980, 890, 820, 650]) },
+        { id: 'glitter', label: 'Глиттер', hint: 'градиент с мелкими блёстками', tiers: tiers(mugTiers, [1630, 980, 890, 820, 650]) },
+        { id: 'marble', label: 'Мрамор, зеркальное золото или серебро', hint: '3 цвета мрамора', tiers: tiers(mugTiers, [1950, 1170, 1070, 970, 780]) },
         { id: 'gold', label: 'Золото или серебро', tiers: tiers(mugTiers, [1320, 790, 730, 660, 530]) },
       ],
       choices: [
@@ -835,24 +860,27 @@ const mugs: Category = {
     // owner, 04.11.2026
     tiered({
       id: 'mug-big',
+      smooth: true,
       name: 'Кружка 425 мл',
       short: 'увеличенной ёмкости, белая, d=82 мм',
       image: '/img/mug-finishes/large.png',
       qty: { min: 1, max: 300, default: 1, individualAbove: true },
-      variants: [{ id: 'white', label: 'Белая 425 мл', tiers: tiers(mugTiers, [800, 600, 500, 425, 400]) }],
+      variants: [{ id: 'white', label: 'Белая 425 мл', tiers: tiers(mugTiers, [800, 600, 500, 430, 400]) }],
       notes: ['Кружка для сублимации увеличенной ёмкости, 425 мл, d=82 мм. Цена включает кружку и печать.'],
     }),
     tiered({
       id: 'coffee-set',
+      smooth: true,
       name: 'Кофейный набор',
       short: 'чашка 150 мл, блюдце и ложка, белый',
       image: '/img/mug-finishes/coffee.png',
       qty: { min: 1, max: 300, default: 1, individualAbove: true },
-      variants: [{ id: 'white', label: 'Белый 150 мл', tiers: tiers(mugTiers, [1630, 980, 890, 815, 650]) }],
+      variants: [{ id: 'white', label: 'Белый 150 мл', tiers: tiers(mugTiers, [1630, 980, 890, 820, 650]) }],
       notes: ['Кофейный набор для сублимации: чашка 150 мл (d=78 мм), блюдце и ложка. Печатаем только на чашке. Блюдце и ложка остаются белыми.'],
     }),
     tiered({
       id: 'beer-mug',
+      smooth: true,
       name: 'Пивная кружка 600 мл',
       short: 'белая, d=82 мм',
       image: '/img/mug-finishes/beer.png',
@@ -865,11 +893,8 @@ const mugs: Category = {
 
 // ---------------------------------------------------------------- badges, keychains, magnets
 
-// pin badges: first discount from 50 pcs (owner, 05.11.2026; was 100), prices unchanged
 const badgeTiers = [25, 50, 200, 300, 400, 500];
-// roll badges (owner, 05.11.2026): from 50 pcs −30%, from 100 pcs −50% of the 10–49 price; 200+ unchanged
-const rollTiers = [2, 10, 50, 100, 200, 300, 400, 500];
-const rollPrices = (base: number, rest: number[]) => [150, base, Math.round(base * 7) / 10, Math.round(base * 5) / 10, ...rest];
+const rollTiers = [2, 4, 10, 25, 50, 100, 200, 500];
 
 const badges: Category = {
   id: 'badges',
@@ -878,27 +903,29 @@ const badges: Category = {
   products: [
     tiered({
       id: 'badge-roll',
+      smooth: true,
       name: 'Значок закатной',
       short: 'круглый, на булавке',
       image: '/img/products/badges-640.webp',
       qty: { min: rollTiers[0], max: 1000, default: 25, individualAbove: true },
       variantLabel: 'Диаметр',
       variants: [
-        { id: 'd38', label: '38 мм', tiers: tiers(rollTiers, rollPrices(85, [38, 35, 32, 30])) },
-        { id: 'd56', label: '56 мм', tiers: tiers(rollTiers, rollPrices(100, [45, 41, 38, 33])) },
+        { id: 'd38', label: '38 мм', tiers: tiers(rollTiers, [150, 150, 90, 70, 60, 50, 40, 30]) },
+        { id: 'd56', label: '56 мм', tiers: tiers(rollTiers, [150, 150, 100, 80, 70, 50, 50, 40]) },
       ],
     }),
     tiered({
       id: 'badge-pin',
+      smooth: true,
       name: 'Значок на цанге',
       short: 'металлический, круглый',
       qty: { min: 25, max: 1000, default: 25, individualAbove: true },
       variantLabel: 'Диаметр',
       variants: [
-        { id: 'd15', label: '15 мм', tiers: tiers(badgeTiers, [120, 110, 100, 92, 85, 75]) },
-        { id: 'd25', label: '25 мм', tiers: tiers(badgeTiers, [200, 185, 170, 155, 140, 125]) },
+        { id: 'd15', label: '15 мм', tiers: tiers(badgeTiers, [120, 110, 100, 90, 90, 80]) },
+        { id: 'd25', label: '25 мм', tiers: tiers(badgeTiers, [200, 190, 170, 160, 140, 130]) },
         { id: 'd30', label: '30 мм', tiers: tiers(badgeTiers, [250, 230, 210, 190, 170, 150]) },
-        { id: 'd35', label: '35 мм', tiers: tiers(badgeTiers, [310, 285, 260, 240, 210, 190]) },
+        { id: 'd35', label: '35 мм', tiers: tiers(badgeTiers, [310, 290, 260, 240, 210, 190]) },
       ],
     }),
   ],
@@ -1303,8 +1330,8 @@ const notebookPrint = fixedPrintProduct(
   { id: 'notebook', name: 'Блокнот с вашей обложкой', short: `${NOTEBOOK_SHEETS} листов на металлической пружине`, image: '/portfolio/scroll/full-works-notebooks.webp' },
   [{ id: 'variant', label: 'Формат', type: 'one', default: 'a5', choices: [{ id: 'a5', label: 'А5', hint: '148 × 210 мм' }, { id: 'a6', label: 'А6', hint: '105 × 148 мм' }] }],
   [
-    { label: 'А5, цветная обложка', choices: { variant: 'a5' }, rates: printRates(notebookRuns, [150, 110, 100, 95, 80]) },
-    { label: 'А6, цветная обложка', choices: { variant: 'a6' }, rates: printRates(notebookRuns, [85, 75, 70, 65, 60]) },
+    { label: 'А5, цветная обложка', choices: { variant: 'a5' }, rates: printRates(notebookRuns, [150, 110, 100, 100, 80]) },
+    { label: 'А6, цветная обложка', choices: { variant: 'a6' }, rates: printRates(notebookRuns, [90, 80, 70, 70, 60]) },
   ],
   [`Внутри ${NOTEBOOK_SHEETS} листов бумаги 80 г/м². В цену входит печать спереди. Печать сзади на подложке 240 г/м², печать на внутренних листах и другие тиражи рассчитываем индивидуально.`],
   sel => notebookStockError(sel.options),
@@ -1662,12 +1689,11 @@ const gifts: Category = {
 };
 
 // ---------------------------------------------------------------- prints without application (transfers)
-// Owner (06.11.2026): DTF transfers sold in А3 sheets (layout field 28×38 cm): 1–4 — 900, 5–9 — 700, 10–29 — 500,
-// 30–50 — 400 ₽ per sheet. Sublimation transfer sheets: А3 1–4 — 220, 5–9 — 180, 10–29 — 150, 30–50 — 120 ₽;
-// А4 is half of А3 (prices divided by two). More than 50 sheets — individually.
+// Sheets above the limit require an individual quote.
 export const SHEET_MAX = 50;
-const sheetTiers = [1, 5, 10, 30];
-const subSheetA3 = [220, 180, 150, 120];
+// A4 costs half of A3 for every run. Through four sheets the retail rate stays flat.
+const sheetTiers = [1, 4, 5, 10, 30];
+const subSheetA3 = [220, 220, 180, 160, 120];
 
 const transfers: Category = {
   id: 'transfers',
@@ -1679,11 +1705,12 @@ const transfers: Category = {
       name: 'DTF-печать листами А3',
       short: 'готовые трансферы, поле 28×38 см',
       qty: { min: 1, max: SHEET_MAX, default: 1, individualAbove: true },
-      variants: [{ id: 'a3', label: 'Лист А3 — 28×38 см', tiers: tiers(sheetTiers, [900, 700, 500, 400]) }],
+      variants: [{ id: 'a3', label: 'Лист А3 — 28×38 см', tiers: tiers([1, 4, 5, 7, 8, 9, 10, 13, 16, 19, 23, 26, 30], [900, 800, 700, 630, 580, 540, 500, 470, 450, 430, 420, 410, 400]) }],
       notes: ['Цена за лист: на одном листе можно разместить сколько угодно принтов, которые поместятся в поле 28×38 см.'],
     }),
     tiered({
       id: 'sub-sheet',
+      smooth: true,
       name: 'Сублимационная печать листами',
       short: 'на сублимационной бумаге, А3 или А4',
       qty: { min: 1, max: SHEET_MAX, default: 1, individualAbove: true },

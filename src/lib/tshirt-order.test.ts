@@ -10,14 +10,14 @@ describe('Расчёт и смета футболок', () => {
   it('командный пресет передаёт два размещения и ту же сумму в смету', () => {
     const preset = tshirt.presets!.find(p => p.qty === 20)!;
     const config = fromPreset(preset);
-    expect(tshirtOrder(config)).toMatchObject({ blank: 550, printsCost: 645, item: {
-      qty: 20, unitPrice: 1195, total: 23900, details: 'Синий · А6 на груди · А4 на спине',
+    expect(tshirtOrder(config)).toMatchObject({ blank: 550, printsCost: 650, item: {
+      qty: 20, unitPrice: 1200, total: 24000, details: 'Синий · А6 на груди · А4 на спине',
       calc: { sel: { options: { place1: 'front', place2: 'back' } } },
     } });
   });
   it('минимум для цвета, до пяти принтов, индивидуальный тираж', () => {
     const prints = Array(5).fill({ format: 'a6', place: 'front' });
-    expect(tshirtOrder({ ...initialConfig, color: 'red', prints })).toMatchObject({ min: 5, item: { qty: 5, unitPrice: 1980, total: 9900 } });
+    expect(tshirtOrder({ ...initialConfig, color: 'red', prints })).toMatchObject({ min: 5, item: { qty: 5, unitPrice: 2000, total: 10000 } });
     expect(tshirtOrder({ ...initialConfig, qty: 51 }).item).toMatchObject({ qty: 51, total: 0, note: 'Индивидуальный расчёт тиража' });
   });
 });

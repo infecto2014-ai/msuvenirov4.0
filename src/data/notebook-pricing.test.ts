@@ -101,7 +101,7 @@ describe('блокноты на металлической пружине', () =
     expect(notebook.short).toContain('30 листов');
     const runs = [20, 50, 100, 200, 300];
     expect(notebook.qty.presets).toEqual(runs);
-    for (const [variant, expected] of Object.entries({ a5: [150, 110, 100, 95, 80], a6: [85, 75, 70, 65, 60] })) {
+    for (const [variant, expected] of Object.entries({ a5: [150, 110, 100, 100, 80], a6: [90, 80, 70, 70, 60] })) {
       expect(runs.map(qty => notebook.quote(selection({ variant }, qty)).unit)).toEqual(expected);
     }
     expect(notebook.fromPrice).toBe(60);

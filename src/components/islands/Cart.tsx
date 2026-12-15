@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
-import { clearEstimate, estimateAmount, flyerRunError, openOrder, shopperRunError, type EstimateItem } from '@/lib/estimate';
+import { FREE_CITY_DELIVERY_ABOVE, rub } from '@/data/pricing';
+import { clearEstimate, estimateAmount, estimateTotal, flyerRunError, openOrder, shopperRunError, type EstimateItem } from '@/lib/estimate';
 import { pluralLines } from '@/lib/estimate-count';
 import { encodeEstimate } from '@/lib/shared-estimate';
 import { CartLines } from './CalculatorEstimate';
@@ -65,6 +66,10 @@ export default function Cart({ items, onSaved }: { items: EstimateItem[]; onSave
         </div>
         <p>{invalid ? 'Проверьте минимальный тираж перед отправкой заявки.' : pending
           ? 'Цену позиций по запросу и срок уточнит мастер.' : 'Мастер подтвердит стоимость и срок перед печатью.'}</p>
+        {!invalid && !pending && items.every(i => !i.from) && estimateTotal(items) > 0 &&
+          <p class="cart-delivery">{estimateTotal(items) > FREE_CITY_DELIVERY_ABOVE
+            ? 'Доставка по Калининграду бесплатна.'
+            : 'По Калининграду — по тарифу Яндекса. Бесплатно при заказе дороже ' + rub(FREE_CITY_DELIVERY_ABOVE) + '.'}</p>}
         <button type="button" class="cart-cta" onClick={() => openOrder({ estimate: true })}>
           Оформить заявку <span aria-hidden="true">↗</span>
         </button>

@@ -16,8 +16,8 @@ rmSync(join(dist, 'yandex-business.xml'), { force: true });
 const names = readdirSync(dist).map((n) => n.replace(/\.html$/, ''));
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const alt = names.map(esc).sort((a, b) => b.length - a.length).join('|');
-// a quote / ( / = / &quot; followed by "/name" where name ends at a delimiter
-const pathRe = new RegExp(`((?:["'(=\`]|&quot;))/(${alt})(?=[/"'?#)&\`\\s]|$)`, 'g');
+// a quote / ( / = / &quot; / &#34; (Astro data attributes) followed by "/name" where name ends at a delimiter
+const pathRe = new RegExp(`((?:["'(=\`]|&quot;|&#34;))/(${alt})(?=[/"'?#)&\`\\s]|$)`, 'g');
 // links to the home page: "/" , "/#anchor", "/?q"
 const homeRe = /((?:href|action)=")\/(?=["#?])/g;
 // srcset lists several URLs separated by ", " — every entry needs the prefix, not only the first

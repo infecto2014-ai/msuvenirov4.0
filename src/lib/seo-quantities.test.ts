@@ -9,13 +9,13 @@ const prints: Print[] = [
 
 describe('Границы тиража для футболки с несколькими нанесениями', () => {
   it.each([
-    { qty: 1, blank: 750, workshopPrints: [1100, 420, 420, 420], ownPrints: [1265, 485, 485, 485] },
-    { qty: 5, blank: 650, workshopPrints: [900, 315, 245, 245], ownPrints: [1035, 360, 280, 280] },
-    { qty: 10, blank: 650, workshopPrints: [900, 315, 245, 245], ownPrints: [1035, 360, 280, 280] },
-    { qty: 19, blank: 650, workshopPrints: [900, 315, 245, 245], ownPrints: [1035, 360, 280, 280] },
-    { qty: 20, blank: 550, workshopPrints: [680, 230, 195, 195], ownPrints: [780, 265, 225, 225] },
-    { qty: 49, blank: 550, workshopPrints: [680, 230, 195, 195], ownPrints: [780, 265, 225, 225] },
-    { qty: 50, blank: 550, workshopPrints: [680, 230, 195, 195], ownPrints: [780, 265, 225, 225] },
+    { qty: 1, blank: 750, workshopPrints: [1100, 420, 420, 420], ownPrints: [1270, 480, 480, 480] },
+    { qty: 5, blank: 650, workshopPrints: [900, 320, 250, 250], ownPrints: [1040, 360, 280, 280] },
+    { qty: 10, blank: 630, workshopPrints: [800, 270, 230, 230], ownPrints: [920, 310, 270, 270] },
+    { qty: 19, blank: 570, workshopPrints: [690, 240, 200, 200], ownPrints: [790, 270, 230, 230] },
+    { qty: 20, blank: 550, workshopPrints: [680, 230, 200, 200], ownPrints: [780, 270, 230, 230] },
+    { qty: 49, blank: 550, workshopPrints: [680, 230, 200, 200], ownPrints: [780, 270, 230, 230] },
+    { qty: 50, blank: 550, workshopPrints: [680, 230, 200, 200], ownPrints: [780, 270, 230, 230] },
   ])('тираж $qty: сумма калькулятора и позиция сметы', ({ qty, blank, workshopPrints, ownPrints }) => {
     const workshop = tshirtOrder({ model: 'adult', color: 'white', qty, prints });
     const own = tshirtOrder({ model: 'own', color: 'white', qty, prints });

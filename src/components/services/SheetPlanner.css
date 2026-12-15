@@ -1,0 +1,108 @@
+.sheet-plan {
+  border-block: 1px solid var(--sc-line);
+  margin: 0 0 1.15rem;
+  scroll-margin-top: calc(var(--header-h, 76px) + 1rem);
+}
+
+.sheet-plan summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: .8rem 0;
+}
+
+.sheet-plan-body {
+  align-items: start;
+  display: grid;
+  gap: clamp(1rem, 3vw, 2rem);
+  grid-template-columns: minmax(0, 1fr) min(30%, 12rem);
+  padding: .4rem 0 1.2rem;
+}
+
+.sheet-plan-fields {
+  display: grid;
+  gap: .6rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sheet-plan-fields label {
+  display: grid;
+  font-size: .875rem;
+  font-weight: 650;
+  gap: .3rem;
+}
+
+.sheet-plan-fields input {
+  background: #fff;
+  border: 1px solid var(--sc-line);
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  min-height: 2.75rem;
+  min-width: 0;
+  padding: .35rem .5rem;
+  width: 100%;
+}
+
+.sheet-plan-fields input[aria-invalid='true'] {
+  background: var(--sc-gray);
+  border-color: var(--sc-ink);
+}
+
+.sheet-plan-result {
+  margin-block: .85rem;
+}
+
+.sheet-plan-result strong {
+  font: 650 clamp(1.25rem, 2.5vw, 1.75rem)/1.2 var(--sc-display);
+}
+
+.sheet-plan-result p {
+  margin: .25rem 0 0;
+}
+
+.sheet-plan-apply {
+  background: var(--sc-ink);
+  border: 1px solid var(--sc-ink);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  margin-bottom: .35rem;
+  min-height: 2.75rem;
+  padding: .5rem .85rem;
+}
+
+.sheet-plan-apply:is(:hover, :focus-visible) {
+  background: var(--sc-lime);
+  color: var(--sc-ink);
+}
+
+.sheet-plan-figure {
+  margin: 0;
+  max-width: 12rem;
+  text-align: center;
+  width: 100%;
+}
+
+.sheet-plan-preview {
+  aspect-ratio: 28 / 38;
+  background: #fff;
+  outline: 1px solid var(--sc-line);
+  position: relative;
+}
+
+.sheet-plan-preview span {
+  background: var(--sc-lime);
+  box-shadow: inset 0 0 0 1px #688000;
+  position: absolute;
+}
+
+@media (max-width: 760px) {
+  .sheet-plan-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .sheet-plan-body { grid-template-columns: minmax(0, 1fr); }
+  .sheet-plan-figure { max-width: 9rem; }
+}

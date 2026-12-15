@@ -19,5 +19,8 @@ export function portfolioSrcset(src: string) {
       bytes = preview.size;
     }
   }
+  if (import.meta.env.PROD && width > 240 && statSync(join('public/portfolio/small', file), { throwIfNoEntry: false })) {
+    candidates.unshift(`/portfolio/240/${file} 240w`);
+  }
   return candidates.join(', ');
 }

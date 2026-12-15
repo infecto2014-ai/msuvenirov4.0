@@ -9,6 +9,7 @@ import { ESTIMATE_EVENT, getEstimate, openOrder, saveCalculation, type EstimateI
 import CalculationSummary, { printSizeHint } from '../islands/CalculationSummary';
 import CalculatorFiles from '../islands/CalculatorFiles';
 import CalcPicker from '../objects/CalcPicker';
+import SheetPlanner, { dtfLayoutPrefix } from './SheetPlanner';
 import { applyServicePreset, serviceRun } from './service-selection';
 import './ServiceCalculator.css';
 import '../islands/catalog-calculator.css';
@@ -67,6 +68,8 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   const [quantity, setQuantity] = useState(() => String(selection.qty));
   const [editingSide, setEditingSide] = useState(0);
   const [editingId, setEditingId] = useState('');
+  const [appliedLayout, setAppliedLayout] = useState<{ sheets: number; details: string }>();
+  const quantityInput = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<EstimateItem[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -102,8 +105,15 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   );
   const orderable = individual || (quote !== undefined && !quote.error);
   const tiers = sheets ? product.ladder?.(selection) ?? [] : [];
+  const tierButtons = tiers.flatMap((tier, index) => {
+    const next = tiers[index + 1];
+    const last = product.id === 'sub-sheet' && next ? tier.from : (next?.from ?? qtyRules.max + 1) - 1;
+    const active = run.status === 'priced' && run.qty >= tier.from && run.qty <= last;
+    return !dtf || active || [1, 5, 10, 30].includes(tier.from) ? [{ ...tier, last, active }] : [];
+  });
   const title = tileItemName(tile, product);
-  const details = sheets ? [sheetFormat?.label, sheetFormat?.hint, 'Без нанесения'] : [
+  const layoutDetail = dtf && appliedLayout && appliedLayout.sheets === requestedQty ? appliedLayout.details : undefined;
+  const details = sheets ? [sheetFormat?.label, sheetFormat?.hint, 'Без нанесения', layoutDetail] : [
     tile.own ? 'Нанесение на вашей вещи' : 'Изделие с нанесением',
     ...groups.flatMap(option => {
       const choice = option.choices.find(value => value.id === selection.options[option.id] && value.id !== 'none');
@@ -118,18 +128,34 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   function matchesSaved(item: EstimateItem) {
     const calc = item.calc;
     return item.id === editingId && item.qty === requestedQty && calc?.cat === category && calc.product === productId &&
-      groups.every(option => calc.sel.options[option.id] === selection.options[option.id]);
+      (!dtf || item.details === detailText) && groups.every(option => calc.sel.options[option.id] === selection.options[option.id]);
   }
 
   function updateQuantity(value: string) {
     if (value === quantity) return;
     setQuantity(value);
+    setAppliedLayout(undefined);
+  }
+
+  function sheetCost(qty: number) {
+    if (serviceRun(String(qty), { ...qtyRules, min: minimum }).status !== 'priced') return;
+    const result = product.quote({ ...selection, qty });
+    if (!result.error) return result.total;
+  }
+
+  function applyLayout(sheetCount: number, details: string) {
+    setQuantity(String(sheetCount));
+    setAppliedLayout({ sheets: sheetCount, details });
+    quantityInput.current?.focus();
   }
 
   function apply(nextProduct: string, next: Selection, itemId = '') {
     setProductId(nextProduct);
     setSelection(next);
     setQuantity(String(next.qty));
+    const savedItem = nextProduct === 'dtf-sheet' && itemId ? getEstimate().find(item => item.id === itemId) : undefined;
+    const layout = savedItem?.details.split(' · ').find(detail => detail.startsWith(dtfLayoutPrefix(next.qty)));
+    setAppliedLayout(layout ? { sheets: next.qty, details: layout } : undefined);
     setEditingSide(0);
     setEditingId(itemId);
   }
@@ -166,9 +192,15 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       });
     };
-    const [presetCategory, presetProduct] = new URLSearchParams(window.location.search).get('calc')?.split(':') ?? [];
-    const target = presetCategory === category ? findProduct(category, presetProduct) : undefined;
-    if (target) restore({ product: target.id, options: {}, qty: target.qty.default });
+    const query = new URLSearchParams(window.location.search);
+    const [presetCategory, presetProduct] = query.get('calc')?.split(':') ?? [];
+    if (presetCategory === category && tiles.some(item => item.product === presetProduct)) {
+      const target = findProduct(category, presetProduct)!;
+      const requested = serviceRun(query.get('qty') ?? '', { ...target.qty, min: 1 });
+      const qty = 'qty' in requested ? requested.qty : target.qty.default;
+      const options = Object.fromEntries([...query].filter(([key]) => target.options?.some(group => group.id === key)));
+      restore({ product: target.id, options, qty });
+    }
     restore(cartPreset());
     restore(takeCalcPreset(window));
     refresh();
@@ -212,6 +244,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       </div>
       <p class="sc-hint">{serviceHint}{tile.own && ` ${OWN_PRINT_NOTE}`}</p>
     </fieldset>
+    {dtf && <SheetPlanner cost={sheetCost} onApply={applyLayout} />}
     <div class="sc-grid">
       {prints.length > 1
         ? <GarmentViews kind={productId === 'tshirt-sub' ? 'cotton' : 'shopper'} product={productId}
@@ -224,7 +257,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
           <div class="sc-stepper">
             <button type="button" disabled={requestedQty === undefined || requestedQty <= minimum}
               aria-label="Уменьшить количество на один" onClick={() => adjustQty(-1)}>−</button>
-            <input id={qtyId} type="text" inputMode="numeric" value={quantity}
+            <input id={qtyId} ref={quantityInput} type="text" inputMode="numeric" value={quantity}
               aria-describedby={qtyHintId} aria-invalid={error ? 'true' : undefined}
               onInput={event => updateQuantity(event.currentTarget.value)} />
             <button type="button" disabled={requestedQty === Number.MAX_SAFE_INTEGER || (!qtyRules.individualAbove && requestedQty === qtyRules.max)}
@@ -232,6 +265,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
           </div>
           <p class="sc-hint" id={qtyHintId} aria-live="polite" data-invalid={!!error}>
             {error || (individual ? 'Стоимость тиража уточнит мастерская.' : 'От ' + numberLabel(minimum) + (sheets ? ' л.' : ' шт.'))}
+            {layoutDetail && <> · {layoutDetail}</>}
           </p>
         </div>
 
@@ -265,18 +299,16 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
           <p class="sc-hint">{!sheets && groupValue && printSizeHint(groupValue.id) && printSizeHint(groupValue.id) + ' · '}{dtf ? dtfFormat.hint : groupValue?.hint ?? 'Перенос только на первую сторону.'}</p>
         </fieldset>
 
-        {tiers.length > 0 && <fieldset class="sc-field sc-tiers">
+        {tierButtons.length > 0 && <fieldset class="sc-field sc-tiers">
           <legend>Цена за лист по тиражам</legend>
           <div class="sc-tier-list">
-            {tiers.map((tier, index) => {
-              const last = (tiers[index + 1]?.from ?? qtyRules.max + 1) - 1;
-              const active = run.status === 'priced' && run.qty >= tier.from && run.qty <= last;
-              const range = tier.from === last ? String(last) : tier.from + '–' + last;
-              return <button type="button" key={tier.from} data-active={active}
-                aria-label={range + ' л. по ' + rub(tier.price) + ' за лист. Выбрать ' + tier.from + ' л.'}
-                aria-current={active ? 'true' : undefined} onClick={() => updateQuantity(String(tier.from))}>
+            {tierButtons.map(({ from, price, last, active }) => {
+              const range = from === last ? String(last) : from + '–' + last;
+              return <button type="button" key={from} data-active={active}
+                aria-label={range + ' л. по ' + rub(price) + ' за лист. Выбрать ' + from + ' л.'}
+                aria-current={active ? 'true' : undefined} onClick={() => updateQuantity(String(from))}>
                 <small>{range} л.</small>
-                <strong>{rub(tier.price)}</strong>
+                <strong>{rub(price)}</strong>
               </button>;
             })}
           </div>
@@ -303,7 +335,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
       <div class="sc-total" aria-live="polite" aria-atomic="true">
         <span>{orderable ? 'Итого за ' + numberLabel(requestedQty!) + (sheets ? ' л.' : ' шт.') : 'Стоимость тиража'}</span>
         <strong>{individual ? 'По запросу' : quote && !quote.error ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
-        <small>{quote && !quote.error ? rub(quote.unit) + (sheets ? ' за лист' : ' за штуку') : ''}</small>
+        <small>{quote && !quote.error ? (quote.unit * requestedQty! !== quote.total ? '≈ ' : '') + rub(quote.unit) + (sheets ? ' за лист' : ' за штуку') : ''}</small>
       </div>
       <div class="sc-order-controls">
         <div class="sc-actions">

@@ -310,7 +310,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
         <strong data-request={!!request}>{orderable && request ? 'По запросу' :
           orderable && quote ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
         <small>{orderable && quote ? discrete ? 'за весь тираж' :
-          (quote.from ? 'от ' : '') + rub(quote.unit) + ' ' + unit.per : ''}</small>
+          (quote.from ? 'от ' : quote.unit * qty! !== quote.total ? '≈ ' : '') + rub(quote.unit) + ' ' + unit.per : ''}</small>
       </div>
       <div class="oc-actions">
         <div>

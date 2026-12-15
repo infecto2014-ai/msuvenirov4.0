@@ -13,7 +13,7 @@ describe('pricing', () => {
   it('поло: цена изделия по тиражу до 49 штук, печать отдельной строкой', () => {
     const { p, s } = sel('textile', 'polo', { options: { print1: 'a6' } });
     const blankAt = (qty: number) => p.quote({ ...s, qty }).breakdown[0].amount;
-    expect([1, 4, 5, 9, 10, 49].map(blankAt)).toEqual([1830, 1830, 1525, 1525, 1220, 1220]);
+    expect([1, 4, 5, 9, 10, 49].map(blankAt)).toEqual([1830, 1630, 1530, 1300, 1220, 1220]);
     expect(p.quote(s).unit).toBeGreaterThan(blankAt(1));
     expect(p.qty).toMatchObject({ max: 49, individualAbove: true });
   });
@@ -28,28 +28,28 @@ describe('pricing', () => {
       }
   });
 
-  it('mugs use tiers 1–4 / 5–9 / 10–49 / 50–199 / 200+', () => {
+  it('mugs use rounded averages between the exact runs', () => {
     const { p, s } = sel('mugs', 'mug', { options: { variant: 'white' } });
     const at = (qty: number) => p.quote({ ...s, qty }).unit;
-    expect([at(1), at(4), at(5), at(9), at(10), at(49), at(50), at(199), at(200)]).toEqual([650, 650, 450, 450, 350, 350, 315, 315, 250]);
+    expect([at(1), at(4), at(5), at(9), at(10), at(49), at(50), at(199), at(200)]).toEqual([650, 460, 450, 360, 350, 320, 320, 250, 250]);
     expect(p.quote({ ...sel('mugs', 'mug', { options: { variant: 'chameleon' } }).s, qty: 1 }).unit).toBe(1100);
   });
 
-  it('badges: roll −30% from 50 pcs, −50% from 100; pin first discount from 50', () => {
+  it('badges: minimum runs and rounded prices for both fasteners', () => {
     const roll = findProduct('badges', 'badge-roll')!;
     const r = (qty: number, variant = 'd38') => roll.quote({ ...defaultSelection(roll), qty, options: { variant } }).unit;
-    expect(roll.table?.columns.slice(0, 2)).toEqual(['2–9 шт', '10–49 шт']);
+    expect(roll.table?.columns.slice(0, 2)).toEqual(['2 шт', '4 шт']);
     for (const variant of ['d38', 'd56']) {
-      for (const qty of [2, 9]) {
+      for (const qty of [2, 4]) {
         expect(roll.quote({ ...defaultSelection(roll), qty, options: { variant } })).toMatchObject({ unit: 150, total: qty * 150 });
       }
     }
     expect(r(10, 'd56')).toBe(100);
-    expect([r(10), r(49), r(50), r(99), r(100), r(199), r(200), r(500)]).toEqual([85, 85, 59.5, 59.5, 42.5, 42.5, 38, 30]);
-    expect([r(49, 'd56'), r(50, 'd56'), r(100, 'd56'), r(200, 'd56')]).toEqual([100, 70, 50, 45]);
+    expect([r(10), r(49), r(50), r(99), r(100), r(199), r(200), r(500)]).toEqual([90, 60, 60, 50, 50, 40, 40, 30]);
+    expect([r(49, 'd56'), r(50, 'd56'), r(100, 'd56'), r(200, 'd56')]).toEqual([70, 70, 50, 50]);
     const pin = findProduct('badges', 'badge-pin')!;
     const p = (qty: number) => pin.quote({ ...defaultSelection(pin), qty, options: { variant: 'd25' } }).unit;
-    expect([p(25), p(49), p(50), p(200)]).toEqual([200, 200, 185, 170]);
+    expect([p(25), p(49), p(50), p(200)]).toEqual([200, 190, 190, 170]);
   });
 
   it('3D stickers: 5/7 ₽ per cm², min 30, −5% from 100, −10% from 200', () => {
@@ -127,11 +127,11 @@ describe('pricing', () => {
   it('DTF sheets А3: 900 / 700 / 500 / 400, sublimation sheets А3 220…120, А4 — half; up to 50', () => {
     const d = findProduct('transfers', 'dtf-sheet')!;
     const at = (p: typeof d, qty: number, variant = 'a3') => p.quote({ ...defaultSelection(p), qty, options: { variant } }).unit;
-    expect([1, 4, 5, 9, 10, 29, 30, 50].map((q) => at(d, q))).toEqual([900, 900, 700, 700, 500, 500, 400, 400]);
-    expect(d.table?.columns).toEqual(['1–4 шт', '5–9 шт', '10–29 шт', '30–50 шт']);
+    expect([1, 4, 5, 9, 10, 29, 30, 50].map((q) => at(d, q))).toEqual([900, 800, 700, 540, 500, 410, 400, 400]);
+    expect(d.table?.columns).toEqual(['1–3 шт', '4 шт', '5–6 шт', '7 шт', '8 шт', '9 шт', '10–12 шт', '13–15 шт', '16–18 шт', '19–22 шт', '23–25 шт', '26–29 шт', '30–50 шт']);
     const sub = findProduct('transfers', 'sub-sheet')!;
-    expect([1, 5, 10, 30].map((q) => at(sub, q))).toEqual([220, 180, 150, 120]);
-    expect([1, 5, 10, 30].map((q) => at(sub, q, 'a4'))).toEqual([110, 90, 75, 60]);
+    expect([1, 5, 10, 30].map((q) => at(sub, q))).toEqual([220, 180, 160, 120]);
+    expect([1, 5, 10, 30].map((q) => at(sub, q, 'a4'))).toEqual([110, 90, 80, 60]);
   });
 
   it('t-shirt = blank + DTF print, every extra print at 70%', () => {
@@ -147,7 +147,7 @@ describe('pricing', () => {
     const { p, s } = sel('textile', 'own-item', { qty: 1, options: { print1: 'a6', print2: 'a3', print3: 'a4' } });
     const { p: p2, s: s2 } = sel('textile', 'own-item', { qty: 1, options: { print1: 'a3', print2: 'a4', print3: 'a6' } });
     // The own-item surcharge and additional placement discount precede rounding.
-    expect(p.quote(s).total).toBe(1265 + 645 + 485);
+    expect(p.quote(s).total).toBe(1270 + 640 + 480);
     expect(p.quote(s).total).toBe(p2.quote(s2).total);
     expect(p.quote(s).breakdown.map((b) => b.label)).toEqual(['Печать DTF А3', 'Печать DTF А4 (−30%)', 'Печать DTF А6 (−30%)']);
   });
@@ -155,24 +155,24 @@ describe('pricing', () => {
   it('округляет каждое нанесение после скидки и надбавки, включая границы тиража', () => {
     const options = { blank: 'own', print1: 'a6', print2: 'a6', print3: 'a6' };
     const { p, s } = sel('textile', 'tshirt-unisex', { options });
-    for (const [qty, first, extra] of [[4, 690, 485], [5, 405, 280], [19, 405, 280], [20, 320, 225]]) {
+    for (const [qty, first, extra] of [[4, 480, 340], [5, 400, 280], [19, 330, 230], [20, 320, 230]]) {
       const q = p.quote({ ...s, qty });
       expect(q.breakdown.map(b => b.amount)).toEqual([first, extra, extra]);
       expect(q.unit).toBe(first + 2 * extra);
       expect(q.total).toBe(qty * q.unit);
     }
-    expect(p.ladder!(s).map(t => t.price)).toEqual([1660, 965, 770]);
-    expect(p.quote({ ...s, qty: 19 }).next).toEqual({ qty: 20, unit: 770 });
+    expect(p.ladder!(s).map(t => t.price)).toEqual([1650, 1410, 1160, 960, 930, 920, 890, 860, 830, 790, 780]);
+    expect(p.quote({ ...s, qty: 19 }).next).toEqual({ qty: 20, unit: 780 });
     const ours = p.quote({ ...s, qty: 20, options: { ...options, blank: 'ours' } });
-    expect(ours.breakdown.map(b => b.amount)).toEqual([550, 280, 195, 195]);
-    expect(ours.unit).toBe(1220);
+    expect(ours.breakdown.map(b => b.amount)).toEqual([550, 280, 200, 200]);
+    expect(ours.unit).toBe(1230);
   });
 
   it('прайс на свою вещь совпадает с таблицей и стартовой ценой на всех ступенях DTF', () => {
     const { p, s } = sel('textile', 'own-item', { options: { print1: 'a6' } });
     expect(p.fromPrice).toBe(320);
-    expect(p.table!.rows[0].cells).toEqual([690, 405, 320].map(price => '+' + rub(price)));
-    expect([1, 5, 20].map(qty => p.quote({ ...s, qty }).unit)).toEqual([690, 405, 320]);
+    expect(p.table!.rows[0].cells).toEqual([690, 590, 480, 400, 390, 380, 370, 360, 350, 330, 320].map(price => '+' + rub(price)));
+    expect([1, 5, 20].map(qty => p.quote({ ...s, qty }).unit)).toEqual([690, 400, 320]);
   });
 
   it('the 4th print is also at −30%', () => {
@@ -202,12 +202,12 @@ describe('pricing', () => {
     expect(places).toHaveLength(5);
     expect(places[0].choices.map((c) => c.id)).toEqual(['a6', 'a5', 'a4', 'a3']);
     const o = sel('textile', 'own-item', { qty: 1, options: { print1: 'a3', print2: 'a3', print3: 'a6', print4: 'a6', print5: 'a6' } });
-    expect(o.p.quote(o.s).total).toBe(1265 + 885 + 3 * 485);
+    expect(o.p.quote(o.s).total).toBe(1270 + 890 + 3 * 480);
     expect(o.p.quote(o.s).breakdown.filter((b) => b.label.includes('(−30%)'))).toHaveLength(4);
     const old = sel('textile', 'own-item', { qty: 1, options: { print1: 'a6', print2: 'a6', print3: 'a6' } });
     delete (old.s.options as Record<string, unknown>).print4;
     delete (old.s.options as Record<string, unknown>).print5;
-    expect(old.p.quote(old.s).total).toBe(690 + 2 * 485);
+    expect(old.p.quote(old.s).total).toBe(690 + 2 * 480);
   });
 
   it('old estimate lines: hoodie with 4 places, cap with 3 places still quote', () => {
@@ -227,7 +227,7 @@ describe('pricing', () => {
     expect(p.quote(s).total).toBe(750 + 1100 + 4 * 600 * 0.7);
     expect(p.quote(s).breakdown).toHaveLength(6);
     const own = sel('textile', 'tshirt-unisex', { qty: 1, options: { blank: 'own', print1: 'a4', print5: 'a6' } });
-    expect(own.p.quote(own.s).total).toBe(920 + 485);
+    expect(own.p.quote(own.s).total).toBe(920 + 480);
   });
 
   it('kids t-shirt: print sizes А6–А3, А3 is priced', () => {
@@ -323,7 +323,7 @@ describe('pricing', () => {
   it('clothing is priced up to 50 pcs, more — individually', () => {
     const p = findProduct('textile', 'tshirt-unisex')!;
     expect(p.qty.max).toBe(50);
-    expect(p.table?.columns).toEqual(['1–4 шт', '5–19 шт', '20–50 шт']);
+    expect(p.table?.columns).toEqual(['1–2 шт', '3 шт', '4 шт', '5–6 шт', '7–8 шт', '9–10 шт', '11–12 шт', '13–14 шт', '15–16 шт', '17–19 шт', '20–50 шт']);
     const { s } = sel('textile', 'tshirt-unisex', { qty: 50 });
     expect(p.quote(s).notes.some((n) => n.includes('индивидуально'))).toBe(true);
   });
@@ -545,11 +545,11 @@ describe('pricing', () => {
       return p.quote(s).unit;
     };
     expect(u(1)).toBe(650 + 600);
-    expect(u(10)).toBe(550 + 350);
+    expect(u(10)).toBe(550 + 330);
     expect(u(30)).toBe(450 + 280);
     const p = findProduct('textile', 'cap')!;
     expect(p.qty.max).toBe(100);
-    expect(p.table?.columns).toEqual(['1–4 шт', '5–9 шт', '10–19 шт', '20–29 шт', '30–100 шт']);
+    expect(p.table?.columns).toEqual(['1–2 шт', '3 шт', '4 шт', '5–6 шт', '7–8 шт', '9 шт', '10 шт', '11–12 шт', '13–14 шт', '15–16 шт', '17–19 шт', '20–24 шт', '25–29 шт', '30–100 шт']);
   });
 
   it('own cap: only the print is charged', () => {

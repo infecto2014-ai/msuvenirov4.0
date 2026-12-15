@@ -9,6 +9,9 @@ import { priceGroups } from '@/data/price-examples';
 import { sections, discountNote } from '@/data/price-list';
 import { OWN_PRINT_NOTE, rub } from '@/data/pricing';
 import { site } from '@/data/site';
+import { priceRateTargets } from '@/lib/price-links-data';
+import { priceSrcset } from '@/lib/price-image';
+import { priceDestination } from '@/lib/price-links';
 import { breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/price.css';
@@ -19,7 +22,7 @@ const examples = priceGroups.flatMap(group => group.items);
 const faq = [
   {
     q: 'Как узнать стоимость всего тиража?',
-    a: 'Найдите столбец для вашего количества и проверьте, за что указана цена. Если в таблице стоит цена за штуку, умножьте её на количество изделий. В примерах под таблицами уже указана сумма за весь тираж.',
+    a: 'Найдите столбец для вашего количества и проверьте, за что указана цена. Если в таблице стоит цена за штуку, умножьте её на количество изделий. В примерах под таблицами указана сумма за подписанный тираж. Если вашего количества нет в таблице, нажмите «Рассчитать». Для промежуточных тиражей кружек, значков и сублимационных листов округляем общую сумму до 10 ₽. Знак ≈ перед ценой за штуку означает, что это средняя цена.',
   },
   {
     q: 'Входит ли сама футболка в цену печати?',
@@ -51,13 +54,13 @@ const alt = 'Футболка с цаплей, кружка с маяком, в�
   description="Прайс мастерской в Калининграде. Сравните цены по тиражам на печать на одежде, кружках, сувенирах, визитках и наклейках. Выберите изделие для расчёта заказа."
   shareImage={cover} shareImageWidth={1200} shareImageHeight={800} shareImageAlt={alt}>
   <ConceptHeader slot="header" />
-  <article class="prices" id="price">
+  <article class="prices" id="price" data-price-phone={site.phoneHref}>
     <noscript><style is:inline>.price-tip { display: none; } .price-tools { position: relative; } .price-menu nav { position: static; }</style></noscript>
     <div class="price-hero">
       <div>
         <nav aria-label="Хлебные крошки"><a href="/">Главная</a> / <span aria-current="page">Цены</span></nav>
         <h1>Цены на печать <br/>и сувениры</h1>
-        <p><span class="price-tip">Введите тираж, чтобы подсветить нужный столбец. </span><a href="#faq">Как читать прайс</a></p>
+        <p><span class="price-tip">Введите тираж, чтобы найти цену в таблицах и перенести количество в калькулятор. </span><a href="#faq">Как читать прайс</a></p>
         <a class="et-library-link" href="/smeta">Мои расчёты ↗</a>
       </div>
       <img src={cover} srcset={`/img/price/cover-600.webp 600w, ${cover} 1200w`} sizes="(max-width: 640px) 94vw, 46vw"
@@ -75,16 +78,33 @@ const alt = 'Футболка с цаплей, кружка с маяком, в�
         </nav>
       </details>
       <div class="price-filters" hidden>
-        <label class="price-find">
+        <div class="price-find">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>
-          <input type="search" aria-label="Найти услугу или товар" placeholder="Поиск" autocomplete="off" />
-        </label>
-        <label class="price-qty">Тираж <input type="number" min="1" step="1" inputmode="numeric" placeholder="шт." aria-label="Подсветить цены для тиража в штуках" /></label>
+          <input type="search" aria-label="Найти услугу или товар" aria-controls="price-results price-content"
+            placeholder="Поиск" autocomplete="off" enterkeyhint="search" />
+          <button type="button" class="price-clear" aria-label="Очистить поиск" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <label class="price-qty"><span>Тираж</span> <input type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Тираж" aria-label="Подсветить цены для тиража в штуках" /></label>
       </div>
       <a class="price-up" href="#price" aria-label="В начало прайса">↑</a>
+      <div class="calc-chat-slot"></div>
     </div>
-    <p class="price-status" role="status"></p>
-    <div class="price-content">
+    <div class="price-feedback">
+      <p class="price-status" role="status"></p>
+      <details class="price-results" id="price-results" hidden>
+        <summary>Перейти к разделу <span aria-hidden="true">↓</span></summary>
+        <nav aria-label="Результаты поиска">
+          {items.map(item => <a href={'#' + item.id}>{item.name}</a>)}
+        </nav>
+      </details>
+    </div>
+    <div class="price-empty" hidden>
+      <p>Попробуйте другое название. Если нужного изделия нет в прайсе, напишите, что хотите заказать и каким тиражом.</p>
+      <a class="et-library-link" href={site.phoneHref} data-order="" data-order-product="Нестандартный заказ">Запросить расчёт ↗</a>
+    </div>
+    <div class="price-content" id="price-content">
       <nav class="price-index" aria-label="Быстрый переход">
         {sections.map(group => <div>
           <strong>{group.name}</strong>
@@ -94,25 +114,34 @@ const alt = 'Футболка с цаплей, кружка с маяком, в�
       <div class="price-list">
         {items.map(item => {
           const samples = examples.filter(row => row.path.split(/[?#]/)[0] === item.href?.split('#')[0]);
+          const main = item.main.map(rate => ({ rate, targets: priceRateTargets(item.href, rate) }));
+          const more = item.more?.map(rate => ({ rate, targets: priceRateTargets(item.href, rate) }));
+          const direct = main[0]?.targets.primary;
           const action = !item.href ? 'Обсудить заказ' : item.href.includes('#calc') || item.href.includes('-calc') ? 'Рассчитать' : 'Перейти в раздел';
           return <section id={item.id} tabindex="-1" data-tags={item.tags ?? ''} aria-labelledby={'price-' + item.id}>
-            <a class="price-banner" href={item.href ?? site.phoneHref}
-              data-order={item.href ? undefined : ''} data-order-product={item.href ? undefined : item.name}>
+            <a class="price-banner" href={direct?.href ? priceDestination(direct, undefined, site.phoneHref).href : item.href ?? site.phoneHref}
+              data-order={item.href ? undefined : ''} data-order-product={item.name} data-price-action={action}>
               <div>
                 <h2 id={'price-' + item.id}>{item.name}</h2>
-                <span>{action} <b aria-hidden="true">↗</b></span>
+                <span><em>{action}</em> <b aria-hidden="true">↗</b></span>
               </div>
-              <img src={'/img/price/' + item.id + '.webp'} width="540" height="540" loading="lazy" decoding="async" alt="" />
+              <img src={'/img/price/' + item.id + '.webp'} srcset={priceSrcset('/img/price/' + item.id + '.webp')} sizes="(max-width: 43rem) 31vw, 14rem" width="540" height="540" loading="lazy" decoding="async" alt="" />
             </a>
-            {item.main.map(rate => <PriceTable {rate} />)}
+            {main.map(({ rate, targets }) => <div data-price-rate={JSON.stringify(targets)}>
+                <PriceTable {rate} />
+                <a class="price-estimate" href={site.phoneHref} data-order-product={item.name} hidden>Рассчитать тираж ↗</a>
+              </div>)}
             {item.note && <p class="price-note">{item.note}</p>}
-            {item.more && <details class="price-more">
+            {more && <details class="price-more">
               <summary>{item.details ?? 'Дополнительные принты и варианты'}<span aria-hidden="true">+</span></summary>
               {item.moreNote && <p class="price-note">{item.moreNote}</p>}
-              {item.more.map(rate => <PriceTable {rate} />)}
+              {more.map(({ rate, targets }) => <div data-price-rate={JSON.stringify(targets)}>
+                <PriceTable {rate} />
+                <a class="price-estimate" href={site.phoneHref} data-order-product={item.name} hidden>Рассчитать тираж ↗</a>
+              </div>)}
             </details>}
             {samples.length > 0 && <div class="price-samples">
-              <h3>Пример расчёта за весь тираж</h3>
+              <h3>Примеры с фиксированными тиражами</h3>
               {samples.map(row => <a href={row.path}>
                 <span>{row.title} · {row.qty} {row.unit}<small>{row.detail}</small></span>
                 <strong>{rub(row.total)} ↗</strong>

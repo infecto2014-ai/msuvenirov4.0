@@ -48,7 +48,7 @@ test('описания содержат все размеры и таблицы 
   expect(pin.table?.rows.length).toBeGreaterThan(0);
   expect(badges.prices.products.map((p) => p.id)).toEqual(['badge-roll', 'badge-pin']);
   expect(badges.prices.products.every((p) => findProduct(category, p.id)?.table)).toBe(true);
-  expect(badges.prices.rules.map((r) => r.text).join(' ')).toContain('50–99 шт');
+  expect(badges.prices.rules.map((r) => r.text).join(' ')).toContain('для указанных тиражей');
   expect(badges.prices.rules.map((r) => r.text).join(' ')).toMatch(/1000/);
 });
 
@@ -63,8 +63,8 @@ test('FAQ воспроизводит оригинальные ответы и б
   expect(expected).toHaveLength(8);
   expect(expected[0].a).toContain('от 2 штук');
   expect(expected[0].a).toContain('от 25 штук');
-  expect(expected[1].a).toContain(`2–9 штук значки 38 и 56 мм стоят по ${unit(2)}`);
-  expect(expected[1].a).toContain(`10–49 штук значок 38 мм стоит ${unit(10)}, а 56 мм — ${unit(10, 'd56')}`);
+  expect(expected[1].a).toContain(`2–4 штук значки 38 и 56 мм стоят по ${unit(2)}`);
+  expect(expected[1].a).toContain(`10 штук значок 38 мм стоит ${unit(10)}, а 56 мм — ${unit(10, 'd56')}`);
   expect(expected[1].a).toContain(unit(50));
   expect(badges.extra!.find((section) => section.id === 'layout')!.cards).toHaveLength(4);
 });

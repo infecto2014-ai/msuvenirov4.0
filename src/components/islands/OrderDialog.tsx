@@ -24,6 +24,7 @@ import {
   type OrderAttachment,
 } from '@/lib/estimate';
 import { trackGoal } from '@/lib/analytics';
+import { intentForTrigger, orderTrigger, ORDER_INTENT, ORDER_READY, type OrderIntent } from '@/scripts/order-intent';
 import { giftInquiry, ACCEPT, MAX_FILES, orderIntakeEnabled, sendOrder, validateFiles } from '@/lib/order';
 import { editContactInput, formatPhone, orderContact, validateContact } from '@/lib/order-contact';
 import { rub } from '@/data/pricing';
@@ -65,7 +66,7 @@ const Tick = () => (
 
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; method: keyof typeof methods; cleanupFailed: boolean } | { kind: 'error'; message: string };
 
-export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel?: string }) {
+export default function OrderDialog({ audienceOrderLabel, deferred }: { audienceOrderLabel?: string; deferred?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [draftItems, setItems] = useState<EstimateItem[]>([]);
   const [flyerDrafts, setFlyerDrafts] = useState<Record<string, string>>({});
@@ -172,28 +173,31 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
         focusTarget?.focus();
       }
     };
-    const onClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const el = target.closest<HTMLElement>('[data-order]');
-      if (el && !el.hasAttribute('data-cart-link')) {
-        e.preventDefault();
-        // buttons like «Заказать» on a popular item pass what is ordered: data-order="Футболка с принтом А4, 1 шт"
-        const what = el.dataset.order?.trim();
-        // plain «Заявка» buttons use data-order=""; a bare `data-order` would be rendered by Astro as "true" — not an item
-        const corporateDirection = el.dataset.corporateInquiry;
-        if (corporateDirection === undefined && what && what !== 'true') setComment((c) => (c.includes(what) ? c : c ? `${c}\n${what}` : what));
-        const selectedProduct = el.dataset.orderProduct ?? '';
-        onOpen(el.closest('[data-product-dialog]') ? document.activeElement : el, selectedProduct, corporateDirection);
+    const openFromIntent = ({ opener, comment, product, corporateDirection }: OrderIntent) => {
+      // A bare data-order attribute can render as "true" in Astro.
+      if (corporateDirection === undefined && comment && comment !== 'true') {
+        setComment(current => current.includes(comment) ? current : current ? `${current}\n${comment}` : comment);
       }
+      onOpen(opener, product, corporateDirection);
+    };
+    const onClick = (e: MouseEvent) => {
+      const trigger = orderTrigger(e);
+      if (!trigger) return;
+      e.preventDefault();
+      openFromIntent(intentForTrigger(trigger));
     };
     window.addEventListener(ESTIMATE_EVENT, onChange);
     const onOpenEvent = () => onOpen(null);
     window.addEventListener(ORDER_OPEN_EVENT, onOpenEvent);
     document.addEventListener('click', onClick);
-    if (location.hash === '#zakaz') onOpen(null);
+    const onIntent = (event: Event) => openFromIntent((event as CustomEvent<OrderIntent>).detail);
+    window.addEventListener(ORDER_INTENT, onIntent);
+    if (deferred) window.dispatchEvent(new Event(ORDER_READY));
+    else if (location.hash === '#zakaz') onOpen(null);
     return () => {
       window.removeEventListener(ESTIMATE_EVENT, onChange);
       window.removeEventListener(ORDER_OPEN_EVENT, onOpenEvent);
+      window.removeEventListener(ORDER_INTENT, onIntent);
       document.removeEventListener('click', onClick);
     };
   }, []);
@@ -396,7 +400,7 @@ export default function OrderDialog({ audienceOrderLabel }: { audienceOrderLabel
                   const changeQty = (qty: number) => flyerMin !== undefined ? editFlyerQty(i, String(qty)) : setEstimateQty(i.id, qty);
                   const sheets = unit === 'л.';
                   const packs = unit === 'наб.';
-                  const fixedRun = i.calc?.product === 'cal-pocket';
+                  const fixedRun = i.calc?.product === 'cal-pocket' || i.unitPrice * i.qty !== i.total;
                   const qtyLabel = sheets ? 'Количество листов' : packs ? 'Количество наборов' : unit === 'пар' ? 'Количество пар' : 'Количество';
                   return (
                     <div class="order-item" key={i.id}>

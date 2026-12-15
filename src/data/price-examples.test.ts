@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { priceGroups } from './price-examples';
+import { applyPreset } from '../lib/calc-preset';
 import { defaultSelection, findProduct } from './pricing';
 import { reviews } from './reviews';
 import { site } from './site';
@@ -18,7 +19,12 @@ test('суммы на странице цен совпадают с расчёт
   for (const row of rows) {
     expect(row.total).toBeGreaterThan(0);
     const params = new URL(row.path, site.url).searchParams;
-    if (params.has('qty')) expect(params.get('qty')).toBe(String(row.qty));
+    expect(params.get('qty')).toBe(String(row.qty));
+    const [category, id] = params.get('calc')!.split(':');
+    const product = findProduct(category, id)!;
+    expect(product.id).toBe(id);
+    const selected = applyPreset(product, { qty: Number(params.get('qty')), options: Object.fromEntries(params) });
+    expect(product.quote(selected).total).toBe(row.total);
   }
 });
 

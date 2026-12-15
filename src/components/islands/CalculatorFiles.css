@@ -78,3 +78,30 @@
 .file-limits { margin-block: .3rem; overflow-wrap: anywhere; }
 .file-limits summary { cursor: pointer; font-weight: 650; text-decoration: underline; text-underline-offset: .18em; }
 .file-limits p { margin: .35rem 0; }
+
+.calc-artwork {
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
+
+.calc-artwork label {
+  display: grid;
+  gap: var(--s-1);
+  margin-block: var(--s-2);
+}
+
+.calc-artwork input,
+.calc-artwork select {
+  width: 22rem;
+  font-size: var(--fs-base);
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.calc-artwork input {
+  width: 10ch;
+}

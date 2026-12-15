@@ -64,7 +64,7 @@ test('готовые варианты: пять, цена по прайсу, к�
     const prod = findProduct(cat, v.product)!;
     expect(applyPreset(prod, { options: v.options, qty: v.qty }).qty).toBe(v.qty);
   }
-  expect(presetPrice(presets[1], cat).unit).toBe(750 + 280);
+  expect(presetPrice(presets[1], cat).unit).toBe(540 + 240);
 });
 
 test('фото вариантов: первый — настоящая работа', () => {

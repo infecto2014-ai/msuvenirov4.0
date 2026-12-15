@@ -57,7 +57,7 @@ export default function EstimateLibrary() {
         <h2>Расчёт по ссылке</h2>
         <p>Мастерская сувениров · Калининград · msuvenirov.ru</p>
         <ol>{rows.map((row, i) => <li key={i}>
-          <div><strong>{row.title}</strong><p>{row.details}</p><small>Тираж {row.qty}{!row.note && row.qty > 1 && row.calc?.product !== 'cal-pocket' ? ' × ' + rub(row.unitPrice) : ''}</small></div>
+          <div><strong>{row.title}</strong><p>{row.details}</p><small>Тираж {row.qty}{!row.note && row.qty > 1 && row.unitPrice * row.qty === row.total && row.calc?.product !== 'cal-pocket' ? ' × ' + rub(row.unitPrice) : ''}</small></div>
           <strong>{row.note ? 'По запросу' : (row.from ? 'от ' : '') + rub(row.total)}</strong>
         </li>)}</ol>
         <div class="et-total"><span>{rows.some(r => r.note) ? 'Рассчитанные позиции' : 'Итого'}</span><strong>{total(rows)}</strong></div>

@@ -4,6 +4,7 @@ import fabric from '@/assets/merch/heron-fabric.webp';
 import hero from '@/assets/merch/heron-print.webp';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import QuickPrice from '@/components/home-concept/QuickPrice.astro';
 import MerchHero from '@/components/home-concept/MerchHero.astro';
 import PrintSeries from '@/components/home-concept/PrintSeries.astro';
 import MerchWorks from '@/components/home-concept/MerchWorks.astro';
@@ -49,6 +50,7 @@ const [avif, webp] = await Promise.all([
   </Fragment>
   <ConceptHeader giftHero slot="header" />
   <MerchHero {avif} {webp} {sizes} fabric={fabric.src} />
+  <QuickPrice />
   {showNewYearBanner && (
     <section class="season" aria-labelledby="season-title">
       <div class="season-poster">

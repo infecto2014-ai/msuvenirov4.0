@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from 'preact/hooks';
 import { FILES_EVENT, addOrderFiles, getOrderFiles, removeOrderFiles, restoreOrderFiles, type OrderAttachment } from '@/lib/estimate';
 import { ACCEPT, validateFiles } from '@/lib/order';
+import { fileExtension } from '@/lib/order-files';
+import ArtworkResolution from './ArtworkResolution';
 import FileLimits from './FileLimits';
 
 export default function CalculatorFiles() {
@@ -8,6 +10,7 @@ export default function CalculatorFiles() {
   const [files, setFiles] = useState<OrderAttachment[]>([]);
   const [fileError, setFileError] = useState('');
   const hintId = useId();
+  const photos = files.filter(({ file }) => ['.jpg', '.jpeg', '.png', '.webp'].includes(fileExtension(file.name)));
   useEffect(() => {
     setFiles(getOrderFiles());
     const on = (e: Event) => setFiles([...(e as CustomEvent<OrderAttachment[]>).detail]);
@@ -63,6 +66,7 @@ export default function CalculatorFiles() {
           ))}
         </ul>
       )}
+      {photos.length > 0 && <ArtworkResolution files={photos} />}
     </div>
   );
 }

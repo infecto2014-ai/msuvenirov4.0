@@ -53,6 +53,7 @@ function formatOrder(order, attachments, attachFiles) {
   const printNames = new Map();
   order.estimate.forEach((row, i) => {
     const price = row.individual ? row.qty + ' шт. · индивидуальный расчёт'
+      : row.qty * row.unitPrice !== row.total ? row.qty + ' шт. · за тираж ' + money(row.total)
       : row.qty + ' шт. × ' + money(row.unitPrice) + ' = ' + money(row.total);
     items.push([`${i + 1}. ${row.title}`, row.details, price].filter(Boolean).join('\n'));
     if (row.preview) previews.set(row.preview, { displayName: 'Превью ' + (i + 1) + '.jpg', title: row.title });

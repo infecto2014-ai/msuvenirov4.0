@@ -121,7 +121,7 @@ export const sections: { name: string; items: Service[] }[] = [
     apparel('polo', 'Поло', '/pechat-na-polo#g-calc-title', 'polo', 'Поло'),
     apparel('shoppery', 'Шопперы', '/pechat-na-shopperah#g-calc-title', 'shopper', 'Хлопковый шоппер'),
     apparel('kepki', 'Бейсболки', '/pechat-na-kepkah#g-calc-title', 'cap', 'Бейсболка'),
-    { id: 'svoi', name: 'Печать на своей одежде', href: '/pechat-na-odezhde#own-title', main: [own, ownExtra], note: ownNote, tags: 'текстиль заказчика своя вещь DTF' },
+    { id: 'svoi', name: 'Печать на своей одежде', href: '/pechat-na-odezhde#own-title', main: [own, ownExtra], note: ownNote, tags: 'текстиль заказчика своя вещь DTF футболка худи шоппер толстовка' },
     { id: 'specodezhda', name: 'Спецодежда', href: '/pechat-na-specodezhde#g-calc-title', main: [own], more: [ownExtra], note: ownNote },
     { id: 'forma', name: 'Спортивная форма', href: '/pechat-na-sportivnoy-forme#g-calc-title', main: [own], more: [ownExtra, shirtSub],
       note: 'Фамилия и номер на спине считаются одним принтом. ' + ownNote },
@@ -134,7 +134,7 @@ export const sections: { name: string; items: Service[] }[] = [
       main: [rate('dtf-sheet', 'За лист'), rate('sub-sheet', 'За лист')], note: 'Без переноса на ткань. Поле DTF — 28 × 38 см.' },
   ] },
   { name: 'Сувениры и подарки', items: [
-    { id: 'kruzhki', name: 'Кружки', tags: 'кружках кружке кружку кружек фотокружка', href: '/pechat-na-kruzhkah#calc-title', main: [rate('mug', 'За штуку', 'Кружка 330 мл с печатью')],
+    { id: 'kruzhki', name: 'Кружки', tags: 'кружках кружке кружку кружек фотокружка фото логотип надпись рисунок', href: '/pechat-na-kruzhkah#calc-title', main: [rate('mug', 'За штуку', 'Кружка 330 мл с печатью')],
       more: [rate('mug-big'), rate('coffee-set'), rate('beer-mug')], details: 'Кружки 425 и 600 мл, кофейный набор' },
     { id: 'znachki', name: 'Значки', href: '/znachki#calc-title', main: [rate('badge-roll')], more: [rate('badge-pin')], details: 'Значки на цанге' },
     { ...gift('breloki', 'Брелоки'), more: [rate('keychain-metal')], details: 'Металлические брелоки' },

@@ -59,7 +59,7 @@ test('5 готовых вариантов, цены из pricing.ts', () => {
     ['sub-sheet', 5, { variant: 'a4' }],
   ]);
   expect(presetPrice(t.presets[0], 'transfers')).toEqual({ unit: 900, total: 900 });
-  expect(presetPrice(t.presets[3], 'transfers').total).toBe(1500);
+  expect(presetPrice(t.presets[3], 'transfers').total).toBe(1600);
   expect(presetPrice(t.presets[4], 'transfers').total).toBe(450);
 });
 

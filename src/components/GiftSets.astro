@@ -1,5 +1,6 @@
 ---
 import { findProduct, GARMENT_MAX, mugBoxPrice, rub } from '@/data/pricing';
+import { priceSrcset } from '@/lib/price-image';
 import { site } from '@/data/site';
 import { boxedMug } from '@/lib/gift-offers';
 
@@ -7,42 +8,49 @@ const notebookRuns = findProduct('flyers', 'notebook')!.qty.presets!;
 const mug = findProduct('mugs', 'mug')!;
 const sets = [
   {
-    title: 'Для команды',
+    id: 'team', title: 'Для команды',
     photos: [['/img/price/futbolki.webp', 'Белая футболка с цаплей'], ['/img/price/shoppery.webp', 'Натуральный шоппер с рыбой']],
     copy: 'Для участников фестиваля или выездной встречи. На белую взрослую футболку и натуральный шоппер нанесём по одному принту А4.',
     run: `От 1 до ${GARMENT_MAX} наборов. Сложим стоимость двух тиражей с печатью.`,
     inquiry: 'Для команды — белая взрослая футболка и натуральный шоппер, по принту А4',
   },
   {
-    title: 'Для компании',
+    id: 'company', title: 'Для компании',
     photos: [['/img/price/kruzhki.webp', 'Белая кружка с маяком'], ['/img/price/bloknoty.webp', 'Блокнот на пружине с волной']],
     copy: 'Для новых сотрудников и партнёров. Напечатаем логотип на белой кружке 330 мл и на лицевой стороне обложки блокнота А5.',
     run: `${notebookRuns.join(', ')} наборов. Сложим стоимость кружек и блокнотов с печатью.`,
     inquiry: 'Для компании — белая кружка 330 мл и блокнот А5, логотип на кружке и обложке',
   },
   {
-    title: 'Фотоподарок',
+    id: 'photo', title: 'Фотоподарок',
     photos: [[boxedMug.image, boxedMug.alt]],
     copy: 'Для близких и коллег. Напечатаем ваше фото на белой кружке 330 мл. У каждой кружки своя белая коробка.',
     run: `От ${mug.qty.min} до ${mug.qty.max} шт. Коробка добавит ${rub(mugBoxPrice)} к цене каждой кружки с фото.`,
   },
 ];
 ---
-<section class="team-wrap sets" aria-labelledby="gift-sets">
+<section class="team-wrap sets" data-phone={site.phoneHref} aria-labelledby="gift-sets">
   <h2 class="team-display" id="gift-sets">Варианты наборов</h2>
   <p>Наличие уточним при заказе. Другие тиражи рассчитаем индивидуально.</p>
+  <div class="set-inputs" hidden>
+    <label>Количество наборов<input id="set-qty" type="number" inputmode="numeric" min="1" max="1000000" value={notebookRuns[0]} required /></label>
+    <label>Бюджет на один набор, ₽<input id="set-budget" type="number" inputmode="numeric" min="1" max="1000000000" placeholder="Необязательно" /></label>
+  </div>
+  <div role="alert"></div>
   <div class="aud-grid">
     {sets.map(set => (
-      <article>
+      <article data-set={set.id} data-inquiry={set.inquiry ?? boxedMug.name}>
         <figure>
           <div class="photos">
-            {set.photos.map(([src, alt]) => <img {src} {alt} loading="lazy" decoding="async" />)}
+            {set.photos.map(([src, alt]) => <img {src} {alt} srcset={priceSrcset(src)} sizes="(max-width: 46rem) 46vw, 15vw" loading="lazy" decoding="async" />)}
           </div>
           <figcaption>Пример оформления</figcaption>
         </figure>
         <h3>{set.title}</h3>
         <p>{set.copy}</p>
         <p class="run">{set.run}</p>
+        <output aria-live="polite"></output>
+        <button class="team-button" type="button" aria-label={`В корзину — ${set.title}`} hidden>В корзину <span aria-hidden="true">→</span></button>
         <a class="team-text-action" href={set.inquiry ? site.phoneHref : boxedMug.href}
           data-order={set.inquiry ? '' : undefined} data-corporate-inquiry={set.inquiry}
           aria-label={`Рассчитать набор «${set.title}»`}>
@@ -52,6 +60,81 @@ const sets = [
     ))}
   </div>
 </section>
+<script>
+  import { giftQuote } from '@/lib/gift-sets';
+  import { rub } from '@/data/pricing';
+
+  const section = document.querySelector<HTMLElement>('.sets')!;
+  const controls = section.querySelector<HTMLElement>('.set-inputs')!;
+  const qty = controls.querySelector<HTMLInputElement>('#set-qty')!;
+  const budget = controls.querySelector<HTMLInputElement>('#set-budget')!;
+  const cards = [...section.querySelectorAll<HTMLElement>('[data-set]')];
+  const message = section.querySelector<HTMLElement>('[role="alert"]')!;
+  function recalculate() {
+    const n = qty.valueAsNumber;
+    const valid = qty.validity.valid && budget.validity.valid;
+    const limit = budget.value ? budget.valueAsNumber : undefined;
+    message.textContent = !qty.validity.valid ? 'Укажите целое количество от 1 до 1 000 000.' :
+      !budget.validity.valid ? 'Укажите бюджет в целых рублях или оставьте поле пустым.' : '';
+    for (const card of cards) {
+      const result = valid && giftQuote(card.dataset.set!, n, limit);
+      const action = card.querySelector<HTMLAnchorElement>('.team-text-action')!;
+      const output = card.querySelector('output')!;
+      const add = card.querySelector<HTMLButtonElement>('button')!;
+      action.hidden = !!result || !valid;
+      add.hidden = !result;
+      if (!result) {
+        output.textContent = valid ? 'По запросу' : '';
+        if (valid) {
+          action.dataset.order = '';
+          action.dataset.corporateInquiry = card.dataset.inquiry + ' · ' + n + ' наб.' + (limit ? ' · до ' + rub(limit) + ' за набор' : '');
+          action.href = section.dataset.phone!;
+        }
+        continue;
+      }
+      const { total, average, within } = result;
+      output.textContent = rub(total) + ' за ' + n + ' наб.';
+      if (n > 1) {
+        const unit = document.createElement('span');
+        unit.textContent = (average * n === total ? '' : '≈ ') + rub(average) + ' за набор';
+        output.append(unit);
+      }
+      if (within !== undefined) {
+        const comparison = document.createElement('span');
+        comparison.className = within ? 'fits' : 'over';
+        comparison.textContent = within ? 'В пределах бюджета' : 'Сумма заказа выше бюджета';
+        output.append(comparison);
+      }
+    }
+  }
+  for (const card of cards) {
+    const add = card.querySelector<HTMLButtonElement>('button')!;
+    add.addEventListener('click', async () => {
+      if (!qty.validity.valid || !budget.validity.valid) return;
+      const result = giftQuote(card.dataset.set!, qty.valueAsNumber);
+      if (!result) return;
+      const buttons = section.querySelectorAll<HTMLButtonElement>('button');
+      buttons.forEach(button => button.disabled = true);
+      try {
+        const { appendCalculation } = await import('@/lib/estimate');
+        appendCalculation(result.rows, 'set');
+        location.assign('/smeta');
+      } catch (error) {
+        buttons.forEach(button => button.disabled = false);
+        message.textContent = error instanceof Error && error.message.includes('корзин') ? error.message :
+          'Не удалось сохранить набор. Проверьте доступ к хранилищу браузера и попробуйте ещё раз.';
+        message.scrollIntoView({ block: 'center' });
+      }
+    });
+  }
+  controls.addEventListener('input', recalculate);
+  window.addEventListener('pageshow', () => {
+    section.querySelectorAll('button').forEach(button => button.disabled = false);
+    recalculate();
+  });
+  recalculate();
+  controls.hidden = false;
+</script>
 <style>
   .sets { padding-block: var(--team-section); }
   .sets > p { margin-top: .75rem; font-size: var(--team-body); line-height: 1.5; }
@@ -61,5 +144,13 @@ const sets = [
   img { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: cover; }
   figcaption { margin-top: .4rem; font-size: .8rem; color: #53544c; }
   .run { margin-bottom: .5rem; }
-  .team-text-action { margin-top: auto; }
+  .sets [hidden] { display: none; }
+  .set-inputs:not([hidden]) { display: flex; gap: 1rem; margin-top: var(--team-gap); flex-wrap: wrap; }
+  label { display: grid; gap: .45rem; min-width: 0; font-weight: 600; }
+  input { padding: .8rem 1rem; min-width: 0; width: 100%; max-width: 17rem; font: inherit; border-radius: .6rem; border: 1px solid #87887f; }
+  output { margin-top: auto; font-size: var(--team-label); font-weight: 700; }
+  output :global(span) { display: block; font-size: 1rem; font-weight: 500; margin-top: .25rem; }
+  [role="alert"], output :global(.over) { color: #983708; }
+  output :global(.fits) { color: #306719; }
+  .team-button, .team-text-action { margin-top: .9rem; }
 </style>

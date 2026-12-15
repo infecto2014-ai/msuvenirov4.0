@@ -54,7 +54,7 @@ test('два нанесения и реальные габариты сайта,
   expect(quote('magnet', 100)?.perItem).toBe(160);
   expect(quote('magnet', 99)).toBeNull();
   expect(quote('pillow', 1, [{ w: 100, h: 140 }, { w: 100, h: 140 }])).toBeNull();
-  expect(quote('mug', 50)?.total).toBe(15750);
+  expect(quote('mug', 50)?.total).toBe(16000);
 });
 
 test('отдельные нанесения в общей зоне считаются по тем же правилам, что и на разных сторонах', () => {

@@ -171,8 +171,8 @@ test('setEstimateQty: старые цвета (бейсболка «хаки», 
     expect(it.note, it.id).toBeUndefined();
     expect(it.total, it.id).toBe(it.unitPrice * it.qty);
   }
-  expect(c.unitPrice).toBe(550 + 350);
-  expect(s1.unitPrice).toBe(350 + 350);
+  expect(c.unitPrice).toBe(550 + 330);
+  expect(s1.unitPrice).toBe(300 + 330);
   expect(h.unitPrice).toBe(2600 + 350);
 });
 
@@ -198,9 +198,9 @@ test('setEstimateQty: старые позиции худи (4 места) и б�
 test('сохранённая пара плеч пересчитывается при изменении тиража и при возврате с индивидуальной цены', async () => {
   const { initialConfig, tshirtOrder } = await import('./tshirt-order');
   const { item } = tshirtOrder({ ...initialConfig, model: 'own', prints: [{ place: 'both', format: 'a6' }] });
-  expect(item.total).toBe(1175);
+  expect(item.total).toBe(1170);
   const { getEstimate, setEstimateQty } = await load(JSON.stringify([{ id: 'pair', ...item }]));
-  for (const [qty, unitPrice] of [[1, 1175], [5, 685], [19, 685], [20, 545], [49, 545], [50, 545], [51, 0], [20, 545]]) {
+  for (const [qty, unitPrice] of [[1, 1170], [5, 680], [19, 560], [20, 550], [49, 550], [50, 550], [51, 0], [20, 550]]) {
     setEstimateQty('pair', qty);
     const row = getEstimate()[0];
     expect(row).toMatchObject({ qty, unitPrice, total: qty * unitPrice, details: 'Только нанесение · А6 на двух плечах' });
@@ -244,10 +244,11 @@ test('setEstimateQty: квартальный календарь «3 в 1» ис�
 
 test('тираж позиции конструктора меняет цену без замены проекта и файлов', async () => {
   const design = { productId: 'mug', key: 'saved', color: null, placements: [] };
-  const row = { id: 'm', title: 'Белая кружка', details: '', qty: 1, unitPrice: 650, total: 650, design };
+  const row = { id: 'm', title: 'Белая кружка', details: '', qty: 4, unitPrice: 650, total: 2600, design };
   const { setEstimateQty, getEstimate } = await load(JSON.stringify([row]));
+  expect(getEstimate()[0]).toMatchObject({ qty: 4, unitPrice: 460, total: 1850, design });
   expect(setEstimateQty('m', 50)).toBe(50);
-  expect(getEstimate()[0]).toMatchObject({ qty: 50, total: 15750, design });
+  expect(getEstimate()[0]).toMatchObject({ qty: 50, total: 16000, design });
   expect(setEstimateQty('m', 301)).toBe(301);
   expect(getEstimate()[0]).toMatchObject({ qty: 301, total: 0, note: expect.any(String), design });
 });
@@ -257,12 +258,12 @@ test('загруженная смета блокнота учитывает фо
   const row = { id: 'front', title: 'Блокнот А6', details: 'Чёрная пружина', qty: 20, unitPrice: 1, total: 20, design };
   const back = { ...row, id: 'back', design: { ...design, placements: [{ ...design.placements[0], sideId: 'back' }] } };
   const { getEstimate, setEstimateQty } = await load(JSON.stringify([row, back]));
-  expect(getEstimate()[0]).toMatchObject({ total: 1700, design });
+  expect(getEstimate()[0]).toMatchObject({ total: 1800, design });
   expect(getEstimate()[1]).toMatchObject({ total: 0, note: expect.any(String), design: back.design });
   setEstimateQty('front', 21);
   expect(getEstimate()[0]).toMatchObject({ total: 0, note: expect.any(String), design });
   setEstimateQty('front', 50);
-  expect(getEstimate()[0]).toMatchObject({ total: 3750, design });
+  expect(getEstimate()[0]).toMatchObject({ total: 4000, design });
 });
 
 test('успешная отправка очищает только неизменившиеся отправленные строки', async () => {
@@ -467,7 +468,7 @@ test('старый белый шоппер сохраняет цвет и тре
   expect(getEstimate()[0]).toMatchObject({ qty: 1, total: 0, design: { color: 'white' } });
   expect(shopperRunError(getEstimate()[0])).toContain('10 шт');
   expect(setEstimateQty('legacy', 9)).toBe(10);
-  expect(getEstimate()[0]).toMatchObject({ qty: 10, total: 7000, note: undefined });
+  expect(getEstimate()[0]).toMatchObject({ qty: 10, total: 6300, note: undefined });
 });
 
 test('повтор расчёта сохраняет черновик и добавляет все строки с новыми идентификаторами', async () => {
@@ -484,4 +485,13 @@ test('повтор расчёта сохраняет черновик и доб�
   localStorage.setItem = () => { throw new Error('quota'); };
   expect(() => appendCalculation([row])).toThrow(/сохранить/);
   expect(getEstimate()).toBe(previous);
+});
+
+test('сохранённая кружка с коробкой обновляет старую цену при чтении и изменении количества', async () => {
+  const { giftQuote } = await import('./gift-sets');
+  const row = { ...giftQuote('photo', 4)!.rows[0], id: 'box', unitPrice: 700, total: 2800 };
+  const { getEstimate, setEstimateQty } = await load(JSON.stringify([row]));
+  expect(getEstimate()[0]).toMatchObject({ qty: 4, unitPrice: 510, total: 2050 });
+  setEstimateQty('box', 20);
+  expect(getEstimate()[0]).toMatchObject({ qty: 20, total: 7630 });
 });

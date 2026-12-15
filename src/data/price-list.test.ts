@@ -50,7 +50,9 @@ test('подсветка учитывает дискретные тиражи, �
   const column = (id: string, qty: number) => runBounds(byId(id).main[0]).findIndex(r => r && r.min <= qty && qty <= r.max);
   expect(column('vizitki', 96)).toBe(1);
   expect(column('vizitki', 97)).toBe(-1);
-  expect(column('kruzhki', 49)).toBe(2);
+  expect(column('kruzhki', 10)).toBe(2);
+  expect(column('kruzhki', 49)).toBe(-1);
+  expect(column('kruzhki', 200)).toBe(4);
   expect(column('kruzhki', 50)).toBe(3);
   expect(column('kruzhki', 301)).toBe(-1);
   expect(column('polo', 50)).toBe(-1);

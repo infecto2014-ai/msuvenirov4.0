@@ -142,12 +142,12 @@ export const hasRetiredCards = () => retiredCards.length > 0;
 
 function refreshStoredPrice(item: EstimateItem): EstimateItem {
   const { calc, design, qty } = item;
-  if (design && Array.isArray(design.placements) && (['tshirt', 'hoodie', 'shopper', 'cap'].includes(design.productId) ||
+  if (design && Array.isArray(design.placements) && (['tshirt', 'hoodie', 'shopper', 'cap', 'mug', 'mug-chameleon'].includes(design.productId) ||
       editorVariants.some(variant => variant.model === design.productId))) {
     const price = editorPriceFields({ doc: design, quantity: qty, placements: design.placements });
     return { ...item, ...price, note: shopperRunError(item) ?? price.note };
   }
-  return calc?.cat === 'textile' ? refreshCatalogPrice(item, calc) : refreshEstimatePrice(item, true);
+  return calc && ['textile', 'mugs', 'badges', 'transfers'].includes(calc.cat) ? refreshCatalogPrice(item, calc) : refreshEstimatePrice(item, true);
 }
 
 function refreshCatalogPrice(item: EstimateItem, calc: NonNullable<EstimateItem['calc']>): EstimateItem {
@@ -155,7 +155,7 @@ function refreshCatalogPrice(item: EstimateItem, calc: NonNullable<EstimateItem[
   const product = findProduct(calc.cat, calc.product);
   if (product?.id !== calc.product || !Number.isSafeInteger(qty) || qty < 1) return item;
   const sel = { ...calc.sel, qty };
-  if (qty > product.qty.max) return { ...item, note: 'Индивидуальный расчёт тиража', unitPrice: 0, total: 0 };
+  if (qty < product.qty.min || qty > product.qty.max) return { ...item, note: 'Индивидуальный расчёт тиража', unitPrice: 0, total: 0 };
   const quote = product.quote(sel);
   return { ...item, calc: { ...calc, sel }, note: quote.error, from: quote.from,
     unitPrice: quote.error ? 0 : quote.unit, total: quote.error ? 0 : quote.total };
@@ -228,13 +228,13 @@ export const addToEstimate = (item: Omit<EstimateItem, 'id'>, persistent = false
 };
 
 /** Add a reviewed calculation atomically. Never evict another draft or its artwork. */
-export function appendCalculation(rows: Omit<EstimateItem, 'id'>[]) {
+export function appendCalculation(rows: Omit<EstimateItem, 'id'>[], source: 'repeat' | 'set' = 'repeat') {
   const active = getEstimate();
   if (!rows.length || active.length + rows.length > ESTIMATE_MAX_LINES) {
     throw new Error('В корзине не хватает места. Можно добавить до ' + ESTIMATE_MAX_LINES + ' позиций.');
   }
   write([...active, ...rows.map(row => ({ ...row, id: crypto.randomUUID() }))], true);
-  trackGoal('estimate_repeat');
+  if (source === 'repeat') trackGoal('estimate_repeat');
   trackGoal('estimate_add');
 }
 
@@ -318,6 +318,9 @@ export const setEstimateQty = (id: string, qty: number) => {
     ? { ...it, qty: q, unitPrice: quote.unit, total: quote.total, from: quote.from, note: undefined, calc: { ...it.calc, sel } }
     : { ...it, qty: q, unitPrice: 0, total: 0, from: undefined,
       note: quote?.error ?? 'Цена за такой тираж — индивидуально, менеджер посчитает', calc: { ...it.calc, sel } };
+  if (p.id === 'dtf-sheet' && q !== it.qty) {
+    next.details = it.details.split(' · ').filter(part => !part.startsWith('Раскладка DTF на ')).join(' · ');
+  }
   return updateEstimateItem(id, next) ? q : undefined;
 };
 

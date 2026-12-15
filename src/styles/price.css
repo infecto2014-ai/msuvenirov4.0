@@ -27,7 +27,7 @@
 .prices h1 { margin: .22em 0 .28em; }
 .price-hero p { font-size: clamp(1rem, 1.4vw, 1.23rem); max-width: 46ch; line-height: 1.42; }
 .price-hero img { width: 100%; aspect-ratio: 1.75; object-fit: cover; }
-.price-tools, .price-tools label, .price-menu summary, .price-filters, .price-up {
+.price-tools, .price-tools label, .price-menu summary, .price-filters, .price-find, .price-up {
   display: flex;
   align-items: center;
   gap: .75rem;
@@ -41,7 +41,7 @@
   border-block: 1px solid var(--ink);
   padding-block: .8rem;
 }
-.price-tools label, .price-menu summary, .price-up {
+.price-tools label, .price-menu summary, .price-find, .price-up {
   background: white;
   border: 1px solid #aaa;
   padding: 0 1rem;
@@ -71,11 +71,51 @@
 }
 .price-filters, .price-find { flex: 1; min-width: 0; }
 .price-find svg { flex: none; }
+.price-find { padding-inline-end: .25rem; }
 .price-tools input { background: none; color: inherit; border: 0; font: inherit; font-weight: 450; padding: 0; width: 100%; min-width: 0; height: 2.75rem; }
 .price-tools input:focus { outline: none; }
-.price-tools label:focus-within { outline: 2px solid; outline-offset: -2px; }
+.price-tools :is(label, .price-find):focus-within { outline: 2px solid; outline-offset: -2px; }
+.price-find input::-webkit-search-cancel-button { display: none; }
+.price-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.price-clear:hover { background: var(--merch-lime); }
 .price-qty input { max-width: 6rem; text-align: right; }
-.price-status:not(:empty) { margin-top: 1rem; line-height: 1.45; }
+.price-tools .calc-chat-slot:empty { display:none; }
+.price-tools #workshop-chat-open[data-inline] { display:grid; width:44px; height:44px; padding:0; }
+.price-tools #workshop-chat-open[data-inline] .chat-launch-label { display:none; }
+@media(min-width:43.01rem) {
+  .price-qty input::placeholder { color:transparent; }
+}
+.price-feedback { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 1rem; }
+.price-status:not(:empty), .price-results { margin-top: .75rem; line-height: 1.45; }
+.price-results { position: relative; }
+.price-results summary { display: flex; gap: .4rem; text-decoration: underline; text-underline-offset: .2em; }
+.price-results nav {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: min(22rem, 85vw);
+  max-height: 48dvh;
+  overflow: auto;
+  padding: .3rem;
+  border: 1px solid var(--ink);
+  background: white;
+  box-shadow: 0 .45rem 1rem #0002;
+}
+.price-results a { display: block; padding: .6rem .65rem; }
+.price-results a:is(:hover, :focus-visible) { background: var(--merch-lime); outline-offset: -2px; }
+.price-empty { max-width: 56ch; margin: .5rem 0 2rem; }
 .price-content { display: grid; grid-template-columns: 22% minmax(0, 1fr); gap: 5%; margin-top: 2rem; }
 .price-index { position: sticky; top: calc(var(--bar) + 1rem); max-height: calc(100dvh - var(--bar) - 2rem); align-self: start; overflow-y: auto; scrollbar-width: thin; }
 .price-index div + div { margin-top: 1.5rem; }
@@ -84,6 +124,7 @@
 .prices :is(.price-index, .price-menu) a:is(:hover, :focus-visible, [aria-current]), .price-up:hover { background: var(--merch-lime); outline-offset: -2px; }
 .price-list section { margin-bottom: clamp(2.5rem,5vw,5rem); }
 .price-list section:focus { outline: none; }
+.price-list section:focus-visible .price-banner { outline: 3px solid var(--ink); outline-offset: 3px; }
 .price-banner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 32%;
@@ -94,6 +135,8 @@
 .prices h2 { font-size: clamp(2rem, 3.85vw, 3.6rem); overflow-wrap: anywhere; }
 .price-banner img { position: absolute; right: 0; width: 32%; height: 100%; object-fit: cover; }
 .price-banner span { display: inline-flex; gap: .8rem; align-items: center; margin-top: 1.35rem; padding: .5rem 1rem; font-weight: 650; color: var(--ink); background: var(--merch-lime); border-radius: 2rem; }
+.price-banner em { font-style: normal; }
+.prices .price-estimate { display: inline-block; margin-top: .65rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
 .price-banner b { font-size: 1.25em; line-height: 1; }
 .price-banner:is(:hover,:focus-visible) span { background: white; }
 .prices h3 { font-size: clamp(1.06rem,1.6vw,1.38rem); line-height: 1.25; margin: 1.5rem 0 .85rem; letter-spacing: -.025em; }
@@ -132,13 +175,17 @@
   .prices h1 { font-size: 11vw; }
   .price-tools, .price-filters { gap: .38rem; }
   .price-tools { padding-block: .55rem; }
-  .price-tools label, .price-menu summary, .price-up { padding-inline: .5rem; min-height: 2.85rem; font-size: .86rem; gap: .25rem; }
+  .price-tools label, .price-menu summary, .price-find, .price-up { padding-inline: .5rem; min-height: 2.85rem; font-size: .86rem; gap: .25rem; }
   .price-tools input { font-size: 1rem; }
-  .price-find svg, .price-menu span { display: none; }
+  .price-find > svg, .price-menu span { display: none; }
+  .price-results { position: static; }
+  .price-feedback { position: relative; }
   .price-tools .price-up { display: none; }
-  .price-tools .price-find { flex: 1 1 0; }
-  .price-tools .price-qty { flex: 0 0 6.7rem; }
-  .price-qty input { max-width: 3rem; appearance: textfield; }
+  .price-tools .price-find { flex: 1 1 0; padding-inline-end: 0; gap: 0; }
+  .price-tools .price-qty { flex: 0 0 4.5rem; justify-content:center; padding-inline:.25rem; }
+  .price-qty span { display:none; }
+  .price-qty input { max-width: 3.9rem; appearance: textfield; text-align:center; }
+  .price-qty input::placeholder { color:#545454; opacity:1; }
   .price-qty input::-webkit-inner-spin-button { appearance: none; }
   .price-menu nav { grid-template-columns: 1fr; }
   .price-menu nav a { min-height: 2.75rem; padding-block: .6rem; }
@@ -149,4 +196,13 @@
   .prices :is(th,td), .prices thead th, .prices thead th:first-child { font-size: .875rem; padding: .7rem .45rem; }
   .prices th:first-child { min-width: 6rem; max-width: 36vw; overflow-wrap: anywhere; }
   .price-samples a { padding: .75rem; font-size: .9rem; }
+}
+@media (max-width: 22.49rem) {
+  .prices :is(th,td), .prices thead th, .prices thead th:first-child { font-size:.8125rem; padding-inline:.22rem; }
+  .prices th:first-child { min-width:5.25rem; }
+  .price-tools, .price-filters { gap:.25rem; }
+  .price-menu summary { padding-inline:.35rem; }
+}
+@media (min-width:43.01rem) and (max-width:50rem) {
+  .price-tools .price-up { display:none; }
 }
