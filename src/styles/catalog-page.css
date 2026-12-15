@@ -20,10 +20,10 @@
 .catalog-stage-inner{height:100%;display:flex;align-items:center}
 .catalog-copy{max-width:29%;display:grid;gap:1.5rem;justify-items:start;padding-block:1.75rem}
 .catalog-copy p{font-size:clamp(1.15rem,2vw,2rem);line-height:1.22;font-weight:650;text-wrap:pretty}
-.catalog-button,.catalog-link{display:inline-flex;align-items:center;gap:.75em;min-height:44px;font-weight:720;line-height:1.2;color:var(--merch-ink)}
+.catalog-button,:where(.catalog-page) .catalog-link{display:inline-flex;align-items:center;gap:.75em;min-height:44px;font-weight:720;line-height:1.2;color:var(--merch-ink)}
 .catalog-button{justify-content:space-between;width:fit-content;max-width:100%;border-radius:100vw;background:var(--merch-lime);padding:.85em 1.3em;font-size:clamp(1rem,1.35vw,1.3rem);text-decoration:none;border:1px solid transparent;transition:background .2s,transform .2s}
 .catalog-button>span{font-size:1.2em}.catalog-button:hover{background:#b8ee00;transform:translateY(-2px)}
-.catalog-link{text-decoration:underline;text-underline-offset:.25em}
+:where(.catalog-page) .catalog-link{text-decoration:underline;text-underline-offset:.25em}
 .catalog-hero-meta{padding-top:1rem}.catalog-hero-meta>p{font-size:.72rem;color:var(--merch-muted);text-align:right;padding-top:.5rem}
 .catalog-rate>div{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;border-bottom:1px solid var(--catalog-rule);padding-bottom:1rem}
 .catalog-rate>div+div{padding-top:1rem}
