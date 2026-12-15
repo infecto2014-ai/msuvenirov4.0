@@ -28,6 +28,7 @@ function calculatorPath(item: EstimateItem) {
         case 'cap': return '/pechat-na-kepkah';
         case 'shopper': return '/pechat-na-shopperah';
         case 'own-item':
+          if (item.title === 'Своя одежда') return '/pechat-na-svoey-odezhde';
           if (item.title === 'Своя форма') return '/pechat-na-sportivnoy-forme';
           if (item.title === 'Своя спецодежда') return '/pechat-na-specodezhde';
           return;

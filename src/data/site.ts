@@ -76,6 +76,7 @@ export const serviceNav: { group: string; links: NavLink[] }[] = [
           { href: '/pechat-na-sportivnoy-forme', label: 'Спортивная форма' },
         ],
       },
+      { href: '/pechat-na-svoey-odezhde', label: 'Печать на вашей вещи' },
       { href: '/sublimacionnaya-pechat', label: 'Сублимационная печать' },
       { href: '/dtf-pechat', label: 'DTF и сублимация без нанесения' },
     ],

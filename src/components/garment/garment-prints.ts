@@ -2,7 +2,7 @@ import type { Product } from '@/data/pricing';
 import { activeTile, applyPreset, type CalcApplyDetail, type CalcPreset, type CalcTile } from '@/lib/calc-preset';
 import type { EstimateItem } from '@/lib/estimate';
 
-export type GarmentKind = 'polo' | 'hoodie' | 'shopper' | 'cap' | 'workwear' | 'sport';
+export type GarmentKind = 'polo' | 'hoodie' | 'shopper' | 'cap' | 'workwear' | 'sport' | 'own';
 export type Zone = { id: string; label: string; note?: string };
 
 const chest = { id: 'front', label: 'Грудь' };
@@ -20,6 +20,7 @@ const zones: Record<GarmentKind, Zone[]> = {
     { id: 'back', label: 'Над застёжкой', note: 'Небольшая зона, размер зависит от модели.' },
   ],
   polo: [chest, back],
+  own: [chest, back, sleeve],
   workwear: [chest, back, sleeve],
   sport: [back, chest, { id: 'shorts', label: 'Шорты' }],
 };
@@ -73,7 +74,7 @@ export function garmentEstimateSelection(item: EstimateItem, category: string, t
   if (calc?.cat !== category) return;
   const tile = activeTile(tiles, calc.product, calc.sel.options);
   if (!tile || (!tile.own && calc.sel.options.blank === 'own')) return;
-  // The same print-only product is used by workwear and sportswear with different zones.
+  // The same print-only product is used by different garment pages with different zones.
   if (calc.product === 'own-item' && item.title !== tile.label) return;
   return calc;
 }

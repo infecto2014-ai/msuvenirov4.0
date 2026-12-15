@@ -4,6 +4,7 @@ import { businessCards, businessCategories } from '@/data/business-cards';
 import { findProduct } from '@/data/pricing';
 import { businessOffer, businessOffers, businessProduct } from './business-offers';
 import { configuredProduct } from './catalog-schema';
+import { textileUrlPreset } from './textile-url';
 import { initialConfig, tshirtOrder } from './tshirt-order';
 
 test('розничная футболка в фиде воспроизводится в калькуляторе, условия заказа указаны явно', () => {
@@ -29,6 +30,23 @@ test('фотоподарки из фида открывают калькулят
     const preset = objectUrlPreset(url.search, offer.source, [product]);
     expect(preset?.product, offer.id).toBe(offer.key);
     expect(objectSelection(product, preset), offer.id).toEqual(offer.selection);
+  }
+});
+
+test('ссылки Яндекса открывают указанный тираж, изделие и формат печати на текстиле', () => {
+  const textiles = businessOffers.filter(o => o.source === 'textile');
+  for (const offer of textiles) {
+    const url = new URL(offer.url!);
+    const preset = textileUrlPreset(url.search);
+    const product = businessProduct(offer.source, offer.key);
+    expect(preset?.product, offer.id).toBe(offer.key);
+    expect(objectSelection(product, preset), offer.id).toEqual(offer.selection);
+    expect(url.hash).toBe(url.pathname === '/pechat-na-futbolkah' ? '#tshirt-calc' : '#calc');
+  }
+  for (const id of ['sweatshirt-own-a6', 'longsleeve-own-a6']) {
+    const offer = textiles.find(o => o.id === id)!;
+    expect(new URL(offer.url!).pathname).toBe('/pechat-na-svoey-odezhde');
+    expect(offer.selection.options.print1).toBe('a6');
   }
 });
 

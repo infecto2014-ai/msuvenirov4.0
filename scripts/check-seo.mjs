@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { businessCategories, businessOffers, businessProduct, configurations } from '../src/lib/business-offers';
 import { site } from '../src/data/site';
 import { findProduct, rub } from '../src/data/pricing';
+import { textileUrlPreset } from '../src/lib/textile-url';
 import { objectSelection, objectUrlPreset } from '../src/components/objects/object-model';
 import { initialConfig, tshirtOrder } from '../src/lib/tshirt-order';
 import { localBusiness, website, BUSINESS_ID } from '../src/lib/schema';
@@ -102,7 +103,8 @@ async function checkYml() {
     if (fields.url) local(fields.url);
     const target = fields.url && new URL(fields.url);
     if (target?.search) {
-      const preset = objectUrlPreset(target.search, expected.source, [product]);
+      const preset = expected.source === 'textile' ? textileUrlPreset(target.search)
+        : objectUrlPreset(target.search, expected.source, [product]);
       check(preset?.product === expected.key, 'ссылка на другой товар');
       assert.deepEqual(objectSelection(product, preset), expected.selection, context + ' — ссылка открывает другой вариант');
     }
@@ -229,7 +231,7 @@ async function checkSchema() {
     check(products.length <= 1 && ofType('Offer').length === products.length, 'количество товаров');
     for (const p of products) {
       const offer = p.offers;
-      const match = configurations.find(o => o.url === canonical);
+      const match = configurations.find(o => o.url?.split(/[?#]/)[0] === canonical);
       check(p.name && p.description && p.brand?.name && p.image && p['@id'] === canonical + '#product' && p.url === canonical, 'данные товара');
       check(offer.url === canonical && offer.seller?.['@id'] === BUSINESS_ID && offer.priceCurrency === 'RUB' && offer.availability, 'данные предложения');
       check(typeof offer.price === 'number' && offer.price > 0 && match?.total === offer.price && visible.includes(clean(rub(offer.price))), 'цена товара');

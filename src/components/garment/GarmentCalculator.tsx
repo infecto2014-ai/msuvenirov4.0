@@ -31,7 +31,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
   const getProduct = (id: string) => findProduct(category, id)!;
   const [productId, setProductId] = useState(tiles[0].product);
   const product = getProduct(productId);
-  const [selection, setSelection] = useState(() => applyGarmentPreset(kind, product, { options: tiles[0].preset }));
+  const [selection, setSelection] = useState(() => applyGarmentPreset(kind, product, { options: kind === 'own' ? { print1: 'a6' } : tiles[0].preset }));
   const tile = activeTile(tiles, product.id, selection.options);
   const zones = zoneList(kind, product.id);
   const groups = printGroups(product);
@@ -62,7 +62,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
   const sublimation = product.id.endsWith('-sub');
   const linenShopper = product.id === 'shopper-sub';
   const sample = tile?.own || kind === 'workwear';
-  const needsSizing = kind === 'polo' || kind === 'hoodie' || kind === 'workwear' || kind === 'sport';
+  const needsSizing = kind === 'own' || kind === 'polo' || kind === 'hoodie' || kind === 'workwear' || kind === 'sport';
   const separateSides = singlePrintPerSide(kind, product.id);
   const total = quote ? `${quote.from ? 'от ' : ''}${rub(quote.total)}` : isIndividual && prints.length ? 'Индивидуально' : '—';
   const orderable = !!prints.length && !quote?.error;

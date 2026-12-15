@@ -46,7 +46,7 @@ export const SHAPE_ITEMS = LIBRARY.map(x=>({
 }));
 
 /** Фигуры с «дырками», рисуются с fill-rule="evenodd" */
-export const EVENODD = new Set(['ring', 'circle-badge','mountains']);
+export const EVENODD = new Set(['ring', 'circle-badge','mountains','holiday-ornament']);
 
 /** Формы-рамки для обрезки фото */
 export const MASKS = ['ellipse', 'rounded', 'heart', 'star', 'polygon', 'arch', 'blob', 'diamond', 'drop', 'shield']

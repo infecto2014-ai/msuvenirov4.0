@@ -33,7 +33,7 @@ function Thumbnail({ item, index }: { item: EstimateItem; index: number }) {
     const kinds: Partial<Record<string, GarmentKind | 'cotton'>> = {
       'tshirt-unisex': 'cotton', 'tshirt-kids': 'cotton', 'tshirt-sub': 'cotton',
       hoodie: 'hoodie', cap: 'cap', polo: 'polo', shopper: 'shopper', 'shopper-sub': 'shopper',
-      'own-item': item.title === 'Своя форма' ? 'sport' : 'workwear',
+      'own-item': item.title === 'Своя одежда' ? 'own' : item.title === 'Своя форма' ? 'sport' : 'workwear',
     };
     const kind = Object.hasOwn(kinds, product.id) ? kinds[product.id] : undefined;
     if (kind) {

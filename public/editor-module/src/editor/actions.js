@@ -8,6 +8,7 @@ import { ensureFont, supportsText, FONT_ITEMS } from '../fonts/fonts.js';
 import { stylePatch } from '../elements/text-styles.js';
 import { DEFAULT_TEXT, createText, measureText, textStyleProps } from '../elements/text.js';
 import { createShape } from '../elements/shapes.js';
+import { createHolidayPrint, holidayArea } from '../elements/holiday-templates.js';
 import { loadSticker } from '../elements/stickers.js';
 import { framePatch } from '../elements/photo-frames.js';
 import { createImage, prepareImage } from '../elements/image.js';
@@ -141,6 +142,23 @@ export function createActions(store, notify) {
       store.select([e.id]);
       await remeasure([e.id]);
       return e;
+    },
+
+    async addHolidayTemplate(template) {
+      const area = store.area();
+      if (!holidayArea(S.product.id, area)) return false;
+      const doc = S.doc, token = ++choice;
+      const { side } = S.ui;
+      try {
+        const { elements, editId } = await createHolidayPrint(template, area);
+        if (token !== choice || doc !== S.doc) return false;
+        store.change(d => d.elements.push(...elements.map(e => ({ ...e, side, area: area.id }))));
+        store.select([editId]);
+        return true;
+      } catch {
+        if (token === choice) notify('Не удалось добавить шаблон. Попробуйте ещё раз.', 'error');
+        return false;
+      }
     },
 
     replaceShape(id,kind) {

@@ -10,6 +10,7 @@ function row(cat: string, product: string, title = ''): EstimateItem {
 
 test('корзина направляет позицию в её калькулятор, без параметров заказа в ссылке', () => {
   expect(cartEditUrl(row('textile', 'tshirt-kids'))).toBe('/pechat-na-futbolkah?edit=one%20%26%20two#tshirt-calc');
+  expect(cartEditUrl(row('textile', 'own-item', 'Своя одежда'))).toBe('/pechat-na-svoey-odezhde?edit=one%20%26%20two#calc');
   expect(cartEditUrl(row('textile', 'own-item', 'Своя форма'))).toContain('/pechat-na-sportivnoy-forme?');
   expect(cartEditUrl(row('textile', 'own-item', 'Своя спецодежда'))).toContain('/pechat-na-specodezhde?');
   expect(cartEditUrl(row('transfers', 'sub-sheet'))).toContain('/dtf-pechat?');

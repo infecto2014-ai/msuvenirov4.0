@@ -58,9 +58,9 @@ const photos = await tshirtPhotos();
     <div class="rail-wrap">
       <header class="heading">
         <h1 class="display" id="rail-title">{section.label}</h1>
-        <p id="choose-product">Выберите изделие</p>
+        <a class="own-link" href="/pechat-na-svoey-odezhde">Печать на вашей вещи <span aria-hidden="true">↗</span></a>
       </header>
-      <nav class="rail" aria-labelledby="choose-product">
+      <nav class="rail" aria-label="Выберите изделие">
         <div class="tubes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <ul class="pieces" role="list">
           {garments.map(({ href, label, file, pivotX, pivotY }) => (
@@ -140,7 +140,9 @@ const photos = await tshirtPhotos();
   .display { width: fit-content; max-width: calc(100% - .28em); font: 700 clamp(2rem, 4.5vw, 4.8rem)/1.04 'Merch Oswald', 'Rail Oswald Fallback', var(--font); letter-spacing: -.045em; text-transform: uppercase; font-style: italic; font-synthesis: style; }
   .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .65rem 1.5rem; padding: clamp(2rem, 4.4vw, 4.75rem) 0 clamp(2.3rem, 4.1vw, 4.5rem); }
   .heading h1 { font-size: clamp(2.1rem, 9.6vw, 4.15rem); }
-  .heading p { font-size: clamp(1.05rem, 1.8vw, 1.875rem); font-weight: 540; letter-spacing: -.04em; }
+  .own-link { display: inline-flex; align-items: center; gap: .75em; padding: .8em 1.2em; min-height: 44px; border-radius: 100vw; color: var(--merch-ink); background: var(--merch-lime); font-size: clamp(1rem, 1.4vw, 1.35rem); font-weight: 720; line-height: 1.2; text-decoration: none; }
+  .own-link:hover { color: white; background: var(--merch-ink); }
+  .own-link:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   .rail {
     --columns: 2; --row-gap: clamp(2.5rem, 4vw, 4rem);
     --frame-width: calc(100cqi / var(--columns));

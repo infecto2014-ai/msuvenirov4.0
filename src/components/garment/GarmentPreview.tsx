@@ -16,7 +16,7 @@ type Area = {
 
 // Coordinates are percentages of each square image. The sleeve and hood areas
 // stay inside the fabric panels, away from cuffs, pockets and the hood seam.
-const areas: Record<GarmentKind | 'cotton', Record<string, Area>> = {
+const areas: Record<Exclude<GarmentKind, 'own'> | 'cotton', Record<string, Area>> = {
   polo: {
     front: { x: 63, y: 40, maxWidth: 18, maxHeight: 24 },
     back: { view: 'back', x: 50, y: 46, maxWidth: 38, maxHeight: 45 },
@@ -66,7 +66,7 @@ function frameSize(area: Area, format: Choice, isCap: boolean) {
 
 export default function GarmentPreview({ kind, product, zone, format, color }: Props) {
   const filterId = useId();
-  const model = product === 'tshirt-unisex' || product === 'tshirt-sub' ? 'cotton' : kind;
+  const model = product === 'tshirt-unisex' || product === 'tshirt-sub' ? 'cotton' : kind === 'own' ? 'hoodie' : kind;
   const centeredPolo = model === 'polo' && zone?.id === 'front' && format && format.id !== 'a6';
   const area: Area = centeredPolo
     ? { x: 50, y: 55, maxWidth: 32, maxHeight: 36 }

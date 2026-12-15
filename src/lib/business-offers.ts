@@ -2,6 +2,7 @@ import { objectQuote, objectRules, objectSelection } from '@/components/objects/
 import { businessCards, businessCategories, type BusinessCard } from '@/data/business-cards';
 import { findProduct, rub, per100cm2, OWN_PRINT_SURCHARGE_PERCENT, STICKER_RATE_UNIT, STICKER_MIN_SUM, stickerRate, vinylTiers, workshopRates } from '@/data/pricing';
 import { site } from '@/data/site';
+import { priceCalcUrl } from './price-links';
 
 export { businessCategories };
 
@@ -25,6 +26,12 @@ export function businessOffer(entry: BusinessCard) {
       Object.entries(dims ?? {}).some(([k,v]) => selection.dims[k] !== v) ||
       run.status !== 'priced' || run.qty !== qty || Boolean(run.quote.from) !== Boolean(entry.starting) ||
       !(run.quote.total > 0) || (url && url.origin !== site.url)) throw Error('Проверьте комплектацию ' + id);
+
+  // Open the same textile, run and print as the offer, including print-only services.
+  if (url && source === 'textile') {
+    const anchor = url.pathname === '/pechat-na-futbolkah' ? '#tshirt-calc' : '#calc';
+    url.href = site.url + priceCalcUrl(url.pathname + anchor, source, key, options, qty);
+  }
 
   const { total, unit } = run.quote;
   let price = unit;

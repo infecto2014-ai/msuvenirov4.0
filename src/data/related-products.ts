@@ -20,6 +20,7 @@ const selections: Record<string, string[]> = {
   [cap]: [shirt, hoodie, sportswear],
   [bag]: [shirt, badge, sticker, notebook],
   [sportswear]: [shirt, cap, hoodie],
+  '/pechat-na-svoey-odezhde': [shirt, hoodie, bag],
   '/pechat-na-specodezhde': [shirt, cap, hoodie],
   '/pechat-na-odezhde': [bag, mug, badge, sticker],
   [mug]: [bag, notebook, calendar],

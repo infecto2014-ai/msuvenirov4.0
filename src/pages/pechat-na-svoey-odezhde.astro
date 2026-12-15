@@ -1,0 +1,49 @@
+---
+import CatalogPage from '@/layouts/CatalogPage.astro';
+import { ownClothing } from '@/data/garments/own';
+import { garmentWorks } from '@/data/garments/select';
+import { site } from '@/data/site';
+import { portfolioWorkId } from '@/data/portfolio';
+import { portfolioSrcset } from '@/lib/portfolio-srcset';
+
+const works = garmentWorks(ownClothing);
+const firstOrderStep = {
+  title: 'Покажите вещь',
+  text: 'Укажите, куда хотите нанести принт, и приложите фото одежды. До визита уточним, подходит ли вещь для печати.',
+};
+---
+<CatalogPage page={ownClothing} {firstOrderStep}>
+  <nav slot="after-hero" class="catalog-wrap own-actions" aria-label="Печать на вашей вещи">
+    <a class="catalog-link" href={site.phoneHref} data-order="" data-order-product={ownClothing.serviceName}>Прислать фото вещи <span aria-hidden="true">↗</span></a>
+    <a class="catalog-link" href="#primery">Примеры работ <span aria-hidden="true">↓</span></a>
+    <a class="catalog-link" href="/pechat-na-shopperah?calc=textile%3Ashopper&blank=own&print1=a4&qty=1#calc">Печать на своём шоппере <span aria-hidden="true">↗</span></a>
+  </nav>
+
+  <section slot="before-details" class="catalog-wrap catalog-section own-works" aria-labelledby="primery">
+    <div class="catalog-section-heading">
+      <h2 class="catalog-heading" id="primery">{ownClothing.heads.worksLead}</h2>
+      <a class="catalog-link" href="/portfolio">Все работы <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="own-gallery">
+      {works.map(work => <figure>
+        <a href={'/portfolio#' + portfolioWorkId(work.src)}>
+          <img src={work.src} srcset={portfolioSrcset(work.src)} sizes="(max-width: 39rem) 92vw, (min-width: 90rem) 26rem, 30vw" alt={work.alt} loading="lazy" decoding="async" />
+          <span>{work.title} <span aria-hidden="true">↗</span></span>
+        </a>
+      </figure>)}
+    </div>
+  </section>
+</CatalogPage>
+
+<style>
+  .own-actions { display: flex; flex-wrap: wrap; gap: .125rem clamp(1.25rem, 3vw, 3.5rem); margin-block: 1.25rem; }
+  .own-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2.5rem); margin-top: 2rem; }
+  .own-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #f2f0ec; }
+  .own-gallery a { display: block; color: inherit; text-decoration: none; }
+  .own-gallery a:hover > span { text-decoration: underline; text-underline-offset: .2em; }
+  .own-gallery a > span { display: block; margin-top: .75rem; font-size: clamp(1.05rem, 1.6vw, 1.55rem); font-weight: 650; line-height: 1.25; }
+  @media (max-width: 39rem) {
+    .own-gallery { grid-template-columns: 1fr; gap: 1.75rem; }
+    .own-actions { flex-direction: column; align-items: flex-start; }
+  }
+</style>

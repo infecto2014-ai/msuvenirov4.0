@@ -40,5 +40,6 @@ test('retired sticker survives portable project and print without external reque
 test('sticker bookmarks do not collide with shape IDs',async()=>{
   const {SHAPE_ITEMS} = await import('../public/editor-module/src/elements/library.js');
   const {STICKER_ITEMS} = await import('../public/editor-module/src/elements/stickers.js');
-  expect(new Set([...SHAPE_ITEMS,...STICKER_ITEMS].map(item=>item.id)).size).toBe(192);
+  const items = [...SHAPE_ITEMS, ...STICKER_ITEMS];
+  expect(new Set(items.map(item => item.id)).size).toBe(items.length);
 });
