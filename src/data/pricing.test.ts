@@ -82,7 +82,7 @@ describe('pricing', () => {
 
   it('vinyl stickers: from 100, 0.25 ₽/см² at 100, 0.2 from 300; cut and film do not change the price', () => {
     const { p, s } = sel('stickers', 'vinyl-sticker', { qty: 160, dims: { w: 5, h: 5 } });
-    expect(p.quote(s)).toMatchObject({ unit: 5.55, total: 890 });
+    expect(p.quote(s)).toMatchObject({ unit: 6, total: 890 });
     expect(p.quote({ ...s, qty: 299 }).total).toBe(1500);
     expect(p.quote({ ...s, qty: 300 }).unit).toBe(5);
     expect(p.quote({ ...s, options: { film: 'matte' } }).total).toBe(890);
@@ -107,9 +107,9 @@ describe('pricing', () => {
 
   it('3D stickers under 4 cm² cost +30%', () => {
     const { p, s } = sel('stickers', 'sticker-3d', { qty: 100, dims: { w: 1.5, h: 2 } });
-    expect(p.quote(s).unit).toBe(18.53); // 18.525 ₽ до округления
+    expect(p.quote(s)).toMatchObject({ unit: 19, total: 1850 }); // 18.525 ₽ до округления
     expect(p.quote({ ...s, dims: { w: 2, h: 2 } }).unit).toBe(19); // exactly 4 cm² — no surcharge
-    expect(p.quote({ ...s, options: { cut: 'complex' } }).unit).toBeCloseTo(3 * 7 * 1.3 * 0.95, 1);
+    expect(p.quote({ ...s, options: { cut: 'complex' } })).toMatchObject({ unit: 26, total: 2590 });
     const pk = sel('stickers', 'sticker-pack', { qty: 10, options: { count: '6' }, dims: { w: 1.5, h: 1.5 } });
     expect(pk.p.minQty!(pk.s)).toBe(10);
     expect(pk.p.quote(pk.s).total).toBe(850);
@@ -130,7 +130,7 @@ describe('pricing', () => {
   it('set of 3×3 stickers: 3 — 200, 5 — 150, 10 — 100, 30 — same price as loose stickers', () => {
     const p = findProduct('stickers', 'sticker-set')!;
     const at = (qty: number) => p.quote({ ...defaultSelection(p), qty }).unit;
-    expect([at(3), at(4), at(5), at(9), at(10), at(30)]).toEqual([200, 168.75, 150, 105.56, 100, 45]);
+    expect([at(3), at(4), at(5), at(9), at(10), at(30)]).toEqual([200, 169, 150, 106, 100, 45]);
     expect(p.table?.columns).toEqual(['3 шт', '5 шт', '10 шт', '30 шт']);
   });
 
@@ -571,7 +571,9 @@ describe('pricing', () => {
 
   it('formats labels', () => {
     expect(rangeLabels([1, 5, 10, 50, 200])).toEqual(['1–4 шт', '5–9 шт', '10–49 шт', '50–199 шт', 'от 200 шт']);
-    expect(rub(7.5).replace(/\s/g, ' ')).toBe('7,5 ₽');
+    expect(rub(7.5).replace(/\s/g, ' ')).toBe('8 ₽');
+    expect(rub(255.97)).toBe('256 ₽');
+    expect(rub(0.2)).toBe('< 1 ₽');
     expect(rub(1100).replace(/\s/g, ' ')).toBe('1 100 ₽');
   });
 });

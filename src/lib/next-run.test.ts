@@ -35,3 +35,12 @@ test('предложение на кружки сохраняет упаковк
   expect(nextRun(product, sel, { ...quote, from: true })).toBeUndefined();
   expect(nextRun(product, sel, { ...quote, next: { qty: 301, unit: 1 } })).toBeUndefined();
 });
+
+test('предложение на 17 наборов показывает целые рубли без пересчёта суммы по округлённой ставке', () => {
+  const product = findProduct('stickers', 'sticker-pack')!;
+  const sel = { ...defaultSelection(product), qty: 10, dims: { w: 3, h: 3 } };
+  const offer = nextRun(product, sel, product.quote(sel));
+  expect(offer).toMatchObject({ qty: 17, unit: 256, total: 4350 });
+  const selected = product.quote({ ...sel, qty: 17 });
+  expect(selected).toMatchObject({ unit: 256, total: 4350, breakdown: [{ per: 'заказ', amount: 4350 }] });
+});

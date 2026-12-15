@@ -121,7 +121,7 @@ export function CartLines({ items, canEdit, onEdit, Thumbnail }: LinesProps) {
           </div> : <span class="ce-fixed">{qty.toLocaleString('ru-RU')} {unit}</span>}
           <div class="ce-price">
             <b>{note ? 'По запросу' : (item.from ? 'от ' : '') + rub(item.total)}</b>
-            {!note && calc?.product !== 'cal-pocket' && item.unitPrice > 0 && item.qty * item.unitPrice === item.total &&
+            {!note && calc?.product !== 'cal-pocket' && Number.isInteger(item.unitPrice) && item.unitPrice > 0 && item.qty * item.unitPrice === item.total &&
               <small>{item.from && 'от '}{rub(item.unitPrice)} / {unit === 'пар' ? 'пара' : unit}</small>}
           </div>
           <div class="ce-tools">

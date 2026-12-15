@@ -12,7 +12,7 @@ import ObjectCalculator from '@/components/objects/ObjectCalculator';
 import PageMotion from '@/components/ui/PageMotion.astro';
 import { objectStories } from '@/data/object-stories';
 import type { GarmentPage } from '@/data/garments/types';
-import { findProduct, mugBoxPrice, rub, STICKER_MIN_SUM, vinylTiers } from '@/data/pricing';
+import { findProduct, mugBoxPrice, rub, per100cm2, STICKER_RATE_UNIT, STICKER_MIN_SUM, vinylTiers } from '@/data/pricing';
 import { site } from '@/data/site';
 import { breadcrumbs, localService, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
@@ -72,7 +72,7 @@ const schema = [
 
     <section class="ob-shell ob-section" aria-labelledby="calc-title">
       <h2 class="ob-title" id="calc-title" tabindex="-1" data-page-motion="heading">Рассчитайте тираж</h2>
-      {kind === 'stickers' && <p>Виниловые наклейки — {vinylTiers.map(tier => `${tier.from} шт. по ${rub(tier.price)} за см²`).join(', ')}. Между этими тиражами ставка плавно снижается. Минимальная сумма — {rub(STICKER_MIN_SUM)}. Количество зависит от размера наклейки.</p>}
+      {kind === 'stickers' && <p>Виниловые наклейки — {vinylTiers.map(tier => `${tier.from} шт. по ${rub(per100cm2(tier.price))} за ${STICKER_RATE_UNIT}`).join(', ')}. Между этими тиражами ставка плавно снижается. Минимальная сумма — {rub(STICKER_MIN_SUM)}. Количество зависит от размера наклейки.</p>}
       {kind === 'calendars' && <p>Для карманных календарей указана стоимость всего тиража. Для остальных моделей можно сравнить цену за штуку.</p>}
       <ObjectCalculator kind={kind} client:load />
       <noscript><style is:inline>.object-page #calc,.ob-look-link{display:none}</style><p>Цены по тиражам приведены в таблице ниже. Обсудить заказ можно по телефону <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>

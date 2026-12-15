@@ -309,7 +309,7 @@ export default function ObjectCalculator(props: CalculatorProps) {
         <span>{orderable ? productId === 'printed-socks' ? 'Итого за заказ' : 'Итого за ' + formatNumber(qty!) + ' ' + unit.short : 'Стоимость тиража'}</span>
         <strong data-request={!!request}>{orderable && request ? 'По запросу' :
           orderable && quote ? (quote.from ? 'от ' : '') + rub(quote.total) : '—'}</strong>
-        <small>{orderable && quote ? discrete ? 'за весь тираж' :
+        <small>{orderable && quote ? discrete || quote.unit < 1 ? 'за весь тираж' :
           (quote.from ? 'от ' : quote.unit * qty! !== quote.total ? '≈ ' : '') + rub(quote.unit) + ' ' + unit.per : ''}</small>
       </div>
       <div class="oc-actions">

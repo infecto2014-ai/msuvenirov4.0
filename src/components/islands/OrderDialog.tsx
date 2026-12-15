@@ -400,7 +400,7 @@ export default function OrderDialog({ audienceOrderLabel, deferred }: { audience
                   const changeQty = (qty: number) => flyerMin !== undefined ? editFlyerQty(i, String(qty)) : setEstimateQty(i.id, qty);
                   const sheets = unit === 'л.';
                   const packs = unit === 'наб.';
-                  const fixedRun = i.calc?.product === 'cal-pocket' || i.unitPrice * i.qty !== i.total;
+                  const fixedRun = i.calc?.product === 'cal-pocket' || !Number.isInteger(i.unitPrice) || i.unitPrice * i.qty !== i.total;
                   const qtyLabel = sheets ? 'Количество листов' : packs ? 'Количество наборов' : unit === 'пар' ? 'Количество пар' : 'Количество';
                   return (
                     <div class="order-item" key={i.id}>

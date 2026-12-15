@@ -1,6 +1,6 @@
 import { objectQuote, objectRules, objectSelection } from '@/components/objects/object-model';
 import { businessCards, businessCategories, type BusinessCard } from '@/data/business-cards';
-import { findProduct, rub, STICKER_MIN_SUM, stickerRate, vinylTiers, workshopRates } from '@/data/pricing';
+import { findProduct, rub, per100cm2, STICKER_RATE_UNIT, STICKER_MIN_SUM, stickerRate, vinylTiers, workshopRates } from '@/data/pricing';
 import { site } from '@/data/site';
 
 export { businessCategories };
@@ -36,10 +36,10 @@ export function businessOffer(entry: BusinessCard) {
     summary = 'Цена за тираж ' + qty + ' шт.';
   } else if (key === 'vinyl-sticker' || key === 'sticker-3d') {
     const vinyl = key === 'vinyl-sticker';
-    price = vinyl ? vinylTiers[0].price * 100 : stickerRate.simple;
-    suffix = (vinyl ? 'за 100 см²' : 'за 1 см²') + ', от ' + qty + ' шт.';
+    price = vinyl ? per100cm2(vinylTiers[0].price) : stickerRate.simple;
+    suffix = (vinyl ? 'за ' + STICKER_RATE_UNIT : 'за 1 см²') + ', от ' + qty + ' шт.';
     summary = 'Цена ' + suffix + '. Заказ от ' + rub(STICKER_MIN_SUM) + '.';
-    details += vinyl ? ' При тираже 100 шт. цена за см² — ' + rub(vinylTiers[0].price) + '.'
+    details += vinyl ? ' При тираже 100 шт. цена за ' + STICKER_RATE_UNIT + ' — ' + rub(price) + '.'
       : ' До тиражных скидок простая форма стоит ' + rub(stickerRate.simple) + ' за см², сложная — ' + rub(stickerRate.complex) + ' за см².';
   } else if (qty > 1 && unit * qty !== total) {
     price = total;

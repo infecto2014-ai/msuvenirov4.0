@@ -1,6 +1,6 @@
 import type { Faq } from '../types';
 import type { GarmentPage, GarmentPreset, DetailExtra } from './types';
-import { defaultSelection, findProduct, rub, STICKER_MIN, STICKER_MAX, STICKER_MIN_SUM, stickerRate, stickerDiscounts, SMALL_STICKER_AREA, SMALL_STICKER_EXTRA, PACK_MIN, PACK_MAX, VINYL_MIN, VINYL_PACK_MIN, vinylTiers } from '../pricing';
+import { defaultSelection, findProduct, rub, per100cm2, STICKER_RATE_UNIT, STICKER_MIN, STICKER_MAX, STICKER_MIN_SUM, stickerRate, stickerDiscounts, SMALL_STICKER_AREA, SMALL_STICKER_EXTRA, PACK_MIN, PACK_MAX, VINYL_MIN, VINYL_PACK_MIN, vinylTiers } from '../pricing';
 
 const presets: GarmentPreset[] = [
   {
@@ -258,7 +258,7 @@ export const buildStickerFaq = (p: {
   },
   {
     q: 'Сколько стоят виниловые стикеры?',
-    a: `Тоже по площади: ширина × высота в сантиметрах × цена за см² — ${p.vinylRates}. Форма вырубки на цену не влияет. Виниловый стикерпак считается за лист формата А6 или А5.`,
+    a: `Ставки за ${STICKER_RATE_UNIT} — ${p.vinylRates}. Для расчёта умножаем ширину на высоту в сантиметрах, делим площадь на 100 и умножаем на ставку. Форма вырубки на цену не влияет. Виниловый стикерпак считается за лист формата А6 или А5.`,
   },
   {
     q: 'Как считается цена 3D-стикера?',
@@ -295,14 +295,14 @@ const exampleSelection = { ...defaultSelection(epoxy), qty: STICKER_MIN, dims: {
 const faq = buildStickerFaq({ min: STICKER_MIN, max: STICKER_MAX, simple: stickerRate.simple, complex: stickerRate.complex,
   example: 'стикер 4 × 4 см с простой вырубкой — ' + rub(epoxy.quote(exampleSelection).unit) + ' за штуку при заказе ' + STICKER_MIN + ' шт',
   setMin: findProduct('stickers', 'sticker-set')!.qty.min, vinylMin: VINYL_MIN,
-  vinylRates: vinylTiers.map(t => rub(t.price) + '/см² при ' + t.from + ' шт').join(', '),
+  vinylRates: vinylTiers.map(t => rub(per100cm2(t.price)) + ' при ' + t.from + ' шт').join(', '),
   vinylPackMin: VINYL_PACK_MIN, packMin: PACK_MIN, packMax: PACK_MAX, minSum: STICKER_MIN_SUM });
 
 export const stickers: GarmentPage = {
-  slug: '/nakleyki', title: "Наклейки на заказ в Калининграде — 3D-стикеры и винил", description: "Стикеры на заказ в Калининграде: объёмные 3D-стикеры с эпоксидной смолой от 30 шт и виниловые стикеры с контурной резкой от 100 шт. Стикерпаки, логотипы, шильды. Цена за см², ТЦ «Экватор».",
+  slug: '/nakleyki', title: "Наклейки на заказ в Калининграде — 3D-стикеры и винил", description: "Стикеры на заказ в Калининграде: объёмные 3D-стикеры с эпоксидной смолой от 30 шт и виниловые стикеры с контурной резкой от 100 шт. Стикерпаки, логотипы, шильды. Цена по площади, ТЦ «Экватор».",
   h1: "Стикеры на заказ в Калининграде", accent: '3D и винил',
   crumbs: [{ href: '/', label: 'Главная' }, { href: '/nakleyki', label: 'Стикеры' }],
-  serviceName: 'Печать стикеров', hero: { priceLabel: 'Виниловый стикер', priceUnit: 'см²' }, showConstructor: false,
+  serviceName: 'Печать стикеров', hero: { priceLabel: 'Виниловый стикер', priceUnit: STICKER_RATE_UNIT }, showConstructor: false,
   calc: { category: 'stickers', tiles: [
     { id: 'epoxy', label: '3D-стикеры', product: 'sticker-3d' },
     { id: 'epoxy-pack', label: '3D-стикерпак', product: 'sticker-pack' },
@@ -312,10 +312,10 @@ export const stickers: GarmentPage = {
   ], lead: 'Выберите вид стикеров, размер и количество — калькулятор посчитает цену за штуку и весь заказ.' },
   presets, extra, worksTag: 'nakleyki', reviewWords: ['стикер', 'наклейк'], faqSlug: '/nakleyki', faq,
   prices: { title: 'Цена', accent: 'стикеров', unitLabel: 'Вид / единица',
-    lead: '3D и виниловые стикеры — за см². Наборы по фото — за стикер, виниловые стикерпаки — за лист.',
+    lead: '3D и виниловые стикеры — за ' + STICKER_RATE_UNIT + '. Наборы по фото — за стикер, виниловые стикерпаки — за лист.',
     products: ['sticker-3d', 'sticker-pack', 'sticker-set', 'vinyl-sticker', 'vinyl-pack'].map(id => ({ id, title: findProduct('stickers', id)!.name })),
     rules: [
-      { icon: 'calculator', text: 'Умножаем площадь стикера на ставку за см². Базовые ставки для 3D до скидки за тираж. Простая вырубка — ' + rub(stickerRate.simple) + '/см², сложная — ' + rub(stickerRate.complex) + '/см².' },
+      { icon: 'calculator', text: 'Базовая цена 3D-стикеров до скидки за тираж зависит от вырубки. Простая — ' + rub(stickerRate.simple) + '/см², сложная — ' + rub(stickerRate.complex) + '/см².' },
       { icon: 'info', text: 'Для отдельных стикеров и 3D-стикерпаков минимум ' + STICKER_MIN_SUM + ' ₽. 3D — от ' + STICKER_MIN + ' до ' + STICKER_MAX + ' шт, виниловые — от ' + VINYL_MIN + ' шт. Для маленьких размеров количество увеличится автоматически.' },
       { icon: 'layers', text: '3D: ' + stickerDiscounts.map(d => '−' + Math.round(d.off * 100) + '% при тираже ' + d.from + ' шт').join(', ') + '. Меньше ' + SMALL_STICKER_AREA + ' см² — на ' + Math.round(SMALL_STICKER_EXTRA * 100) + '% дороже.' },
       { icon: 'image', text: '3D-стикерпаки — ' + PACK_MIN + '–' + PACK_MAX + ' наборов, виниловые — ' + VINYL_PACK_MIN + '–' + findProduct('stickers', 'vinyl-pack')!.qty.max + ' листов. Больше — индивидуально.' },

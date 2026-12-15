@@ -61,3 +61,15 @@ test('для каждого тиража сублимационных листо
     expect(total('a3')).toBe(2 * total('a4'));
   }
 });
+
+test('миллиметры сохраняются в расчёте винила и плёнки, а для дешёвых наклеек указана сумма партии', () => {
+  const vinyl = findProduct('stickers', 'vinyl-sticker')!;
+  const film = findProduct('wide', 'wide-print')!;
+  expect(vinyl.quote({ ...defaultSelection(vinyl), qty: 300, dims: { w: 12.3, h: 8.7 } }))
+    .toMatchObject({ unit: 21, total: 6420, breakdown: [{ per: 'заказ', amount: 6420 }] });
+  expect(vinyl.quote({ ...defaultSelection(vinyl), qty: 5000, dims: { w: 1, h: 1 } }))
+    .toMatchObject({ total: 1000, breakdown: [{ per: 'заказ', amount: 1000 }] });
+  const quote = film.quote({ ...defaultSelection(film), qty: 3, dims: { w: 33.3, h: 45.7 } });
+  expect(quote).toMatchObject({ unit: 160, total: 480 });
+  expect(quote.breakdown[0].label).toContain('0,152181 м²');
+});

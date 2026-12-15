@@ -27,6 +27,8 @@ function checkRuns(p, sel) {
     // Compare averages allowing at most half a rounding step on either payable total.
     if (q.error || !Number.isSafeInteger(q.total) || !(q.total > 0) || q.total % 10 ||
       !Number.isFinite(q.unit) || q.unit <= 0 || !Number.isFinite(sum) || Math.abs(sum - q.total) > 0.001 ||
+      (q.unit >= 1 && !Number.isInteger(q.unit)) || (q.next && !Number.isInteger(q.next.unit)) ||
+      q.breakdown.some(line => !Number.isInteger(line.amount)) ||
       (stickers.has(p.id) && q.total < STICKER_MIN_SUM) ||
       (prev && (q.total < prev.total || q.unit > prev.unit ||
         (q.total - 5) * prev.qty > (prev.total + 5) * n))) {
@@ -61,5 +63,10 @@ function variants(p, sel, i = 0) {
   for (const value of values) variants(p, { ...sel, options: { ...sel.options, [id]: value } }, i + 1);
 }
 
-for (const product of products) variants(product, defaultSelection(product));
+for (const product of products) {
+  if (!Number.isInteger(product.fromPrice) || /\d[.,]\d+\s*₽/.test(JSON.stringify(product.table))) {
+    throw new Error('В таблице или стартовой цене есть копейки у ' + product.id);
+  }
+  variants(product, defaultSelection(product));
+}
 console.log('Проверено позиций ' + products.size + ', комплектаций ' + combinations + ', расчётов ' + quotes + '.');

@@ -154,9 +154,10 @@ const many = (sel: Selection, id: string): string[] => {
 
 const round = (n: number) => Math.round(n * 100 + 1e-8) / 100;
 
-
-export const rub = (n: number): string =>
-  `${n.toLocaleString('ru-RU', { maximumFractionDigits: n % 1 ? 2 : 0, minimumFractionDigits: n % 1 ? 1 : 0 })} ₽`;
+// Retain the internal rate below one ruble. For these runs we show the batch total.
+const unitRubles = (price: number) => price < 1 ? round(price) : Math.round(price + 1e-9);
+const rubleFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+export const rub = (n: number): string => n > 0 && n < 1 ? '< 1 ₽' : rubleFormat.format(n) + ' ₽';
 
 export const FREE_CITY_DELIVERY_ABOVE = 5000;
 export const DELIVERY_NOTE = `По Калининграду доставляем по тарифу Яндекса. Заказы дороже ${rub(FREE_CITY_DELIVERY_ABOVE)} доставляем по городу бесплатно.`;
@@ -211,7 +212,7 @@ function withExtras(breakdown: Quote['breakdown'], qty: number, run: number) {
   const base = breakdown[0].amount;
   const extras = breakdown.slice(1).reduce((sum, line) => sum + line.amount, 0);
   const total = run + extras * qty;
-  if (Math.abs(run - base * qty) > 0.001) {
+  if (!Number.isInteger(base) || Math.abs(run - base * qty) > 0.001) {
     for (const [index, line] of breakdown.entries()) {
       line.per = 'заказ';
       line.amount = index === 0 ? run : line.amount * qty;
@@ -227,7 +228,7 @@ function tiered(args: {
   short?: string;
   image?: string;
   qty: QtyConfig;
-  preciseRate?: boolean;
+  wholeRubleRate?: boolean;
   variantLabel?: string;
   variants: { id: string; label: string; hint?: string; tiers: Tier[] }[];
   extras?: { id: string; label: string; price: number }[];
@@ -278,7 +279,7 @@ function tiered(args: {
     quote: (sel) => {
       const v = variantOf(sel);
       const run = runPrice(v.tiers, sel.qty);
-      const base = args.preciseRate ? round(run / sel.qty) : tens(run / sel.qty);
+      const base = args.wholeRubleRate ? unitRubles(run / sel.qty) : tens(run / sel.qty);
       const breakdown: Quote['breakdown'] = [{ label: args.variants.length > 1 ? v.label : args.name, amount: base, per: 'шт' }];
       for (const id of many(sel, 'extras')) {
         const e = args.extras?.find((x) => x.id === id);
@@ -988,7 +989,7 @@ const magnets: Category = {
   products: [
     tiered({
       id: 'magnet-vinyl',
-      preciseRate: true,
+      wholeRubleRate: true,
       name: 'Магнит виниловый',
       short: 'тиражи от 100 шт',
       qty: { min: 100, max: 3000, default: 100 },
@@ -1019,6 +1020,9 @@ const magnets: Category = {
 
 // ---------------------------------------------------------------- 3D stickers (area)
 // Single stickers and packs use the same area and the same total number of stickers.
+// Display area rates per 100 cm² so discounts and vinyl prices stay exact in whole rubles.
+export const STICKER_RATE_UNIT = '100 см²';
+export const per100cm2 = (rate: number) => Math.round(rate * 100);
 export const STICKER_MIN = 30;
 export const stickerRate = { simple: 5, complex: 7 } as const;
 /** discount by the total number of stickers in the order */
@@ -1064,7 +1068,7 @@ function stickerRun(sel: Selection, kind: 'vinyl' | 'epoxy' | 'pack') {
   const points = vinyl ? vinylTiers : epoxyTiers;
   const factor = area * (vinyl ? 1 : rateOf(sel));
   const price = (qty: number) => runPrice(points, qty * perPack) * factor;
-  const unitAt = (qty: number) => round(price(qty) / qty);
+  const unitAt = (qty: number) => unitRubles(price(qty) / qty);
   // Individual stickers are ordered in multiples of ten at the minimum. Packs are indivisible.
   const step = pack ? 1 : 10;
   let lo = (pack ? PACK_MIN : points[0].from) / step;
@@ -1104,10 +1108,10 @@ function stickerRun(sel: Selection, kind: 'vinyl' | 'epoxy' | 'pack') {
 const stickerTable = (label: string): PriceTable => ({
   columns: runColumns(epoxyTiers.map(t => t.from), STICKER_MAX),
   rows: [
-    { label: `${label}: простая вырубка, за см²`, options: { cut: 'simple' }, cells: epoxyTiers.map(t => rub(round(stickerRate.simple * t.price))) },
-    { label: `${label}: сложная вырубка, за см²`, options: { cut: 'complex' }, cells: epoxyTiers.map(t => rub(round(stickerRate.complex * t.price))) },
+    { label: `${label}: простая вырубка, за ${STICKER_RATE_UNIT}`, options: { cut: 'simple' }, cells: epoxyTiers.map(t => rub(per100cm2(stickerRate.simple * t.price))) },
+    { label: `${label}: сложная вырубка, за ${STICKER_RATE_UNIT}`, options: { cut: 'complex' }, cells: epoxyTiers.map(t => rub(per100cm2(stickerRate.complex * t.price))) },
   ],
-  note: `Стикер меньше ${SMALL_STICKER_AREA} см² — +${Math.round(SMALL_STICKER_EXTRA * 100)}% к цене. Минимальный заказ — ${STICKER_MIN} стикеров и не меньше ${STICKER_MIN_SUM} ₽ (для маленьких стикеров — больше штук), больше ${STICKER_MAX} — индивидуально. Ставка за см² плавно снижается с ростом тиража. Сумму округляем до 10 ₽.`,
+  note: `Стикер меньше ${SMALL_STICKER_AREA} см² — +${Math.round(SMALL_STICKER_EXTRA * 100)}% к цене. Минимальный заказ — ${STICKER_MIN} стикеров и не меньше ${STICKER_MIN_SUM} ₽ (для маленьких стикеров — больше штук), больше ${STICKER_MAX} — индивидуально. Ставка за ${STICKER_RATE_UNIT} плавно снижается с ростом тиража. Сумму округляем до 10 ₽.`,
 });
 const PACK_SIZES = [3, 4, 5, 6, 8, 10, 12];
 const vinylFilm: OptionGroup = {
@@ -1131,12 +1135,12 @@ const vinylSticker: Product = {
     { id: 'w', label: 'Ширина', unit: 'см', min: 1, max: 30, default: 5 },
     { id: 'h', label: 'Высота', unit: 'см', min: 1, max: 30, default: 5 },
   ],
-  fromPrice: vinylTiers[vinylTiers.length - 1].price,
-  fromUnit: 'см²',
+  fromPrice: per100cm2(minPrice(vinylTiers)),
+  fromUnit: STICKER_RATE_UNIT,
   table: {
     columns: runColumns(vinylTiers.map(t => t.from), 10000),
-    rows: [{ label: 'Виниловый стикер, за см²', cells: vinylTiers.map((t) => rub(t.price)) }],
-    note: `Минимальный заказ — ${VINYL_MIN} стикеров и не меньше ${STICKER_MIN_SUM} ₽ (для маленьких стикеров — больше штук). Ставка за см² плавно снижается до 300 шт. Сумму округляем до 10 ₽. Форма вырубки на цену не влияет.`,
+    rows: [{ label: 'Виниловый стикер, за ' + STICKER_RATE_UNIT, cells: vinylTiers.map(t => rub(per100cm2(t.price))) }],
+    note: `Минимальный заказ — ${VINYL_MIN} стикеров и не меньше ${STICKER_MIN_SUM} ₽ (для маленьких стикеров — больше штук). Ставка за ${STICKER_RATE_UNIT} плавно снижается до 300 шт. Сумму округляем до 10 ₽. Форма вырубки на цену не влияет.`,
   },
   minQty: sel => stickerRun(sel, 'vinyl').min,
   ladder: sel => stickerRun(sel, 'vinyl').ladder(),
@@ -1159,8 +1163,8 @@ const stickers: Category = {
         { id: 'w', label: 'Ширина', unit: 'см', min: 1, max: 20, default: 4 },
         { id: 'h', label: 'Высота', unit: 'см', min: 1, max: 20, default: 4 },
       ],
-      fromPrice: round(stickerRate.simple * minPrice(epoxyTiers)),
-      fromUnit: 'см²',
+      fromPrice: per100cm2(stickerRate.simple * minPrice(epoxyTiers)),
+      fromUnit: STICKER_RATE_UNIT,
       table: stickerTable('Стикер'),
       minQty: sel => stickerRun(sel, 'epoxy').min,
       ladder: sel => stickerRun(sel, 'epoxy').ladder(),
@@ -1193,11 +1197,11 @@ const stickers: Category = {
         { id: 'w', label: 'Ширина стикера', unit: 'см', min: 1, max: 20, default: 4 },
         { id: 'h', label: 'Высота стикера', unit: 'см', min: 1, max: 20, default: 4 },
       ],
-      fromPrice: round(stickerRate.simple * minPrice(epoxyTiers)),
-      fromUnit: 'см²',
+      fromPrice: per100cm2(stickerRate.simple * minPrice(epoxyTiers)),
+      fromUnit: STICKER_RATE_UNIT,
       table: {
         columns: ['Цена'],
-        rows: [{ label: 'Стикерпак', cells: ['по той же цене за см²'] }],
+        rows: [{ label: 'Стикерпак', cells: ['по той же цене за ' + STICKER_RATE_UNIT] }],
         note: `Стикеры в наборе считаются по площади, как отдельные. Минимум ${STICKER_MIN_SUM} ₽. От ${PACK_MIN} до ${PACK_MAX} наборов, больше — индивидуально. Стикеры разного размера — посчитаем индивидуально.`,
       },
       minQty: sel => stickerRun(sel, 'pack').min,
@@ -1206,7 +1210,7 @@ const stickers: Category = {
     },
     tiered({
       id: 'sticker-set',
-      preciseRate: true,
+      wholeRubleRate: true,
       name: 'Набор 3D-стикеров 3×3 см',
       short: 'по вашим фото или картинкам, от 3 шт',
       image: '/img/products/stickers-640.webp',
@@ -1537,13 +1541,13 @@ const calendars: Category = {
         name: 'Карманные календари',
         short: 'Двусторонняя печать, цена за весь тираж',
         qty: { min: 100, max: 10000, default: 100, presets: packs.map((t) => t.from) },
-        fromPrice: Math.min(...packs.map(pack => round(pack.price / pack.from))),
+        fromPrice: packs[0].price, fromUnit: packs[0].from + ' шт.',
         table: { columns: ['Цена за тираж'], rows: packs.map((t) => ({ label: `${t.from.toLocaleString('ru-RU')} шт`, cells: [rub(t.price)] })) },
         quote: (sel) => {
           const pack = packs.find((t) => t.from === sel.qty);
           if (!pack) return { unit: 0, total: 0, breakdown: [], notes: [], error: 'Выберите один из доступных тиражей.' };
           return {
-            unit: round(pack.price / pack.from),
+            unit: unitRubles(pack.price / pack.from),
             total: pack.price,
             breakdown: [{ label: `Тираж ${pack.from.toLocaleString('ru-RU')} шт`, amount: pack.price, per: 'заказ' }],
             notes: ['Карманные календари печатаются тиражами. Цена указана за весь тираж.'],

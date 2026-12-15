@@ -18,7 +18,7 @@ const channels = new Map([
   ['vk', 'ВКонтакте'],
 ]);
 const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
-const money = value => `${number.format(value)} ₽`;
+const money = value => `${number.format(Math.round(value))} ₽`;
 const dimensions = p => `${number.format(p.w)} × ${number.format(p.h)} мм`;
 const date = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Kaliningrad', dateStyle: 'long', timeStyle: 'short' });
 
@@ -53,7 +53,7 @@ function formatOrder(order, attachments, attachFiles) {
   const printNames = new Map();
   order.estimate.forEach((row, i) => {
     const price = row.individual ? row.qty + ' шт. · индивидуальный расчёт'
-      : row.qty * row.unitPrice !== row.total ? row.qty + ' шт. · за тираж ' + money(row.total)
+      : !Number.isInteger(row.unitPrice) || row.qty * row.unitPrice !== row.total ? row.qty + ' шт. · за тираж ' + money(row.total)
       : row.qty + ' шт. × ' + money(row.unitPrice) + ' = ' + money(row.total);
     items.push([`${i + 1}. ${row.title}`, row.details, price].filter(Boolean).join('\n'));
     if (row.preview) previews.set(row.preview, { displayName: 'Превью ' + (i + 1) + '.jpg', title: row.title });

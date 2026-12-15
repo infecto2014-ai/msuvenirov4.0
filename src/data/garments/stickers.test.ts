@@ -12,7 +12,7 @@ test('все пять изделий и их таблицы доступны; н
 });
 
 test('шесть вариантов считают по своим размерам, количество и сумма допустимы', () => {
-  const expected = [80, 47.5, 100.8, 260.36, 150, 80];
+  const expected = [[80, 2400], [48, 4750], [101, 20160], [260, 2600], [150, 750], [80, 4000]];
   expect(stickers.presets).toHaveLength(expected.length);
   stickers.presets.forEach((v, i) => {
     const p = findProduct('stickers', v.product)!;
@@ -20,7 +20,7 @@ test('шесть вариантов считают по своим размер�
     expect(selection.qty).toBe(v.qty);
     const q = p.quote(selection);
     expect(q.error, v.title).toBeUndefined();
-    expect(presetPrice(v, 'stickers')).toEqual({ unit: expected[i], total: i === 3 ? 2600 : expected[i] * v.qty });
+    expect(presetPrice(v, 'stickers')).toEqual({ unit: expected[i][0], total: expected[i][1] });
   });
   expect(stickers.presets[1].dims).toEqual({ w: 5, h: 2 });
   expect(stickers.presets[3].dims).toEqual({ w: 3, h: 3 });
@@ -44,9 +44,14 @@ test('размеры применяются до расчёта минимума
 test('ставка за площадь не подменяется ценой изделия; единица видна в hero, в schema нет цены без тиража', () => {
   const vinyl = findProduct('stickers', 'vinyl-sticker')!;
   const tile = stickers.calc.tiles.find(t => t.product === vinyl.id)!;
-  expect(tileFromLabel(vinyl, tile)).toBe('от 0,2 ₽/см²');
-  expect(garmentFrom(stickers)).toBe(0.2);
-  expect(stickers.hero.priceUnit).toBe('см²');
+  expect(tileFromLabel(vinyl, tile)).toBe('от 20 ₽/100 см²');
+  expect(garmentFrom(stickers)).toBe(20);
+  expect(stickers.hero.priceUnit).toBe('100 см²');
+  expect(vinyl.table!.rows[0].cells).toEqual(['25 ₽', '20 ₽']);
+  const epoxy = findProduct('stickers', 'sticker-3d')!;
+  expect(epoxy.table!.rows.map(row => row.cells)).toEqual([
+    ['500 ₽', '475 ₽', '450 ₽'], ['700 ₽', '665 ₽', '630 ₽'],
+  ]);
   const schema = localService({ name: stickers.serviceName, description: stickers.description, url: stickers.slug, image: '/img/objects/stickers-hero-1440.webp' });
   expect(schema).not.toHaveProperty('offers');
 });

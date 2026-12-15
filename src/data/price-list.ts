@@ -1,6 +1,6 @@
 import {
   categories, COLOR_MIN, defaultSelection, extraPrintFactor, OWN_PRINT_NOTE,
-  rub, shopperAvailability, type PriceTable, type Product,
+  rub, STICKER_RATE_UNIT, shopperAvailability, type PriceTable, type Product,
 } from './pricing';
 import { giftCards } from './photo-gifts';
 
@@ -145,7 +145,7 @@ export const sections: { name: string; items: Service[] }[] = [
     { ...gift('noski', 'Носки с принтом'), tags: 'фотоподарки носок носках' },
   ] },
   { name: 'Полиграфия и наклейки', items: [
-    { id: 'nakleyki', name: 'Стикеры и наклейки', tags: 'наклейка наклеек стикеров объемные 3d', href: '/nakleyki#calc-title', main: [rate('sticker-3d', 'За см²'), rate('vinyl-sticker', 'За см²')],
+    { id: 'nakleyki', name: 'Стикеры и наклейки', tags: 'наклейка наклеек стикеров объемные 3d', href: '/nakleyki#calc-title', main: [rate('sticker-3d', 'За ' + STICKER_RATE_UNIT), rate('vinyl-sticker', 'За ' + STICKER_RATE_UNIT)],
       more: [rate('sticker-pack', 'За набор'), rate('sticker-set', 'За штуку'), rate('vinyl-pack', 'За лист')], details: 'Стикерпаки и наборы' },
     { id: 'vizitki', name: 'Визитки', tags: 'визитка визиток визитные карточки', href: '/vizitki#paper-calc-title', main: [rate('business-cards')] },
     { id: 'listovki', name: 'Листовки и флаеры', tags: 'листовка листовок флайер флайеры', href: '/poligrafiya#paper-calc-title', main: [leafletTable(true)], more: [leafletTable(false)], details: 'А3, А5, А6 и еврофлаеры' },

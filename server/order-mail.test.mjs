@@ -58,7 +58,8 @@ describe('order mail', () => {
     const mailer = createOrderMailer(env, { spawnProcess: captureTransport });
     await expect(mailer.isReady()).resolves.toBe(true);
     await mailer.send({ ...order, estimate: [...order.estimate,
-      { title: 'Кружки', qty: 4, unitPrice: 460, total: 1850 }] }, [{ ...attachment, size: file.length }]);
+      { title: 'Кружки', qty: 4, unitPrice: 460, total: 1850 },
+      { title: 'Винил', qty: 5000, unitPrice: 0.2, total: 1000 }] }, [{ ...attachment, size: file.length }]);
     const message = await readFile(output, 'utf8');
     const headers = message.split(separator)[0];
     expect(headers).toContain('To: msuvenirov39@yandex.ru');
@@ -68,7 +69,7 @@ describe('order mail', () => {
     const decoded = bodyPart(text, 'plain');
     const html = bodyPart(text, 'html');
     for (const expected of [order.id.slice(0, 8), 'Telegram', order.contact, 'Макет для команды',
-      'А4 на спине', '4 шт. · за тираж 1\u00a0850 ₽', '2 шт. × 800 ₽ = 1\u00a0600 ₽', 'Макет.png', 'Вложения']) {
+      'А4 на спине', '4 шт. · за тираж 1\u00a0850 ₽', '5000 шт. · за тираж 1\u00a0000 ₽', '2 шт. × 800 ₽ = 1\u00a0600 ₽', 'Макет.png', 'Вложения']) {
       expect(decoded).toContain(expected);
       expect(html).toContain(expected);
     }
