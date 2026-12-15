@@ -233,7 +233,15 @@ async function checkSchema() {
       check(p.name && p.description && p.brand?.name && p.image && p['@id'] === canonical + '#product' && p.url === canonical, 'данные товара');
       check(offer.url === canonical && offer.seller?.['@id'] === BUSINESS_ID && offer.priceCurrency === 'RUB' && offer.availability, 'данные предложения');
       check(typeof offer.price === 'number' && offer.price > 0 && match?.total === offer.price && visible.includes(clean(rub(offer.price))), 'цена товара');
-      if (match?.qty > 1) check(p.name.includes(match.qty + ' шт.') && p.additionalProperty?.value === match.qty, 'тираж товара');
+      if (match?.qty > 1) {
+        const run = match.qty + ' шт.';
+        const spec = offer.priceSpecification;
+        check(p.name.includes(run) && p.additionalProperty?.value === match.qty && offer.description?.includes('за весь тираж ' + run), 'тираж товара');
+        check(spec?.['@type'] === 'UnitPriceSpecification' && spec.price === offer.price && spec.priceCurrency === offer.priceCurrency &&
+          spec.referenceQuantity?.value === match.qty && spec.referenceQuantity.unitCode === 'H87', 'цена за тираж');
+        const amounts = select('class', 'oc-amount');
+        check(amounts.length === 1 && clean(text(amounts[0])).startsWith(clean('Итого за ' + run + ' ' + rub(offer.price))), 'итог калькулятора');
+      }
     }
     const catalogs = select('itemtype', 'https://schema.org/OfferCatalog');
     check(catalogs.length === Number(['/fotopodarki','/novogodnie-podarki'].includes(route)), 'число каталогов');

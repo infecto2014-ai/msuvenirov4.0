@@ -116,7 +116,13 @@ export interface Product {
 
 export interface PriceTable {
   columns: string[];
-  rows: { label: string; cells: string[]; options?: Selection['options'] }[];
+  rows: {
+    label: string;
+    cells: string[];
+    options?: Selection['options'];
+    /** Payable totals when the displayed unit rate does not multiply out. Keyed by column, even in filtered tables. */
+    roundedTotals?: Record<string, number>;
+  }[];
   /** small print under the table */
   note?: string;
 }
@@ -1254,6 +1260,9 @@ const fixedPrintQty = ({ rates, orderMin = 1 }: PrintRow): QtyConfig => {
   return { min: presets[0], default: presets[0], max: presets[presets.length - 1], presets, individualAbove: true, individualOther: true, orderMin };
 };
 
+const printColumn = (qty: number) => qty + ' шт';
+const printTotal = (rate: Tier) => tens(rate.price * rate.from);
+
 function fixedPrintProduct(
   info: Pick<Product, 'id' | 'name' | 'short' | 'image'>,
   options: OptionGroup[], rows: PrintRow[], notes: string[], legacyError?: (sel: Selection) => string | undefined,
@@ -1273,9 +1282,12 @@ function fixedPrintProduct(
     },
     fromPrice: Math.min(...rows.map(row => minPrice(row.rates))),
     table: {
-      columns: columns.map(count => `${count} шт`),
+      columns: columns.map(printColumn),
       rows: rows.map(row => ({
         label: row.label, options: row.choices,
+        roundedTotals: Object.fromEntries(row.rates
+          .filter(rate => rate.price * rate.from !== printTotal(rate))
+          .map(rate => [printColumn(rate.from), printTotal(rate)])),
         cells: columns.map(count => {
           const rate = row.rates.find(item => item.from === count);
           return rate ? rub(rate.price) : '—';
@@ -1293,7 +1305,7 @@ function fixedPrintProduct(
         return { unit: 0, total: 0, breakdown: [], notes, error: error ?? 'Для этого тиража или варианта нужен индивидуальный расчёт.' };
       }
       const next = nextTier(row.rates, sel.qty);
-      const total = tens(rate.price * sel.qty);
+      const total = printTotal(rate);
       return {
         ...withExtras([{ label: row.label, amount: rate.price, per: 'шт' }], sel.qty, total), notes,
         next: next && { qty: next.from, unit: next.price },

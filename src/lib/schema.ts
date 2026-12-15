@@ -90,6 +90,7 @@ export function productSchema({ name, description, url, image, price, qty = 1, b
       (url !== canonical.pathname && url !== canonical.href)) {
     throw new Error('Нужен канонический URL товара: ' + url);
   }
+  const quantity = { value: qty, unitCode: 'H87', unitText: 'шт.' };
   const offers = {
     '@type': 'Offer',
     '@id': canonical.href + '#offer',
@@ -97,10 +98,14 @@ export function productSchema({ name, description, url, image, price, qty = 1, b
     url: canonical.href,
     price,
     priceCurrency: 'RUB',
+    ...(qty > 1 ? { priceSpecification: {
+      '@type': 'UnitPriceSpecification', price, priceCurrency: 'RUB',
+      referenceQuantity: { '@type': 'QuantitativeValue', ...quantity },
+    } } : {}),
     seller: { '@id': BUSINESS_ID },
     ...(availability ? { availability: 'https://schema.org/' + availability } : {}),
     // A variable city-only rate cannot be represented as a fixed shipping rate for RU.
-    description: DELIVERY_NOTE,
+    description: qty > 1 ? 'Цена за весь тираж ' + qty + ' шт. ' + DELIVERY_NOTE : DELIVERY_NOTE,
     availableDeliveryMethod: ['https://schema.org/OnSitePickup', 'https://schema.org/ParcelService'],
     availableAtOrFrom: { '@id': BUSINESS_ID },
   };
@@ -111,7 +116,7 @@ export function productSchema({ name, description, url, image, price, qty = 1, b
     ...(brand?.trim() ? { brand: { '@type': 'Brand', name: brand.trim() } } : {}),
     name: offers.name,
     ...(qty > 1 ? { additionalProperty: {
-      '@type': 'PropertyValue', name: 'Тираж', value: qty, unitCode: 'H87', unitText: 'шт.',
+      '@type': 'PropertyValue', name: 'Тираж', ...quantity,
     } } : {}),
     description,
     url: offers.url,

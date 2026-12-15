@@ -30,6 +30,7 @@ test('у изделия есть абсолютные ссылки и предл
     },
   });
   expect(schema.offers).not.toHaveProperty('shippingDetails');
+  expect(schema.offers).not.toHaveProperty('priceSpecification');
   expect(schema).not.toHaveProperty('aggregateRating');
   expect(schema).not.toHaveProperty('review');
 });
@@ -62,7 +63,16 @@ test.each([
   const schema = configuredProduct(page, product);
   expect(selection.qty).toBeGreaterThan(1);
   expect(schema.name).toContain(selection.qty + ' шт.');
-  expect(schema.offers.price).toBe(product.quote(selection).total);
+  expect(schema.offers.name).toBe(schema.name);
+  if (id === 'business-cards') expect(schema.name).toContain('односторонняя печать');
+  if (id === 'notebook') expect(schema.name).toContain('А5');
+  const { total } = product.quote(selection);
+  expect(schema.offers.price).toBe(total);
+  expect(schema.offers.description).toContain('за весь тираж ' + selection.qty + ' шт.');
+  expect(schema.offers.priceSpecification).toEqual({
+    '@type': 'UnitPriceSpecification', price: total, priceCurrency: 'RUB',
+    referenceQuantity: { '@type': 'QuantitativeValue', value: selection.qty, unitCode: 'H87', unitText: 'шт.' },
+  });
 });
 
 test('предварительная цена не становится точной ценой товара', () => {

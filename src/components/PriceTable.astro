@@ -1,5 +1,6 @@
 ---
 import { runBounds, type Rate } from '@/data/price-list';
+import PriceCells from './PriceCells.astro';
 interface Props { rate: Rate }
 const { rate } = Astro.props;
 const bounds = runBounds(rate);
@@ -16,7 +17,7 @@ const bounds = runBounds(rate);
       <tbody>
         {rate.rows.map((row, i) => <tr data-run={rate.runs?.[i]}>
           <th scope="row">{row.label}</th>
-          {row.cells.map(cell => <td>{cell}</td>)}
+          <PriceCells {row} columns={rate.columns} />
         </tr>)}
       </tbody>
     </table>

@@ -28,6 +28,13 @@ export function configuredProduct(page: Page, product: Product, selection: Selec
   const matches = selection.qty === initial.qty && Object.entries(initial.options)
     .every(([key, value]) => JSON.stringify(selection.options[key]) === JSON.stringify(value));
   const details = objectDetails(product, selection);
+  // Keep the priced format or print side in the title even when the description is omitted.
+  if (product.id === 'business-cards' || product.id === 'notebook') {
+    const variant = product.options?.find(group => group.id === 'variant')?.choices
+      .find(choice => choice.id === selection.options.variant);
+    if (!variant) throw new Error('Нет варианта печати для ' + page.url);
+    name += ', ' + (product.id === 'business-cards' ? variant.label.toLowerCase() + ' печать' : variant.label);
+  }
   return productSchema({
     ...page, brand: facts?.brand, availability: matches ? facts?.availability : undefined, name, qty: selection.qty, price: run.quote.total,
     description: [details, page.description].filter(Boolean).join('. '),

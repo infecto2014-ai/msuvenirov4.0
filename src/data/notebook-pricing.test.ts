@@ -85,7 +85,9 @@ describe('полиграфия по прайсу «Руны»', () => {
           const label = quote.breakdown[0].label;
           variants.add(label);
           const row = product.table!.rows.find(item => item.label === label)!;
-          expect(row.cells[product.table!.columns.indexOf(`${rate.from} шт`)]).toBe(rub(quote.unit));
+          const column = rate.from + ' шт';
+          expect(row.cells[product.table!.columns.indexOf(column)]).toBe(rub(quote.unit));
+          expect(row.roundedTotals?.[column]).toBe(quote.unit * rate.from === quote.total ? undefined : quote.total);
           prices.push(quote.unit);
         }
       }

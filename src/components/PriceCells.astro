@@ -1,0 +1,11 @@
+---
+import { rub, type PriceTable } from '@/data/pricing';
+interface Props { row: PriceTable['rows'][number]; columns: string[] }
+const { row, columns } = Astro.props;
+---
+{row.cells.map((cell, index) => {
+  const column = columns[index];
+  const total = row.roundedTotals?.[column];
+  return total === undefined ? <td>{cell}</td> :
+    <td>≈ {cell} <br /><small style="white-space: nowrap">{rub(total)} за {column}.</small></td>;
+})}
