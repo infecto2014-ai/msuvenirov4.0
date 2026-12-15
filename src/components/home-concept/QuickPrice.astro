@@ -1,31 +1,54 @@
 ---
+import Icon from '@/components/ui/Icon.astro';
 import { quickPrices } from '@/lib/quick-price';
 ---
 <section id="quick-price" aria-labelledby="quick-title">
-  <div class="top">
-    <h2 id="quick-title">Быстрый расчёт</h2>
-    <a href="/price">Весь прайс ↗</a>
+  <div class="strip">
+    <div class="intro">
+      <h2 id="quick-title">
+        <svg aria-hidden="true" viewBox="0 0 84 100" fill="currentColor">
+          <path d="M51 4h31L48 42h24L12 97l22-44H13z"/>
+          <path d="M15 17h21l-5 6H10zm-9 13h20l-5 6H1z"/>
+        </svg>
+        <span>Быстрый расчёт</span>
+      </h2>
+      <a href="/price">Весь прайс <Icon name="arrow-right" size={18} /></a>
+    </div>
+    <div class="fields" hidden>
+      <div class="options">
+        <label for="quick-product">Изделие</label>
+        <label for="quick-qty">Тираж, шт.</label>
+        <div class="product">
+          <select id="quick-product" aria-describedby="quick-detail">
+            {quickPrices.map(p => <option value={p.href} data-detail={p.detail} data-min={p.min} data-totals={p.totals.join(',')}>{p.label}</option>)}
+          </select>
+          <Icon name="chevron-down" size={22} />
+        </div>
+        <div class="quantity">
+          <button type="button" aria-label="Уменьшить тираж">−</button>
+          <input id="quick-qty" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="1" required />
+          <button type="button" aria-label="Увеличить тираж">+</button>
+        </div>
+        <p id="quick-detail" class="detail"></p>
+      </div>
+      <div class="result">
+        <output for="quick-product quick-qty" aria-live="polite">
+          <span class="caption">Итого</span>
+          <strong></strong>
+          <span class="unit"></span>
+        </output>
+        <a class="open">Настроить заказ <Icon name="arrow-right" size={22} /></a>
+      </div>
+    </div>
+    <noscript><a href="#print-series">Выбрать изделие и открыть калькулятор →</a></noscript>
   </div>
-  <div class="fields" hidden>
-    <label>Изделие
-      <select>
-        {quickPrices.map(p => <option value={p.href} data-detail={p.detail} data-min={p.min} data-totals={p.totals.join(',')}>{p.label}</option>)}
-      </select>
-    </label>
-    <label>Тираж, шт.
-      <input type="number" inputmode="numeric" min="1" max="1000000" step="1" value="1" required />
-    </label>
-    <p class="detail"></p>
-    <output aria-live="polite"><strong></strong><span></span></output>
-    <a class="open">Настроить заказ <span aria-hidden="true">→</span></a>
-  </div>
-  <noscript><a href="#print-series">Выбрать изделие и открыть калькулятор →</a></noscript>
 </section>
 <script>
   const section = document.querySelector<HTMLElement>('#quick-price')!;
   const fields = section.querySelector<HTMLElement>('.fields')!;
   const select = fields.querySelector('select')!;
   const qty = fields.querySelector('input')!;
+  const [less, more] = fields.querySelectorAll('button');
   const link = fields.querySelector<HTMLAnchorElement>('.open')!;
   const money = (value: number) => value.toLocaleString('ru-RU') + ' ₽';
   function refresh() {
@@ -35,9 +58,12 @@ import { quickPrices } from '@/lib/quick-price';
     const n = qty.valueAsNumber;
     const valid = qty.validity.valid && Number.isSafeInteger(n);
     const total = Number(dataset.totals!.split(',')[n - min]);
+    less.disabled = n <= min;
+    more.disabled = n >= Number(qty.max);
+    qty.setAttribute('aria-invalid', String(!valid));
     fields.querySelector('.detail')!.textContent = dataset.detail!;
     fields.querySelector('strong')!.textContent = !valid ? (n < min ? 'Минимум ' + min + ' шт.' : 'Укажите целое число до 1 000 000') : total ? money(total) : 'По запросу';
-    fields.querySelector('output span')!.textContent = valid && total && n > 1
+    fields.querySelector('.unit')!.textContent = valid && total && n > 1
       ? (total % (n * 10) ? '≈ ' : '') + money(Math.round(total / (n * 10)) * 10) + ' за шт.' : '';
     if (!valid) {
       link.removeAttribute('href');
@@ -47,6 +73,8 @@ import { quickPrices } from '@/lib/quick-price';
     url.searchParams.set('qty', String(n));
     link.href = url.href;
   }
+  less.addEventListener('click', () => { qty.stepDown(); refresh(); });
+  more.addEventListener('click', () => { qty.stepUp(); refresh(); });
   select.addEventListener('change', refresh);
   qty.addEventListener('input', refresh);
   window.addEventListener('pageshow', refresh);
@@ -54,24 +82,178 @@ import { quickPrices } from '@/lib/quick-price';
   fields.hidden = false;
 </script>
 <style>
-  section { padding: clamp(1.25rem, 3vw, 3rem) clamp(1.125rem, 4.2vw, 4.75rem); background: var(--sky); scroll-margin-top: var(--merch-header-size); }
-  .top, .fields { max-width: 82rem; margin-inline: auto; }
-  .top { display: flex; gap: .75rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
-  h2 { font: 700 clamp(1.85rem, 3vw, 3rem)/1.15 'Merch Oswald', var(--font); text-transform: uppercase; }
-  .top a { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
-  .fields:not([hidden]) { display: grid; grid-template-columns: minmax(13rem, 1fr) 9rem minmax(12rem, 1fr) auto; gap: .65rem 1.25rem; align-items: end; margin-top: 1.25rem; }
-  label { display: grid; gap: .4rem; font-size: .9rem; font-weight: 600; min-width: 0; }
-  select, input { width: 100%; min-width: 0; height: 3.25rem; background: white; color: inherit; border: 1px solid #96978d; border-radius: .6rem; padding-inline: .75rem; font: 500 1rem var(--font); }
-  .detail { grid-column: 1 / 3; grid-row: 2; }
-  .detail, output span { font-size: .95rem; line-height: 1.4; color: #484942; }
-  output { display: grid; align-self: end; justify-items: end; }
-  strong { font-size: clamp(1.35rem, 2.3vw, 2rem); line-height: 1.2; }
-  .open { background: var(--merch-lime); padding: .8rem 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.25rem; border-radius: 2rem; font-weight: 700; }
-  .open:not([href]) { background: #d7d9d2; color: #555; }
-  @media (max-width: 57rem) {
-    .fields:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(6.6rem, 32%); gap: .75rem; }
-    output, .open { grid-column: 1 / -1; }
-    output { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .75rem; }
-    select, input { padding-inline: .4rem; }
+  section {
+    --gap: clamp(1.5rem, 3.3vw, 3.25rem);
+    --field: 3.5rem;
+    position: relative;
+    isolation: isolate;
+    padding: clamp(2rem, 3.2vw, 3.25rem) clamp(1.125rem, 4.2vw, 4.75rem);
+    background: var(--merch-lime);
+    color: var(--merch-ink);
+    scroll-margin-top: var(--merch-header-size);
+  }
+  section::before, section::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    width: max(4%, (100% - 83rem) / 2);
+    background: radial-gradient(circle, currentColor 1.4px, transparent 1.7px) 0 0 / 8px 8px;
+    mask-image: radial-gradient(ellipse 100% 130% at 0 0, #000a, transparent);
+  }
+  section::before { left: 0; }
+  section::after { right: 0; rotate: 180deg; }
+  .strip {
+    max-width: 82rem;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 19% 1fr;
+    align-items: center;
+    gap: var(--gap);
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: .15em;
+    font: 700 clamp(1.88rem, 3vw, 2.7rem)/1.16 'Merch Oswald', var(--font);
+    letter-spacing: -.045em;
+    text-transform: uppercase;
+  }
+  h2 svg { width: 1.48em; flex: none; }
+  h2 span { transform: skewX(-10deg); }
+  .intro a {
+    display: inline-flex;
+    align-items: center;
+    gap: .2em;
+    margin: .55rem 0 0 28%;
+    white-space: nowrap;
+    font-weight: 650;
+    text-underline-offset: .2em;
+  }
+  .intro :global(svg.icon) { rotate: -45deg; }
+  .fields:not([hidden]) { display: grid; grid-template-columns: 12fr 13fr; gap: var(--gap); }
+  .options, output { display: grid; row-gap: .55rem; align-content: center; }
+  .options { grid-template-columns: 1fr minmax(10.75rem, 39%); column-gap: 1rem; }
+  label, .caption { font-size: .95rem; font-weight: 650; line-height: 1.3; }
+  .product { position: relative; min-width: 0; }
+  .product :global(svg) { position: absolute; right: 1.1rem; top: 50%; translate: 0 -50%; pointer-events: none; }
+  select, .quantity, .open {
+    height: var(--field);
+    background: var(--white);
+    border: 2px solid var(--merch-ink);
+    border-radius: var(--radius-pill);
+  }
+  select, input { width: 100%; min-width: 0; font-size: 1.125rem; font-weight: 650; appearance: none; }
+  select { padding: 0 2.8rem 0 1.25rem; cursor: pointer; }
+  .quantity { display: flex; align-items: center; padding-inline: .25rem; }
+  input { flex: 1 1 0; appearance: textfield; min-width: 4.5em; padding: 0; text-align: center; height: 85%; border-radius: var(--radius-pill); }
+  input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  button, input { background: transparent; border: 0; }
+  button {
+    flex: 0 1 2.75rem;
+    min-width: 1.65rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1;
+    touch-action: manipulation;
+  }
+  button:disabled { opacity: .35; cursor: default; }
+  .quantity :focus-visible { outline-offset: -2px; }
+  .detail { grid-column: 1 / -1; }
+  .detail, .unit { font-size: .95rem; font-weight: 500; line-height: 1.3; }
+  .result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    border-left: 2px dashed rgb(16 16 16 / .45);
+    padding-left: var(--gap);
+  }
+  strong {
+    display: flex;
+    align-items: center;
+    min-height: var(--field);
+    font: 650 clamp(2.2rem, 3.1vw, 2.85rem)/1.1 'Merch Oswald', var(--font);
+    letter-spacing: -.035em;
+    white-space: nowrap;
+  }
+  .unit { min-height: 1.3em; }
+  .result:has(.open:not([href])) strong {
+    font: 650 1rem/1.3 var(--font);
+    white-space: normal;
+    letter-spacing: normal;
+  }
+  .open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: .65em;
+    padding-inline: 1.15em;
+    background: var(--merch-ink);
+    color: var(--white);
+    font-weight: 700;
+    font-size: clamp(1rem, 1.22vw, 1.125rem);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .open :global(svg) { flex: none; color: var(--merch-lime); }
+  .open:not([href]) { opacity: .55; cursor: not-allowed; }
+  @media (hover: hover) {
+    button:enabled:hover { background: var(--merch-lime); }
+    .open[href]:hover { color: var(--merch-ink); background: var(--white); }
+    .open[href]:hover :global(svg) { color: inherit; }
+    .intro a:hover { text-decoration-thickness: 2px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .open :global(svg) { transition: translate var(--t-fast) var(--ease); }
+    .open[href]:hover :global(svg) { translate: 4px; }
+  }
+  @media (max-width: 75rem) {
+    .fields:not([hidden]) { grid-template-columns: 1fr 37%; }
+    .result { flex-direction: column; justify-content: center; align-items: stretch; gap: .75rem; }
+    output { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .6rem; }
+    .caption { display: none; }
+    .unit:empty { display: none; }
+    strong { min-height: 0; }
+    .open { padding-inline: .65rem; }
+  }
+  @media (max-width: 63rem) {
+    section { --gap: 1.25rem; --field: 3.25rem; padding-block: 1.5rem; }
+    .strip { grid-template-columns: 100%; }
+    .intro { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    h2 { font-size: 2rem; gap: .3em; }
+    h2 svg { width: 1em; }
+    .intro a { margin: 0; }
+    .options { column-gap: .65rem; }
+  }
+  @media (max-width: 47rem) {
+    section { --gap: .9rem; padding-block: 1.25rem; }
+    .fields:not([hidden]) { grid-template-columns: 100%; }
+    .result { border: 0; border-top: 1px dashed rgb(16 16 16 / .5); padding: .8rem 0 0; }
+    output { align-items: center; justify-content: space-between; }
+    .options { grid-template-columns: 1fr minmax(8.5rem, 43%); row-gap: .4rem; }
+    .quantity { padding-inline: .125rem; }
+    select, input { font-size: 1rem; }
+    select { padding-inline: .75rem 1.75rem; }
+    .product :global(svg) { right: .55rem; width: 1.1rem; }
+    .intro a, .detail, label, .unit { font-size: .875rem; }
+    h2 { font-size: min(6.6vw, 2rem); }
+    strong { font-size: 2rem; min-height: 2.2rem; }
+    section::before, section::after { display: none; }
+  }
+  @media (min-width: 35rem) and (max-width: 47rem) {
+    .result { flex-direction: row; align-items: center; justify-content: space-between; }
+    .open { padding-inline: 1.15em; }
+  }
+  @media (max-width: 22rem) {
+    section { padding-inline: .75rem; }
+    .options { column-gap: .4rem; }
+    h2 { font-size: 6vw; }
+    select { padding-inline: .55rem 1.5rem; }
+    .product :global(svg) { right: .35rem; }
   }
 </style>
