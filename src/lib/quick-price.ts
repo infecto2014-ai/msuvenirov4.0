@@ -20,6 +20,6 @@ export const quickPrices = [
   option('Кружка', 'Белая, 330 мл, с печатью, без коробки', '/pechat-na-kruzhkah#calc', 'mugs', 'mug', { variant: 'white' }),
   option('Шоппер', 'Натуральный хлопок, принт А4 с одной стороны', '/pechat-na-shopperah#g-calc-title', 'textile', 'shopper', { blank: 'ours', color: 'natural', print1: 'a4' }),
   option('Худи', 'Чёрное, один принт А4', '/pechat-na-hudi#g-calc-title', 'textile', 'hoodie', { blank: 'ours', color: 'black', print1: 'a4' }),
-  option('Своя футболка', 'Только принт А6 на груди, надбавка уже учтена', '/pechat-na-futbolkah#tshirt-calc', 'textile', 'tshirt-unisex', { blank: 'own', print1: 'a6' }),
+  option('Своя футболка', 'Только принт А6 на груди', '/pechat-na-futbolkah#tshirt-calc', 'textile', 'tshirt-unisex', { blank: 'own', print1: 'a6' }),
   option('Значок', 'Закатной, 38 мм, на булавке', '/znachki#calc', 'badges', 'badge-roll', { variant: 'd38' }),
 ];

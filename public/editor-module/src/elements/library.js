@@ -39,7 +39,8 @@ export const LIBRARY = [
   ...EXTRA_SHAPES,
 ];
 
-export const SHAPE_ITEMS = LIBRARY.map(x=>({
+// Эти фигуры нужны для открытия ранее сохранённых макетов.
+export const SHAPE_ITEMS = LIBRARY.filter(x=>!x.kind.startsWith('holiday-')).map(x=>({
   id:x.kind, title:x.title, type:'shape',
   categories:[SHAPE_GROUPS.find(g=>g.id===x.group).title,'Можно перекрасить'],
   tags:x.tags || ({star:['звезды'],crown:['королева'],heart:['любовь']})[x.kind],

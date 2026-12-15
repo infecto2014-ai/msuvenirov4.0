@@ -154,14 +154,10 @@ export async function createApp(root, options = {}) {
   // ---------- модули ----------
   const canvas = createCanvas(store, stageHost);
   const actions = createActions(store, notify);
-  const app = { root, store, actions, canvas, notify, options, openPanel, openPlacement, editPhotoPrint, addHolidayTemplate, pickFile: () => file.click(), pickProjectFile: () => projFile.click(), switchProduct, openProject, runProcessor, focusText: null };
+  const app = { root, store, actions, canvas, notify, options, openPanel, openPlacement, editPhotoPrint, pickFile: () => file.click(), pickProjectFile: () => projFile.click(), switchProduct, openProject, runProcessor, focusText: null };
   attachInteraction(store, canvas, { onRemeasure: (ids) => actions.remeasure(ids) });
   const panels = createPanels(app);
   createProps(app, propsBody);
-
-  async function addHolidayTemplate(template) {
-    if (await actions.addHolidayTemplate(template)) focusProps('text');
-  }
 
   async function editPhotoPrint(layout, existing) {
     const doc = S.doc;
@@ -751,7 +747,6 @@ export async function createApp(root, options = {}) {
     }
     if (S.ui.panel === 'layers' && ['doc', 'selection', 'area', 'side', 'load'].includes(what)) panels.render('layers', panelBody);
     if (what === 'load' && ['catalog', 'colors'].includes(S.ui.panel)) openPanel(null);
-    if (S.ui.panel === 'templates' && ['load', 'side', 'area'].includes(what)) panels.refreshHoliday();
     // Undo restores new element objects. A picker tied to the old selection must not act on them.
     if (pickerTarget && (what==='doc' || (what==='selection' && !S.ui.selection.length))
       && store.selected()[0] !== pickerTarget) openPanel(null);
@@ -807,9 +802,7 @@ export async function createApp(root, options = {}) {
     store.load(p, doc);
     if (options.side && p.sides.some(side => side.id === options.side)) setSide(options.side);
   }
-  openPanel(params.get('panel') === 'templates' ? 'templates' : null, {
-    holidayOnly: params.get('collection') === 'holiday',
-  });
+  openPanel(params.get('panel') === 'templates' ? 'templates' : null);
   if (restored && S.product.preview?.type === 'mug' && params.get('view') === 'mug') setView('mug');
   return app;
 }

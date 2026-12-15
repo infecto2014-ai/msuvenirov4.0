@@ -17,7 +17,7 @@ export const priceGroups = [
     title: 'Одежда и трансферы',
     items: [
       example('textile', 'tshirt-unisex', 'Футболка мастерской', 'Белая взрослая, принт А6 на груди', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'ours', color: 'white', print1: 'a6' }),
-      example('textile', 'tshirt-unisex', 'Своя футболка', 'Одно нанесение А6, надбавка уже учтена', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'own', print1: 'a6' }),
+      example('textile', 'tshirt-unisex', 'Своя футболка', 'Одно нанесение А6', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'own', print1: 'a6' }),
       example('textile', 'hoodie', 'Худи мастерской', 'Белое, один принт А4', '/pechat-na-hudi#g-calc-title', 1, { blank: 'ours', color: 'white', print1: 'a4' }),
       example('transfers', 'dtf-sheet', 'DTF-трансфер', 'Поле 28 × 38 см, без переноса на ткань', '/dtf-pechat#g-calc-title', 1),
     ],

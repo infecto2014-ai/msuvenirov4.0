@@ -15,8 +15,7 @@ import { ACCEPT, imageMarkup } from '../elements/image.js';
 import { presets, createCollage, frameOf } from '../elements/collage-presets.js';
 import { prepareType } from '../elements/collage-type.js';
 import { createPhotoTemplate, photoTemplateMarkup, photoFonts } from '../elements/photo-template.js';
-import { contentSig, elementLabel, elementMarkup } from '../elements/index.js';
-import { createHolidayPrint, holidayArea, holidayProduct, HOLIDAY_TEMPLATES } from '../elements/holiday-templates.js';
+import { contentSig, elementLabel } from '../elements/index.js';
 import { listProjects, deleteProject } from '../core/storage.js';
 import { FONT_CATS, FONT_ITEMS, ensureFont, fontStack, supportsText } from '../fonts/fonts.js';
 import { bounds, dimensions } from '../editor/geometry.js';
@@ -83,7 +82,7 @@ export function createPanels(app) {
   const { store, actions } = app;
   const S = store.state;
 
-  let io, refreshHoliday;
+  let io;
   /** Выполнить fn, когда элемент появится в панели (миниатюры, шрифты) */
   function lazy(el, fn) {
     io ||= new IntersectionObserver((ents) => {
@@ -170,51 +169,7 @@ export function createPanels(app) {
   }
 
   // ---------- Шаблоны ----------
-  function holidayTemplates() {
-    const title = h('h4', null, 'Новогодние шаблоны');
-    const note = h('p', { class: 'kz-note', 'aria-live': 'polite' });
-    const grid = h('div', { class: 'kz-tpls kz-holiday-grid' });
-    const choose = h('button', { type: 'button', class: 'kz-btn kz-btn-ghost kz-holiday-more', onclick: () => app.openPanel('catalog') }, 'Выбрать изделие');
-    for (const template of HOLIDAY_TEMPLATES) {
-      const thumb = h('span', { class: 'kz-tpl-img kz-holiday-preview', style: 'background:' + template.paper });
-      const card = h('button', {
-        type: 'button', class: 'kz-tpl', 'data-holiday-template': template.id, 'aria-label': template.title,
-        async onclick() {
-          if (card.getAttribute('aria-busy') === 'true') return;
-          card.setAttribute('aria-busy', 'true');
-          try { await app.addHolidayTemplate(template); }
-          finally { card.removeAttribute('aria-busy'); }
-        },
-      }, thumb, h('span', { class: 'kz-tpl-t' }, template.title));
-      grid.append(card);
-      lazy(card, async () => {
-        const preview = { w: template.w + 24, h: template.h + 30 };
-        const { elements } = await createHolidayPrint(template, preview);
-        if (thumb.isConnected) {
-          thumb.innerHTML = `<svg viewBox="0 0 ${preview.w} ${preview.h}" aria-hidden="true">${elements.map(e => elementMarkup(e, {})).join('')}</svg>`;
-        }
-      });
-    }
-    refreshHoliday = () => {
-      const supported = holidayProduct(S.product.id);
-      const available = holidayArea(S.product.id, store.area());
-      note.textContent = available ? 'Выберите принт и замените надпись.' : supported
-        ? 'Выберите грудь или спину в областях печати.'
-        : 'Эти принты подходят для футболок, худи и шопперов.';
-      choose.hidden = supported;
-      for (const card of grid.children) card.disabled = !available;
-    };
-    refreshHoliday();
-    return [title, note, grid, choose];
-  }
-
-  function templates(body, { holidayOnly } = {}) {
-    const holiday = holidayTemplates();
-    if (holidayOnly) {
-      const all = h('button', { type: 'button', class: 'kz-btn kz-btn-ghost kz-holiday-more', onclick: () => app.openPanel('templates') }, 'Все шаблоны');
-      body.replaceChildren(...holiday, all);
-      return;
-    }
+  function templates(body) {
     const photos = h('div', { class: 'kz-tpls' });
     const samples = [
       ['letters', 'ПАПА', 'Для папы'], ['letters', 'МАМА', 'Для мамы'],
@@ -252,7 +207,7 @@ export function createPanels(app) {
         thumb.innerHTML = photoThumb(e, {}, true);
       });
     }
-    body.replaceChildren(...holiday, h('h4', null, 'Постеры с фото'), posters, h('h4', null, 'Другие фотопринты'), photos);
+    body.replaceChildren(h('h4', null, 'Постеры с фото'), posters, h('h4', null, 'Другие фотопринты'), photos);
   }
 
   // ---------- Фото ----------
@@ -666,9 +621,7 @@ export function createPanels(app) {
 
   const RENDER = { catalog, colors, templates, upload, text, elements, layers, projects };
   return {
-    refreshHoliday() { refreshHoliday?.(); },
     render(id, body, opts) {
-      refreshHoliday = null;
       picker?.destroy();
       picker = null;
       stopFit?.();

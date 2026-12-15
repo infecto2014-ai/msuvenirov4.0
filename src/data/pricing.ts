@@ -354,7 +354,6 @@ type Format = keyof typeof dtfPrint;
 export const extraPrintFactor = [1, 0.7, 0.7];
 
 export const OWN_PRINT_SURCHARGE_PERCENT = 15;
-export const OWN_PRINT_NOTE = `На вашей вещи каждое нанесение стоит на ${OWN_PRINT_SURCHARGE_PERCENT}% дороже, чем на вещи мастерской. После скидок округляем цену каждого нанесения до ближайших 10 ₽.`;
 
 /** Apply both percentages before rounding each placement to the nearest 10 ₽. */
 export function textilePrintPrice(base: number, own: boolean, discountFactor = 1): number {
@@ -542,7 +541,6 @@ function garment(args: {
       if (args.blankFrom && !isOwn(sel)) notes.push('Наличие и точную цену изделия уточнит менеджер.');
       if (args.own && isOwn(sel)) notes.push(`${ownForms.own}: принесите ${ownForms.it} в мастерскую, напечатаем на ${ownForms.onIt}. Подойдут хлопок, смесовые ткани, синтетика.`);
       if (!args.blank) notes.push('Печать на вашем изделии. Подойдут хлопок, смесовые ткани, синтетика.');
-      if (isOwn(sel)) notes.push(OWN_PRINT_NOTE);
       if (qty >= maxQty) notes.push(`Нужно больше ${maxQty} шт? Цену рассчитаем индивидуально — отправьте заявку.`);
       return {
         unit,
@@ -637,7 +635,7 @@ function sublimated(args: { id: string; name: string; short: string; image?: str
         return { label, printIndex, per: perItem ? 'шт' : 'заказ', amount: perItem ? run / qty : tens(sum) - previous };
       });
       const nb = ladder(sel).find(t => t.from > qty && t.price < unit);
-      return { unit, total, breakdown, next: nb ? { qty: nb.from, unit: nb.price } : undefined, notes: args.blank ? args.notes : [...args.notes, OWN_PRINT_NOTE] };
+      return { unit, total, breakdown, next: nb ? { qty: nb.from, unit: nb.price } : undefined, notes: args.notes };
     },
   };
 }

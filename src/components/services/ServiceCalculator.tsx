@@ -3,7 +3,7 @@ import { cartPreset } from '@/lib/cart-edit';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import CalculatorEstimate from '../islands/CalculatorEstimate';
 import GarmentViews from '../garment/GarmentViews';
-import { findProduct, OWN_PRINT_NOTE, rub, type Choice, type Product, type Selection } from '@/data/pricing';
+import { findProduct, rub, type Choice, type Product, type Selection } from '@/data/pricing';
 import { CALC_APPLY_EVENT, takeCalcPreset, tileItemName, type CalcApplyDetail, type CalcTile } from '@/lib/calc-preset';
 import { ESTIMATE_EVENT, getEstimate, openOrder, saveCalculation, type EstimateItem } from '@/lib/estimate';
 import CalculationSummary, { printSizeHint } from '../islands/CalculationSummary';
@@ -243,7 +243,7 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
           <span>{tileLabels[option.product] ?? option.label}</span>
         </label>)}
       </div>
-      <p class="sc-hint">{serviceHint}{tile.own && ` ${OWN_PRINT_NOTE}`}</p>
+      <p class="sc-hint">{serviceHint}</p>
     </fieldset>
     {dtf && <SheetPlanner cost={sheetCost} onApply={applyLayout} />}
     <div class="sc-grid">

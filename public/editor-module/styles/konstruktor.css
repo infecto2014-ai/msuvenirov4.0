@@ -138,11 +138,6 @@
 .kz-tpl-img { aspect-ratio: 1; border-radius: 11px; background: var(--paper-2); display: grid; place-items: center; overflow: hidden; }
 .kz-tpl-img svg { width: 100%; height: 100%; }
 .kz-tpl-t { font-size: 12px; font-weight: 600; padding: 0 4px 2px; line-height: 1.2; }
-.kz-holiday-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
-.kz-holiday-preview { aspect-ratio: 1.08; }
-.kz-holiday-more { margin-top: 10px; }
-.kz-tpl:disabled { border-color: var(--line); cursor: default; transform: none; box-shadow: none; }
-.kz-tpl[aria-busy="true"] { cursor: progress; }
 
 .kz-layers-h { display: flex; justify-content: space-between; }
 .kz-layers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

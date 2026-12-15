@@ -1,6 +1,6 @@
 import { objectQuote, objectRules, objectSelection } from '@/components/objects/object-model';
 import { businessCards, businessCategories, type BusinessCard } from '@/data/business-cards';
-import { findProduct, rub, per100cm2, OWN_PRINT_SURCHARGE_PERCENT, STICKER_RATE_UNIT, STICKER_MIN_SUM, stickerRate, vinylTiers, workshopRates } from '@/data/pricing';
+import { findProduct, rub, per100cm2, STICKER_RATE_UNIT, STICKER_MIN_SUM, stickerRate, vinylTiers, workshopRates } from '@/data/pricing';
 import { site } from '@/data/site';
 import { priceCalcUrl } from './price-links';
 
@@ -59,7 +59,7 @@ export function businessOffer(entry: BusinessCard) {
     summary = 'Цена за 1 м².';
   }
   if (key === 'own-item' || key === 'sub-print') {
-    summary = 'Цена за одно нанесение на вашей вещи. Надбавка ' + OWN_PRINT_SURCHARGE_PERCENT + '% уже включена.';
+    summary = 'Цена за одно нанесение на вашей вещи.';
   }
   if (entry.starting) summary = summary.replace('Цена', 'Начальная цена');
   // В профиле принимаются заказы на изготовление. Наличие заготовки уточняется отдельно.

@@ -1,5 +1,5 @@
 import {
-  categories, COLOR_MIN, defaultSelection, extraPrintFactor, OWN_PRINT_NOTE,
+  categories, COLOR_MIN, defaultSelection, extraPrintFactor,
   rub, STICKER_RATE_UNIT, shopperAvailability, type PriceTable, type Product,
 } from './pricing';
 import { giftCards } from './photo-gifts';
@@ -64,7 +64,6 @@ interface Service {
 
 const discount = Math.round((1 - extraPrintFactor[1]) * 100);
 export const discountNote = 'Самый дорогой DTF-принт оплачивается полностью, остальные на той же вещи — со скидкой ' + discount + '%.';
-const ownNote = OWN_PRINT_NOTE + ' ' + discountNote;
 
 function apparel(id: string, name: string, href: string, key: keyof typeof COLOR_MIN, model: string): Service {
   const sku = key === 'tshirt' ? 'tshirt-unisex' : key;
@@ -80,7 +79,7 @@ function apparel(id: string, name: string, href: string, key: keyof typeof COLOR
     id, name, href, main: [garment(sku, model + ' с одним принтом DTF')], more,
     details: key === 'tshirt' ? 'Детские, оверсайз, своя футболка и дополнительные принты' : 'Своя вещь, дополнительные принты и состав цены',
     note: colors + ' Больше ' + product(sku).qty.max + ' шт. — по запросу.',
-    moreNote: ownNote,
+    moreNote: discountNote,
     tags: {
       tshirt: 'футболках футболке футболку футболок', hoodie: 'толстовка с капюшоном толстовки с капюшоном', polo: 'рубашка поло рубашки поло',
       cap: 'кепки кепка кепке кепках бейсболках', shopper: 'сумки сумка сумках шопперах шоппере',
@@ -121,15 +120,15 @@ export const sections: { name: string; items: Service[] }[] = [
     apparel('polo', 'Поло', '/pechat-na-polo#g-calc-title', 'polo', 'Поло'),
     apparel('shoppery', 'Шопперы', '/pechat-na-shopperah#g-calc-title', 'shopper', 'Хлопковый шоппер'),
     apparel('kepki', 'Бейсболки', '/pechat-na-kepkah#g-calc-title', 'cap', 'Бейсболка'),
-    { id: 'svoi', name: 'Печать на своей одежде', href: '/pechat-na-odezhde#own-title', main: [own, ownExtra], note: ownNote, tags: 'текстиль заказчика своя вещь DTF футболка худи шоппер толстовка' },
-    { id: 'specodezhda', name: 'Спецодежда', href: '/pechat-na-specodezhde#g-calc-title', main: [own], more: [ownExtra], note: ownNote },
+    { id: 'svoi', name: 'Печать на своей одежде', href: '/pechat-na-svoey-odezhde#calc', main: [own, ownExtra], note: discountNote, tags: 'текстиль заказчика своя вещь DTF футболка худи шоппер толстовка' },
+    { id: 'specodezhda', name: 'Спецодежда', href: '/pechat-na-specodezhde#g-calc-title', main: [own], more: [ownExtra], note: discountNote },
     { id: 'forma', name: 'Спортивная форма', href: '/pechat-na-sportivnoy-forme#g-calc-title', main: [own], more: [ownExtra, shirtSub],
-      note: 'Фамилия и номер на спине считаются одним принтом. ' + ownNote },
+      note: 'Фамилия и номер на спине считаются одним принтом. ' + discountNote },
     { id: 'fartuki', name: 'Фартуки', main: [garment('apron', 'Фартук мастерской с принтом')], note: 'Наличие и итоговую стоимость уточните в мастерской. Свыше ' + product('apron').qty.max + ' шт. — по запросу.' },
     { id: 'sublimaciya', name: 'Сублимация', href: '/sublimacionnaya-pechat#g-calc-title',
       main: [garment('sub-print', 'Одно нанесение на вашу светлую синтетику', 'own')],
       more: [shirtSub, garment('shopper-sub', 'Шоппер мастерской с одним принтом'), rate('tshirt-sub'), rate('shopper-sub')],
-      details: 'Футболки и шопперы мастерской, печать второй стороны', note: OWN_PRINT_NOTE },
+      details: 'Футболки и шопперы мастерской, печать второй стороны' },
     { id: 'dtf', name: 'DTF и сублимация листами', tags: 'листы термотрансфер трансферы', href: '/dtf-pechat#g-calc-title',
       main: [rate('dtf-sheet', 'За лист'), rate('sub-sheet', 'За лист')], note: 'Без переноса на ткань. Поле DTF — 28 × 38 см.' },
   ] },

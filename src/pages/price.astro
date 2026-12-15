@@ -7,7 +7,7 @@ import CatalogContact from '@/components/CatalogContact.astro';
 import PriceTable from '@/components/PriceTable.astro';
 import { priceGroups } from '@/data/price-examples';
 import { sections, discountNote } from '@/data/price-list';
-import { OWN_PRINT_NOTE, rub } from '@/data/pricing';
+import { rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { priceRateTargets } from '@/lib/price-links-data';
 import { priceSrcset } from '@/lib/price-image';
@@ -34,7 +34,7 @@ const faq = [
   },
   {
     q: 'Как считается печать на моей вещи?',
-    a: `${OWN_PRINT_NOTE} В разделе «Печать на своей одежде» эта надбавка уже учтена.`,
+    a: 'В разделе «Печать на своей одежде» выберите размер принта и тираж. Вы платите только за нанесение.',
   },
 ];
 const schema = [

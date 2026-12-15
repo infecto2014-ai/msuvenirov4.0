@@ -6,7 +6,6 @@ import OfferMeta from '@/components/OfferMeta.astro';
 import CatalogFaq from '@/components/CatalogFaq.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
 import { COLOR_MIN, rub } from '@/data/pricing';
-import { editorUrl } from '@/lib/editor-links';
 import { boxedMug, offer } from '@/lib/gift-offers';
 import { giftInquiry as groupInquiry } from '@/lib/order';
 import { giftCards } from '@/data/photo-gifts';
@@ -65,18 +64,17 @@ interface Gift {
   price: number;
   href: string;
   unit?: string;
-  templates?: string;
 }
 const catalog: Gift[] = [
-  { ...offer('textile', 'shopper', '/pechat-na-shopperah'), id: 'shopper', templates: editorUrl('shopper', 'natural', 1), type: 'textile', audiences: 'family santa team',
+  { ...offer('textile', 'shopper', '/pechat-na-shopperah'), id: 'shopper', type: 'textile', audiences: 'family santa team',
     name: 'Шоппер с принтом', image: seasonImage('new-year-shopper-960'),
     alt: 'Светлый тканевый шоппер с ёлочкой и надписью «Секретный подарок»',
     copy: 'Хлопковый шоппер натурального цвета с одним принтом А4. Добавьте имя или рисунок.' },
   { ...offer('textile', 'tshirt-unisex', '/pechat-na-futbolkah', { print1: 'a6' }, 'tshirt-calc'),
-    id: 'tshirt', templates: editorUrl('tshirt', 'white', 1), type: 'textile', audiences: 'family team', name: 'Футболка с принтом', image: seasonImage('shirts'),
+    id: 'tshirt', type: 'textile', audiences: 'family team', name: 'Футболка с принтом', image: seasonImage('shirts'),
     alt: 'Две светлые футболки разного размера с рисунками мандаринов',
     copy: 'Белая взрослая футболка с одним принтом А6. Можно выбрать детский размер для семейного фото.' },
-  { ...offer('textile', 'hoodie', '/pechat-na-hudi'), id: 'hoodie', templates: editorUrl('hoodie', 'white', 1), type: 'textile', audiences: 'family team',
+  { ...offer('textile', 'hoodie', '/pechat-na-hudi'), id: 'hoodie', type: 'textile', audiences: 'family team',
     name: 'Худи с принтом', image: seasonImage('hoodie'),
     alt: 'Зелёное худи с небольшим еловым принтом на груди рядом со светлой футболкой',
     copy: `Цена за белое или чёрное худи с одним принтом А4. Цветные худи, как на фото, заказывают от ${COLOR_MIN.hoodie} шт.` },
@@ -172,10 +170,7 @@ const itemTypes = [
         <h2 class="merch-section-title" id="podbor" tabindex="-1">Что <span>подарим?</span></h2>
         <div>
           <p>Цены указаны за один подарок с печатью в описанном варианте. Цвет, доплаты и стоимость тиража можно уточнить в калькуляторе.</p>
-          <div class="selection-links">
-            <a class="ob-link" href={`${base}/pechat-na-svoey-odezhde`}>Печать на вашей одежде <span aria-hidden="true">↗</span></a>
-            <a class="ob-link" href={`${base}/konstruktor?panel=templates&collection=holiday`}>Новогодние шаблоны <span aria-hidden="true">↗</span></a>
-          </div>
+          <a class="ob-link" href={`${base}/pechat-na-svoey-odezhde`}>Печать на вашей одежде <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <div id="santa" class="picker-anchor"></div>
@@ -223,10 +218,7 @@ const itemTypes = [
                 <p class="gift-price"><strong>{rub(item.price)}</strong> <span>{item.unit ?? 'за штуку'}</span></p>
                 <h3 itemprop="name">{item.name}</h3>
                 <p itemprop="description" class="gift-description">{item.copy}</p>
-                <div class="gift-actions">
-                  <a itemprop="url" class="ob-link" href={item.href} aria-label={`Рассчитать: ${item.name.toLowerCase()}`}>Рассчитать <span aria-hidden="true">↗</span></a>
-                  {item.templates && <a class="ob-link" href={`${base}${item.templates}&panel=templates&collection=holiday`} aria-label={`Выбрать новогодний шаблон · ${item.name.toLowerCase()}`}>Шаблоны <span aria-hidden="true">↗</span></a>}
-                </div>
+                <a itemprop="url" class="ob-link" href={item.href} aria-label={`Рассчитать: ${item.name.toLowerCase()}`}>Рассчитать <span aria-hidden="true">↗</span></a>
               </div>
             </article>
           ))}
@@ -417,8 +409,7 @@ const itemTypes = [
 
   .team-copy .ob-title { margin: 0; }
   .selection-top p { max-width: 41ch; margin: 0; color: var(--ob-muted); }
-  .selection-links { display: flex; flex-wrap: wrap; column-gap: 1.1rem; margin-top: .25rem; }
-  .selection-links a { display: inline-flex; gap: .35rem; align-items: center; min-height: 2.75rem; }
+  .selection-top .ob-link { margin-top: .25rem; display: inline-flex; gap: .35rem; align-items: center; min-height: 2.75rem; }
   holiday-picker { display: block; }
 
   #podbor,
@@ -510,8 +501,7 @@ const itemTypes = [
   .gift-price span { font-size: .74rem; color: var(--ob-muted); }
   .gift-copy h3 { margin: 0; font: 660 clamp(1.36rem, 2.1vw, 2rem)/1.14 var(--ob-display); letter-spacing: -.025em; }
   .gift-copy .gift-description { margin: .62rem 0 .65rem; color: var(--ob-muted); font-size: .92rem; }
-  .gift-actions { display: flex; flex-wrap: wrap; gap: 0 1.15rem; margin-top: auto; }
-  .gift-copy .ob-link { display: inline-flex; gap: .35rem; align-items: center; min-height: 2.75rem; }
+  .gift-copy .ob-link { margin-top: auto; display: inline-flex; gap: .35rem; align-items: center; min-height: 2.75rem; }
   .ornament-note { max-width: 67ch; margin: 1.35rem 0 0; color: var(--ob-muted); font-size: .9rem; }
 
   .team-grid {

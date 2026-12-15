@@ -1,5 +1,5 @@
 import type { GarmentPage } from './types';
-import { COLOR_MIN, OWN_PRINT_NOTE } from '../pricing';
+import { COLOR_MIN } from '../pricing';
 
 const slug = '/pechat-na-polo';
 const serviceName = 'Печать на поло';
@@ -70,7 +70,7 @@ export const polo: GarmentPage = {
     },
     {
       q: 'Можно принести своё поло?',
-      a: `Да, выберите «Своё поло» в калькуляторе. В расчёт войдёт только печать. ${OWN_PRINT_NOTE}`,
+      a: 'Да, выберите «Своё поло» в калькуляторе. В расчёт войдёт только печать.',
     },
     {
       q: 'Как подобрать размеры поло для команды?',
