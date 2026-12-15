@@ -40,6 +40,10 @@ test('сохраняем 87 карточек из профиля и единиц
   for (const o of businessOffers) {
     expect(businessCategories[o.category]).toBeTruthy();
     expect(o.name + o.description).not.toContain('{price}');
+    expect(o.description).not.toMatch(/шт\.\.|25–49|от одной до четырёх|от 1 до 20 экземпляров|от 1 до 3 листов/);
+    if (o.key === 'own-item' || o.key === 'sub-print') expect(o.description).toContain('Надбавка 15% уже включена.');
+    if (o.qty > 1 && o.price === o.total) expect(o.name).toContain('тираж ' + o.qty + ' шт.');
+    if (o.qty > 1 && o.price !== o.total) expect(o.name).toContain(' ' + o.qty + ' шт.');
     if (o.source === 'gifts') expect(o.description).toContain('Наличие заготовки уточним');
     if (o.starting) expect(o.name).toMatch(/от .+ ₽/);
   }

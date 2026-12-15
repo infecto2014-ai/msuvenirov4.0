@@ -1,6 +1,6 @@
 import { objectQuote, objectRules, objectSelection } from '@/components/objects/object-model';
 import { businessCards, businessCategories, type BusinessCard } from '@/data/business-cards';
-import { findProduct, rub, per100cm2, STICKER_RATE_UNIT, STICKER_MIN_SUM, stickerRate, vinylTiers, workshopRates } from '@/data/pricing';
+import { findProduct, rub, per100cm2, OWN_PRINT_SURCHARGE_PERCENT, STICKER_RATE_UNIT, STICKER_MIN_SUM, stickerRate, vinylTiers, workshopRates } from '@/data/pricing';
 import { site } from '@/data/site';
 
 export { businessCategories };
@@ -37,9 +37,9 @@ export function businessOffer(entry: BusinessCard) {
   } else if (key === 'vinyl-sticker' || key === 'sticker-3d') {
     const vinyl = key === 'vinyl-sticker';
     price = vinyl ? per100cm2(vinylTiers[0].price) : stickerRate.simple;
-    suffix = (vinyl ? 'за ' + STICKER_RATE_UNIT : 'за 1 см²') + ', от ' + qty + ' шт.';
-    summary = 'Цена ' + suffix + '. Заказ от ' + rub(STICKER_MIN_SUM) + '.';
-    details += vinyl ? ' При тираже 100 шт. цена за ' + STICKER_RATE_UNIT + ' — ' + rub(price) + '.'
+    suffix = (vinyl ? 'за ' + STICKER_RATE_UNIT : 'за 1 см²') + ' при тираже ' + qty + ' шт.';
+    summary = 'Цена ' + suffix + ' Заказ от ' + rub(STICKER_MIN_SUM) + '.';
+    details += vinyl ? ' Стоимость зависит от площади и тиража.'
       : ' До тиражных скидок простая форма стоит ' + rub(stickerRate.simple) + ' за см², сложная — ' + rub(stickerRate.complex) + ' за см².';
   } else if (qty > 1 && unit * qty !== total) {
     price = total;
@@ -50,6 +50,9 @@ export function businessOffer(entry: BusinessCard) {
     summary = qty + ' шт. стоят ' + rub(total) + '. Цена указана за штуку.';
   } else if (source === 'wide' || key === 'onevision') {
     summary = 'Цена за 1 м².';
+  }
+  if (key === 'own-item' || key === 'sub-print') {
+    summary = 'Цена за одно нанесение на вашей вещи. Надбавка ' + OWN_PRINT_SURCHARGE_PERCENT + '% уже включена.';
   }
   if (entry.starting) summary = summary.replace('Цена', 'Начальная цена');
   // В профиле принимаются заказы на изготовление. Наличие заготовки уточняется отдельно.

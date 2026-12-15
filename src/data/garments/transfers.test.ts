@@ -110,7 +110,7 @@ test('таблица цен и правила', () => {
   expect(t.prices.products.map((p) => p.id)).toEqual(['dtf-sheet', 'sub-sheet']);
   expect(t.prices.rules.map((r) => r.text)).toEqual([
     'Цена за лист — на лист помещается сколько угодно картинок.',
-    'Лист А4 вдвое дешевле А3.',
+    'Для сублимации ставка за лист А4 вдвое ниже ставки за А3. Итог за тираж округляем до 10 ₽.',
     `Больше ${SHEET_MAX} листов — индивидуально.`,
   ]);
   expect(JSON.stringify(t)).not.toContain('Челнокова, 11');
