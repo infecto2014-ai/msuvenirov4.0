@@ -358,7 +358,7 @@ test('сохранённый малый тираж А6 остаётся забл
   expect(store.stepQty(rules, 8, -1)).toBe(8);
   expect(store.stepQty(rules, 6, 1)).toBe(8);
   expect(store.setEstimateQty('flyers', 8)).toBe(8);
-  expect(row()).toMatchObject({ qty: 8, total: 168, note: undefined });
+  expect(row()).toMatchObject({ qty: 8, total: 170, note: undefined });
   expect(store.setEstimateQty('flyers', 9)).toBe(9);
   expect(row().note).toBeTruthy();
   expect(store.flyerRunError(row())).toBeUndefined();
@@ -386,14 +386,14 @@ test('смета отделяет снятые визитки от матовы�
   const store = await load(raw);
   expect(countStored(raw)).toBe(3);
   expect(store.getEstimate().map(row => row.id)).toEqual(['matte', 'text', 'other']);
-  expect(store.getEstimate()[0]).toMatchObject({ unitPrice: 11, total: 1056 });
-  expect(store.getEstimate()[1]).toMatchObject({ total: 384, calc: { cat: 'cards', sel: { options: { variant: 's1', paper: 'matte' } } } });
+  expect(store.getEstimate()[0]).toMatchObject({ unitPrice: 11, total: 1060 });
+  expect(store.getEstimate()[1]).toMatchObject({ total: 380, calc: { cat: 'cards', sel: { options: { variant: 's1', paper: 'matte' } } } });
   expect(store.getEstimate()[2]).toEqual(other);
   expect(store.hasRetiredCards()).toBe(true);
   expect(store.setEstimateQty('old-finish', 192)).toBeUndefined();
   const write = vi.spyOn(localStorage, 'setItem');
   store.setEstimateQty('matte', 192);
-  expect(store.getEstimate()[0]).toMatchObject({ unitPrice: 9, total: 1728 });
+  expect(store.getEstimate()[0]).toMatchObject({ unitPrice: 9, total: 1730 });
   const reopened = await load(write.mock.calls.at(-1)![1]);
   expect(reopened.getEstimate()).toHaveLength(3);
   expect(reopened.hasRetiredCards()).toBe(true);
@@ -494,4 +494,14 @@ test('сохранённая кружка с коробкой обновляет
   expect(getEstimate()[0]).toMatchObject({ qty: 4, unitPrice: 510, total: 2050 });
   setEstimateQty('box', 20);
   expect(getEstimate()[0]).toMatchObject({ qty: 20, total: 7630 });
+});
+
+test('смета пересчитывает календарь при загрузке, доплаты зависят от всего тиража', async () => {
+  const calc = { cat: 'calendars', product: 'cal-quarterly',
+    sel: { qty: 49, options: { model: 'midi3', strip: 'gold', fold: ['fold'] }, dims: {} } };
+  const old = { id: 'midi', title: 'Календарь', details: '', qty: 49, unitPrice: 910, total: 44590, calc };
+  const { getEstimate, setEstimateQty } = await load(JSON.stringify([old]));
+  expect(getEstimate()[0].total).toBe(34310 + 49 * 170);
+  setEstimateQty('midi', 50);
+  expect(getEstimate()[0].total).toBe(35000 + 50 * 170);
 });

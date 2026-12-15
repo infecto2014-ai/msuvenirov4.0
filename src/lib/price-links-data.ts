@@ -60,7 +60,7 @@ export function priceRateTargets(href: string | undefined, rate: Rate): PriceRat
     if (source) {
       const { product, category } = source;
       const selection = defaultSelection(product);
-      const options = rowOptions(product, rate, row.label);
+      const options = { ...rowOptions(product, rate, row.label), ...row.options };
       selection.options = { ...selection.options, ...options };
       const rules = product.qtyFor?.(selection) ?? product.qty;
       const path = calcHref(href, category, product.id);

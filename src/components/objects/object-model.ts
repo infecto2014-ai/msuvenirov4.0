@@ -76,10 +76,12 @@ export function objectUrlPreset(search: string, kind: string, products: Product[
   if (!product) return;
   const quantity = params.get('qty');
   const qty = quantity && /^\d+$/.test(quantity) ? Number(quantity) : product.qty.default;
-  const variant = params.get('variant');
   const extras = params.getAll('extra');
   const options: CalcApplyDetail['options'] = {};
-  if (variant) options.variant = variant;
+  for (const key of ['variant', 'model', 'material', 'cut', 'format', 'paper', 'sides']) {
+    const value = params.get(key);
+    if (value && product.options?.some(group => group.id === key && group.choices.some(c => c.id === value))) options[key] = value;
+  }
   if (extras.length) options.extras = extras;
   return { product: product.id, qty, options };
 }

@@ -116,7 +116,7 @@ export interface Product {
 
 export interface PriceTable {
   columns: string[];
-  rows: { label: string; cells: string[] }[];
+  rows: { label: string; cells: string[]; options?: Selection['options'] }[];
   /** small print under the table */
   note?: string;
 }
@@ -152,7 +152,7 @@ const many = (sel: Selection, id: string): string[] => {
   return Array.isArray(v) ? v : [];
 };
 
-const round = (n: number) => Math.round(n * 100) / 100;
+const round = (n: number) => Math.round(n * 100 + 1e-8) / 100;
 
 
 export const rub = (n: number): string =>
@@ -189,7 +189,7 @@ const tiers = (from: number[], prices: number[]): Tier[] => from.map((f, i) => (
 
 const minPrice = (t: Tier[]) => Math.min(...t.map((x) => x.price));
 
-const tens = (price: number) => Math.round(price / 10) * 10;
+const tens = (price: number) => Math.round(price / 10 + 1e-9) * 10;
 
 // For large runs a 10 ₽ step in the unit price can make a larger order cheaper.
 // Interpolate whole-run totals between published runs. Only the total is payable.
@@ -200,6 +200,26 @@ function runPrice(points: Tier[], qty: number) {
   return a.price * a.from + (b.price * b.from - a.price * a.from) * (qty - a.from) / (b.from - a.from);
 }
 
+function runColumns(counts: number[], max: number) {
+  return counts.map((n, i) => (i === counts.length - 1 && n < max ? n + '–' + max : n) + ' шт');
+}
+
+const runNote = 'Цена за штуку указана для выбранных тиражей. Между ними стоимость партии растёт равномерно. Итог округляем до 10 ₽.';
+
+// The base run is billed once. Optional extras are always charged per item.
+function withExtras(breakdown: Quote['breakdown'], qty: number, run: number) {
+  const base = breakdown[0].amount;
+  const extras = breakdown.slice(1).reduce((sum, line) => sum + line.amount, 0);
+  const total = run + extras * qty;
+  if (Math.abs(run - base * qty) > 0.001) {
+    for (const [index, line] of breakdown.entries()) {
+      line.per = 'заказ';
+      line.amount = index === 0 ? run : line.amount * qty;
+    }
+  }
+  return { unit: base + extras, total, breakdown };
+}
+
 /** Simple product: price per piece depends on a variant and on quantity. */
 function tiered(args: {
   id: string;
@@ -207,7 +227,7 @@ function tiered(args: {
   short?: string;
   image?: string;
   qty: QtyConfig;
-  smooth?: boolean;
+  preciseRate?: boolean;
   variantLabel?: string;
   variants: { id: string; label: string; hint?: string; tiers: Tier[] }[];
   extras?: { id: string; label: string; price: number }[];
@@ -236,6 +256,7 @@ function tiered(args: {
       default: [],
     });
   }
+  const counts = args.variants[0].tiers.map(t => t.from);
   const variantOf = (sel: Selection) => args.variants.find((v) => v.id === one(sel, 'variant', args.variants[0].id)) ?? args.variants[0];
   return {
     id: args.id,
@@ -246,10 +267,8 @@ function tiered(args: {
     options: groups,
     fromPrice: Math.min(...args.variants.map((v) => minPrice(v.tiers))),
     table: {
-      columns: args.smooth ? args.variants[0].tiers.map((t, i, all) =>
-        i === all.length - 1 ? t.from + '–' + args.qty.max + ' шт' : t.from + ' шт')
-        : qtyLabels(args.variants[0].tiers.map((t) => t.from), args.qty),
-      ...(args.smooth && { note: 'Цены за штуку для указанных тиражей. Для другого количества калькулятор рассчитает сумму партии с округлением до 10 ₽. Свыше ' + args.qty.max + ' шт. — по запросу.' }),
+      columns: counts.length > 1 ? runColumns(counts, args.qty.max) : qtyLabels(counts, args.qty),
+      ...(counts.length > 1 && { note: runNote + (args.qty.moreIn ? ' Дальше считаем по тарифу за см².' : ' Свыше ' + args.qty.max + ' шт. — по запросу.') }),
       rows: [
         ...args.variants.map((v) => ({ label: args.variants.length > 1 ? v.label : args.name, cells: v.tiers.map((t) => rub(t.price)) })),
         ...(args.extras ?? []).map((e) => ({ label: `+ ${e.label}`, cells: args.variants[0].tiers.map(() => `+${rub(e.price)}`) })),
@@ -258,30 +277,18 @@ function tiered(args: {
     ladder: (sel) => variantOf(sel).tiers,
     quote: (sel) => {
       const v = variantOf(sel);
-      const run = args.smooth ? tens(runPrice(v.tiers, sel.qty)) : undefined;
-      const base = run === undefined ? tierPrice(v.tiers, sel.qty) : tens(run / sel.qty);
+      const run = runPrice(v.tiers, sel.qty);
+      const base = args.preciseRate ? round(run / sel.qty) : tens(run / sel.qty);
       const breakdown: Quote['breakdown'] = [{ label: args.variants.length > 1 ? v.label : args.name, amount: base, per: 'шт' }];
-      let unit = base;
       for (const id of many(sel, 'extras')) {
         const e = args.extras?.find((x) => x.id === id);
-        if (e) {
-          unit += e.price;
-          breakdown.push({ label: e.label, amount: e.price, per: 'шт' });
-        }
+        if (e) breakdown.push({ label: e.label, amount: e.price, per: 'шт' });
       }
-      const nt = args.smooth ? v.tiers.find(t => t.from > sel.qty && t.price < base) : nextTier(v.tiers, sel.qty);
-      const total = run === undefined ? Math.round(unit * sel.qty) : run + (unit - base) * sel.qty;
-      if (run !== undefined && total !== unit * sel.qty) {
-        for (const line of breakdown) {
-          line.per = 'заказ';
-          line.amount = line === breakdown[0] ? run : line.amount * sel.qty;
-        }
-      }
+      const result = withExtras(breakdown, sel.qty, tens(run));
+      const nt = v.tiers.find(t => t.from > sel.qty && t.price < base);
       return {
-        unit,
-        total,
-        breakdown,
-        next: nt ? { qty: nt.from, unit: unit - base + nt.price } : undefined,
+        ...result,
+        next: nt ? { qty: nt.from, unit: result.unit - base + nt.price } : undefined,
         notes: args.notes ?? [],
       };
     },
@@ -545,15 +552,15 @@ function garment(args: {
 
 // ---------------------------------------------------------------- sublimation (owner, 05.11.2026)
 
-/** Sublimation print price per print by format; tiers «до 10 / до 20 / до 50 / от 100 шт» → 1–10 / 11–20 / 21–99 / 100+. */
+// Shared print anchors keep the same format at the same price on both products.
+const subTierFrom = [1, 10, 21, 50, 100];
 export const subPrint: Record<'a6' | 'a5' | 'a4' | 'a3', { label: string; size: string; tiers: Tier[] }> = {
-  a6: { label: 'А6', size: '10,5×14,8 см', tiers: tiers([1, 11, 21, 100], [175, 110, 80, 60]) },
-  a5: { label: 'А5', size: '14,8×21 см', tiers: tiers([1, 11, 21, 100], [240, 150, 100, 80]) },
-  a4: { label: 'А4', size: '21×29,7 см', tiers: tiers([1, 11, 21, 100], [400, 210, 150, 130]) },
-  a3: { label: 'А3', size: '29,7×42 см', tiers: tiers([1, 11, 21, 100], [600, 380, 250, 200]) },
+  a6: { label: 'А6', size: '10,5×14,8 см', tiers: tiers(subTierFrom, [175, 110, 80, 70, 60]) },
+  a5: { label: 'А5', size: '14,8×21 см', tiers: tiers(subTierFrom, [240, 150, 100, 90, 80]) },
+  a4: { label: 'А4', size: '21×29,7 см', tiers: tiers(subTierFrom, [400, 210, 150, 140, 130]) },
+  a3: { label: 'А3', size: '29,7×42 см', tiers: tiers(subTierFrom, [600, 380, 250, 220, 200]) },
 };
 type SubFormat = keyof typeof subPrint;
-const subTierFrom = [1, 11, 21, 100];
 
 /** Product priced as optional blank + one or two sublimation prints (each side at its own price). */
 function sublimated(args: { id: string; name: string; short: string; image?: string; blank?: Tier[]; min: number; places: number; formats: SubFormat[]; notes: string[]; places_?: string[] }): Product {
@@ -574,13 +581,21 @@ function sublimated(args: { id: string; name: string; short: string; image?: str
   }
   const prints = (sel: Selection): SubFormat[] =>
     options.map((g, i) => one(sel, g.id, i === 0 ? args.formats[0] : 'none')).filter((v): v is SubFormat => v in subPrint);
-  const printAt = (f: SubFormat, qty: number) => textilePrintPrice(tierPrice(subPrint[f].tiers, qty), !args.blank);
-  const unitAt = (sel: Selection, qty: number) =>
-    (args.blank ? tierPrice(args.blank, qty) : 0) + prints(sel).reduce((a, f) => a + printAt(f, qty), 0);
-  const breaks = [...new Set([args.min, ...subTierFrom.filter((t) => t > args.min), ...(args.blank ?? []).map((t) => t.from)])].sort((a, b) => a - b);
-  // price table columns = the quote's steps: from the minimum (tshirt-sub: «10 шт», not «1–10 шт»), the print tiers above
-  // it and the blank's own steps (shopper-sub: 230 ₽ from 50 pcs) — every cell is the price at its column's first quantity
-  const cols = breaks;
+  const cols = subTierFrom.filter(n => n >= args.min);
+  const printRates = (f: SubFormat) => subPrint[f].tiers.map(({ from, price }) => ({
+    from, price: textilePrintPrice(price, !args.blank),
+  }));
+  const linesFor = (sel: Selection) => [
+    ...(args.blank ? [{ label: args.name, rates: args.blank, printIndex: undefined }] : []),
+    ...prints(sel).map((f, i) => ({
+      label: 'Сублимация ' + subPrint[f].label + (args.places > 1 ? ' (' + placeLabels[i].toLowerCase() + ')' : ''),
+      rates: printRates(f), printIndex: i,
+    })),
+  ];
+  const ladder = (sel: Selection) => {
+    const lines = linesFor(sel);
+    return cols.map(from => ({ from, price: lines.reduce((sum, line) => sum + tierPrice(line.rates, from), 0) }));
+  };
   return {
     id: args.id,
     name: args.name,
@@ -590,21 +605,32 @@ function sublimated(args: { id: string; name: string; short: string; image?: str
     options,
     fromPrice: (args.blank ? minPrice(args.blank) : 0) + textilePrintPrice(Math.min(...args.formats.map((f) => minPrice(subPrint[f].tiers))), !args.blank),
     table: {
-      columns: rangeLabels(cols),
+      columns: runColumns(cols, 2000),
+      note: runNote,
       rows: [
         ...(args.blank ? [{ label: args.name, cells: cols.map((q) => rub(tierPrice(args.blank!, Math.max(q, args.min)))) }] : []),
-        ...args.formats.map((f) => ({ label: `+ сублимация ${subPrint[f].label}`, cells: cols.map((q) => `+${rub(printAt(f, Math.max(q, args.min)))}`) })),
+        ...args.formats.map((f) => ({ label: `+ сублимация ${subPrint[f].label}`, cells: cols.map((q) => `+${rub(tierPrice(printRates(f), q))}`) })),
       ],
     },
-    ladder: (sel) => breaks.map((from) => ({ from, price: unitAt(sel, from) })),
+    ladder,
     quote: (sel) => {
-      const qty = sel.qty;
-      const breakdown: Quote['breakdown'] = [];
-      if (args.blank) breakdown.push({ label: args.name, amount: tierPrice(args.blank, qty), per: 'шт' });
-      prints(sel).forEach((f, i) => breakdown.push({ label: `Сублимация ${subPrint[f].label}${args.places > 1 ? ` (${placeLabels[i].toLowerCase()})` : ''}`, amount: printAt(f, qty), per: 'шт', printIndex: i }));
-      const unit = unitAt(sel, qty);
-      const nb = breaks.map((from) => ({ from, price: unitAt(sel, from) })).find((t) => t.from > qty && t.price < unit);
-      return { unit, total: Math.round(unit * qty), breakdown, next: nb ? { qty: nb.from, unit: nb.price } : undefined, notes: args.blank ? args.notes : [...args.notes, OWN_PRINT_NOTE] };
+      const { qty } = sel;
+      const lines = linesFor(sel).map(({ label, rates, printIndex }) => ({
+        label, run: runPrice(rates, qty), printIndex,
+      }));
+      const raw = lines.reduce((sum, line) => sum + line.run, 0);
+      const total = tens(raw);
+      const unit = tens(raw / qty);
+      const perItem = lines.every(line => line.run === tens(line.run / qty) * qty);
+      // Round cumulative subtotals so the last line absorbs any rounding difference.
+      let sum = 0;
+      const breakdown: Quote['breakdown'] = lines.map(({ label, run, printIndex }) => {
+        const previous = tens(sum);
+        sum += run;
+        return { label, printIndex, per: perItem ? 'шт' : 'заказ', amount: perItem ? run / qty : tens(sum) - previous };
+      });
+      const nb = ladder(sel).find(t => t.from > qty && t.price < unit);
+      return { unit, total, breakdown, next: nb ? { qty: nb.from, unit: nb.price } : undefined, notes: args.blank ? args.notes : [...args.notes, OWN_PRINT_NOTE] };
     },
   };
 }
@@ -715,7 +741,7 @@ const textile: Category = {
       name: 'Шоппер для сублимации',
       short: 'небелёный лён, 330 г/м², от 10 шт',
       image: '/portfolio/scroll/illustrated-tote.webp',
-      blank: tiers([10, 50], [250, 230]),
+      blank: tiers([10, 21, 50], [250, 240, 230]),
       min: 10,
       places: 2,
       formats: ['a6', 'a5', 'a4', 'a3'],
@@ -777,7 +803,6 @@ const mugs: Category = {
   products: [
     tiered({
       id: 'mug',
-      smooth: true,
       name: 'Кружка 330 мл',
       short: 'классическая, d=82 мм — кружка и печать в цене',
       image: '/img/mug-finishes/white.png',
@@ -860,7 +885,6 @@ const mugs: Category = {
     // owner, 04.11.2026
     tiered({
       id: 'mug-big',
-      smooth: true,
       name: 'Кружка 425 мл',
       short: 'увеличенной ёмкости, белая, d=82 мм',
       image: '/img/mug-finishes/large.png',
@@ -870,7 +894,6 @@ const mugs: Category = {
     }),
     tiered({
       id: 'coffee-set',
-      smooth: true,
       name: 'Кофейный набор',
       short: 'чашка 150 мл, блюдце и ложка, белый',
       image: '/img/mug-finishes/coffee.png',
@@ -880,7 +903,6 @@ const mugs: Category = {
     }),
     tiered({
       id: 'beer-mug',
-      smooth: true,
       name: 'Пивная кружка 600 мл',
       short: 'белая, d=82 мм',
       image: '/img/mug-finishes/beer.png',
@@ -903,7 +925,6 @@ const badges: Category = {
   products: [
     tiered({
       id: 'badge-roll',
-      smooth: true,
       name: 'Значок закатной',
       short: 'круглый, на булавке',
       image: '/img/products/badges-640.webp',
@@ -916,7 +937,6 @@ const badges: Category = {
     }),
     tiered({
       id: 'badge-pin',
-      smooth: true,
       name: 'Значок на цанге',
       short: 'металлический, круглый',
       qty: { min: 25, max: 1000, default: 25, individualAbove: true },
@@ -968,6 +988,7 @@ const magnets: Category = {
   products: [
     tiered({
       id: 'magnet-vinyl',
+      preciseRate: true,
       name: 'Магнит виниловый',
       short: 'тиражи от 100 шт',
       qty: { min: 100, max: 3000, default: 100 },
@@ -989,7 +1010,7 @@ const magnets: Category = {
       variants: [
         { id: 's105', label: '105×105 мм', tiers: tiers(magnetTiers, [160, 140, 120, 110, 90]) },
         { id: 'r10570', label: '105×70 мм', tiers: tiers(magnetTiers, [160, 140, 120, 110, 90]) },
-        { id: 'r8055', label: '80×55 мм', tiers: tiers(magnetTiers, [130, 100, 90, 80, 75]) },
+        { id: 'r8055', label: '80×55 мм', tiers: tiers(magnetTiers, [130, 100, 90, 80, 80]) },
       ],
     }),
     photoMagnet,
@@ -997,13 +1018,7 @@ const magnets: Category = {
 };
 
 // ---------------------------------------------------------------- 3D stickers (area)
-// Owner (05.11.2026): epoxy 3D stickers, minimum 30 pcs; 5 ₽/см² simple cut, 7 ₽/см² complex cut;
-// −5% from 100 pcs, −10% from 200 pcs. A sticker pack (several designs) is priced by the same formula
-// (or individually); a set of 3×3 cm stickers: 3 pcs — 200 ₽/шт, 5 — 150 ₽/шт, 10–30 — 100 ₽/шт.
-// Owner (05.11.2026, later): epoxy stickers up to 300 pcs, packs 10–200, more — individually; a set above 30 pcs
-// is counted as epoxy stickers. Vinyl contour-cut stickers (matte or gloss, cut does not change the price):
-// from 100 pcs, 100–299 — 0.25 ₽/см², 300+ — 0.2 ₽/см²; vinyl sticker packs from 50: А6 80 / А5 120, from 100: 70 / 105.
-
+// Single stickers and packs use the same area and the same total number of stickers.
 export const STICKER_MIN = 30;
 export const stickerRate = { simple: 5, complex: 7 } as const;
 /** discount by the total number of stickers in the order */
@@ -1011,7 +1026,7 @@ export const stickerDiscounts = [
   { from: 100, off: 0.05 },
   { from: 200, off: 0.1 },
 ];
-const stickerOff = (count: number) => stickerDiscounts.filter((d) => count >= d.from).reduce((m, d) => Math.max(m, d.off), 0);
+const epoxyTiers = [{ from: STICKER_MIN, price: 1 }, ...stickerDiscounts.map(d => ({ from: d.from, price: 1 - d.off }))];
 const cutGroup: OptionGroup = {
   id: 'cut',
   label: 'Вырубка',
@@ -1031,37 +1046,70 @@ const isSmall = (sel: Selection) => (sel.dims.w ?? 4) * (sel.dims.h ?? 4) < SMAL
 const rateOf = (sel: Selection) => round(baseRateOf(sel) * (isSmall(sel) ? 1 + SMALL_STICKER_EXTRA : 1));
 const smallNote = `Стикер меньше ${SMALL_STICKER_AREA} см² — цена +${Math.round(SMALL_STICKER_EXTRA * 100)}%.`;
 export const STICKER_MAX = 300;
-/** minimum order sum for single stickers (epoxy and vinyl), owner 05.11.2026 */
 export const STICKER_MIN_SUM = 850;
-/** smallest run for a size: the base minimum, or more — rounded up to tens — so the order is at least STICKER_MIN_SUM */
-const minRun = (base: number, max: number, unitAt: (qty: number) => number) => {
-  if (base * unitAt(base) >= STICKER_MIN_SUM) return base;
-  let n = Math.ceil(base / 10) * 10;
-  while (n < max && n * unitAt(n) < STICKER_MIN_SUM) n += 10;
-  return Math.min(n, max);
-};
 export const PACK_MIN = 10;
 export const PACK_MAX = 200;
-const stickerTable = (label: string): PriceTable => ({
-  columns: [`${STICKER_MIN}–99 шт`, '100–199 шт', `200–${STICKER_MAX} шт`],
-  rows: [
-    { label: `${label}: простая вырубка, за см²`, cells: [0, 0.05, 0.1].map((o) => rub(round(stickerRate.simple * (1 - o)))) },
-    { label: `${label}: сложная вырубка, за см²`, cells: [0, 0.05, 0.1].map((o) => rub(round(stickerRate.complex * (1 - o)))) },
-  ],
-  note: `Стикер меньше ${SMALL_STICKER_AREA} см² — +${Math.round(SMALL_STICKER_EXTRA * 100)}% к цене. Минимальный заказ — ${STICKER_MIN} стикеров и не меньше ${STICKER_MIN_SUM} ₽ (для маленьких стикеров — больше штук), больше ${STICKER_MAX} — индивидуально. Цена стикера = площадь (ширина × высота, см²) × цена за см².`,
-});
-const PACK_SIZES = [3, 4, 5, 6, 8, 10, 12];
-const epoxyMin = (sel: Selection) =>
-  minRun(STICKER_MIN, STICKER_MAX, (n) => round((sel.dims.w ?? 4) * (sel.dims.h ?? 4) * rateOf(sel) * (1 - stickerOff(n))));
-const minError = (n: number, w: number, h: number) =>
-  `Минимальный заказ — ${STICKER_MIN_SUM} ₽: стикеров ${w}×${h} см — от ${n} шт.`;
-
-// vinyl contour-cut stickers: price per cm² by the number of stickers, the cut does not change the price
 export const VINYL_MIN = 100;
 export const VINYL_PACK_MIN = 50;
 export const vinylTiers: Tier[] = tiers([VINYL_MIN, 300], [0.25, 0.2]);
-const vinylRate = (qty: number) => [...vinylTiers].reverse().find((t) => qty >= t.from)?.price ?? vinylTiers[0].price;
-const vinylMin = (sel: Selection) => minRun(VINYL_MIN, 10000, (n) => round((sel.dims.w ?? 5) * (sel.dims.h ?? 5) * vinylRate(n)));
+
+// Compute the raw run once, without rounding each square centimetre or sticker.
+function stickerRun(sel: Selection, kind: 'vinyl' | 'epoxy' | 'pack') {
+  const vinyl = kind === 'vinyl';
+  const pack = kind === 'pack';
+  const w = sel.dims.w ?? (vinyl ? 5 : 4);
+  const h = sel.dims.h ?? (vinyl ? 5 : 4);
+  const area = round(w * h);
+  const perPack = pack ? Number(one(sel, 'count', '6')) : 1;
+  const points = vinyl ? vinylTiers : epoxyTiers;
+  const factor = area * (vinyl ? 1 : rateOf(sel));
+  const price = (qty: number) => runPrice(points, qty * perPack) * factor;
+  const unitAt = (qty: number) => round(price(qty) / qty);
+  // Individual stickers are ordered in multiples of ten at the minimum. Packs are indivisible.
+  const step = pack ? 1 : 10;
+  let lo = (pack ? PACK_MIN : points[0].from) / step;
+  let hi = (pack ? PACK_MAX : vinyl ? 10000 : STICKER_MAX) / step;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (tens(price(mid * step)) >= STICKER_MIN_SUM) hi = mid;
+    else lo = mid + 1;
+  }
+  const min = lo * step;
+  const ladder = () => [...new Set([min, ...points.map(p => Math.ceil(p.from / perPack)).filter(qty => qty > min)])]
+    .map(from => ({ from, price: unitAt(from) }));
+  const quote = (): Quote => {
+    const { qty } = sel;
+    const count = qty * perPack;
+    const unit = unitAt(qty);
+    const total = tens(price(qty));
+    const next = ladder().find(t => t.from > qty && t.price < unit);
+    const finish = vinyl ? (one(sel, 'film', 'gloss') === 'matte' ? 'матовая' : 'глянцевая') + ' плёнка'
+      : (baseRateOf(sel) === stickerRate.complex ? 'сложная' : 'простая') + ' вырубка';
+    const label = (pack ? perPack + ' стикеров ' : 'Стикер ') + w + '×' + h + ' см, ' + finish;
+    const notes = ['Площадь стикера ' + String(area).replace('.', ',') + ' см². Стоимость тиража округляем до 10 ₽.'];
+    if (!vinyl && isSmall(sel)) notes.push(smallNote);
+    if (pack) notes.push('В заказе ' + count + ' стикеров. Скидка зависит от общего количества.');
+    const custom = pack && many(sel, 'layout').includes('custom');
+    return {
+      ...withExtras([{ label, amount: unit, per: 'шт' }], qty, total),
+      next: next && { qty: next.from, unit: next.price },
+      notes,
+      error: custom ? 'Стикеры разного размера или сложная раскладка — индивидуальный расчёт.'
+        : qty < min ? 'Минимальный заказ — ' + STICKER_MIN_SUM + ' ₽. Для размера ' + w + '×' + h + ' см от ' + min + (pack ? ' наб.' : ' шт.') : undefined,
+    };
+  };
+  return { min, ladder, quote };
+}
+
+const stickerTable = (label: string): PriceTable => ({
+  columns: runColumns(epoxyTiers.map(t => t.from), STICKER_MAX),
+  rows: [
+    { label: `${label}: простая вырубка, за см²`, options: { cut: 'simple' }, cells: epoxyTiers.map(t => rub(round(stickerRate.simple * t.price))) },
+    { label: `${label}: сложная вырубка, за см²`, options: { cut: 'complex' }, cells: epoxyTiers.map(t => rub(round(stickerRate.complex * t.price))) },
+  ],
+  note: `Стикер меньше ${SMALL_STICKER_AREA} см² — +${Math.round(SMALL_STICKER_EXTRA * 100)}% к цене. Минимальный заказ — ${STICKER_MIN} стикеров и не меньше ${STICKER_MIN_SUM} ₽ (для маленьких стикеров — больше штук), больше ${STICKER_MAX} — индивидуально. Ставка за см² плавно снижается с ростом тиража. Сумму округляем до 10 ₽.`,
+});
+const PACK_SIZES = [3, 4, 5, 6, 8, 10, 12];
 const vinylFilm: OptionGroup = {
   id: 'film',
   label: 'Плёнка',
@@ -1077,7 +1125,7 @@ const vinylSticker: Product = {
   name: 'Виниловые стикеры с контурной резкой',
   short: `глянец или мат, от ${VINYL_MIN} шт`,
   image: '/img/products/stickers-640.webp',
-  qty: { min: VINYL_MIN, max: 10000, default: 140 },
+  qty: { min: VINYL_MIN, max: 10000, default: 160 },
   options: [vinylFilm],
   dims: [
     { id: 'w', label: 'Ширина', unit: 'см', min: 1, max: 30, default: 5 },
@@ -1086,32 +1134,13 @@ const vinylSticker: Product = {
   fromPrice: vinylTiers[vinylTiers.length - 1].price,
   fromUnit: 'см²',
   table: {
-    columns: [`${VINYL_MIN}–299 шт`, 'от 300 шт'],
+    columns: runColumns(vinylTiers.map(t => t.from), 10000),
     rows: [{ label: 'Виниловый стикер, за см²', cells: vinylTiers.map((t) => rub(t.price)) }],
-    note: `Минимальный заказ — ${VINYL_MIN} стикеров и не меньше ${STICKER_MIN_SUM} ₽ (для маленьких стикеров — больше штук). Цена стикера = площадь (ширина × высота, см²) × цена за см², форма вырубки на цену не влияет.`,
+    note: `Минимальный заказ — ${VINYL_MIN} стикеров и не меньше ${STICKER_MIN_SUM} ₽ (для маленьких стикеров — больше штук). Ставка за см² плавно снижается до 300 шт. Сумму округляем до 10 ₽. Форма вырубки на цену не влияет.`,
   },
-  minQty: (sel) => vinylMin(sel),
-  ladder: (sel) => {
-    const first = vinylMin(sel);
-    const area = (sel.dims.w ?? 5) * (sel.dims.h ?? 5);
-    return [{ from: first, price: round(area * vinylRate(first)) }, ...vinylTiers.filter((t) => t.from > first).map((t) => ({ from: t.from, price: round(area * t.price) }))];
-  },
-  quote: (sel) => {
-    const w = sel.dims.w ?? 5;
-    const h = sel.dims.h ?? 5;
-    const area = round(w * h);
-    const rate = vinylRate(sel.qty);
-    const unit = round(area * rate);
-    const next = vinylTiers.find((t) => t.from > sel.qty);
-    return {
-      unit,
-      total: Math.round(unit * sel.qty),
-      breakdown: [{ label: `Стикер ${w}×${h} см, ${one(sel, 'film', 'gloss') === 'matte' ? 'матовая' : 'глянцевая'} плёнка`, amount: unit, per: 'шт' }],
-      next: next ? { qty: next.from, unit: round(area * next.price) } : undefined,
-      notes: [`Площадь стикера ${String(area).replace('.', ',')} см² × ${String(rate).replace('.', ',')} ₽/см².`],
-      error: sel.qty < vinylMin(sel) ? minError(vinylMin(sel), w, h) : undefined,
-    };
-  },
+  minQty: sel => stickerRun(sel, 'vinyl').min,
+  ladder: sel => stickerRun(sel, 'vinyl').ladder(),
+  quote: sel => stickerRun(sel, 'vinyl').quote(),
 };
 
 const stickers: Category = {
@@ -1130,34 +1159,12 @@ const stickers: Category = {
         { id: 'w', label: 'Ширина', unit: 'см', min: 1, max: 20, default: 4 },
         { id: 'h', label: 'Высота', unit: 'см', min: 1, max: 20, default: 4 },
       ],
-      fromPrice: stickerRate.simple,
+      fromPrice: round(stickerRate.simple * minPrice(epoxyTiers)),
       fromUnit: 'см²',
       table: stickerTable('Стикер'),
-      minQty: (sel) => epoxyMin(sel),
-      ladder: (sel) => {
-        const base = round((sel.dims.w ?? 4) * (sel.dims.h ?? 4) * rateOf(sel));
-        const first = epoxyMin(sel);
-        return [{ from: first, price: base }, ...stickerDiscounts.filter((d) => d.from > first).map((d) => ({ from: d.from, price: round(base * (1 - d.off)) }))];
-      },
-      quote: (sel) => {
-        const rate = rateOf(sel);
-        const w = sel.dims.w ?? 4;
-        const h = sel.dims.h ?? 4;
-        const area = round(w * h);
-        const off = stickerOff(sel.qty);
-        const unit = round(area * rate * (1 - off));
-        const notes = [`Площадь стикера ${String(area).replace('.', ',')} см² × ${String(rate).replace('.', ',')} ₽/см²${off ? ` − ${Math.round(off * 100)}% за тираж` : ''}.`];
-        if (isSmall(sel)) notes.push(smallNote);
-        const next = stickerDiscounts.find((d) => d.from > sel.qty);
-        return {
-          unit,
-          total: Math.round(unit * sel.qty),
-          breakdown: [{ label: `Стикер ${w}×${h} см, ${baseRateOf(sel) === stickerRate.complex ? 'сложная' : 'простая'} вырубка${isSmall(sel) ? ', маленький +30%' : ''}${off ? ` (−${Math.round(off * 100)}%)` : ''}`, amount: unit, per: 'шт' }],
-          next: next ? { qty: next.from, unit: round(area * rate * (1 - next.off)) } : undefined,
-          notes,
-          error: sel.qty < epoxyMin(sel) ? minError(epoxyMin(sel), w, h) : undefined,
-        };
-      },
+      minQty: sel => stickerRun(sel, 'epoxy').min,
+      ladder: sel => stickerRun(sel, 'epoxy').ladder(),
+      quote: sel => stickerRun(sel, 'epoxy').quote(),
     },
     {
       id: 'sticker-pack',
@@ -1186,53 +1193,26 @@ const stickers: Category = {
         { id: 'w', label: 'Ширина стикера', unit: 'см', min: 1, max: 20, default: 4 },
         { id: 'h', label: 'Высота стикера', unit: 'см', min: 1, max: 20, default: 4 },
       ],
-      fromPrice: stickerRate.simple,
+      fromPrice: round(stickerRate.simple * minPrice(epoxyTiers)),
       fromUnit: 'см²',
       table: {
         columns: ['Цена'],
         rows: [{ label: 'Стикерпак', cells: ['по той же цене за см²'] }],
-        note: `Стикеры в наборе считаются по площади, как отдельные; от ${PACK_MIN} до ${PACK_MAX} наборов, больше — индивидуально. Стикеры разного размера — посчитаем индивидуально.`,
+        note: `Стикеры в наборе считаются по площади, как отдельные. Минимум ${STICKER_MIN_SUM} ₽. От ${PACK_MIN} до ${PACK_MAX} наборов, больше — индивидуально. Стикеры разного размера — посчитаем индивидуально.`,
       },
-      ladder: (sel) => {
-        const n = Number(one(sel, 'count', '6'));
-        const per = (sel.dims.w ?? 4) * (sel.dims.h ?? 4) * rateOf(sel) * n;
-        const breaks = [...new Set([PACK_MIN, ...stickerDiscounts.map((d) => Math.max(PACK_MIN, Math.ceil(d.from / n)))])].sort((x, y) => x - y);
-        return breaks.map((from) => ({ from, price: round(per * (1 - stickerOff(from * n))) }));
-      },
-      quote: (sel) => {
-        const n = Number(one(sel, 'count', '6'));
-        const rate = rateOf(sel);
-        const w = sel.dims.w ?? 4;
-        const h = sel.dims.h ?? 4;
-        const count = n * sel.qty;
-        const off = stickerOff(count);
-        const sticker = round(w * h * rate * (1 - off));
-        const unit = round(sticker * n);
-        const next = stickerDiscounts.find((d) => d.from > count);
-        const packsMin = Math.max(PACK_MIN, Math.ceil(STICKER_MIN / n));
-        return {
-          unit,
-          total: Math.round(unit * sel.qty),
-          breakdown: [{ label: `${n} стикеров ${w}×${h} см по ${rub(sticker)}${off ? ` (−${Math.round(off * 100)}%)` : ''}`, amount: unit, per: 'шт' }],
-          next: next ? { qty: Math.ceil(next.from / n), unit: round(w * h * rate * (1 - next.off) * n) } : undefined,
-          notes: [
-            `В заказе ${count} стикеров (${sel.qty} × ${n}). Скидка считается по общему числу стикеров: −5% от 100, −10% от 200.`,
-            'Стикеры разного размера или сложная раскладка — посчитаем индивидуально.',
-            ...(isSmall(sel) ? [smallNote] : []),
-          ],
-          error: many(sel, 'layout').includes('custom') ? 'Стикеры разного размера или сложная раскладка — индивидуальный расчёт.' :
-            sel.qty < packsMin ? `Минимальный заказ — ${packsMin} наборов.` : undefined,
-        };
-      },
+      minQty: sel => stickerRun(sel, 'pack').min,
+      ladder: sel => stickerRun(sel, 'pack').ladder(),
+      quote: sel => stickerRun(sel, 'pack').quote(),
     },
     tiered({
       id: 'sticker-set',
+      preciseRate: true,
       name: 'Набор 3D-стикеров 3×3 см',
       short: 'по вашим фото или картинкам, от 3 шт',
       image: '/img/products/stickers-640.webp',
       qty: { min: 3, max: 30, default: 3, moreIn: { product: 'sticker-3d', label: 'как 3D-стикеры', dims: { w: 3, h: 3 } } },
-      variants: [{ id: 'std', label: '3×3 см', tiers: tiers([3, 5, 10], [200, 150, 100]) }],
-      notes: ['Стикеры 3×3 см по вашим фото или картинкам. От 30 шт выгоднее считать как 3D-стикеры из эпоксидной смолы — по цене за см².'],
+      variants: [{ id: 'std', label: '3×3 см', tiers: tiers([3, 5, 10, STICKER_MIN], [200, 150, 100, 9 * stickerRate.simple]) }],
+      notes: ['Стикеры 3×3 см по вашим фото или картинкам. При 30 шт цена совпадает с тарифом за см² для 3D-стикеров с простой вырубкой.'],
     }),
     vinylSticker,
     tiered({
@@ -1244,7 +1224,7 @@ const stickers: Category = {
       variantLabel: 'Формат листа',
       variants: [
         { id: 'a6', label: 'А6', hint: '10,5 × 14,8 см', tiers: tiers([VINYL_PACK_MIN, 100], [80, 70]) },
-        { id: 'a5', label: 'А5', hint: '14,8 × 21 см', tiers: tiers([VINYL_PACK_MIN, 100], [120, 105]) },
+        { id: 'a5', label: 'А5', hint: '14,8 × 21 см', tiers: tiers([VINYL_PACK_MIN, 100], [120, 110]) },
       ],
       choices: [vinylFilm],
       notes: ['Лист со стикерами на виниловой плёнке с контурной резкой; цена не зависит от формы вырубки.'],
@@ -1255,7 +1235,7 @@ const stickers: Category = {
 // ---------------------------------------------------------------- print: cards, flyers, notebooks, office
 
 // Fixed print runs and unit rates from https://rpk-runa.ru/polygraphy (30.11.2026).
-// Each listed service is rounded to whole rubles before multiplying by the ordered quantity.
+// Keep whole-ruble reference rates for small items. Round the payable run to tens.
 interface PrintRow {
   label: string;
   choices: Record<string, string>;
@@ -1291,13 +1271,13 @@ function fixedPrintProduct(
     table: {
       columns: columns.map(count => `${count} шт`),
       rows: rows.map(row => ({
-        label: row.label,
+        label: row.label, options: row.choices,
         cells: columns.map(count => {
           const rate = row.rates.find(item => item.from === count);
           return rate ? rub(rate.price) : '—';
         }),
       })),
-      note: notes.join(' '),
+      note: notes.join(' ') + ' Стоимость тиража округляем до 10 ₽.',
     },
     ladder: sel => legacyError?.(sel) ? [] : rowOf(sel.options)?.rates ?? [],
     quote: sel => {
@@ -1309,9 +1289,9 @@ function fixedPrintProduct(
         return { unit: 0, total: 0, breakdown: [], notes, error: error ?? 'Для этого тиража или варианта нужен индивидуальный расчёт.' };
       }
       const next = nextTier(row.rates, sel.qty);
+      const total = tens(rate.price * sel.qty);
       return {
-        unit: rate.price, total: rate.price * sel.qty,
-        breakdown: [{ label: row.label, amount: rate.price, per: 'шт' }], notes,
+        ...withExtras([{ label: row.label, amount: rate.price, per: 'шт' }], sel.qty, total), notes,
         next: next && { qty: next.from, unit: next.price },
       };
     },
@@ -1390,6 +1370,7 @@ for (const [format, sheet] of Object.entries(flyerPrices)) {
       if (format === 'a6') {
         for (const rate of rates) rate.price = Math.round(rate.price / 2);
       }
+      if (rates[0].from <= 2) rates[0].price = tens(rates[0].price);
       if (format === 'a4') rates.unshift({ from: 1, price: rates[0].price });
       flyerRows.push({
         label: `${sheet.label}, ${flyerDensity(format, paper, sides)}, ${sides === 's' ? '1 сторона' : '2 стороны'}`,
@@ -1429,8 +1410,8 @@ const flyers: Category = {
       qty: { min: 1, max: 500, default: 10 },
       variantLabel: 'Формат и цвет',
       variants: [
-        { id: 'a4bw', label: 'А4 ч/б', tiers: tiers([1], [15]) },
-        { id: 'a4c', label: 'А4 цветная', tiers: tiers([1], [25]) },
+        { id: 'a4bw', label: 'А4 ч/б', tiers: tiers([1], [20]) },
+        { id: 'a4c', label: 'А4 цветная', tiers: tiers([1], [30]) },
         { id: 'a3bw', label: 'А3 ч/б', tiers: tiers([1], [30]) },
         { id: 'a3c', label: 'А3 цветная', tiers: tiers([1], [40]) },
       ],
@@ -1454,7 +1435,7 @@ const calendars: Category = {
         { id: 'mini3', label: 'МИНИ, 3 рекламных поля', hint: '297 мм, 3 блока', prices: [540, 500, 490, 475, 460, 450, 435] },
         { id: 'mini1', label: 'МИНИ, 1 рекламное поле', hint: '297 мм, 3 блока', prices: [450, 420, 410, 395, 385, 370, 355] },
         { id: 'trio', label: '«3 в 1», 1 рекламное поле', hint: '335 мм, один большой блок', prices: [460, 420, 410, 395] },
-      ];
+      ].map(m => ({ ...m, prices: m.prices.map(tens) }));
       const STRIP = { none: 0, silver: 110, gold: 130 }; // owner, 04.11.2026
       const FOLD = 40; // owner, 04.11.2026
       const tiersOf = (m: (typeof models)[number]) => tiers(runs.slice(0, m.prices.length), m.prices);
@@ -1494,32 +1475,31 @@ const calendars: Category = {
         fromPrice: Math.min(...models.map((m) => Math.min(...m.prices))),
         qtyFor: (sel) => model(sel).id === 'trio' ? { ...p.qty, max: 200, individualAbove: true } : p.qty,
         table: {
-          columns: runs.map((r) => `от ${r} шт`),
+          columns: runColumns(runs, 5000),
           rows: [
-            ...models.map((m) => ({ label: m.label, cells: runs.map((_, i) => (m.prices[i] ? rub(m.prices[i]) : '—')) })),
+            ...models.map((m) => ({ label: m.label, options: { model: m.id }, cells: runs.map((_, i) => (m.prices[i] ? rub(m.prices[i]) : '—')) })),
             { label: '+ металлическая планка: серебро / золото', cells: runs.map(() => `+${STRIP.silver} / +${STRIP.gold} ₽`) },
             { label: '+ подгиб постера', cells: runs.map(() => `+${rub(FOLD)}`) },
           ],
-          note: 'Цена за 1 календарь. «3 в 1» — тиражом до 200 шт, больше — по запросу.',
+          note: runNote + ' «3 в 1» — тиражом до 200 шт, больше — по запросу.',
         },
         ladder: (sel) => tiersOf(model(sel)),
         quote: (sel) => {
           const m = model(sel);
           const t = tiersOf(m);
-          const base = tierPrice(t, sel.qty);
+          const run = runPrice(t, sel.qty);
+          const base = tens(run / sel.qty);
           const x = extras(sel);
-          const unit = base + x.stripPrice + x.foldPrice;
           const breakdown: Quote['breakdown'] = [{ label: `Календарь ${m.label}`, amount: base, per: 'шт' }];
           if (x.stripPrice) breakdown.push({ label: `Металлическая планка (${x.strip === 'gold' ? 'золото' : 'серебро'})`, amount: x.stripPrice, per: 'шт' });
           if (x.foldPrice) breakdown.push({ label: 'Подгиб постера', amount: x.foldPrice, per: 'шт' });
-          const nt = nextTier(t, sel.qty);
+          const result = withExtras(breakdown, sel.qty, tens(run));
+          const nt = t.find(point => point.from > sel.qty && point.price < base);
           const notes: string[] = [];
           if (m.id === 'trio' && sel.qty > 200) notes.push('«3 в 1» больше 200 шт — цену рассчитаем индивидуально, отправьте заявку.');
           return {
-            unit,
-            total: Math.round(unit * sel.qty),
-            breakdown,
-            next: nt ? { qty: nt.from, unit: unit - base + nt.price } : undefined,
+            ...result,
+            next: nt ? { qty: nt.from, unit: result.unit - base + nt.price } : undefined,
             notes,
             error: m.id === 'trio' && sel.qty > 200 ? '«3 в 1» больше 200 шт — индивидуальный расчёт.' : undefined,
           };
@@ -1534,9 +1514,9 @@ const calendars: Category = {
       qty: { min: 1, max: 1000, default: 10 },
       variantLabel: 'Вид',
       variants: [
-        { id: 'poster', label: 'Плакат А3', hint: '1 лист', tiers: tiers([1, 21, 51, 101], [200, 195, 185, 180]) },
-        { id: 'flip-a4', label: 'Перекидной А4', hint: '13 листов', tiers: tiers([1, 21, 51, 101], [765, 595, 530, 460]) },
-        { id: 'flip-a3', label: 'Перекидной А3', hint: '13 листов', tiers: tiers([1, 21, 51, 101], [1530, 1190, 1055, 925]) },
+        { id: 'poster', label: 'Плакат А3', hint: '1 лист', tiers: tiers([1, 21, 51, 101], [200, 200, 190, 180]) },
+        { id: 'flip-a4', label: 'Перекидной А4', hint: '13 листов', tiers: tiers([1, 21, 51, 101], [770, 600, 530, 460]) },
+        { id: 'flip-a3', label: 'Перекидной А3', hint: '13 листов', tiers: tiers([1, 21, 51, 101], [1530, 1190, 1060, 930]) },
       ],
     }),
     tiered({
@@ -1547,11 +1527,11 @@ const calendars: Category = {
       variantLabel: 'Вид',
       variants: [
         { id: 'plain', label: 'Обычный домик', tiers: tiers([1, 50, 100], [80, 70, 60]) },
-        { id: 'tearoff', label: 'С отрывными месяцами', tiers: tiers([1, 50, 100], [350, 345, 310]) },
+        { id: 'tearoff', label: 'С отрывными месяцами', tiers: tiers([1, 50, 100], [350, 350, 310]) },
       ],
     }),
     (() => {
-      const packs: Tier[] = tiers([100, 200, 300, 500, 1000, 10000], [815, 1520, 2335, 2840, 5270, 22310]);
+      const packs: Tier[] = tiers([100, 200, 300, 500, 1000, 10000], [820, 1520, 2250, 2840, 5270, 22310]);
       const p: Product = {
         id: 'cal-pocket',
         name: 'Карманные календари',
@@ -1560,7 +1540,8 @@ const calendars: Category = {
         fromPrice: Math.min(...packs.map(pack => round(pack.price / pack.from))),
         table: { columns: ['Цена за тираж'], rows: packs.map((t) => ({ label: `${t.from.toLocaleString('ru-RU')} шт`, cells: [rub(t.price)] })) },
         quote: (sel) => {
-          const pack = packs.find((t) => t.from >= sel.qty) ?? packs[packs.length - 1];
+          const pack = packs.find((t) => t.from === sel.qty);
+          if (!pack) return { unit: 0, total: 0, breakdown: [], notes: [], error: 'Выберите один из доступных тиражей.' };
           return {
             unit: round(pack.price / pack.from),
             total: pack.price,
@@ -1603,11 +1584,11 @@ const wide: Category = {
       ],
       fromPrice: wideMaterials.film.perM2,
       fromUnit: 'м²',
-      table: { columns: ['Цена за м²'], rows: Object.values(wideMaterials).map((m) => ({ label: m.label, cells: [`${m.from ? 'от ' : ''}${rub(m.perM2)}`] })) },
+      table: { columns: ['Цена за м²'], rows: Object.entries(wideMaterials).map(([material, m]) => ({ label: m.label, options: { material }, cells: [`${m.from ? 'от ' : ''}${rub(m.perM2)}`] })) },
       quote: (sel) => {
         const m = wideMaterials[one(sel, 'material', 'film')] ?? wideMaterials.film;
-        const area = round(((sel.dims.w ?? 100) * (sel.dims.h ?? 100)) / 10000);
-        const unit = Math.round(area * m.perM2);
+        const area = Number((((sel.dims.w ?? 100) * (sel.dims.h ?? 100)) / 10000).toFixed(6));
+        const unit = tens(area * m.perM2);
         return {
           unit,
           total: unit * sel.qty,
@@ -1710,7 +1691,6 @@ const transfers: Category = {
     }),
     tiered({
       id: 'sub-sheet',
-      smooth: true,
       name: 'Сублимационная печать листами',
       short: 'на сублимационной бумаге, А3 или А4',
       qty: { min: 1, max: SHEET_MAX, default: 1, individualAbove: true },

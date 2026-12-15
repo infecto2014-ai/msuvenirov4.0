@@ -262,7 +262,7 @@ export const buildStickerFaq = (p: {
   },
   {
     q: 'Как считается цена 3D-стикера?',
-    a: `По площади: ширина × высота в сантиметрах × цена за см². Простая вырубка — ${p.simple} ₽ за см², сложная по контуру — ${p.complex} ₽ за см². Например, ${p.example}. Стикеры меньше 4 см² — на 30% дороже. От 100 штук цена ниже на 5%, от 200 штук — на 10%.`,
+    a: `По площади: ширина × высота в сантиметрах × цена за см². Простая вырубка — ${p.simple} ₽ за см², сложная по контуру — ${p.complex} ₽ за см². Например, ${p.example}. Стикеры меньше 4 см² — на 30% дороже. Скидка растёт плавно. При 100 штуках она составляет 5%, от 200 штук — 10%.`,
   },
   {
     q: 'Чем простая вырубка отличается от сложной?',
@@ -293,9 +293,9 @@ export const buildStickerFaq = (p: {
 const epoxy = findProduct('stickers', 'sticker-3d')!;
 const exampleSelection = { ...defaultSelection(epoxy), qty: STICKER_MIN, dims: { w: 4, h: 4 } };
 const faq = buildStickerFaq({ min: STICKER_MIN, max: STICKER_MAX, simple: stickerRate.simple, complex: stickerRate.complex,
-  example: 'стикер 4 × 4 см с простой вырубкой — ' + rub(epoxy.quote(exampleSelection).unit) + ' за штуку при заказе от ' + STICKER_MIN + ' шт',
+  example: 'стикер 4 × 4 см с простой вырубкой — ' + rub(epoxy.quote(exampleSelection).unit) + ' за штуку при заказе ' + STICKER_MIN + ' шт',
   setMin: findProduct('stickers', 'sticker-set')!.qty.min, vinylMin: VINYL_MIN,
-  vinylRates: vinylTiers.map(t => rub(t.price) + '/см² от ' + t.from + ' шт').join(', '),
+  vinylRates: vinylTiers.map(t => rub(t.price) + '/см² при ' + t.from + ' шт').join(', '),
   vinylPackMin: VINYL_PACK_MIN, packMin: PACK_MIN, packMax: PACK_MAX, minSum: STICKER_MIN_SUM });
 
 export const stickers: GarmentPage = {
@@ -315,9 +315,9 @@ export const stickers: GarmentPage = {
     lead: '3D и виниловые стикеры — за см². Наборы по фото — за стикер, виниловые стикерпаки — за лист.',
     products: ['sticker-3d', 'sticker-pack', 'sticker-set', 'vinyl-sticker', 'vinyl-pack'].map(id => ({ id, title: findProduct('stickers', id)!.name })),
     rules: [
-      { icon: 'calculator', text: 'Цена стикера = ширина × высота в сантиметрах × цена за см². 3D: простая вырубка — ' + rub(stickerRate.simple) + '/см², сложная — ' + rub(stickerRate.complex) + '/см².' },
-      { icon: 'info', text: 'Отдельные стикеры: минимум ' + STICKER_MIN_SUM + ' ₽. 3D — от ' + STICKER_MIN + ' до ' + STICKER_MAX + ' шт, виниловые — от ' + VINYL_MIN + ' шт. Для маленьких размеров количество увеличится автоматически.' },
-      { icon: 'layers', text: '3D: ' + stickerDiscounts.map(d => '−' + Math.round(d.off * 100) + '% от ' + d.from + ' стикеров').join(', ') + '. Меньше ' + SMALL_STICKER_AREA + ' см² — на ' + Math.round(SMALL_STICKER_EXTRA * 100) + '% дороже.' },
+      { icon: 'calculator', text: 'Умножаем площадь стикера на ставку за см². Базовые ставки для 3D до скидки за тираж. Простая вырубка — ' + rub(stickerRate.simple) + '/см², сложная — ' + rub(stickerRate.complex) + '/см².' },
+      { icon: 'info', text: 'Для отдельных стикеров и 3D-стикерпаков минимум ' + STICKER_MIN_SUM + ' ₽. 3D — от ' + STICKER_MIN + ' до ' + STICKER_MAX + ' шт, виниловые — от ' + VINYL_MIN + ' шт. Для маленьких размеров количество увеличится автоматически.' },
+      { icon: 'layers', text: '3D: ' + stickerDiscounts.map(d => '−' + Math.round(d.off * 100) + '% при тираже ' + d.from + ' шт').join(', ') + '. Меньше ' + SMALL_STICKER_AREA + ' см² — на ' + Math.round(SMALL_STICKER_EXTRA * 100) + '% дороже.' },
       { icon: 'image', text: '3D-стикерпаки — ' + PACK_MIN + '–' + PACK_MAX + ' наборов, виниловые — ' + VINYL_PACK_MIN + '–' + findProduct('stickers', 'vinyl-pack')!.qty.max + ' листов. Больше — индивидуально.' },
     ],
   },

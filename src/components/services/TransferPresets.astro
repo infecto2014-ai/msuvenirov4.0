@@ -32,7 +32,7 @@ const cards = presets.map((preset) => {
           </div>
           <p class="printing-preset-price">
             <strong>{rub(card.price.total)}</strong>
-            {card.qty > 1 && <span>{rub(card.price.unit)} за лист</span>}
+            {card.qty > 1 && <span>{card.price.unit * card.qty !== card.price.total ? '≈ ' : ''}{rub(card.price.unit)} за лист</span>}
           </p>
           <div class="printing-preset-actions">
             <a href="#calc" class="printing-preset-link" data-catalog-preset={card.detail}>В калькулятор <span aria-hidden="true">↑</span></a>

@@ -98,7 +98,7 @@ const rateNote = sheet ? sheetRate(findProduct('transfers', 'sub-sheet')!, 'a4')
       <div class="catalog-section-heading"><h2 class="catalog-heading" id="tp-title" data-page-motion="heading">{e.ideasTitle}</h2><p data-page-motion="text">Откройте пример, чтобы посмотреть цену и изменить тираж.</p></div>
       <div class="catalog-presets">{presets.map((p,i)=><details class="catalog-preset" name={`catalog-ideas-${e.key}`} open={i===0}>
         <summary data-page-motion="row"><span class="catalog-preset-title">{p.title}</span><span class="catalog-preset-compact"><b>{rub(p.price.total)}</b><small>за {p.qty} {isService&&serviceKind==='transfers'?'л.':'шт.'}</small></span><span class="catalog-toggle" aria-hidden="true">+</span></summary>
-        <div class="catalog-preset-body"><p>{p.note}</p><p class="catalog-preset-unit">{rub(p.price.unit)} {serviceKind==='transfers'&&isService?'за лист':'за штуку'}</p><a class="catalog-button" href="#calc" data-catalog-preset={p.config}>Настроить расчёт<span aria-hidden="true">↗</span></a><noscript><a class="catalog-button" href={site.phoneHref}>Обсудить этот заказ<span aria-hidden="true">↗</span></a></noscript></div>
+        <div class="catalog-preset-body"><p>{p.note}</p><p class="catalog-preset-unit">{p.price.unit * p.qty !== p.price.total ? '≈ ' : ''}{rub(p.price.unit)} {serviceKind==='transfers'&&isService?'за лист':'за штуку'}</p><a class="catalog-button" href="#calc" data-catalog-preset={p.config}>Настроить расчёт<span aria-hidden="true">↗</span></a><noscript><a class="catalog-button" href={site.phoneHref}>Обсудить этот заказ<span aria-hidden="true">↗</span></a></noscript></div>
       </details>)}</div>
     </section>}
     <CatalogDetails {page} editorial={e}/>

@@ -12,7 +12,7 @@ test('все пять изделий и их таблицы доступны; н
 });
 
 test('шесть вариантов считают по своим размерам, количество и сумма допустимы', () => {
-  const expected = [80, 47.5, 100.8, 270, 150, 80];
+  const expected = [80, 47.5, 100.8, 260.36, 150, 80];
   expect(stickers.presets).toHaveLength(expected.length);
   stickers.presets.forEach((v, i) => {
     const p = findProduct('stickers', v.product)!;
@@ -20,7 +20,7 @@ test('шесть вариантов считают по своим размер�
     expect(selection.qty).toBe(v.qty);
     const q = p.quote(selection);
     expect(q.error, v.title).toBeUndefined();
-    expect(presetPrice(v, 'stickers')).toEqual({ unit: expected[i], total: expected[i] * v.qty });
+    expect(presetPrice(v, 'stickers')).toEqual({ unit: expected[i], total: i === 3 ? 2600 : expected[i] * v.qty });
   });
   expect(stickers.presets[1].dims).toEqual({ w: 5, h: 2 });
   expect(stickers.presets[3].dims).toEqual({ w: 3, h: 3 });

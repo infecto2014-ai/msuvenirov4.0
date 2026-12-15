@@ -9,6 +9,7 @@
     "build": "astro check && astro build && npm run check:seo",
     "preview": "astro preview",
     "test": "vitest run --exclude \"output/**\"",
+    "check:pricing": "vite-node --config vitest.config.ts scripts/check-pricing.mjs",
     "check:schema": "vite-node --config vitest.config.ts scripts/check-seo.mjs schema",
     "check:yml": "vite-node --config vitest.config.ts scripts/check-seo.mjs yml",
     "check:seo": "vite-node --config vitest.config.ts scripts/check-seo.mjs seo",

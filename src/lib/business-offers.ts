@@ -39,8 +39,12 @@ export function businessOffer(entry: BusinessCard) {
     price = vinyl ? vinylTiers[0].price * 100 : stickerRate.simple;
     suffix = (vinyl ? 'за 100 см²' : 'за 1 см²') + ', от ' + qty + ' шт.';
     summary = 'Цена ' + suffix + '. Заказ от ' + rub(STICKER_MIN_SUM) + '.';
-    details += vinyl ? ' При тираже 100–299 шт. цена за см² — ' + rub(vinylTiers[0].price) + '.'
+    details += vinyl ? ' При тираже 100 шт. цена за см² — ' + rub(vinylTiers[0].price) + '.'
       : ' До тиражных скидок простая форма стоит ' + rub(stickerRate.simple) + ' за см², сложная — ' + rub(stickerRate.complex) + ' за см².';
+  } else if (qty > 1 && unit * qty !== total) {
+    price = total;
+    suffix = 'за тираж ' + qty + ' шт.';
+    summary = qty + ' шт. стоят ' + rub(total) + '. Цена указана за весь тираж.';
   } else if (qty > 1) {
     suffix = 'за 1 шт. при заказе ' + qty + ' шт.';
     summary = qty + ' шт. стоят ' + rub(total) + '. Цена указана за штуку.';

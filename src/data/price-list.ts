@@ -47,7 +47,7 @@ function garment(id: string, title: string, mode: 'ready' | 'own' | 'extra' | 'o
     });
     return { label: [format.label, format.hint].filter(Boolean).join(' · '), cells };
   });
-  return { ...rate(id, 'Формат принта', title), rows, note: undefined };
+  return { ...rate(id, 'Формат принта', title), rows, note: id.endsWith('-sub') || id === 'sub-print' ? p.table?.note : undefined };
 }
 
 interface Service {
@@ -146,7 +146,7 @@ export const sections: { name: string; items: Service[] }[] = [
   ] },
   { name: 'Полиграфия и наклейки', items: [
     { id: 'nakleyki', name: 'Стикеры и наклейки', tags: 'наклейка наклеек стикеров объемные 3d', href: '/nakleyki#calc-title', main: [rate('sticker-3d', 'За см²'), rate('vinyl-sticker', 'За см²')],
-      more: [rate('sticker-pack', 'За набор'), rate('sticker-set', 'За набор'), rate('vinyl-pack', 'За лист')], details: 'Стикерпаки и наборы' },
+      more: [rate('sticker-pack', 'За набор'), rate('sticker-set', 'За штуку'), rate('vinyl-pack', 'За лист')], details: 'Стикерпаки и наборы' },
     { id: 'vizitki', name: 'Визитки', tags: 'визитка визиток визитные карточки', href: '/vizitki#paper-calc-title', main: [rate('business-cards')] },
     { id: 'listovki', name: 'Листовки и флаеры', tags: 'листовка листовок флайер флайеры', href: '/poligrafiya#paper-calc-title', main: [leafletTable(true)], more: [leafletTable(false)], details: 'А3, А5, А6 и еврофлаеры' },
     { id: 'bloknoty', name: 'Блокноты', tags: 'блокнотов блокнотах', href: '/bloknoty#paper-calc-title', main: [rate('notebook')] },

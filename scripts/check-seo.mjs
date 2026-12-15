@@ -93,7 +93,9 @@ async function checkYml() {
     if (['sticker-3d', 'vinyl-sticker'].includes(expected.key)) {
       check(fields.name.includes('см²') && fields.description.includes('см²') && fields.name.includes(expected.qty + ' шт.'), 'площадь');
     } else {
-      check(expected.price === (expected.key === 'cal-pocket' ? quote.total : quote.unit), 'цена за единицу');
+      const perRun = expected.key === 'cal-pocket' || quote.unit * expected.qty !== quote.total;
+      check(expected.price === (perRun ? quote.total : quote.unit), 'цена за указанную единицу или тираж');
+      if (perRun) check(fields.description.includes('тираж'), 'цена тиража обозначена явно');
       if (expected.qty > 1) check(fields.name.includes(expected.qty + ' шт.') && fields.description.includes(expected.qty + ' шт.') &&
         fields.description.includes(rub(quote.total)), 'тираж');
     }

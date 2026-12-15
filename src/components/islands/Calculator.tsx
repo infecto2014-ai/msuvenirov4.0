@@ -798,7 +798,7 @@ export default function Calculator({ category, product, only, hideCategories, lo
               <div>
                 <dt>За штуку</dt>
                 <dd>
-                  {quote.from ? 'от ' : ''}
+                  {quote.from ? 'от ' : quote.unit * sel.qty !== quote.total ? '≈ ' : ''}
                   {rub(quote.unit)}
                 </dd>
               </div>

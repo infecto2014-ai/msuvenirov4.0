@@ -62,8 +62,8 @@ const { table, name } = product;
 const priceUnit = wide ? 'м²' : 'шт.';
 const rates = examples[section].map(({ options, qty, ...text }) => {
   const selection = defaultSelection(product);
-  const { unit } = product.quote({ ...selection, qty, options: { ...selection.options, ...options } });
-  return { ...text, qty, unit };
+  const { unit, total } = product.quote({ ...selection, qty, options: { ...selection.options, ...options } });
+  return { ...text, qty, unit, total };
 });
 const schema = [
   breadcrumbs([{ name: 'Главная', href: '/' }, { name: heading, href: path }]),
@@ -96,7 +96,7 @@ const schema = [
         </div>
       </div>
       <dl class="ob-shell paper-prices">
-        {rates.map(rate => <div data-shirt-arrival="row"><dt>{rate.label}<span>{rate.detail}{!wide && ` · ${rate.qty} шт.`}</span></dt><dd>{rub(rate.unit)}<small> / {priceUnit}</small></dd></div>)}
+        {rates.map(rate => <div data-shirt-arrival="row"><dt>{rate.label}<span>{rate.detail}{!wide && ` · ${rate.qty} шт.`}</span></dt><dd>{rate.unit * rate.qty !== rate.total ? '≈ ' : ''}{rub(rate.unit)}<small> / {priceUnit}</small></dd></div>)}
       </dl>
     </header>
 

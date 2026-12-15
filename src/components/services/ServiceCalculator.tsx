@@ -107,7 +107,8 @@ export default function ServiceCalculator({ kind, category, tiles }: Props) {
   const tiers = sheets ? product.ladder?.(selection) ?? [] : [];
   const tierButtons = tiers.flatMap((tier, index) => {
     const next = tiers[index + 1];
-    const last = product.id === 'sub-sheet' && next ? tier.from : (next?.from ?? qtyRules.max + 1) - 1;
+    // Only the final anchor has a constant unit price through the sheet limit.
+    const last = next ? tier.from : qtyRules.max;
     const active = run.status === 'priced' && run.qty >= tier.from && run.qty <= last;
     return !dtf || active || [1, 5, 10, 30].includes(tier.from) ? [{ ...tier, last, active }] : [];
   });

@@ -142,12 +142,12 @@ export const hasRetiredCards = () => retiredCards.length > 0;
 
 function refreshStoredPrice(item: EstimateItem): EstimateItem {
   const { calc, design, qty } = item;
-  if (design && Array.isArray(design.placements) && (['tshirt', 'hoodie', 'shopper', 'cap', 'mug', 'mug-chameleon'].includes(design.productId) ||
+  if (design && Array.isArray(design.placements) && (['tshirt', 'hoodie', 'shopper', 'cap', 'mug', 'mug-chameleon', 'magnet'].includes(design.productId) ||
       editorVariants.some(variant => variant.model === design.productId))) {
     const price = editorPriceFields({ doc: design, quantity: qty, placements: design.placements });
     return { ...item, ...price, note: shopperRunError(item) ?? price.note };
   }
-  return calc && ['textile', 'mugs', 'badges', 'transfers'].includes(calc.cat) ? refreshCatalogPrice(item, calc) : refreshEstimatePrice(item, true);
+  return calc && (['textile', 'mugs', 'badges', 'transfers', 'keychains', 'magnets', 'stickers', 'calendars', 'wide'].includes(calc.cat) || calc.product === 'office') ? refreshCatalogPrice(item, calc) : refreshEstimatePrice(item, true);
 }
 
 function refreshCatalogPrice(item: EstimateItem, calc: NonNullable<EstimateItem['calc']>): EstimateItem {
@@ -155,7 +155,8 @@ function refreshCatalogPrice(item: EstimateItem, calc: NonNullable<EstimateItem[
   const product = findProduct(calc.cat, calc.product);
   if (product?.id !== calc.product || !Number.isSafeInteger(qty) || qty < 1) return item;
   const sel = { ...calc.sel, qty };
-  if (qty < product.qty.min || qty > product.qty.max) return { ...item, note: 'Индивидуальный расчёт тиража', unitPrice: 0, total: 0 };
+  const rules = product.qtyFor?.(sel) ?? product.qty;
+  if (qty < rules.min || qty > rules.max) return { ...item, note: 'Индивидуальный расчёт тиража', unitPrice: 0, total: 0 };
   const quote = product.quote(sel);
   return { ...item, calc: { ...calc, sel }, note: quote.error, from: quote.from,
     unitPrice: quote.error ? 0 : quote.unit, total: quote.error ? 0 : quote.total };

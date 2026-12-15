@@ -4,7 +4,7 @@ import { objectDetails, objectQuote, objectSelection, objectUrlPreset, parseObje
 
 describe('object calculator pricing', () => {
   it.each([
-    ['calendars', 'cal-wall', 'variant=flip-a4', { variant: 'flip-a4' }, 765],
+    ['calendars', 'cal-wall', 'variant=flip-a4', { variant: 'flip-a4' }, 770],
     ['mugs', 'mug', 'variant=white&extra=mug-box', { variant: 'white', extras: ['mug-box'] }, 700],
     ['gifts', 'photo-magnet', 'variant=square', { variant: 'square' }, 250],
   ] as const)('opens a seasonal link on the matching %s price', (kind, id, query, options, total) => {
@@ -42,15 +42,15 @@ describe('object calculator pricing', () => {
   it('charges for calendar extras and preserves the separate maximum of the 3-in-1 model', () => {
     const product = findProduct('calendars', 'cal-quarterly')!;
     const selection = objectSelection(product, { qty: 200, options: { model: 'trio', strip: 'gold', fold: ['fold'] } });
-    expect(objectQuote(product, selection, '200')).toMatchObject({ status: 'priced', quote: { unit: 565, total: 113000 } });
+    expect(objectQuote(product, selection, '200')).toMatchObject({ status: 'priced', quote: { unit: 570, total: 114000 } });
     expect(objectQuote(product, selection, '201')).toMatchObject({ status: 'request', qty: 201 });
   });
 
   it('raises the sticker quantity using the actual area and minimum order price', () => {
     const product = findProduct('stickers', 'sticker-3d')!;
     const selection = objectSelection(product, { qty: 30, dims: { w: 1, h: 1 }, options: { cut: 'simple' } });
-    expect(selection.qty).toBe(140);
-    expect(objectQuote(product, selection, '140')).toMatchObject({ status: 'priced', quote: { total: 865 } });
+    expect(selection.qty).toBe(150);
+    expect(objectQuote(product, selection, '150')).toMatchObject({ status: 'priced', quote: { total: 890 } });
   });
 
   it('accepts a decimal comma in dimensions and rejects incomplete and unsafe quantities', () => {
@@ -77,7 +77,7 @@ describe('object calculator pricing', () => {
   it('keeps the selected print sides and matte stock in the card estimate', () => {
     const cards = findProduct('cards', 'business-cards')!;
     const selection = objectSelection(cards, { qty: 48, options: { variant: 's2' } });
-    expect(objectQuote(cards, selection, '48')).toMatchObject({ status: 'priced', quote: { total: 624 } });
+    expect(objectQuote(cards, selection, '48')).toMatchObject({ status: 'priced', quote: { total: 620 } });
     expect(objectQuote(cards, selection, '49')).toMatchObject({ status: 'request', qty: 49 });
     expect(selection.options.paper).toBe('matte');
     expect(objectDetails(cards, selection)).toMatch(/Двусторонняя.*матовой бумаге 300/);

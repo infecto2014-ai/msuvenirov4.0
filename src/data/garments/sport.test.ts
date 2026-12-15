@@ -60,7 +60,7 @@ test('готовые варианты: пять, цена по прайсу, к�
   for (const v of presets) {
     const p = presetPrice(v, cat);
     expect(p.unit, v.title).toBeGreaterThan(0);
-    expect(p.total, v.title).toBe(Math.round(p.unit * v.qty));
+    expect(p.total, v.title).toBe(v.product === 'tshirt-sub' ? 12140 : p.unit * v.qty);
     const prod = findProduct(cat, v.product)!;
     expect(applyPreset(prod, { options: v.options, qty: v.qty }).qty).toBe(v.qty);
   }

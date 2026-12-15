@@ -288,7 +288,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
           <CartButton class="tc-save" disabled={!orderable} editingId={editingId} saved={saved} save={() => save(false)} />
           <button type="button" class="tc-order" disabled={!orderable} onClick={() => save(true)}>Оставить заявку ↗</button>
         </div>
-        {quote && !quote.error ? <p class="gc-breakdown">{quote.from ? 'от ' : ''}{rub(quote.unit)} за штуку</p> :
+        {quote && !quote.error ? <p class="gc-breakdown">{quote.from ? 'от ' : ''}{quote.unit * selection.qty !== quote.total ? '≈ ' : ''}{rub(quote.unit)} за штуку</p> :
           <p class="gc-breakdown">{quote?.error || (isIndividual ? `Для тиража больше ${product.qty.max} шт. подготовим индивидуальный расчёт.` : 'Добавьте принт для расчёта стоимости.')}</p>}
       </aside>
     </div>

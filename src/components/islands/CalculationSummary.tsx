@@ -57,7 +57,7 @@ export default function CalculationSummary({ quote, product, category, selection
       </div>
     </div> : null}
     {next && <div class="calc-next">
-      <div><b>{target} по {rub(next.unit)}</b>
+      <div><b>{target} по {next.unit * next.qty !== next.total ? '≈ ' : ''}{rub(next.unit)}</b>
         <span>Итого {rub(next.total)}{next.saving > 0 && <strong> · Экономия {rub(next.saving)}</strong>}</span>
       </div>
       <button type="button" onClick={() => onQuantity(next.qty)}>Выбрать {target}</button>

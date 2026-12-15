@@ -50,8 +50,8 @@ test('готовые варианты: пять, цена по прайсу', ()
   // pinned: cotton 450 + DTF A4 800; two sides: 450 + 800 + 800 × 0.7
   expect(presetPrice(presets[0], cat).total).toBe(1250);
   expect(presetPrice(presets[1], cat).total).toBe(1810);
-  // sublimation: 50 pcs — 230 + A4 150
-  expect(presetPrice(presets[3], cat).unit).toBe(380);
+  // sublimation: 50 pcs — 230 + A4 140
+  expect(presetPrice(presets[3], cat).unit).toBe(370);
 });
 
 test('фото вариантов: настоящие работы с тегом shoppery', () => {

@@ -58,7 +58,7 @@ describe('полиграфия по прайсу «Руны»', () => {
       const a5 = digital.quote(selection({ format: 'a5', paper, sides }, qty === 8 ? 4 : qty));
       const a6 = digital.quote(selection(options, qty));
       expect(a6.unit).toBe(Math.round(a5.unit / 2));
-      expect(a6.total).toBe(expected[index] * qty);
+      expect(a6.total).toBe(Math.round(expected[index] * qty / 10) * 10);
     }
   });
 
@@ -81,7 +81,7 @@ describe('полиграфия по прайсу «Руны»', () => {
           expect(quote.error).toBeUndefined();
           expect(quote.unit).toBe(rate.price);
           expect(Number.isInteger(quote.unit)).toBe(true);
-          expect(quote.total).toBe(quote.unit * rate.from);
+          expect(quote.total).toBe(Math.round(quote.unit * rate.from / 10) * 10);
           const label = quote.breakdown[0].label;
           variants.add(label);
           const row = product.table!.rows.find(item => item.label === label)!;

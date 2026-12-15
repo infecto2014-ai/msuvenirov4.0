@@ -1,3 +1,5 @@
+import { objectSelection, objectUrlPreset } from '@/components/objects/object-model';
+import { findProduct } from '@/data/pricing';
 import { describe, expect, it } from 'vitest';
 import { sections } from '@/data/price-list';
 import { priceRateTargets } from './price-links-data';
@@ -58,4 +60,22 @@ describe('переход из прайса к расчёту', () => {
     expect([0, -1, 1.5, NaN, 1_000_001, Number.MAX_SAFE_INTEGER + 1].every(qty => priceQuantity(qty) === undefined)).toBe(true);
     expect(priceQuantity(57)).toBe(57);
   });
+});
+
+it.each([
+  ['kalendari', 'calendars', 'cal-quarterly', 4, { model: 'trio' }],
+  ['listovki', 'flyers', 'flyers', 3, { format: 'a4', sides: 'd', paper: 'thick' }],
+  ['vizitki', 'cards', 'business-cards', 1, { variant: 's2' }],
+  ['bloknoty', 'flyers', 'notebook', 1, { variant: 'a6' }],
+  ['nakleyki', 'stickers', 'sticker-3d', 1, { cut: 'complex' }],
+  ['bannery', 'wide', 'wide-print', 3, { material: 'banner' }],
+] as const)('строка прайса %s открывает соответствующую комплектацию', (id, cat, sku, index, options) => {
+  const item = items.find(row => row.id === id)!;
+  const rate = [...item.main, ...(item.more ?? [])].find(t => t.productIds.includes(sku))!;
+  const target = priceRateTargets(item.href, rate).variants[index].target;
+  const url = new URL(priceDestination(target, 100, phone).href, 'https://price.local');
+  const product = findProduct(cat, sku)!;
+  const preset = objectUrlPreset(url.search, cat, [product]);
+  expect(preset?.qty).toBe(100);
+  expect(objectSelection(product, preset).options).toMatchObject(options);
 });
