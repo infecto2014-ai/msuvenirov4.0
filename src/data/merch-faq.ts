@@ -9,6 +9,10 @@ export const merchFaq: MerchQuestion[] = [
   {
     q: 'Какой минимальный тираж?',
     a: `Белые и чёрные футболки унисекс можно заказать по одной, цветные — от ${COLOR_MIN.tshirt} штук. Белую кружку, натуральный или чёрный шоппер и белое или чёрное худи тоже можно заказать по одной штуке. Белые и остальные цветные хлопковые шопперы — от 10 шт. Для визиток, календарей, виниловых магнитов и значков тираж зависит от изделия.`,
+    links: [
+      { href: '/pechat-na-futbolkah#tshirt-calc', label: 'Рассчитать футболки' },
+      { href: '/pechat-na-kruzhkah#calc', label: 'Рассчитать кружки' },
+    ],
   },
   {
     q: 'Сколько времени занимает изготовление?',
@@ -25,6 +29,7 @@ export const merchFaq: MerchQuestion[] = [
       { href: '/pechat-na-futbolkah', label: 'Футболки' },
       { href: '/pechat-na-hudi', label: 'Худи' },
       { href: '/pechat-na-shopperah', label: 'Шопперы' },
+      { href: '/pechat-na-odezhde', label: 'Вся одежда' },
     ],
   },
   {
@@ -32,6 +37,7 @@ export const merchFaq: MerchQuestion[] = [
     a: 'Печатаем фото и надписи на белых и цветных кружках, в том числе на кружках-хамелеонах. Делаем магниты, подушки, пазлы и ёлочные шары с вашими фотографиями.',
     links: [
       { href: '/pechat-na-kruzhkah', label: 'Кружки с фото' },
+      { href: '/fotopodarki', label: 'Все фотоподарки' },
     ],
   },
   {

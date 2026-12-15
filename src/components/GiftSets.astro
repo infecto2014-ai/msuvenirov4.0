@@ -1,0 +1,65 @@
+---
+import { findProduct, GARMENT_MAX, mugBoxPrice, rub } from '@/data/pricing';
+import { site } from '@/data/site';
+import { boxedMug } from '@/lib/gift-offers';
+
+const notebookRuns = findProduct('flyers', 'notebook')!.qty.presets!;
+const mug = findProduct('mugs', 'mug')!;
+const sets = [
+  {
+    title: 'Для команды',
+    photos: [['/img/price/futbolki.webp', 'Белая футболка с цаплей'], ['/img/price/shoppery.webp', 'Натуральный шоппер с рыбой']],
+    copy: 'Для участников фестиваля или выездной встречи. На белую взрослую футболку и натуральный шоппер нанесём по одному принту А4.',
+    run: `От 1 до ${GARMENT_MAX} наборов. Сложим стоимость двух тиражей с печатью.`,
+    inquiry: 'Для команды — белая взрослая футболка и натуральный шоппер, по принту А4',
+  },
+  {
+    title: 'Для компании',
+    photos: [['/img/price/kruzhki.webp', 'Белая кружка с маяком'], ['/img/price/bloknoty.webp', 'Блокнот на пружине с волной']],
+    copy: 'Для новых сотрудников и партнёров. Напечатаем логотип на белой кружке 330 мл и на лицевой стороне обложки блокнота А5.',
+    run: `${notebookRuns.join(', ')} наборов. Сложим стоимость кружек и блокнотов с печатью.`,
+    inquiry: 'Для компании — белая кружка 330 мл и блокнот А5, логотип на кружке и обложке',
+  },
+  {
+    title: 'Фотоподарок',
+    photos: [[boxedMug.image, boxedMug.alt]],
+    copy: 'Для близких и коллег. Напечатаем ваше фото на белой кружке 330 мл. У каждой кружки своя белая коробка.',
+    run: `От ${mug.qty.min} до ${mug.qty.max} шт. Коробка добавит ${rub(mugBoxPrice)} к цене каждой кружки с фото.`,
+  },
+];
+---
+<section class="team-wrap sets" aria-labelledby="gift-sets">
+  <h2 class="team-display" id="gift-sets">Варианты наборов</h2>
+  <p>Наличие уточним при заказе. Другие тиражи рассчитаем индивидуально.</p>
+  <div class="aud-grid">
+    {sets.map(set => (
+      <article>
+        <figure>
+          <div class="photos">
+            {set.photos.map(([src, alt]) => <img {src} {alt} loading="lazy" decoding="async" />)}
+          </div>
+          <figcaption>Пример оформления</figcaption>
+        </figure>
+        <h3>{set.title}</h3>
+        <p>{set.copy}</p>
+        <p class="run">{set.run}</p>
+        <a class="team-text-action" href={set.inquiry ? site.phoneHref : boxedMug.href}
+          data-order={set.inquiry ? '' : undefined} data-corporate-inquiry={set.inquiry}
+          aria-label={`Рассчитать набор «${set.title}»`}>
+          Рассчитать набор <span aria-hidden="true">↗</span>
+        </a>
+      </article>
+    ))}
+  </div>
+</section>
+<style>
+  .sets { padding-block: var(--team-section); }
+  .sets > p { margin-top: .75rem; font-size: var(--team-body); line-height: 1.5; }
+  article { display: flex; flex-direction: column; align-items: flex-start; }
+  figure { width: 100%; margin-bottom: .75rem; }
+  .photos { display: flex; aspect-ratio: 2; gap: .25rem; }
+  img { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: cover; }
+  figcaption { margin-top: .4rem; font-size: .8rem; color: #53544c; }
+  .run { margin-bottom: .5rem; }
+  .team-text-action { margin-top: auto; }
+</style>

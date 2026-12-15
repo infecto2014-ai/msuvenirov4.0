@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { objectSelection } from '@/components/objects/object-model';
+import { objectSelection, objectUrlPreset } from '@/components/objects/object-model';
 import { businessCards, businessCategories } from '@/data/business-cards';
 import { findProduct } from '@/data/pricing';
 import { businessOffer, businessOffers, businessProduct } from './business-offers';
@@ -18,6 +18,17 @@ test('розничная футболка в фиде воспроизводит
     expect(o.total).toBe(q.total);
     expect(o.qty).toBeGreaterThanOrEqual(o.min);
     if (o.qty > 1) expect(o.name).toContain(o.qty + ' шт.');
+  }
+});
+
+test('фотоподарки из фида открывают калькулятор с указанным изделием и вариантом', () => {
+  for (const offer of businessOffers.filter(o => o.source === 'gifts')) {
+    const url = new URL(offer.url!);
+    expect(url.pathname + url.hash, offer.id).toBe('/fotopodarki#calc');
+    const product = businessProduct(offer.source, offer.key);
+    const preset = objectUrlPreset(url.search, offer.source, [product]);
+    expect(preset?.product, offer.id).toBe(offer.key);
+    expect(objectSelection(product, preset), offer.id).toEqual(offer.selection);
   }
 });
 

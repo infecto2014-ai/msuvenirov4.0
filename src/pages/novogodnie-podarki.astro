@@ -5,7 +5,8 @@ import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import OfferMeta from '@/components/OfferMeta.astro';
 import CatalogFaq from '@/components/CatalogFaq.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
-import { COLOR_MIN, defaultSelection, findProduct, rub, type Selection } from '@/data/pricing';
+import { COLOR_MIN, rub } from '@/data/pricing';
+import { boxedMug, offer } from '@/lib/gift-offers';
 import { giftInquiry as groupInquiry } from '@/lib/order';
 import { giftCards } from '@/data/photo-gifts';
 import { site } from '@/data/site';
@@ -41,17 +42,6 @@ const campaign = (width: number, ext: string) => `${base}/img/new-year/campaign-
 const campaignSet = (widths: number[], ext: string) => widths.map(width => `${campaign(width, ext)} ${width}w`).join(', ');
 const seasonImage = (name: string) => `${base}/img/new-year/${name}.webp`;
 const giftImage = (name: string) => `${base}/img/photo-gifts/${name}.webp`;
-
-function offer(category: string, id: string, page: string, options: Selection['options'] = {}, anchor = 'calc') {
-  const product = findProduct(category, id)!;
-  const selection = defaultSelection(product);
-  const quote = product.quote({ ...selection, qty: 1, options: { ...selection.options, ...options } });
-  if (product.id !== id || quote.error || quote.from || !Number.isFinite(quote.total) || quote.total <= 0) throw new Error('Проверьте цену подарка ' + id);
-  const params = new URLSearchParams({ calc: `${category}:${id}`, qty: '1' });
-  if (typeof options.variant === 'string') params.set('variant', options.variant);
-  if (Array.isArray(options.extras)) options.extras.forEach(extra => params.append('extra', extra));
-  return { price: quote.total, href: `${base}${page}?${params}#${anchor}` };
-}
 
 function photo(cardId: string, optionIndex = 0, variant?: string) {
   const card = giftCards.find(item => item.id === cardId)!;
@@ -91,9 +81,7 @@ const catalog: Gift[] = [
     name: 'Цветной ёлочный шар', copy: 'Шар Ø80 мм, портрет на алюминиевом диске Ø50 мм. Цвет можно выбрать в калькуляторе.' },
   { ...photo('shary', 2), id: 'ornament-tinsel', type: 'ornament', audiences: 'family santa',
     name: 'Ёлочный шар с мишурой', copy: 'Прозрачный шар Ø80 мм. За круглой фотовставкой будет золотая или серебряная мишура.' },
-  { ...offer('mugs', 'mug', '/pechat-na-kruzhkah', { variant: 'white', extras: ['mug-box'] }),
-    id: 'santa-mug-box', type: 'mug', audiences: 'family santa team', name: 'Кружка с фото в коробке',
-    image: giftImage('mug-box'), alt: 'Белая кружка с еловым принтом рядом с открытой коробкой',
+  { ...boxedMug, id: 'santa-mug-box', type: 'mug', audiences: 'family santa team',
     copy: 'Белая кружка 330 мл с вашим рисунком. Печать и белая коробка входят в цену.', unit: 'за кружку с коробкой' },
   { ...photo('breloki'), id: 'santa-keychain', type: 'small', audiences: 'family santa team',
     copy: 'Акриловый брелок 40 × 56 мм. На обороте можно напечатать второй снимок или имя.' },

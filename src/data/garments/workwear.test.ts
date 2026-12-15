@@ -33,7 +33,7 @@ test('до 5 принтов: правила, таблица цен, без «д�
   expect(`${workwear.prices.title} ${workwear.prices.accent}`).toBe('Цена печати на спецодежде');
   const rules = workwear.prices.rules.map((r) => r.text).join(' | ');
   expect(rules).toContain('До 5 принтов на одной вещи, каждый до А3');
-  expect(rules).toContain(`Каждый следующий принт — −${extraOff}%`);
+  expect(rules).toContain(`Самый дорогой принт — по полной цене, остальные — со скидкой ${extraOff}%`);
   expect(rules).toContain('Больше 50 шт — индивидуально');
 
   expect(JSON.stringify(workwear)).not.toMatch(/вышив/i);
@@ -78,7 +78,7 @@ test('«Подробнее»: на чём, где, свои или подбер�
   expect(ways.map((c) => c.title)).toEqual(['Печатаем на вашей спецодежде', 'Подберём и закажем спецодежду']);
   expect(ways[0].points).toEqual([
     'Только печать — цена в калькуляторе',
-    `Каждый следующий принт — на ${extraOff}% дешевле`,
+    `Самый дорогой принт — по полной цене, остальные — со скидкой ${extraOff}%`,
     'Можно разные надписи и имена',
   ]);
   expect(ways[1].points).toEqual(['От 10 штук', 'Если есть в наличии — 1–2 дня', 'Цену одежды назовём после подбора']);
@@ -95,7 +95,7 @@ test('вопросы: восемь, цены из pricing.ts, правила 16.
   const price = faq.find((f) => f.q === 'Сколько стоит нанести логотип на спецодежду?')!;
   expect(price.a).toContain(rub(quote({ print1: 'a6' }, 1).unit));
   expect(price.a).toContain(rub(quote({ print1: 'a3' }, 1).unit));
-  expect(price.a).toContain(`на ${extraOff}% дешевле`);
+  expect(price.a).toContain(`Самый дорогой принт — по полной цене, остальные — со скидкой ${extraOff}%`);
   expect(price.a).toContain('до 5 принтов');
   const org = faq.find((f) => f.q === 'Работаете с организациями?')!;
   expect(org.a).toContain(`до ${product.qty.max} штук`);

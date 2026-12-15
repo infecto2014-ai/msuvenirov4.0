@@ -14,6 +14,14 @@ const widths=(process.env.QA_WIDTHS||'1440,1024,768,360').split(',').map(Number)
   page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.goto((process.env.QA_BASE||'http://127.0.0.1:4338')+'/'+slug,{waitUntil:'networkidle'});await page.waitForTimeout(1500);
   await page.screenshot({path:`${out}/${slug}-${width}-hero.png`});
+  // Closed navigation keeps layout boxes in Chrome, but its lazy thumbnails load only on open.
+  const menu = page.locator('header [data-main-disclosure] > summary:visible');
+  if (await menu.count()) {
+    await menu.click();
+    await page.locator('header [data-main-disclosure][open] .samples img')
+      .evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    await menu.click();
+  }
   const height=await page.evaluate(()=>document.body.scrollHeight);
   for(let y=0;y<height;y+=650){await page.evaluate(y=>scrollTo(0,y),y);await page.waitForTimeout(120)}
   await page.waitForTimeout(1350);await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(200);
