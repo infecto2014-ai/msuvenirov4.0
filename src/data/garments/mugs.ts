@@ -34,12 +34,13 @@ export const buildMugFaq = (p: { one330: string; oneChameleon: string }): Faq[] 
   { q: 'Как оплатить и где забрать заказ?', a: 'Оплата наличными, картой или по QR-коду; частным лицам — предоплата 50%, организациям — счёт без НДС, постоплата по предварительной договорённости. Готовые кружки забираете в мастерской в ТЦ «Экватор» в Калининграде.' },
 ];
 
-const faq = buildMugFaq({ one330: faqPrice('mug', 'white'), oneChameleon: faqPrice('mug', 'chameleon') });
+const one330 = faqPrice('mug', 'white');
+const faq = buildMugFaq({ one330, oneChameleon: faqPrice('mug', 'chameleon') });
 
 export const mugs: GarmentPage = {
   slug: '/pechat-na-kruzhkah',
-  title: 'Печать фото и логотипов на кружках в Калининграде',
-  description: 'Печать на кружках в Калининграде от 1 шт: фото, надпись, логотип. 330 и 425 мл, хамелеон, золото, кофейный набор, пивная 600 мл. Оптом — счёт без НДС.',
+  title: 'Печать на кружках в Калининграде от 1 штуки — фото и логотипы',
+  description: `Белая кружка 330 мл с фото — ${one330} за 1 штуку. В цену входят подготовка макета и печать по кругу. С готовым макетом печатаем в среднем за 30 минут.`,
   h1: 'Печать на кружках в Калининграде', accent: 'от 1 штуки',
   crumbs: [{ href: '/', label: 'Главная' }, { href: '/pechat-na-kruzhkah', label: 'Кружки' }],
   serviceName: 'Печать на кружках', hero: { priceLabel: 'Кружка с печатью' },

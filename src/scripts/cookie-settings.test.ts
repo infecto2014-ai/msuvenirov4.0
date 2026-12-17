@@ -42,7 +42,39 @@ async function setup(choice?: 'on' | 'off', origin = 'https://msuvenirov.ru') {
   const goal = (name = 'order_success') => window.dispatchEvent(new CustomEvent('msuvenirov:analytics-goal', { detail: name }));
   return { banner, frames, window, document, goal, store };
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+test.each(['on', 'off'] as const)('подтверждение заявки и согласие на аналитику независимы (%s)', async choice => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const request = vi.fn(async () => ({ ok: true, json: async () => ({ success: true }) }));
+  vi.stubGlobal('fetch', request);
+  const f = await setup(choice);
+  const { sendOrder } = await import('../lib/order');
+  const { trackGoal } = await import('../lib/analytics');
+  trackGoal('order_open');
+  trackGoal('order_start');
+  trackGoal('order_submit');
+  const result = await sendOrder({
+    contactMethod: 'email', contact: 'test@example.org', comment: 'private',
+    items: [], files: [], website: '', consent: true, compact: true,
+  });
+  expect(result.ok).toBe(true);
+  expect(request).toHaveBeenCalledOnce();
+  if (choice === 'off') {
+    expect(f.frames).toHaveLength(0);
+    return;
+  }
+  const frame = f.frames[0];
+  frame.dispatchEvent(new Event('load'));
+  f.window.dispatchEvent(new Event('pageshow'));
+  expect(frame.contentWindow.postMessage.mock.calls.map(args => args[0])).toEqual([
+    { type: 'analytics:view', page: 'https://msuvenirov.ru/', counter: 108361089 },
+    ...['order_open', 'order_start', 'order_submit', 'order_success'].map(goal => ({ type: 'analytics:goal', goal })),
+  ]);
+});
 
 test.each([undefined, 'off'] as const)('без согласия (%s) нет iframe и целей', async choice => {
   const f = await setup(choice); f.goal();

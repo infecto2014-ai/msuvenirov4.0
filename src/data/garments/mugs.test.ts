@@ -1,10 +1,19 @@
 import { expect, test } from 'vitest';
 import { mugs, buildMugFaq } from './mugs';
+import { objectStories } from '../object-stories';
 import { garmentFaq, garmentWorks, presetPrice } from './select';
 import { findProduct, defaultSelection, rub } from '../pricing';
 import { portfolio } from '../portfolio';
 
 const category = mugs.calc.category;
+
+test('в описании страницы указана цена одной белой кружки 330 мл из калькулятора', () => {
+  const mug = findProduct(category, 'mug')!;
+  const base = defaultSelection(mug);
+  const price = mug.quote({ ...base, qty: 1, options: { ...base.options, variant: 'white' } }).total;
+  expect(objectStories.mugs.description).toContain(`330 мл с фото — ${rub(price)} за 1 штуку`);
+  expect(objectStories.mugs.description).toContain('С готовым макетом');
+});
 
 test('калькулятор: четыре модели из прайса, без своей кружки и общего баннера одежды', () => {
   expect(mugs.calc.tiles.map((t) => [t.label, t.product])).toEqual([
