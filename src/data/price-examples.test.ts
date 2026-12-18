@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 import { hoodieBatch, priceGroups, shirtBatch, singleExamples } from './price-examples';
 import { merchFaq } from './merch-faq';
+import { corporateLanding } from './corporate-landing';
+import { mugs } from './garments/mugs';
+import { ownClothing } from './garments/own';
 import { services } from './services';
 import { businessOffers } from '../lib/business-offers';
 import { applyPreset } from '../lib/calc-preset';
@@ -48,6 +51,18 @@ test('главная и прайс разделяют нанесение на в
   expect(Object.fromEntries(new URL(hoodieBatch.path, site.url).searchParams)).toMatchObject({
     calc: 'textile:hoodie', qty: '5', blank: 'own', print1: 'a6', print2: 'a4',
   });
+});
+
+test('условия самовывоза и пример заказа для сотрудников соответствуют данным мастерской', () => {
+  for (const page of [ownClothing, mugs]) {
+    const pickup = page.faq?.find(f => f.a.includes(site.address.street));
+    expect(pickup?.a).toContain(site.address.place);
+    expect(pickup?.a).toContain(site.hours);
+  }
+  const invoice = corporateLanding.faq.find(f => f.q.includes('для сотрудников'));
+  expect(invoice?.a).toContain('счёт без НДС');
+  expect(invoice?.a).toContain(rub(shirtBatch.total));
+  expect(merchFaq.find(f => f.q.includes('для сотрудников'))?.links?.some(l => l.href === '/korporativnym-klientam')).toBe(true);
 });
 
 test('цены в коротких описаниях Яндекс Бизнеса совпадают с расчётом за одно нанесение', () => {

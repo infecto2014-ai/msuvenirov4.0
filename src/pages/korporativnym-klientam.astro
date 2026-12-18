@@ -5,6 +5,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { corporateLanding as page } from '@/data/corporate-landing';
+import { shirtBatch } from '@/data/price-examples';
 import { audiences, audienceImage } from '@/data/audiences';
 import { portfolio } from '@/data/portfolio';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
@@ -134,6 +135,7 @@ const schema = [
           <div id="kp">
             <h3>Что войдёт в коммерческое предложение</h3>
             <ul class="aud-brief">{page.quoteExample.map(item => <li>{item}</li>)}</ul>
+            <a class="team-text-action" href={shirtBatch.path}>Рассчитать {shirtBatch.qty} футболок с логотипом <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>

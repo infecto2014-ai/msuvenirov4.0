@@ -44,7 +44,7 @@ const tiers = products[0].product.ladder!(selection(products[0], 'a6', 1)).map((
 const columns = qtyLabels(tiers, products[0].product.qty);
 const adult = price(products[0], 'a6', 1);
 const own = price(products[2], 'a6', 1);
-const description = `Белая взрослая футболка с принтом А6 — ${adult}, печать А6 на вашей футболке — ${own}. Один экземпляр с готовым макетом в среднем за 30 минут.`;
+const description = `Одна белая футболка с вашим рисунком А6 — ${adult}, печать А6 на своей футболке — ${own}. Самовывоз в Калининграде из ТЦ «Экватор».`;
 const schema = [
   breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name, href }))),
   localService({ name: tshirt.serviceName, description, url: tshirt.slug, image: hero.src }),
@@ -71,7 +71,7 @@ const schema = [
         <img data-shirt-arrival="hero-photo" src={hero.src} srcset={hero.srcSet.attribute} {...hero.attributes} />
       </div>
       <div class="shirt-wrap shirt-copy">
-        <p data-shirt-arrival="line">Нанесём фото, надпись или логотип на нашу или вашу футболку методом DTF. С готовым макетом одну футболку печатаем в среднем за 30 минут.</p>
+        <p data-shirt-arrival="line">Напечатаем ваш рисунок, фото или логотип на одной футболке — нашей или вашей. С готовым макетом DTF-печать занимает в среднем 30 минут.</p>
         <a class="shirt-cta" data-shirt-arrival="action" href="#tshirt-calc">Рассчитать печать <span aria-hidden="true">↓</span></a>
       </div>
     </div>
