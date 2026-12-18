@@ -21,6 +21,7 @@ const items = sections.flatMap(group => group.items);
 const examples = priceGroups.flatMap(group => group.items);
 const shirt = rub(singleExamples.shirt.total);
 const own = rub(singleExamples.own.total);
+const sub = rub(singleExamples.sublimation.total);
 const mug = rub(singleExamples.mug.total);
 const faq = [
   {
@@ -41,7 +42,7 @@ const faq = [
   },
   {
     q: 'Как считается печать на моей вещи?',
-    a: `В разделе «Печать на своей одежде» указана стоимость нанесения без самой вещи. Надбавка ${OWN_PRINT_SURCHARGE_PERCENT}% к тарифу печати на одежде мастерской уже учтена. Выберите формат принта и количество вещей.`,
+    a: `Один принт DTF А6 на вашей футболке стоит ${own}. Сублимация А4 на вашей вещи из светлой синтетики стоит ${sub} за одно нанесение. В обе цены уже входят перенос на ткань и надбавка ${OWN_PRINT_SURCHARGE_PERCENT}% за работу с одеждой заказчика. Покупать лист отдельно не нужно.`,
   },
 ];
 const schema = [

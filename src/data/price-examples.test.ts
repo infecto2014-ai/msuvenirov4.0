@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest';
-import { priceGroups } from './price-examples';
+import { hoodieBatch, priceGroups, shirtBatch, singleExamples } from './price-examples';
+import { merchFaq } from './merch-faq';
+import { services } from './services';
+import { businessOffers } from '../lib/business-offers';
 import { applyPreset } from '../lib/calc-preset';
-import { defaultSelection, findProduct } from './pricing';
+import { defaultSelection, findProduct, rub } from './pricing';
 import { reviews } from './reviews';
 import { site } from './site';
 
@@ -25,6 +28,35 @@ test('суммы на странице цен совпадают с расчёт
     expect(product.id).toBe(id);
     const selected = applyPreset(product, { qty: Number(params.get('qty')), options: Object.fromEntries(params) });
     expect(product.quote(selected).total).toBe(row.total);
+  }
+});
+
+test('главная и прайс разделяют нанесение на вещь заказчика, готовое изделие и тираж', () => {
+  const { own, sublimation, shirt, mug } = singleExamples;
+  const answer = (part: string) => merchFaq.find(f => f.q.includes(part))!;
+  const print = answer('своей футболке');
+  expect(print.a).toContain(`DTF А6 на вашей футболке стоит ${rub(own.total)}`);
+  expect(print.a).toContain(`Сублимация А4 на вашей вещи из светлой синтетики стоит ${rub(sublimation.total)}`);
+  expect(print.links?.some(l => l.href === sublimation.path)).toBe(true);
+  const batch = answer('партия с логотипом');
+  expect(batch.a).toContain(rub(shirt.total));
+  expect(batch.a).toContain(`${shirtBatch.qty} таких футболок стоит ${rub(shirtBatch.total)}`);
+  expect(batch.links?.some(l => l.href === shirtBatch.path)).toBe(true);
+  expect(answer('кружка с фото').a).toContain(rub(mug.total));
+  const hoodie = services.find(s => s.slug === '/pechat-na-hudi')!.faq.find(f => f.q.includes('два принта'))!;
+  expect(hoodie.a).toContain(`на ${hoodieBatch.qty} ваших худи печать DTF А6 на груди и А4 на спине стоит ${rub(hoodieBatch.total)} за весь заказ`);
+  expect(Object.fromEntries(new URL(hoodieBatch.path, site.url).searchParams)).toMatchObject({
+    calc: 'textile:hoodie', qty: '5', blank: 'own', print1: 'a6', print2: 'a4',
+  });
+});
+
+test('цены в коротких описаниях Яндекс Бизнеса совпадают с расчётом за одно нанесение', () => {
+  for (const id of ['sweatshirt-own-a6', 'longsleeve-own-a6', 'sub-print-a4']) {
+    const offer = businessOffers.find(o => o.id === id)!;
+    const sample = id === 'sub-print-a4' ? singleExamples.sublimation : singleExamples.own;
+    expect(offer.price).toBe(sample.total);
+    expect(offer.shortDescription).toContain(rub(sample.total));
+    expect(offer.name).toContain(id === 'sub-print-a4' ? 'А4' : 'А6');
   }
 });
 

@@ -14,9 +14,14 @@ function example(category: string, id: string, title: string, detail: string, pa
 
 export const singleExamples = {
   shirt: example('textile', 'tshirt-unisex', 'Футболка мастерской', 'Белая взрослая, принт А6 на груди', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'ours', color: 'white', print1: 'a6' }),
-  own: example('textile', 'tshirt-unisex', 'Своя футболка', 'Одно нанесение А6', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'own', print1: 'a6' }),
+  own: example('textile', 'tshirt-unisex', 'DTF А6 на вашей футболке', 'Один принт на груди, футболку приносите вы', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'own', print1: 'a6' }),
+  sublimation: example('textile', 'sub-print', 'Сублимация А4 на вашей вещи', 'Один принт на светлой синтетике, перенос включён', '/sublimacionnaya-pechat#g-calc-title', 1, { print1: 'a4' }),
   mug: example('mugs', 'mug', 'Кружка с печатью', 'Белая, 330 мл, без коробки', '/pechat-na-kruzhkah#calc', 1, { variant: 'white' }),
 };
+
+export const shirtBatch = example('textile', 'tshirt-unisex', 'Футболки с логотипом', 'Белые взрослые футболки мастерской, один принт DTF А6 на каждой', '/pechat-na-futbolkah#tshirt-calc', 30, { blank: 'ours', color: 'white', print1: 'a6' });
+
+export const hoodieBatch = example('textile', 'hoodie', 'Печать на ваших худи', 'На каждом худи два принта DTF, А6 на груди и А4 на спине', '/pechat-na-hudi#g-calc-title', 5, { blank: 'own', print1: 'a6', print2: 'a4' });
 
 export const priceGroups = [
   {
@@ -24,6 +29,9 @@ export const priceGroups = [
     items: [
       singleExamples.shirt,
       singleExamples.own,
+      shirtBatch,
+      singleExamples.sublimation,
+      hoodieBatch,
       example('textile', 'hoodie', 'Худи мастерской', 'Белое, один принт А4', '/pechat-na-hudi#g-calc-title', 1, { blank: 'ours', color: 'white', print1: 'a4' }),
       example('transfers', 'dtf-sheet', 'DTF-трансфер', 'Поле 28 × 38 см, без переноса на ткань', '/dtf-pechat#g-calc-title', 1),
     ],

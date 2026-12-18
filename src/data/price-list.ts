@@ -109,7 +109,7 @@ function leafletTable(standard: boolean): Rate {
   };
 }
 
-const own = garment('own-item', 'Одно нанесение на вашу вещь', 'own');
+const own = garment('own-item', 'Один принт DTF на вашей вещи', 'own');
 const ownExtra = garment('own-item', 'Каждый дополнительный принт', 'own-extra');
 const shirtSub = garment('tshirt-sub', 'Футболка мастерской с одним принтом');
 
@@ -126,7 +126,7 @@ export const sections: { name: string; items: Service[] }[] = [
       note: 'Фамилия и номер на спине считаются одним принтом. ' + discountNote },
     { id: 'fartuki', name: 'Фартуки', main: [garment('apron', 'Фартук мастерской с принтом')], note: 'Наличие и итоговую стоимость уточните в мастерской. Свыше ' + product('apron').qty.max + ' шт. — по запросу.' },
     { id: 'sublimaciya', name: 'Сублимация', href: '/sublimacionnaya-pechat#g-calc-title',
-      main: [garment('sub-print', 'Одно нанесение на вашу светлую синтетику', 'own')],
+      main: [garment('sub-print', 'Сублимация на вашей вещи из светлой синтетики', 'own')],
       more: [shirtSub, garment('shopper-sub', 'Шоппер мастерской с одним принтом'), rate('tshirt-sub'), rate('shopper-sub')],
       details: 'Футболки и шопперы мастерской, печать второй стороны' },
     { id: 'dtf', name: 'DTF и сублимация листами', tags: 'листы термотрансфер трансферы', href: '/dtf-pechat#g-calc-title',
