@@ -72,11 +72,12 @@ test('«Подробнее»: карточки по порядку, ссылки
   expect(layouts.cards).toHaveLength(4);
   expect(tech.cards.map((c) => c.title)).toEqual(['DTF-трансферы', 'Сублимационные листы']);
   expect(apply.cards.map((c) => c.title)).toEqual(['Футболки', 'Худи', 'Ваша вещь', 'Спецодежда', 'Спортивная форма', 'Бейсболки', 'Шопперы', 'Сублимация на изделиях']);
-  expect(apply.cards.find((c) => c.title === 'Ваша вещь')!.href).toBe('/pechat-na-futbolkah');
+  expect(apply.cards.find((c) => c.title === 'Ваша вещь')!.href).toBe('/pechat-na-svoey-odezhde#g-calc-title');
+  expect(apply.cards.find((c) => c.title === 'Сублимация на изделиях')!.href).toBe('/sublimacionnaya-pechat#g-calc-title');
   const menuPaths = flatLinks(serviceNav.flatMap(group => group.links)).map(link => link.href);
   for (const c of apply.cards) {
     expect(c.href, c.title).toMatch(/^\//);
-    expect(menuPaths, c.title).toContain(c.href);
+    expect(menuPaths, c.title).toContain(c.href?.split('#')[0]);
   }
   expect(layout.cards[0].points).toHaveLength(4);
   expect(JSON.stringify(t.extra)).not.toMatch(/₽|\d+\s*руб/);

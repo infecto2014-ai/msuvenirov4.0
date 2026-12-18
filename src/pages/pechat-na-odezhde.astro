@@ -86,6 +86,29 @@ const photos = await tshirtPhotos();
     <h2 class="display" id="guide-title">Как заказать печать на одежде</h2>
     <div class="notes">
       <article>
+        <h3>Своя вещь или изделие мастерской</h3>
+        <p>На своём свитшоте вы оплачиваете только нанесение. Для надписи на груди нужен ровный участок без швов, карманов и молний.</p>
+        <a href="/pechat-na-svoey-odezhde#g-calc-title">Рассчитать печать на своей вещи</a>
+        <p>Если своей вещи нет или рисунок на ней не помещается, выберите футболку мастерской. В расчёт войдут футболка и печать.</p>
+        <a href="#clothing-quote">Рассчитать изделие с печатью</a>
+      </article>
+      <article>
+        <h3>Нанесение или лист для переноса</h3>
+        <p>Чтобы забрать худи уже с рисунком, закажите нанесение. Мы напечатаем принт и перенесём его на вещь в мастерской.</p>
+        <a href="#clothing-quote">Рассчитать нанесение на одежду</a>
+        <p>Если наносите логотипы сами, их можно собрать на одном листе DTF. В цену листа входит печать на плёнке. Перенос на ткань вы делаете самостоятельно.</p>
+        <a href="/dtf-pechat#g-calc-title">Рассчитать листы для переноса</a>
+      </article>
+      <article>
+        <h3>DTF или сублимация</h3>
+        <p>Для белого логотипа на чёрной хлопковой футболке подойдёт DTF. Принт остаётся тонким слоем на поверхности ткани.</p>
+        <a href="#clothing-quote">Рассчитать нанесение DTF</a>
+        <p>На белой полиэстеровой форме при сублимации краска проникает в волокна, и рисунок не ощущается на ткани. Для хлопка, тёмной ткани и печати белым этот способ не подходит.</p>
+        <a href="/sublimacionnaya-pechat#g-calc-title">Рассчитать нанесение сублимацией</a>
+      </article>
+    </div>
+    <div class="notes">
+      <article>
         <h3>Что можно напечатать</h3>
         <p>На футболку или худи можно нанести рисунок, на шоппер или бейсболку — надпись. Для рабочей одежды часто выбирают логотип на груди или спине, а для спортивной формы — фамилию и номер игрока.</p>
         <details>
@@ -93,7 +116,7 @@ const photos = await tshirtPhotos();
           <dl>{garments.map(({ href, label, text }) => <div><dt><a href={href}>{label}</a></dt><dd>{text}</dd></div>)}</dl>
         </details>
       </article>
-      <article><h3>От чего зависит цена</h3><p>Выберите изделие и укажите тираж, размер принта и место печати.</p></article>
+      <article><h3>Что подготовить до визита</h3><p>Пришлите исходный рисунок, логотип в векторе или текст надписи. Укажите тираж, место и размер принта, а также дату, к которой нужен заказ. Если печать на вашей вещи, приложите фото вещи, места печати и ярлыка с составом ткани.</p></article>
       <article><h3>Нужно напечатать сегодня?</h3><p>Если заказ срочный, можем напечатать принт на партии до 10 предметов одежды в день заказа. Пришлите макет и укажите, к какому часу нужны вещи. Подтвердим время самовывоза из мастерской по адресу {site.address.street}, {site.address.place}.</p>
         <a href={site.phoneHref} data-order="Печать на одежде">Обсудить заказ</a>
       </article>
@@ -195,6 +218,7 @@ const photos = await tshirtPhotos();
   .guide { padding-block: clamp(3.2rem, 6vw, 6rem); }
   .notes { display: grid; gap: 1.8rem; margin-top: clamp(1.75rem, 3vw, 3rem); }
   .notes article { border-top: 1px solid #b5b5ad; padding-top: 1.05rem; }
+  .notes article > a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
   .notes h3 { font-size: clamp(1.22rem, 1.6vw, 1.65rem); }
   .notes p, .notes dd { margin-block: .65rem; color: var(--merch-muted); }
   .notes summary { display: inline-block; text-decoration: underline; text-underline-offset: .2em; }

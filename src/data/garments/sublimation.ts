@@ -189,7 +189,7 @@ export const sublimation: GarmentPage = {
         {
           title: 'Не подходит',
           points: fitNo.map(point),
-          text: 'Для хлопка и тёмных тканей есть DTF-печать — она подходит для ткани любого цвета.',
+          text: 'Например, для белого логотипа на чёрной хлопковой футболке подойдёт DTF. Возможность печати на конкретной вещи уточним по ткани и крою.',
         },
       ],
     },
@@ -200,7 +200,7 @@ export const sublimation: GarmentPage = {
       sub: 'Чем отличаются технологии и что выбрать',
       cards: [
         { title: 'Сублимация', tag: 'светлая синтетика', rows: compareRows.map(([label, value]) => ({ label, value })) },
-        { title: 'DTF-печать', tag: 'любая ткань', rows: compareRows.map(([label, , value]) => ({ label, value })) },
+        { title: 'DTF-печать', tag: 'светлая и тёмная ткань', href: '/pechat-na-odezhde#clothing-quote', rows: compareRows.map(([label, , value]) => ({ label, value })) },
       ],
     },
     {

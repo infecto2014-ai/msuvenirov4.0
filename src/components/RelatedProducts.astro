@@ -1,19 +1,12 @@
 ---
 import { relatedProducts } from '@/data/related-products';
+import { portfolioCases } from '@/data/portfolio-cases';
 import { audiences } from '@/data/audiences';
 
 interface Props { path: string }
 const { path } = Astro.props;
 const products = audiences.some(page => '/' + page.slug === path) ? [] : relatedProducts(path);
-const links = {
-  '/pechat-na-futbolkah': ['portfolio-28', 'Футболки с принтом'],
-  '/pechat-na-kruzhkah': ['portfolio-25', 'Кружки с печатью'],
-  '/pechat-na-polo': ['corporate-polo', 'Поло с логотипом'],
-  '/pechat-na-shopperah': ['portfolio-7', 'Шопперы с принтом'],
-  '/pechat-na-kepkah': ['branded-caps', 'Кепки с логотипом'],
-  '/pechat-na-sportivnoy-forme': ['sport-jersey', 'Форма с номером'],
-} as const;
-const work = links[path as keyof typeof links];
+const work = portfolioCases.find(item => item.service === path);
 const moreForGroups: Record<string, string> = {
   '/pechat-na-sportivnoy-forme': 'merch-dlya-studiy-i-sekciy',
   '/pechat-na-polo': 'pechat-dlya-kafe-i-restoranov',
@@ -37,7 +30,7 @@ const audience = audiences.find(page => page.backlinkFrom === path || page.slug 
       ))}
     </ul>
     {(work || audience) && <div class="audience-link">
-      {work && <a href={`/portfolio#work-${work[0]}`}>{work[1]} в портфолио ↗</a>}
+      {work && <a href={`/portfolio#${work.id}`}>{work.label} в портфолио ↗</a>}
       {audience && <a href={'/' + audience.slug}>{audience.h1} ↗</a>}
     </div>}
   </div>

@@ -3,7 +3,26 @@ import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { portfolio, portfolioCalculator, portfolioCalculators, portfolioWorkId } from './portfolio';
 import dimensions from './portfolio-images.json';
+import { portfolioCases } from './portfolio-cases';
+import { findProduct } from './pricing';
 import sources from './portfolio-sources.json';
+
+test('шесть разборов связывают разные услуги с реальными работами и расчётом', () => {
+  expect(portfolioCases).toHaveLength(6);
+  expect(new Set(portfolioCases.map(c => c.service)).size).toBe(6);
+  for (const item of portfolioCases) {
+    expect(portfolio).toContain(item.work);
+    expect(portfolioWorkId(item.work.src)).toBe(item.photoId);
+    const url = new URL(item.calculator, 'https://msuvenirov.ru');
+    expect(url.pathname + url.hash).toBe(item.work.example!.href);
+    expect(item.result.trim()).toBeTruthy();
+    expect(item.advice.trim()).toBeTruthy();
+    if (item.service === '/pechat-na-shopperah') {
+      expect(url.searchParams.get('calc')).toBe('textile:shopper-sub');
+      expect(url.searchParams.get('qty')).toBe(String(findProduct('textile', 'shopper-sub')!.qty.min));
+    }
+  }
+});
 
 test('у каждой работы есть оригинал, превью и размеры для стабильной сетки', () => {
   expect(new Set(portfolio.map(work => work.src)).size).toBe(portfolio.length);

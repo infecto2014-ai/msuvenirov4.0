@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { portfolio, portfolioCalculator, portfolioCalculators, portfolioWorkId } from '@/data/portfolio';
+import { portfolioCases } from '@/data/portfolio-cases';
 import dimensions from '@/data/portfolio-images.json';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { site } from '@/data/site';
@@ -14,14 +15,23 @@ import '@/styles/portfolio.css';
 const works = portfolio.map((work, index) => ({ work, index, calculator: portfolioCalculator(work) }));
 const products = Object.values(portfolioCalculators)
   .filter(product => works.some(work => work.calculator?.href === product.href));
+const examples = {
+  '@context': 'https://schema.org', '@type': 'ItemList', '@id': site.url + '/portfolio#primery',
+  name: 'Как повторить заказ', numberOfItems: portfolioCases.length,
+  itemListElement: portfolioCases.map(({ id, work, result }, index) => ({
+    '@type': 'ListItem', position: index + 1, name: work.title, description: result,
+    url: site.url + '/portfolio#' + id, image: site.url + work.src,
+  })),
+};
 ---
 <BaseLayout
   title="Наши работы — печать на одежде и сувенирах в Калининграде"
-  description="Фотографии готовых заказов из нашей мастерской в Калининграде. В портфолио есть футболки с семейными фото, шопперы с рисунками и поло с логотипом ресторана."
+  description="Работы мастерской в Калининграде. Посмотрите, как напечатали портрет на футболках, логотип на поло и рисунок на шоппере. Рассчитайте похожий заказ."
   path="/portfolio"
   shareImage={portfolio[0].src}
   shareImageAlt={portfolio[0].alt ?? portfolio[0].title}
-  schema={[breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Наши работы', href: '/portfolio' }])]}
+  schema={[breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Наши работы', href: '/portfolio' }]),
+    { '@type': 'CollectionPage', mainEntity: { '@id': examples['@id'] } }, examples]}
   homeConcept
 >
   <link slot="head" rel="preload" href="/editor-module/src/fonts/oswald-ui.woff2" as="font" type="font/woff2" crossorigin />
@@ -31,7 +41,7 @@ const products = Object.values(portfolioCalculators)
       <nav class="pf-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Наши работы</span></nav>
       <div class="pf-heading-row">
         <h1>Наши <span>работы</span></h1>
-        <p>Фотографии готовых заказов из мастерской</p>
+        <p>Фотографии готовых заказов из мастерской<br /><a href="#primery">Как повторить заказ ↓</a></p>
       </div>
     </header>
 
@@ -71,6 +81,26 @@ const products = Object.values(portfolioCalculators)
           })}
         </div>
         <button class="gallery-more" type="button" data-pf-more hidden aria-controls="pf-grid">Показать ещё <span aria-hidden="true">↓</span></button>
+      </div>
+    </section>
+
+    <section class="pf-cases pf-shell" id="primery" aria-labelledby="pf-cases-heading">
+      <h2 id="pf-cases-heading">{examples.name}</h2>
+      <div class="pf-case-list">
+        {portfolioCases.map(({ id, work, photoId, result, advice, calculator, calcLabel }) => (
+          <article id={id}>
+            <a class="pf-case-photo" href={'#' + photoId} aria-label={`Найти фото в галерее — ${work.title}`}>
+              <img src={work.src.replace('/portfolio/', '/portfolio/scroll/')} width="96" height="96" loading="lazy" decoding="async" alt="" />
+            </a>
+            <div>
+              <span>{work.tech}</span>
+              <h3>{work.title}</h3>
+            </div>
+            <p>{result}</p>
+            <p>{advice}</p>
+            <a class="pf-case-calc" href={calculator}>{calcLabel} ↗</a>
+          </article>
+        ))}
       </div>
     </section>
 

@@ -41,7 +41,8 @@ test('«Подробнее»: характеристики, карточки п�
   expect(fit.cards.map((c) => c.title)).toEqual(['Подходит', 'Не подходит']);
   expect(fit.cards[0].points).toHaveLength(3);
   expect(fit.cards[1].points).toHaveLength(3);
-  expect(fit.cards[1].text).toContain('есть DTF-печать');
+  expect(fit.cards[1].text).toContain('на чёрной хлопковой футболке подойдёт DTF');
+  expect(compare.cards[1].href).toBe('/pechat-na-odezhde#clothing-quote');
   expect(compare.cards.map((c) => c.title)).toEqual(['Сублимация', 'DTF-печать']);
   expect(compare.cards[0].rows![0]).toEqual({ label: 'Ткань', value: 'Полиэстер и светлая синтетика' });
   expect(compare.cards[1].rows).toHaveLength(6);
