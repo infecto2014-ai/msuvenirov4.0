@@ -99,7 +99,7 @@
 .catalog-steps li{counter-increment:order;border-top:1px solid var(--catalog-rule)}
 .catalog-steps li:before{content:counter(order,decimal-leading-zero);display:block;padding:1.15rem 0 1.5rem;font:650 3.5rem/1 'Merch Oswald',var(--font)}
 .catalog-faq{margin-top:2.5rem}.catalog-faq details{border-top:1px solid var(--catalog-rule)}.catalog-faq details:last-child{border-bottom:1px solid var(--catalog-rule)}
-.catalog-faq p{max-width:85ch;line-height:1.6;padding-bottom:1.5rem}
+.catalog-faq p{max-width:85ch;line-height:1.6;padding:.5rem 0 1.5rem}
 .catalog-contact-section{background:#eeefeb}
 .catalog-contact{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:end;gap:clamp(2rem,8vw,8rem)}
 .catalog-contact .catalog-heading{max-width:18ch}.catalog-contact .catalog-button{margin-top:1.5rem}

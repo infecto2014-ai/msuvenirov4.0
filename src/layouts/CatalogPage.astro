@@ -12,6 +12,7 @@ import ServiceCalculator from '@/components/services/ServiceCalculator';
 import { garmentFaq, garmentFrom, garmentFromTerms, garmentReviews, presetPrice } from '@/data/garments/select';
 import type { GarmentPage } from '@/data/garments/types';
 import { catalogEditorial } from '@/data/catalog-editorial';
+import { singleExamples } from '@/data/price-examples';
 import { orderSteps } from '@/data/merch-order';
 import { site } from '@/data/site';
 import { defaultSelection, findProduct, rub, type Product } from '@/data/pricing';
@@ -80,8 +81,8 @@ const rateNote = sheet ? sheetRate(findProduct('transfers', 'sub-sheet')!, 'a4')
     <section class="catalog-wrap catalog-section catalog-calculator" aria-labelledby="g-calc-title">
       <h2 class="catalog-heading" id="g-calc-title" tabindex="-1" data-page-motion="heading">{isService&&serviceKind==='transfers'?'Рассчитайте тираж листов':'Рассчитайте печать'}</h2>
       <p class="catalog-lead" data-page-motion="text">{page.calc.lead}</p>
-      {isService && <a class="catalog-link catalog-service-crosslink" href={sheet ? '/pechat-na-odezhde' : '/pechat-na-kruzhkah'}>
-        {sheet ? 'Нужна печать на одежде с нанесением?' : 'Выбрать кружку для сублимации'} <span aria-hidden="true">↗</span>
+      {isService && <a class="catalog-link catalog-service-crosslink" href={sheet ? singleExamples.sublimation.path : '/pechat-na-kruzhkah'}>
+        {sheet ? `Сублимация А4 на вашей вещи из светлой синтетики — ${rub(singleExamples.sublimation.total)} за принт` : 'Выбрать кружку для сублимации'} <span aria-hidden="true">↗</span>
       </a>}
       {kind?<GarmentCalculator client:load {kind} category={page.calc.category} tiles={page.calc.tiles}/>:<ServiceCalculator client:load kind={serviceKind} category={page.calc.category} tiles={page.calc.tiles}/>}
       <noscript><style is:inline>.catalog-calculator #calc{display:none!important}.catalog-preset-body [data-catalog-preset]{display:none!important}.catalog-prices:not([open])>summary{font-weight:750}</style><p>Для онлайн-расчёта включите JavaScript. Цены для разных тиражей приведены ниже. Телефон мастерской <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>

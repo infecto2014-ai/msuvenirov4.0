@@ -60,11 +60,13 @@ test('«Подробнее»: характеристики, карточки п�
 
 test('вопросы: цены из pricing.ts, без доставки', () => {
   const faq = garmentFaq(s);
-  expect(faq).toHaveLength(11);
-  const price = faq.find((f) => f.q === 'Сколько стоит сублимационная печать?')!;
+  expect(faq).toHaveLength(12);
+  const price = faq.find(f => f.q.includes('сублимация А4 на моей вещи'))!;
   const own = findProduct('textile', 'sub-print')!;
   const atOne = (format: string) => rub(own.quote({ options: { print1: format }, dims: {}, qty: 1 }).unit);
-  expect(price.a).toContain(`А6 на одну вещь стоит ${atOne('a6')}`);
+  expect(faq.find(f => f.q.includes('принт А6'))!.a).toContain(`А6 на одну вещь стоит ${atOne('a6')}`);
+  expect(price.a.match(/₽/g)).toHaveLength(1);
+  expect(price.a).toContain('перенос рисунка на ткань');
   expect(price.a).toContain(`Сублимация А4 на вашей вещи из светлой синтетики стоит ${atOne('a4')}`);
   for (const text of [s.description, s.calc.lead]) expect(text).toContain(atOne('a4'));
   expect(faq.find((f) => f.q === 'Какой самый большой размер печати?')!.a).toContain('А3');

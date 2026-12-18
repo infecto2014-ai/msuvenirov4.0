@@ -130,7 +130,7 @@ export const sections: { name: string; items: Service[] }[] = [
       more: [shirtSub, garment('shopper-sub', 'Шоппер мастерской с одним принтом'), rate('tshirt-sub'), rate('shopper-sub')],
       details: 'Футболки и шопперы мастерской, печать второй стороны' },
     { id: 'dtf', name: 'DTF и сублимация листами', tags: 'листы термотрансфер трансферы', href: '/dtf-pechat#g-calc-title',
-      main: [rate('dtf-sheet', 'За лист'), rate('sub-sheet', 'За лист')], note: 'Без переноса на ткань. Поле DTF — 28 × 38 см.' },
+      main: [rate('dtf-sheet', 'За лист'), rate('sub-sheet', 'За лист', 'Сублимационные листы без нанесения')], note: 'Без переноса на ткань. Поле DTF — 28 × 38 см.' },
   ] },
   { name: 'Сувениры и подарки', items: [
     { id: 'kruzhki', name: 'Кружки', tags: 'кружках кружке кружку кружек фотокружка фото логотип надпись рисунок', href: '/pechat-na-kruzhkah#calc-title', main: [rate('mug', 'За штуку', 'Кружка 330 мл с печатью')],
