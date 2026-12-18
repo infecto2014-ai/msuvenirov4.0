@@ -66,13 +66,21 @@ test('условия самовывоза и пример заказа для с
 });
 
 test('цены в коротких описаниях Яндекс Бизнеса совпадают с расчётом за одно нанесение', () => {
-  for (const id of ['sweatshirt-own-a6', 'longsleeve-own-a6', 'sub-print-a4']) {
+  for (const id of ['tshirt-own-a6', 'sweatshirt-own-a6', 'longsleeve-own-a6', 'sub-print-a4']) {
     const offer = businessOffers.find(o => o.id === id)!;
     const sample = id === 'sub-print-a4' ? singleExamples.sublimation : singleExamples.own;
     expect(offer.price).toBe(sample.total);
     expect(offer.shortDescription).toContain(rub(sample.total));
     expect(offer.name).toContain(id === 'sub-print-a4' ? 'А4' : 'А6');
   }
+});
+
+test('мерч в Яндекс Бизнесе открывает тот же расчёт, что и пример для сотрудников', () => {
+  const offer = businessOffers.find(o => o.id === 'staff-tshirts-a6-30')!;
+  expect(offer.url).toBe(new URL(shirtBatch.path, site.url).href);
+  expect(offer.price * offer.qty).toBe(shirtBatch.total);
+  expect(offer.shortDescription).toContain(rub(shirtBatch.total));
+  expect(offer.shortDescription).toContain('счёт без НДС');
 });
 
 test('каждый опубликованный отзыв связан с площадкой и датой, у оценок есть дата сверки', () => {

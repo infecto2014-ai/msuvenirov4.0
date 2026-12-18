@@ -43,17 +43,17 @@ test('ссылки Яндекса открывают указанный тира
     expect(objectSelection(product, preset), offer.id).toEqual(offer.selection);
     expect(url.hash).toBe(url.pathname === '/pechat-na-futbolkah' ? '#tshirt-calc' : '#calc');
   }
-  for (const id of ['sweatshirt-own-a6', 'longsleeve-own-a6']) {
+  for (const id of ['tshirt-own-a6', 'sweatshirt-own-a6', 'longsleeve-own-a6']) {
     const offer = textiles.find(o => o.id === id)!;
     expect(new URL(offer.url!).pathname).toBe('/pechat-na-svoey-odezhde');
     expect(offer.selection.options.print1).toBe('a6');
   }
 });
 
-test('сохраняем 87 карточек из профиля и единицы расчёта', () => {
-  expect(businessOffers).toHaveLength(87);
+test('сохраняем 89 карточек из профиля и единицы расчёта', () => {
+  expect(businessOffers).toHaveLength(89);
   expect(new Set(businessOffers.map(o => o.category)).size).toBe(27);
-  expect(new Set(businessOffers.map(o => o.picture)).size).toBe(87);
+  expect(new Set(businessOffers.map(o => o.picture)).size).toBe(businessOffers.length);
   expect(businessOffers.filter(o => o.popular)).toHaveLength(8);
   for (const o of businessOffers) {
     expect(businessCategories[o.category]).toBeTruthy();
@@ -72,6 +72,7 @@ test('сохраняем 87 карточек из профиля и единиц
     ['cards-matte-one-48', 380, 380], ['notebook-a5-20', 150, 3000], ['roll-38-25', 70, 1750],
     ['pocket-100', 820, 820], ['vinyl-100cm2', 25, 2500], ['epoxy-cm2', 5, 2400],
     ['sport-own-a4', 920, 920], ['sub-print-a4', 460, 460], ['workwear-own-a6', 690, 690],
+    ['tshirt-own-a6', 690, 690], ['staff-tshirts-a6-30', 830, 24900],
   ]) expect(businessOffers.find(o => o.id === id)).toMatchObject({ price, total });
   const base = businessCards.find(c => c.id === 'wide-pvc')!;
   expect(() => businessOffer({ ...base, starting: false })).toThrow();
