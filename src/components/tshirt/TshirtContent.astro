@@ -7,13 +7,16 @@ import { SHAPES } from '@/data/garments/shapes';
 import { presetPrice } from '@/data/garments/select';
 import { orderSteps } from '@/data/merch-order';
 import { portfolio } from '@/data/portfolio';
-import { rub } from '@/data/pricing';
+import { COLOR_MIN, dtfPrint, rub } from '@/data/pricing';
 import { reviews } from '@/data/reviews';
 import { site } from '@/data/site';
 import { imageSize } from '@/lib/pic';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { faqPage } from '@/lib/schema';
 import './tshirt-content.css';
+
+interface Props { adult: string; own: string }
+const { adult, own } = Astro.props;
 
 const ideaCopy = [
   { title: 'Футболка с фото в подарок', note: 'Чёрная футболка с фото или коллажем А4 на груди' },
@@ -45,13 +48,17 @@ const formats = tshirt.prints!.sizes;
 const selectedReviews = reviews.filter(({ name }) => name === 'Николай' || name === 'Анна');
 const questions = [
   {
+    q: 'Сколько стоит одна футболка с принтом?',
+    a: `Белая взрослая футболка мастерской с одним принтом А6 (${dtfPrint.a6.size}) стоит ${adult}. Если принесёте свою футболку, такое же нанесение обойдётся в ${own}. Для крупного фото на спине сравните в калькуляторе форматы А4 (${dtfPrint.a4.size}) и А3 (${dtfPrint.a3.size}).`,
+  },
+  {
+    q: 'Какие футболки можно заказать по одной?',
+    a: `Белые и чёрные футболки доступны от одной штуки, цветные — от ${COLOR_MIN.tshirt} штук. Можно начать с одного пробного экземпляра на белой или чёрной футболке, чтобы оценить цвет и размер принта перед тиражом.`,
+  },
+  {
     id: 'foto-dlya-pechati',
     q: 'Какое фото подойдёт для печати?',
     a: 'По возможности пришлите исходное фото в полном размере. Для чёткой печати лучше всего подходит изображение с разрешением от 300 dpi в размере принта. Если снимок маленький или размытый, посмотрим, можно ли его улучшить, и покажем макет до печати.',
-  },
-  {
-    q: 'Можно сделать пробную футболку перед тиражом?',
-    a: 'Да. На белой или чёрной футболке можно напечатать один пробный экземпляр, чтобы оценить размер принта и цвет перед тиражом.',
   },
   { q: 'Успеете напечатать к моей дате?', a: 'Одну обычную футболку с готовым макетом печатаем в среднем за 30 минут. По согласованию можем напечатать до 10 футболок в день заказа. Сообщите, к какому часу нужен тираж, — проверим загрузку и подтвердим время.' },
 ];

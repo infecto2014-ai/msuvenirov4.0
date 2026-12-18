@@ -124,7 +124,13 @@ const schema = [
       <div class="team-terms">
         <h2 class="team-display" id="team-terms-title">Заказ для компании</h2>
         <div class="team-term-list">
-          {page.terms.map(term => <div><h3>{term.title}</h3><p>{term.text}</p></div>)}
+          {page.terms.map(({ title, text, link }) => (
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              {link && <a class="team-text-action" href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>}
+            </div>
+          ))}
           <div id="kp">
             <h3>Что войдёт в коммерческое предложение</h3>
             <ul class="aud-brief">{page.quoteExample.map(item => <li>{item}</li>)}</ul>

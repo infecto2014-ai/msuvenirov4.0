@@ -19,7 +19,7 @@ export interface CatalogEditorial {
 export const catalogEditorial: Record<string, CatalogEditorial> = {
   '/pechat-na-svoey-odezhde': {
     key: 'hoodie', title: 'Печать на вашей вещи',
-    copy: 'Принесите любимую футболку, свитшот или худи. Вы платите только за нанесение.',
+    copy: 'Нанесём рисунок или надпись на вашу футболку, свитшот или худи методом DTF. Начинаем с одной вещи.',
     alt: 'Белое и чёрное худи с рисунком ласточки на груди и спине',
     detailAlt: 'Белая ласточка на чёрном худи рядом с манжетой рукава',
     statement: 'Подойдёт ли моя вещь?',

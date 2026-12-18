@@ -12,12 +12,18 @@ function example(category: string, id: string, title: string, detail: string, pa
   return { title, detail, path: priceCalcUrl(path, category, id, options, qty), qty, unit, total: quote.total };
 }
 
+export const singleExamples = {
+  shirt: example('textile', 'tshirt-unisex', 'Футболка мастерской', 'Белая взрослая, принт А6 на груди', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'ours', color: 'white', print1: 'a6' }),
+  own: example('textile', 'tshirt-unisex', 'Своя футболка', 'Одно нанесение А6', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'own', print1: 'a6' }),
+  mug: example('mugs', 'mug', 'Кружка с печатью', 'Белая, 330 мл, без коробки', '/pechat-na-kruzhkah#calc', 1, { variant: 'white' }),
+};
+
 export const priceGroups = [
   {
     title: 'Одежда и трансферы',
     items: [
-      example('textile', 'tshirt-unisex', 'Футболка мастерской', 'Белая взрослая, принт А6 на груди', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'ours', color: 'white', print1: 'a6' }),
-      example('textile', 'tshirt-unisex', 'Своя футболка', 'Одно нанесение А6', '/pechat-na-futbolkah#tshirt-calc', 1, { blank: 'own', print1: 'a6' }),
+      singleExamples.shirt,
+      singleExamples.own,
       example('textile', 'hoodie', 'Худи мастерской', 'Белое, один принт А4', '/pechat-na-hudi#g-calc-title', 1, { blank: 'ours', color: 'white', print1: 'a4' }),
       example('transfers', 'dtf-sheet', 'DTF-трансфер', 'Поле 28 × 38 см, без переноса на ткань', '/dtf-pechat#g-calc-title', 1),
     ],
@@ -25,7 +31,7 @@ export const priceGroups = [
   {
     title: 'Сувениры',
     items: [
-      example('mugs', 'mug', 'Кружка с печатью', 'Белая, 330 мл, без коробки', '/pechat-na-kruzhkah#calc', 1, { variant: 'white' }),
+      singleExamples.mug,
       example('badges', 'badge-roll', 'Закатные значки', 'Диаметр 38 мм, на булавке', '/znachki#calc', 10, { variant: 'd38' }),
     ],
   },

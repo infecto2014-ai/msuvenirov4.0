@@ -3,16 +3,17 @@ import { mugs, buildMugFaq } from './mugs';
 import { objectStories } from '../object-stories';
 import { garmentFaq, garmentWorks, presetPrice } from './select';
 import { findProduct, defaultSelection, rub } from '../pricing';
-import { portfolio } from '../portfolio';
+import { portfolio, portfolioWorkId } from '../portfolio';
 
 const category = mugs.calc.category;
 
-test('в описании страницы указана цена одной белой кружки 330 мл из калькулятора', () => {
+test('в описании и на первом экране указана цена белой кружки 330 мл из калькулятора', () => {
   const mug = findProduct(category, 'mug')!;
   const base = defaultSelection(mug);
   const price = mug.quote({ ...base, qty: 1, options: { ...base.options, variant: 'white' } }).total;
   expect(objectStories.mugs.description).toContain(`330 мл с фото — ${rub(price)} за 1 штуку`);
   expect(objectStories.mugs.description).toContain('С готовым макетом');
+  expect(objectStories.mugs.lead).toContain(`330 мл стоит ${rub(price)}`);
 });
 
 test('калькулятор: четыре модели из прайса, без своей кружки и общего баннера одежды', () => {
@@ -68,9 +69,12 @@ test('FAQ и рекомендации по уходу соответствуют
   };
   const expected = buildMugFaq({ one330: one('mug', 'white'), oneChameleon: one('mug', 'chameleon') });
   expect(garmentFaq(mugs)).toEqual(expected);
-  expect(expected).toHaveLength(12);
-  expect(expected[1].a).toContain(one('mug', 'white'));
-  expect(expected[3].a).toContain(one('mug', 'chameleon'));
+  expect(objectStories.mugs.faq).toBe(mugs.faq);
+  expect(expected.find(({ q }) => q.includes('что входит в цену'))?.a).toContain(one('mug', 'white'));
+  expect(expected.find(({ q }) => q.includes('хамелеон'))?.a).toContain(one('mug', 'chameleon'));
+  const maxQty = findProduct(category, 'mug')!.qty.max;
+  expect(expected.find(({ q }) => q.includes('тираж кружек'))?.a).toContain(`до ${maxQty} штук`);
+  expect(mugs.prices.rules.some(({ text }) => text.includes(`свыше ${maxQty} штук`))).toBe(true);
   expect(mugs.care).toHaveLength(4);
   expect(mugs.careSub).toBe('Как мыть, чтобы рисунок оставался ярким');
   expect(JSON.stringify(mugs)).not.toMatch(/УФ|своя кружка|свою кружку|portfolio-14/iu);
@@ -80,4 +84,9 @@ test('работы — настоящие кружки с тегом kruzhki, и
   const works = garmentWorks(mugs);
   expect(works.length).toBeGreaterThan(0);
   expect(works.every((w) => w.tags.includes('kruzhki') && !w.src.includes('portfolio-14'))).toBe(true);
+  const showcasedLinks = objectStories.mugs.related.filter(({ href }) => href.startsWith('/portfolio#'));
+  expect(showcasedLinks).toHaveLength(2);
+  for (const { href } of showcasedLinks) {
+    expect(works.some(({ src }) => href === `/portfolio#${portfolioWorkId(src)}`), href).toBe(true);
+  }
 });

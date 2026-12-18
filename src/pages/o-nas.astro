@@ -8,13 +8,15 @@ import { site } from '@/data/site';
 import { breadcrumbs, faqPage, BUSINESS_ID } from '@/lib/schema';
 import '@/styles/merch-home.css';
 
+const path = '/o-nas';
+const address = `${site.address.city}, ${site.address.street}, ${site.address.place}`;
 const schema = [
-  breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'О нас', href: '/o-nas' }]),
+  breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'О нас', href: path }]),
   faqPage(aboutFaq),
-  { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'О нас — Мастерская сувениров', url: `${site.url}/o-nas`, about: { '@id': BUSINESS_ID } },
+  { '@type': 'AboutPage', about: { '@id': BUSINESS_ID } },
 ];
 ---
-<BaseLayout title="Мастерская сувениров в Калининграде — адрес и контакты" description={`«Мастерская сувениров», Калининград, ${site.address.street}, ${site.address.place}. ${site.hours}. Приходите посмотреть образцы печати или забрать заказ.`} path="/o-nas" schema={schema} homeConcept>
+<BaseLayout title="Мастерская сувениров в Калининграде — адрес и самовывоз" description={`${address}. ${site.hours}. В мастерской можно посмотреть образцы печати и забрать заказ.`} path={path} schema={schema} homeConcept>
   <ConceptHeader slot="header" />
   <header class="intro">
     <div class="intro-inner">
@@ -22,7 +24,7 @@ const schema = [
       <div class="intro-row">
         <h1 data-arrive>О мастерской</h1>
         <div class="intro-copy" data-arrive>
-          <p>Мастерская открылась в Калининграде в {site.founded} году. Печатаем на одежде и сувенирах. В ТЦ «Экватор» можно посмотреть образцы, обсудить макет и забрать заказ.</p>
+          <p>«{site.name}» работает в Калининграде с {site.founded} года. Печатаем на одежде и сувенирах, делаем полиграфию. В ТЦ «Экватор» можно посмотреть образцы печати, обсудить макет и забрать заказ.</p>
           <a href="/portfolio">Посмотреть наши работы <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -45,7 +47,12 @@ const schema = [
           <summary>Что у нас можно напечатать</summary>
           <ul>{aboutTechnologies.map(t => <li>{t.href ? <a href={t.href}>{t.title}</a> : <strong>{t.title}</strong>}<p>{t.text}</p></li>)}</ul>
         </details>
-        {aboutFaq.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
+        {aboutFaq.map(({ q, a, link }) => (
+          <details>
+            <summary>{q}</summary>
+            <p>{a}{link && <> <a href={link.href}>{link.label}</a></>}</p>
+          </details>
+        ))}
       </div>
     </div>
   </section>

@@ -5,9 +5,9 @@ import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import CatalogFaq from '@/components/CatalogFaq.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
 import PriceTable from '@/components/PriceTable.astro';
-import { priceGroups } from '@/data/price-examples';
+import { priceGroups, singleExamples } from '@/data/price-examples';
 import { sections, discountNote } from '@/data/price-list';
-import { rub } from '@/data/pricing';
+import { OWN_PRINT_SURCHARGE_PERCENT, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 import { priceRateTargets } from '@/lib/price-links-data';
 import { priceSrcset } from '@/lib/price-image';
@@ -19,14 +19,21 @@ import '@/styles/price.css';
 const path = '/price';
 const items = sections.flatMap(group => group.items);
 const examples = priceGroups.flatMap(group => group.items);
+const shirt = rub(singleExamples.shirt.total);
+const own = rub(singleExamples.own.total);
+const mug = rub(singleExamples.mug.total);
 const faq = [
+  {
+    q: 'Сколько стоит заказать одну футболку или кружку с печатью?',
+    a: `Белая взрослая футболка мастерской с одним принтом А6 на груди стоит ${shirt}. Такое же нанесение на вашей футболке — ${own}. Белая кружка 330 мл с печатью без коробки стоит ${mug}. Это цены за один экземпляр каждого изделия.`,
+  },
   {
     q: 'Как узнать стоимость всего тиража?',
     a: 'Проверьте единицу цены в таблице и найдите свой тираж. Если количества нет в таблице, нажмите «Рассчитать». Калькулятор покажет сумму с округлением до 10 ₽ или предложит уточнить стоимость в мастерской. Знак ≈ указывает на примерную цену за штуку. Для оплаты ориентируйтесь на итог за весь тираж.',
   },
   {
-    q: 'Входит ли сама футболка в цену печати?',
-    a: 'В первой таблице раздела «Футболки» указана цена футболки мастерской с одним DTF-принтом. Если принесёте свою футболку, посмотрите раздел «Печать на своей одежде». Там указана только стоимость нанесения.',
+    q: 'Как сравнить цену за штуку при разных тиражах?',
+    a: 'Выберите одну строку с нужным изделием и форматом печати. Сравните цены в столбцах для двух тиражей. Чтобы узнать полную стоимость заказа, откройте расчёт для выбранного количества и проверьте дополнительные опции.',
   },
   {
     q: 'Как посчитать принты на груди и на спине?',
@@ -34,7 +41,7 @@ const faq = [
   },
   {
     q: 'Как считается печать на моей вещи?',
-    a: 'В разделе «Печать на своей одежде» выберите размер принта и тираж. Вы платите только за нанесение.',
+    a: `В разделе «Печать на своей одежде» указана стоимость нанесения без самой вещи. Надбавка ${OWN_PRINT_SURCHARGE_PERCENT}% к тарифу печати на одежде мастерской уже учтена. Выберите формат принта и количество вещей.`,
   },
 ];
 const schema = [
@@ -51,7 +58,7 @@ const cover = '/img/price/cover-1200.webp';
 const alt = 'Футболка с цаплей, кружка с маяком, визитки и стикеры';
 ---
 <BaseLayout homeConcept {path} {schema} title="Цены на печать в Калининграде — одежда и сувениры"
-  description="Прайс мастерской в Калининграде. Сравните цены по тиражам на печать на одежде, кружках, сувенирах, визитках и наклейках. Выберите изделие для расчёта заказа."
+  description={`Белая взрослая футболка с принтом А6 — ${shirt}, белая кружка 330 мл с печатью без коробки — ${mug} за 1 шт. Цены по тиражам и расчёт заказа в Калининграде.`}
   shareImage={cover} shareImageWidth={1200} shareImageHeight={800} shareImageAlt={alt}>
   <ConceptHeader slot="header" />
   <article class="prices" id="price" data-price-phone={site.phoneHref}>

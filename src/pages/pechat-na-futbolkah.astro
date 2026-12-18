@@ -42,7 +42,9 @@ const price = (item: (typeof products)[number], format: string, qty: number) =>
   rub(item.product.quote(selection(item, format, qty)).unit);
 const tiers = products[0].product.ladder!(selection(products[0], 'a6', 1)).map(({ from }) => from);
 const columns = qtyLabels(tiers, products[0].product.qty);
-const description = `Белая футболка с принтом А6 — ${price(products[0], 'a6', 1)}. С готовым макетом напечатаем одну в среднем за 30 минут. До 10 шт. в день заказа по согласованию.`;
+const adult = price(products[0], 'a6', 1);
+const own = price(products[2], 'a6', 1);
+const description = `Белая взрослая футболка с принтом А6 — ${adult}, печать А6 на вашей футболке — ${own}. Один экземпляр с готовым макетом в среднем за 30 минут.`;
 const schema = [
   breadcrumbs(tshirt.crumbs.map(({ label: name, href }) => ({ name, href }))),
   localService({ name: tshirt.serviceName, description, url: tshirt.slug, image: hero.src }),
@@ -69,7 +71,7 @@ const schema = [
         <img data-shirt-arrival="hero-photo" src={hero.src} srcset={hero.srcSet.attribute} {...hero.attributes} />
       </div>
       <div class="shirt-wrap shirt-copy">
-        <p data-shirt-arrival="line">Напечатаем фото или логотип на нашей футболке или на вашей. Одна обычная футболка с готовым макетом — в среднем за 30 минут.</p>
+        <p data-shirt-arrival="line">Нанесём фото, надпись или логотип на нашу или вашу футболку методом DTF. С готовым макетом одну футболку печатаем в среднем за 30 минут.</p>
         <a class="shirt-cta" data-shirt-arrival="action" href="#tshirt-calc">Рассчитать печать <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -100,7 +102,7 @@ const schema = [
     <details class="tc-prices">
       <summary data-shirt-arrival="row">Цены по тиражам <Icon name="chevron-down" size={20} /></summary>
       <p id="ceny-po-tirazham">Цена за штуку с одним принтом. Белые и чёрные футболки доступны от 1 шт., цветные — от {COLOR_MIN.tshirt} шт. Тираж свыше {GARMENT_MAX} шт. рассчитаем индивидуально.</p>
-      <p>На каждом плече поместится принт А6. Если печатаем на обоих плечах, в расчёт войдут два принта.</p>
+      <p>На каждом плече поместится принт А6. Если печатаем на обоих плечах, в расчёт войдут два принта. Для своей футболки заранее проверьте, <a href="/pechat-na-svoey-odezhde#faq">какие ткани подходят для печати</a>.</p>
       <div class="tc-price-tables">
         {products.map((item) => (
           <table>
@@ -126,7 +128,7 @@ const schema = [
   </div>
 
   <RelatedProducts path={tshirt.slug} />
-  <TshirtContent />
+  <TshirtContent {adult} {own} />
   <MerchFooter slot="footer" />
 </BaseLayout>
 
