@@ -4,6 +4,7 @@ import { garmentFaq, garmentFrom, garmentReviews, garmentWorks, presetPrice } fr
 import { tileProducts } from '@/lib/calc-preset';
 import { SHEET_MAX, defaultSelection, findProduct, rub } from '../pricing';
 import { portfolio } from '../portfolio';
+import { services } from '../services';
 import { flatLinks, serviceNav, mainNav, infoNav } from '../site';
 
 const t = transfers;
@@ -95,6 +96,17 @@ test('вопросы: 8 штук, цены из pricing.ts, без достав�
   expect(subq.a).toContain(`Лист А3 — ${rub(quote(sub, 1, { variant: 'a3' }).unit)}, лист А4 — ${rub(quote(sub, 1, { variant: 'a4' }).unit)}`);
   expect(faq.find((f) => f.q === 'Можно заказать больше 50 листов?')!.a).toContain(`до ${SHEET_MAX} листов`);
   expect(JSON.stringify(faq)).not.toMatch(/доставк|Челнокова, 11|вышив/i);
+});
+
+test('цены нанесения на вещь заказчика в ответах совпадают с расчётом за один принт', () => {
+  const dtf = quote(findProduct('textile', 'own-item')!, 1, { print1: 'a6' });
+  const applied = quote(findProduct('textile', 'sub-print')!, 1, { print1: 'a4' });
+  const clothing = services.find(s => s.slug === '/pechat-na-odezhde')!.faq.map(f => f.a).join(' ');
+  expect(clothing).toContain(`DTF А6 на вашей футболке стоит ${rub(dtf.unit)}`);
+  expect(clothing).toContain(`А4 методом сублимации на вашей вещи стоит ${rub(applied.unit)}`);
+  const sheets = garmentFaq(t).find(f => f.q === 'Сколько стоят сублимационные листы?')!;
+  expect(sheets.a).toContain('без переноса на ткань');
+  expect(sheets.a).toContain(`сублимация А4 с нанесением в мастерской стоит ${rub(applied.unit)}`);
 });
 
 test('работы по тегу футболок, отзывы про DTF и плёнку', () => {

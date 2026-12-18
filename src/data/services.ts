@@ -1,5 +1,5 @@
 import type { ServiceBlock, ServicePage } from './types';
-import { findProduct, shopperAvailability, COLOR_MIN } from './pricing';
+import { findProduct, shopperAvailability, COLOR_MIN, dtfPrint, rub, subPrint, textilePrintPrice } from './pricing';
 
 /* ───────────── Общие блоки ───────────── */
 
@@ -129,7 +129,7 @@ export const services: ServicePage[] = [
       },
       {
         q: 'Какую технологию выбрать для своей вещи?',
-        a: 'На чёрной футболке или хлопковом худи используем DTF. Принт переносим с плёнки на ткань под нагревом. Для светлой синтетики подойдёт и сублимация. Покажите нам ярлык с составом ткани, и мы поможем выбрать способ печати.',
+        a: `Для хлопка и тёмных тканей подойдёт DTF. Один принт DTF А6 на вашей футболке стоит ${rub(textilePrintPrice(dtfPrint.a6.tiers[0].price, true))}. На светлой синтетике можно сделать сублимацию. Один принт А4 методом сублимации на вашей вещи стоит ${rub(textilePrintPrice(subPrint.a4.tiers[0].price, true))}. В обе цены входит нанесение. Пришлите фото ярлыка с составом, и мы поможем выбрать способ печати.`,
       },
       {
         q: 'Сколько принтов можно сделать на одной вещи?',

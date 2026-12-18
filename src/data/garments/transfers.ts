@@ -1,4 +1,4 @@
-import { SHEET_MAX, defaultSelection, findProduct, rub, type Selection } from '../pricing';
+import { SHEET_MAX, defaultSelection, findProduct, rub, subPrint, textilePrintPrice, type Selection } from '../pricing';
 import type { Faq } from '../types';
 import type { DetailCard, GarmentPage, GarmentPreset } from './types';
 
@@ -61,6 +61,7 @@ const dtf1 = rub(quoteOf(dtf, 1).unit);
 const dtf30 = rub(quoteOf(dtf, 30).unit);
 const subA3 = rub(quoteOf(sub, 1, { variant: 'a3' }).unit);
 const subA4 = rub(quoteOf(sub, 1, { variant: 'a4' }).unit);
+const appliedA4 = rub(textilePrintPrice(subPrint.a4.tiers[0].price, true));
 const faq: Faq[] = [
   {
     q: 'Сколько стоит DTF-печать?',
@@ -77,7 +78,7 @@ const faq: Faq[] = [
   },
   {
     q: 'Сколько стоят сублимационные листы?',
-    a: `Лист А3 — ${subA3}, лист А4 — ${subA4} при заказе одного листа. От 5 листов цена снижается. Ставка за А4 вдвое ниже, чем за А3. Сумму за весь тираж округляем до 10 ₽.`,
+    a: `Лист А3 — ${subA3}, лист А4 — ${subA4} при заказе одного листа без переноса на ткань. От 5 листов цена снижается. Если вы принесёте футболку из светлой синтетики, сублимация А4 с нанесением в мастерской стоит ${appliedA4} за один принт. Отдельно покупать лист не нужно.`,
   },
   {
     q: 'Почему на сублимационном листе бледные цвета и зеркальный текст?',
