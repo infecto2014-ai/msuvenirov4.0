@@ -34,7 +34,7 @@ function matchesServerKey(current) {
   return stored.length === expected.length && stored.every((byte, i) => byte === expected[i]);
 }
 
-export async function start() {
+export async function start(workerReady) {
   enrolled = false;
   button.disabled = true;
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
@@ -43,8 +43,8 @@ export async function start() {
     return;
   }
   try {
-    await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' });
-    registration = await navigator.serviceWorker.ready;
+    registration = await workerReady;
+    if (!registration) throw new Error('registration');
     ({ publicKey } = await api('GET'));
     subscription = Notification.permission === 'granted' ? await registration.pushManager.getSubscription() : null;
     if (subscription && publicKey && matchesServerKey(subscription)) {

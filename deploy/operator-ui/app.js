@@ -1,4 +1,13 @@
 const byId = id => document.getElementById(id);
+// Styles download in parallel without holding up the first paint or the API.
+const style = byId('styles');
+style.media = 'all';
+function checkStyles() {
+  if (style.sheet) return;
+  style.href = './app.css?retry=' + Date.now();
+  setTimeout(checkStyles, 15000);
+}
+setTimeout(checkStyles, 8000);
 const list = byId('dialogs');
 const log = byId('messages');
 const form = byId('composer');
@@ -60,10 +69,54 @@ const shownTimes = new Map();
 let delivered = '';
 let access = 'checking';
 let pushStarted = false;
+let workerReady;
+
+const connection = byId('connection');
+const recovery = byId('recovery');
+const retry = byId('retry');
+const interrupted = new Set();
+
+function showConnection() {
+  const offline = !navigator.onLine;
+  const trouble = offline || interrupted.size > 0;
+  connection.hidden = access !== 'open';
+  connection.classList.toggle('pending', trouble);
+  const label = offline ? 'Нет сети' : trouble ? 'Сбой связи' : 'На связи';
+  if (connection.textContent !== label) connection.textContent = label;
+  recovery.hidden = !trouble;
+  const note = offline ? 'Нет сети. Продолжим при подключении.'
+    : 'Связь прервалась. Пробуем снова…';
+  if (byId('recovery-note').textContent !== note) byId('recovery-note').textContent = note;
+  retry.disabled = offline;
+  if (access === 'checking') byId('entry-status').hidden = trouble;
+}
+
+// Only read requests are retried. Sending a reply always requires an explicit action.
+function reconnect() {
+  if (access === 'checking') byId('entry-status').textContent = 'Открываем кабинет…';
+  cancelReads();
+  poll();
+  showConnection();
+}
+
+function cancelReads() {
+  listRequest?.abort();
+  threadRequest?.abort();
+  listRequest = threadRequest = null;
+}
+
+retry.addEventListener('click', reconnect);
+window.addEventListener('offline', () => {
+  cancelReads();
+  showConnection();
+});
+window.addEventListener('online', reconnect);
 
 function showLogin() {
   stopReading();
   access = 'locked';
+  interrupted.clear();
+  showConnection();
   readInbox = false;
   void audioContext?.suspend().catch(() => {});
   soundToggle.setAttribute('aria-pressed', 'false');
@@ -86,7 +139,7 @@ function showWorkspace() {
   if (id) setLinkedDialog(id);
   if (!pushStarted) {
     pushStarted = true;
-    void import('./notifications.js').then(module => module.start()).catch(() => {
+    void import('./notifications.js').then(module => module.start(workerReady)).catch(() => {
       byId('push-status').textContent = 'Не удалось загрузить настройки уведомлений.';
     });
   }
@@ -111,7 +164,7 @@ byId('login-form').addEventListener('submit', async event => {
       byId('entry-status').textContent = 'Открываем кабинет…';
       byId('entry-status').hidden = false;
       access = 'checking';
-      poll();
+      reconnect();
       return;
     }
     byId('login-status').textContent = response.status === 401 ? 'Проверьте логин и пароль.'
@@ -351,9 +404,16 @@ async function refreshList() {
   if (access === 'locked' || listRequest || document.hidden) return;
   const controller = new AbortController();
   listRequest = controller;
+  const slow = setTimeout(() => {
+    if (listRequest !== controller) return;
+    interrupted.add('list');
+    showConnection();
+  }, 6000);
   try {
     const { dialogs } = await request('', { controller });
     if (listRequest !== controller) return;
+    if (!Array.isArray(dialogs)) throw new Error('Invalid list');
+    interrupted.delete('list');
     showWorkspace();
     const ids = new Set(dialogs.map(dialog => dialog.id));
     let newMessage = false;
@@ -399,11 +459,15 @@ async function refreshList() {
     }
   } catch (error) {
     if (listRequest === controller) {
-      const status = byId(access === 'open' ? 'list-status' : 'entry-status');
-      status.textContent = problem(error, 'Не удалось обновить список. Пробуем ещё раз…');
+      interrupted.add('list');
+      if (access === 'open') byId('list-status').textContent = problem(error, 'Не удалось обновить список.');
     }
   } finally {
-    if (listRequest === controller) listRequest = null;
+    clearTimeout(slow);
+    if (listRequest === controller) {
+      listRequest = null;
+      showConnection();
+    }
   }
 }
 
@@ -491,6 +555,7 @@ async function refreshThread() {
   try {
     const { messages, typing } = await request('/' + encodeURIComponent(id), { controller });
     if (threadRequest !== controller || selected !== id || document.hidden) return;
+    interrupted.delete('thread');
     const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
     showClientTyping(typing === true);
     byId('thread-status').textContent = messages.length ? '' : 'Сообщений пока нет.';
@@ -509,9 +574,15 @@ async function refreshThread() {
     showResolve();
     void confirmReceipt(id, messages);
   } catch (error) {
-    if (threadRequest === controller) byId('thread-status').textContent = problem(error, 'Не удалось загрузить переписку. Пробуем ещё раз…');
+    if (threadRequest === controller) {
+      interrupted.add('thread');
+      byId('thread-status').textContent = problem(error, 'Не удалось загрузить переписку. Пробуем ещё раз…');
+    }
   } finally {
-    if (threadRequest === controller) threadRequest = null;
+    if (threadRequest === controller) {
+      threadRequest = null;
+      showConnection();
+    }
   }
 }
 
@@ -525,6 +596,8 @@ function select(id) {
   threadRequest = receiptRequest = null;
   showClientTyping(false);
   rows.get(previous)?.button.setAttribute('aria-current', 'false');
+  interrupted.delete('thread');
+  showConnection();
   selected = id;
   log.replaceChildren();
   shownIds = [];
@@ -623,25 +696,30 @@ function setLinkedDialog(id) {
   history.replaceState(null, '', url);
   if (access === 'open') select(valid);
 }
-navigator.serviceWorker?.addEventListener('message', event => {
-  if (event.data?.type === 'open-dialog') {
-    setLinkedDialog(event.data.dialogId);
-    event.ports[0]?.postMessage('opened');
-  }
-});
+// Push and the static cache are optional, including in browsers blocking storage.
+try {
+  const worker = navigator.serviceWorker;
+  workerReady = worker?.register('./sw.js', { scope: './', updateViaCache: 'none' })
+    .then(() => worker.ready).catch(() => null);
+  worker?.addEventListener('message', event => {
+    if (event.data?.type === 'open-dialog') {
+      setLinkedDialog(event.data.dialogId);
+      event.ports[0]?.postMessage('opened');
+    }
+  });
+} catch { /* The inbox still works without a service worker. */ }
 byId('back').addEventListener('click', () => setLinkedDialog(null));
 function poll() {
-  if (!document.hidden) {
+  if (!document.hidden && navigator.onLine) {
     void refreshList();
     void refreshThread();
   }
 }
 function stopReading() {
   stopTyping();
-  listRequest?.abort();
-  threadRequest?.abort();
+  cancelReads();
   receiptRequest?.abort();
-  listRequest = threadRequest = receiptRequest = null;
+  receiptRequest = null;
   clearListTyping();
   showClientTyping(false);
 }
@@ -650,9 +728,11 @@ window.addEventListener('pagehide', () => {
   showLogin();
   access = 'checking';
   byId('login-form').hidden = true;
-  byId('entry-status').hidden = false;
+  byId('entry-status').textContent = 'Открываем кабинет…';
+  showConnection();
 });
-window.addEventListener('pageshow', poll);
-window.addEventListener('online', poll);
+window.addEventListener('pageshow', event => { if (event.persisted) poll(); });
+showConnection();
+byId('reload').hidden = true;
 window.setInterval(poll, 4000);
 poll();

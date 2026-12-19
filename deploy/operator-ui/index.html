@@ -10,16 +10,22 @@
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" href="./icon-192.png">
-  <link rel="stylesheet" href="./app.css">
+  <link rel="preload" href="./app.css" as="style">
+  <link id="styles" rel="stylesheet" href="./app.css" media="print">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <header class="masthead">
     <img class="wordmark" src="./brand/logo-white.svg" width="136" height="36" alt="Мастерская сувениров">
-    <span>Кабинет Павла</span>
+    <span>Кабинет Павла<small id="connection" role="status" hidden></small></span>
     <button id="logout" type="button" class="secondary" hidden>Выйти</button>
   </header>
   <p id="entry-status" class="notice" role="status">Открываем кабинет…</p>
+  <a id="reload" class="secondary" href="">Перезагрузить</a>
+  <div id="recovery" hidden>
+    <span id="recovery-note" role="status"></span>
+    <button id="retry" type="button" class="secondary">Повторить</button>
+  </div>
   <form id="login-form" method="post" action="./api/login" hidden>
     <h1>Вход в кабинет</h1>
     <label for="username">Логин</label>
@@ -75,5 +81,6 @@
     </div>
   </dialog>
   <noscript>Для работы с диалогами включите JavaScript в браузере.</noscript>
+  <script async src="./start.js"></script>
 </body>
 </html>
