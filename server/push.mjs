@@ -58,8 +58,8 @@ async function configuredSender(env, fetchImpl) {
   const vapidDetails = { publicKey, privateKey, subject };
   return async (job, signal, ttl) => {
     const subscription = { endpoint: job.endpoint, keys: { p256dh: job.p256dh, auth: job.auth } };
-    const topic = createHash('sha256').update(job.dialogId + ':' + job.messageId).digest('base64url').slice(0, 32);
-    const { headers, body } = generateRequestDetails(subscription, JSON.stringify({ dialogId: job.dialogId }), {
+    const topic = createHash('sha256').update(job.orderId ?? (job.dialogId + ':' + job.messageId)).digest('base64url').slice(0, 32);
+    const { headers, body } = generateRequestDetails(subscription, JSON.stringify(job.orderId ? { orderId: job.orderId } : { dialogId: job.dialogId }), {
       vapidDetails, TTL: ttl, urgency: 'high', topic,
     });
     const result = await fetchImpl(job.endpoint, {
@@ -87,6 +87,14 @@ function createSchema(db, enabled) {
       nextAt INTEGER NOT NULL, expiresAt INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY(subscriptionId, messageId)
     );
+    CREATE TABLE IF NOT EXISTS order_events(id TEXT PRIMARY KEY, expiresAt INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS order_outbox(
+      subscriptionId INTEGER NOT NULL REFERENCES push_subscriptions(id) ON DELETE CASCADE,
+      orderId TEXT NOT NULL REFERENCES order_events(id) ON DELETE CASCADE,
+      nextAt INTEGER NOT NULL, expiresAt INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY(subscriptionId, orderId)
+    );
+    CREATE INDEX IF NOT EXISTS order_due ON order_outbox(nextAt);
     CREATE INDEX IF NOT EXISTS push_due ON push_outbox(nextAt);
     CREATE INDEX IF NOT EXISTS push_message ON push_outbox(messageId);
     DROP TRIGGER IF EXISTS push_new_client;
@@ -124,6 +132,7 @@ export async function createPush(databasePath, env, { fetchImpl = fetch, now = D
   function prune(at) {
     db.prepare('DELETE FROM push_subscriptions WHERE expiresAt <= ?').run(at);
     db.prepare('DELETE FROM push_outbox WHERE expiresAt <= ?').run(at);
+    db.prepare('DELETE FROM order_events WHERE expiresAt <= ?').run(at);
   }
   try {
     createSchema(db, Boolean(send));
@@ -159,6 +168,30 @@ export async function createPush(databasePath, env, { fetchImpl = fetch, now = D
     return ok;
   }
 
+  const enabledAt = Number(env.ORDER_BRIDGE_SINCE) || now();
+  // Remember only opaque IDs for the retry window, even after successful delivery.
+  // The first activation sets a lower bound so importing old orders never alerts the operator.
+  function orders(events) {
+    if (!events.length) return;
+    const at = now();
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      for (const event of events) {
+        if (event.at < enabledAt || event.at + maxAge <= at || event.at > at || !/^[a-f0-9-]{36}$/.test(event.id)) continue;
+        const expiry = event.at + maxAge;
+        if (!db.prepare('INSERT OR IGNORE INTO order_events VALUES(?,?)').run(event.id, expiry).changes) continue;
+        db.prepare(`INSERT INTO order_outbox(subscriptionId,orderId,nextAt,expiresAt)
+          SELECT id,?,?,? FROM push_subscriptions WHERE expiresAt > ?`).run(event.id, at, expiry, at);
+      }
+      db.exec(`DELETE FROM order_outbox WHERE rowid IN
+        (SELECT rowid FROM order_outbox ORDER BY rowid DESC LIMIT -1 OFFSET ${maxPending})`);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
   async function drain() {
     if (active || controller.signal.aborted) return;
     active = true;
@@ -166,14 +199,21 @@ export async function createPush(databasePath, env, { fetchImpl = fetch, now = D
       prune(now());
       for (let i = 0; send && i < 32; i++) {
         const at = now();
-        const job = db.prepare(`SELECT q.subscriptionId,q.messageId,q.attempts,q.expiresAt,d.id AS dialogId,d.expiresAt AS dialogExpiry,
+        const message = db.prepare(`SELECT q.subscriptionId,q.messageId,q.attempts,q.expiresAt,d.id AS dialogId,d.expiresAt AS dialogExpiry,
           s.endpoint,s.p256dh,s.auth FROM push_outbox q JOIN push_subscriptions s ON s.id=q.subscriptionId
           JOIN messages m ON m.id=q.messageId JOIN dialogs d ON d.id=m.dialogId
           WHERE q.nextAt <= ? AND q.expiresAt > ? AND s.expiresAt > ? AND d.expiresAt > ? ORDER BY q.nextAt,q.rowid LIMIT 1`).get(at, at, at, at);
+        const order = db.prepare(`SELECT q.subscriptionId,q.orderId,q.attempts,q.expiresAt,q.expiresAt AS dialogExpiry,
+          s.endpoint,s.p256dh,s.auth FROM order_outbox q JOIN push_subscriptions s ON s.id=q.subscriptionId
+          WHERE q.nextAt <= ? AND q.expiresAt > ? AND s.expiresAt > ? ORDER BY q.nextAt,q.rowid LIMIT 1`).get(at, at, at);
+        const job = order || message;
         if (!job) break;
+        const table = order ? 'order_outbox' : 'push_outbox';
+        const where = order ? 'subscriptionId=? AND orderId=?' : 'subscriptionId=? AND messageId=?';
+        const key = [job.subscriptionId, job.orderId ?? job.messageId];
         // Reserve the attempt before any network I/O so restarts cannot cause an unbounded retry loop.
-        db.prepare('UPDATE push_outbox SET attempts=attempts+1,nextAt=? WHERE subscriptionId=? AND messageId=?')
-          .run(at + (retryDelays[job.attempts] ?? maxAge), job.subscriptionId, job.messageId);
+        db.prepare(`UPDATE ${table} SET attempts=attempts+1,nextAt=? WHERE ${where}`)
+          .run(at + (retryDelays[job.attempts] ?? maxAge), ...key);
         let status = 400, retryAfter;
         if (validEndpoint(job.endpoint)) {
           try {
@@ -187,11 +227,11 @@ export async function createPush(databasePath, env, { fetchImpl = fetch, now = D
         } else if ((status === 408 || status === 429 || status >= 500) && job.attempts < retryDelays.length) {
           if (retryAfter) {
             const until = /^\d+$/.test(retryAfter) ? at + Number(retryAfter) * 1000 : Date.parse(retryAfter);
-            if (Number.isFinite(until)) db.prepare('UPDATE push_outbox SET nextAt=MAX(nextAt,?) WHERE subscriptionId=? AND messageId=?')
-              .run(Math.min(until, job.expiresAt), job.subscriptionId, job.messageId);
+            if (Number.isFinite(until)) db.prepare(`UPDATE ${table} SET nextAt=MAX(nextAt,?) WHERE ${where}`)
+              .run(Math.min(until, job.expiresAt), ...key);
           }
         } else {
-          db.prepare('DELETE FROM push_outbox WHERE subscriptionId=? AND messageId=?').run(job.subscriptionId, job.messageId);
+          db.prepare(`DELETE FROM ${table} WHERE ${where}`).run(...key);
         }
       }
     } finally { active = false; }
@@ -207,5 +247,5 @@ export async function createPush(databasePath, env, { fetchImpl = fetch, now = D
     clearInterval(timer);
     db.close();
   }
-  return { request, drain, close };
+  return { request, drain, close, orders: send ? orders : undefined };
 }

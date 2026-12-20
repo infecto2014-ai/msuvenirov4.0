@@ -1,3 +1,5 @@
+import { createOrders } from './orders.js';
+
 const byId = id => document.getElementById(id);
 // Styles download in parallel without holding up the first paint or the API.
 const style = byId('styles');
@@ -75,6 +77,7 @@ const connection = byId('connection');
 const recovery = byId('recovery');
 const retry = byId('retry');
 const interrupted = new Set();
+const orders = createOrders({ request, playNewMessage, messageDate, open: setLinkedOrder });
 
 function showConnection() {
   const offline = !navigator.onLine;
@@ -100,6 +103,7 @@ function reconnect() {
 }
 
 function cancelReads() {
+  orders.cancel();
   listRequest?.abort();
   threadRequest?.abort();
   listRequest = threadRequest = null;
@@ -115,6 +119,7 @@ window.addEventListener('online', reconnect);
 function showLogin() {
   stopReading();
   access = 'locked';
+  orders.clear();
   interrupted.clear();
   showConnection();
   readInbox = false;
@@ -135,8 +140,10 @@ function showWorkspace() {
   access = 'open';
   byId('workspace').hidden = byId('logout').hidden = false;
   byId('login-form').hidden = byId('entry-status').hidden = true;
-  const id = new URL(location.href).searchParams.get('dialog');
-  if (id) setLinkedDialog(id);
+  const params = new URL(location.href).searchParams;
+  if (params.has('dialog') || params.has('chat')) setLinkedDialog(params.get('dialog'));
+  else setLinkedOrder(params.get('order'));
+  void orders.refresh();
   if (!pushStarted) {
     pushStarted = true;
     void import('./notifications.js').then(module => module.start(workerReady)).catch(() => {
@@ -197,10 +204,10 @@ byId('logout').addEventListener('click', async () => {
   } finally { button.disabled = false; }
 });
 
-async function request(path, { controller = new AbortController(), ...options } = {}) {
+async function request(path, { controller = new AbortController(), resource = 'dialogs', ...options } = {}) {
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    const response = await fetch('/operator/api/dialogs' + path, {
+    const response = await fetch('/operator/api/' + resource + path, {
       credentials: 'same-origin', cache: 'no-store', signal: controller.signal, ...options,
     });
     if (response.status === 401 && !controller.signal.aborted) showLogin();
@@ -449,6 +456,7 @@ async function refreshList() {
     }
     clearTimeout(listTypingTimer);
     listTypingTimer = setTimeout(clearListTyping, clientTypingMaxAge);
+    byId('chat-count').textContent = dialogs.filter(d => d.needsReply).length || '';
     readInbox = true;
     if (newMessage) playNewMessage();
     showResolve();
@@ -688,13 +696,38 @@ form.addEventListener('submit', async event => {
 });
 
 const idPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+function section(showOrders) {
+  byId('orders-tab').setAttribute('aria-pressed', String(showOrders));
+  byId('inbox-heading').setAttribute('aria-pressed', String(!showOrders));
+  byId('order-list').hidden = byId('order-detail').hidden = !showOrders;
+  list.hidden = byId('list-status').hidden = byId('chat-detail').hidden = showOrders;
+}
+
+function setLinkedOrder(id) {
+  const valid = typeof id === 'string' && idPattern.test(id) ? id : null;
+  const url = new URL(location.href);
+  url.search = '';
+  if (valid) url.searchParams.set('order', valid);
+  history.replaceState(null, '', url);
+  if (access !== 'open') return;
+  if (selected) select(null);
+  section(true);
+  orders.select(valid);
+}
+
+byId('orders-tab').addEventListener('click', () => setLinkedOrder(null));
+byId('inbox-heading').addEventListener('click', () => setLinkedDialog(null));
 function setLinkedDialog(id) {
   const valid = typeof id === 'string' && idPattern.test(id) ? id : null;
   const url = new URL(location.href);
+  url.search = '';
   if (valid) url.searchParams.set('dialog', valid);
-  else url.searchParams.delete('dialog');
+  else url.searchParams.set('chat', '');
   history.replaceState(null, '', url);
-  if (access === 'open') select(valid);
+  if (access !== 'open') return;
+  section(false);
+  orders.select(null);
+  select(valid);
 }
 // Push and the static cache are optional, including in browsers blocking storage.
 try {
@@ -702,6 +735,10 @@ try {
   workerReady = worker?.register('./sw.js', { scope: './', updateViaCache: 'none' })
     .then(() => worker.ready).catch(() => null);
   worker?.addEventListener('message', event => {
+    if (event.data?.type === 'open-order') {
+      setLinkedOrder(event.data.orderId);
+      event.ports[0]?.postMessage('opened');
+    }
     if (event.data?.type === 'open-dialog') {
       setLinkedDialog(event.data.dialogId);
       event.ports[0]?.postMessage('opened');
@@ -713,6 +750,7 @@ function poll() {
   if (!document.hidden && navigator.onLine) {
     void refreshList();
     void refreshThread();
+    if (access === 'open') void orders.refresh();
   }
 }
 function stopReading() {

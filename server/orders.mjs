@@ -1,3 +1,4 @@
+import { orderReader } from './order-reader.mjs';
 import { createServer } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
 import { access, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
@@ -211,7 +212,7 @@ const under = (base, target) => {
   return difference === '' || (!difference.startsWith('..') && !isAbsolute(difference));
 };
 
-export async function createOrderServer({ origin, dataDir, retentionDays, mailer, chat }) {
+export async function createOrderServer({ origin, dataDir, retentionDays, mailer, chat, bridgeKey }) {
   const parsed = new URL(origin);
   const local = parsed.protocol === 'http:' && parsed.hostname === '127.0.0.1';
   if (parsed.origin !== origin || (parsed.protocol !== 'https:' && !local)) {
@@ -319,7 +320,9 @@ export async function createOrderServer({ origin, dataDir, retentionDays, mailer
     return id;
   }
 
+  const readOrders = orderReader({ dir, expiresIn, recordDir, key: bridgeKey, respond });
   const server = createServer({ requestTimeout: 45_000, headersTimeout: 10_000 }, async (request, response) => {
+    if (request.url.startsWith('/internal/orders')) return readOrders(request, response);
     if (chat && request.url.startsWith('/api/chat/')) return chat.handle(request, response);
     if (request.method === 'GET' && request.url === '/api/orders/health') {
       const available = ready && !!mailer &&
@@ -422,6 +425,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const server = await createOrderServer({
     origin: process.env.ORDER_ORIGIN,
     dataDir: process.env.ORDER_DATA_DIR,
+    bridgeKey: process.env.ORDER_BRIDGE_KEY,
     retentionDays: Number(process.env.ORDER_RETENTION_DAYS),
     mailer: createOrderMailer(process.env),
     chat,

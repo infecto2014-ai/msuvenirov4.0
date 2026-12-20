@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#171717">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Диалоги · Мастерская сувениров</title>
+  <title>Кабинет · Мастерская сувениров</title>
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" href="./icon-192.png">
@@ -35,14 +35,33 @@
     <button id="login-submit" type="submit">Войти</button>
     <p id="login-status" role="status"></p>
   </form>
+  <button type="button" id="new-order" hidden></button>
   <main id="workspace" hidden>
-    <section class="inbox" aria-labelledby="inbox-heading">
-      <header class="panel-head"><h1 id="inbox-heading" tabindex="-1">Диалоги</h1></header>
+    <section class="inbox" aria-label="Входящие">
+      <nav class="tabs" aria-label="Разделы кабинета">
+        <button id="orders-tab" type="button" aria-pressed="false">Заявки <span id="orders-count"></span></button>
+        <button id="inbox-heading" type="button" aria-pressed="true">Диалоги <span id="chat-count"></span></button>
+      </nav>
       <div class="push-settings"><button id="push-toggle" type="button" class="secondary" disabled>Включить уведомления</button><button id="sound-toggle" type="button" class="secondary" aria-pressed="false">Звук</button><span id="push-status" role="status"></span><span id="sound-status" role="status"></span></div>
+      <section id="order-list" hidden aria-label="Заявки">
+        <div class="order-tools">
+          <input type="search" id="order-search" placeholder="Поиск заявок" aria-label="Поиск заявок" autocomplete="off">
+          <button type="button" id="with-files" class="secondary" aria-pressed="false">С файлами</button>
+        </div>
+        <p id="orders-status" class="notice" role="status"></p>
+        <ul id="orders" aria-label="Список заявок"></ul>
+      </section>
       <p id="list-status" class="notice" role="status">Загружаем диалоги…</p>
       <ul id="dialogs" aria-label="Список диалогов"></ul>
     </section>
-    <section class="detail" aria-labelledby="dialog-heading">
+    <section id="order-detail" class="detail" aria-labelledby="order-heading" hidden>
+      <header class="panel-head">
+        <button id="order-back" class="secondary" type="button">← Заявки</button>
+        <h2 id="order-heading" tabindex="-1">Выберите заявку</h2>
+      </header>
+      <div id="order-body" tabindex="0"></div>
+    </section>
+    <section id="chat-detail" class="detail" aria-labelledby="dialog-heading">
       <header class="panel-head">
         <button id="back" class="secondary" type="button">← Диалоги</button>
         <h2 id="dialog-heading" tabindex="-1">Выберите диалог</h2>
@@ -80,7 +99,7 @@
       <p id="photo-error" role="status" hidden>Не удалось загрузить фото. Закройте его и попробуйте ещё раз.</p>
     </div>
   </dialog>
-  <noscript>Для работы с диалогами включите JavaScript в браузере.</noscript>
+  <noscript>Для работы с кабинетом включите JavaScript в браузере.</noscript>
   <script async src="./start.js"></script>
 </body>
 </html>

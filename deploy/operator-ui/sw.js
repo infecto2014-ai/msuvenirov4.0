@@ -1,10 +1,10 @@
 // Bump with each operator UI release. Only these public, unpersonalised files
 // belong here. Never use a request URL with a dialog ID as a cache key.
 const cachePrefix = 'msuv-operator-static-';
-const cacheName = cachePrefix + 'v1';
+const cacheName = cachePrefix + 'v2';
 const root = self.registration.scope;
 const files = new Set([
-  '', 'start.js', 'app.js', 'app.css', 'notifications.js', 'brand/logo-white.svg',
+  '', 'start.js', 'app.js', 'orders.js', 'app.css', 'notifications.js', 'brand/logo-white.svg',
   'brand/onest-cyrillic.woff2', 'brand/onest-latin.woff2', 'brand/oswald-ui.woff2',
 ].map(file => new URL(file, root).href));
 
@@ -46,11 +46,13 @@ self.addEventListener('fetch', event => {
 const dialogIdPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 self.addEventListener('push', event => {
-  let dialogId;
-  try { dialogId = event.data?.json()?.dialogId; } catch { /* Show the inbox for unrecognised payloads. */ }
+  let dialogId, orderId;
+  try { ({ dialogId, orderId } = event.data?.json() || {}); } catch { /* Show the inbox for unrecognised payloads. */ }
   const id = typeof dialogId === 'string' && dialogIdPattern.test(dialogId) ? dialogId : '';
-  event.waitUntil(self.registration.showNotification('Новое сообщение', {
-    body: 'Мастерская сувениров', tag: id || 'workshop-inbox', data: { dialogId: id },
+  const order = typeof orderId === 'string' && dialogIdPattern.test(orderId);
+  event.waitUntil(self.registration.showNotification(order ? 'Новая заявка' : 'Новое сообщение', {
+    body: 'Мастерская сувениров', tag: order ? 'order-' + orderId : id || 'workshop-inbox',
+    data: order ? { orderId } : { dialogId: id },
     icon: '/operator/icon-192.png',
   }));
 });
@@ -58,8 +60,10 @@ self.addEventListener('push', event => {
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const id = event.notification.data?.dialogId;
+  const order = event.notification.data?.orderId;
   const url = new URL('./', self.registration.scope);
-  if (typeof id === 'string' && dialogIdPattern.test(id)) url.searchParams.set('dialog', id);
+  if (typeof order === 'string' && dialogIdPattern.test(order)) url.searchParams.set('order', order);
+  else if (typeof id === 'string' && dialogIdPattern.test(id)) url.searchParams.set('dialog', id);
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const existing = windows.find(client => {
@@ -77,7 +81,8 @@ self.addEventListener('notificationclick', event => {
             resolve(event.data === 'opened');
           };
         });
-        existing.postMessage({ type: 'open-dialog', dialogId: url.searchParams.get('dialog') }, [channel.port2]);
+        existing.postMessage(url.searchParams.has('order') ? { type: 'open-order', orderId: order }
+          : { type: 'open-dialog', dialogId: url.searchParams.get('dialog') }, [channel.port2]);
         const handled = await opened;
         channel.port1.close();
         if (!handled) await existing.navigate(url.href);

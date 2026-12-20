@@ -60,6 +60,30 @@ afterEach(async () => {
 const http = (method, url, body, headers = operator) => fetch(base + url, {
   method, headers: { origin, 'content-type': 'application/json', ...headers }, body: JSON.stringify(body),
 });
+test('старая заявка не уведомляет, новая отправляет только свой ID один раз даже после перезапуска', async () => {
+  push.request('POST', sub);
+  const event = { id: randomUUID(), at: now };
+  push.orders([{ id: randomUUID(), at: now - 1 }, event]);
+  push.orders([event]);
+  expect(count('order_outbox')).toBe(1);
+  send.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  await push.drain();
+  now += 16000;
+  await push.drain();
+  push.close();
+  env.ORDER_BRIDGE_SINCE = String(event.at);
+  await startPush();
+  push.orders([event]);
+  await push.drain();
+  expect(send).toHaveBeenCalledTimes(2);
+  const payload = ece.decrypt(send.mock.calls[1][1].body, { version: 'aes128gcm', privateKey: device, authSecret: sub.keys.auth });
+  expect(JSON.parse(payload.toString())).toEqual({ orderId: event.id });
+  expect(count('order_outbox')).toBe(0);
+  now += 3600000;
+  await push.drain();
+  expect(count('order_events')).toBe(0);
+});
+
 function dialog() {
   const id = randomUUID();
   db.prepare('INSERT INTO dialogs(id,sessionHash,expiresAt) VALUES(?,?,?)').run(id, randomUUID(), now + 86_400_000);

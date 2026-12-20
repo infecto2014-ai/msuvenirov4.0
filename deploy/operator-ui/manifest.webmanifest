@@ -1,7 +1,7 @@
 {
   "id": "/operator/",
-  "name": "Диалоги мастерской сувениров",
-  "short_name": "Диалоги",
+  "name": "Кабинет мастерской сувениров",
+  "short_name": "Мастерская",
   "lang": "ru",
   "start_url": "/operator/",
   "scope": "/operator/",
