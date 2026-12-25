@@ -152,11 +152,18 @@
 
 
 @media (min-width: 68rem) {
-  .hd-calculator .tc-grid {
+  .hd-calculator .garment-calc .tc-grid {
     grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr) minmax(0, .95fr);
-    grid-template-areas: 'preview model result' 'preview settings result';
-    grid-template-rows: auto 1fr;
+    grid-template-areas: 'preview model result' 'preview choice result' 'preview settings result';
+    grid-template-rows: auto auto 1fr;
     column-gap: clamp(1.1rem, 2.5vw, 3rem);
+  }
+  .hd-calculator .garment-calc .tc-result {
+    grid-template: 'total' auto 'breakdown' auto 'actions' auto / minmax(0, 1fr);
+  }
+  .hd-calculator .tc-actions {
+    flex-direction: column;
+    margin-top: .5rem;
   }
 }
 @media (max-width: 55rem) {
