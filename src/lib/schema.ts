@@ -11,7 +11,7 @@ export const localBusiness = () => ({
   '@id': BUSINESS_ID,
   name: site.name,
   url: `${site.url}/`,
-  image: `${site.url}/og-image.jpg`,
+  image: new URL(site.shareCover.src, site.url).href,
   logo: `${site.url}/favicon-512.png`,
   telephone: site.phoneHref.slice(4),
   email: site.email,
@@ -141,7 +141,7 @@ export const localService = (args: PageDetails & { image: string; serviceType?: 
 
 export function pageSchema(page: PageDetails & { image: string }, entities: object[]) {
   const typed = entities as { '@type'?: string; '@id'?: string }[];
-  const specialized = typed.find(e => ['AboutPage', 'CollectionPage'].includes(e['@type'] ?? ''));
+  const specialized = typed.find(e => ['AboutPage', 'CollectionPage', 'ContactPage'].includes(e['@type'] ?? ''));
   const subject = typed.find(e => e['@type'] === 'Product') ?? typed.find(e => e['@type'] === 'Service');
   return [{
     '@context': 'https://schema.org', '@type': 'WebPage',

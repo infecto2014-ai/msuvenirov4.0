@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
-import { breadcrumbs } from '@/lib/schema';
+import { breadcrumbs, BUSINESS_ID } from '@/lib/schema';
 import '@/styles/merch-home.css';
 
 interface Props {
@@ -10,13 +10,22 @@ interface Props {
   heading: string;
   title: string;
   description: string;
+  illustration: { src: string; small: string; width: number; height: number; alt: string };
+  useIllustrationForShare?: boolean;
 }
 
-const { path, heading, title, description } = Astro.props;
-const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: heading, href: path }])];
+const { path, heading, title, description, illustration, useIllustrationForShare } = Astro.props;
+const schema = [
+  breadcrumbs([{ name: 'Главная', href: '/' }, { name: heading, href: path }]),
+  ...(path === '/kontakty' ? [{ '@type': 'ContactPage', mainEntity: { '@id': BUSINESS_ID } }] : []),
+];
+const share = useIllustrationForShare ? {
+  shareImage: illustration.src, shareImageWidth: illustration.width,
+  shareImageHeight: illustration.height, shareImageAlt: illustration.alt,
+} : {};
 ---
 
-<BaseLayout {path} {title} {description} {schema} homeConcept>
+<BaseLayout {path} {title} {description} {schema} {...share} homeConcept>
   <ConceptHeader slot="header" />
   <header class="info-intro">
     <nav class="crumbs" aria-label="Хлебные крошки">
@@ -24,8 +33,17 @@ const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: head
       <span aria-hidden="true">/</span>
       <span aria-current="page">{heading}</span>
     </nav>
-    <h1>{heading}</h1>
-    <slot name="intro" />
+    <div class="info-row">
+      <div>
+        <h1><span>{heading}</span></h1>
+        <slot name="intro" />
+      </div>
+      <img class="info-illustration" src={illustration.src} alt={illustration.alt}
+        width={illustration.width} height={illustration.height}
+        srcset={`${illustration.small} ${Math.floor(illustration.width / 2)}w, ${illustration.src} ${illustration.width}w`}
+        sizes="(max-width: 46rem) min(92vw, 384px), (max-width: 90rem) 38vw, 560px"
+        fetchpriority="high" decoding="async" />
+    </div>
   </header>
   <slot />
   <MerchFooter slot="footer" />
@@ -45,13 +63,34 @@ const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: head
     color: var(--merch-muted);
   }
   .crumbs a { text-underline-offset: .22em; }
+  .info-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 4vw, 4rem);
+    align-items: center;
+    margin-top: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .info-illustration {
+    display: block;
+    width: 100%;
+    max-width: 35rem;
+    height: auto;
+    border-radius: var(--radius-md);
+    justify-self: center;
+  }
+  @media (max-width: 46rem) {
+    .info-row { grid-template-columns: minmax(0, 1fr); }
+    .info-illustration { max-width: 24rem; }
+  }
   h1 {
-    width: fit-content;
-    margin-block: clamp(1.5rem, 4vw, 3.2rem) 1rem;
-    font: 700 clamp(2.6rem, 6.5vw, 6rem)/1.05 'Merch Oswald', var(--font);
+    margin: 0 0 1.25rem;
+    text-wrap: balance;
+    font: 700 clamp(2.3rem, 5.3vw, 5.15rem)/1.11 'Merch Oswald', var(--font);
     letter-spacing: -.048em;
-    transform: skewX(-11deg);
-    transform-origin: left bottom;
+    padding-inline: .04em;
+  }
+  h1 span {
+    font-style: oblique;
     background: linear-gradient(transparent 84%, var(--merch-lime) 84%);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;

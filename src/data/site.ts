@@ -6,6 +6,12 @@ const closes = '20:00';
 export const site = {
   name: 'Мастерская сувениров',
   url: 'https://msuvenirov.ru',
+  shareCover: {
+    src: '/og-home-heron-v1.jpg',
+    width: 1200,
+    height: 630,
+    alt: 'Футболка и кружка с принтом цапли — Мастерская сувениров, Калининград',
+  },
   phone: '+7 (952) 114-23-50',
   phoneHref: 'tel:+79521142350',
   email: 'msuvenirov39@yandex.ru',

@@ -1,7 +1,7 @@
 ---
 import HolidayHours from '@/components/HolidayHours.astro';
 import InfoPage from '@/components/InfoPage.astro';
-import { DELIVERY_NOTE } from '@/data/pricing';
+import { DELIVERY_NOTE, FREE_CITY_DELIVERY_FROM, rub } from '@/data/pricing';
 import { site } from '@/data/site';
 ---
 
@@ -9,9 +9,12 @@ import { site } from '@/data/site';
   path="/dostavka"
   heading="Доставка и оплата"
   title="Доставка и оплата заказов в Калининграде — Мастерская сувениров"
-  description="Самовывоз из ТЦ «Экватор», доставка по Калининграду и условия оплаты заказов Мастерской сувениров."
+  description={`Бесплатная доставка по Калининграду при заказе от ${rub(FREE_CITY_DELIVERY_FROM)}. Самовывоз из ТЦ «Экватор». Сроки печати, предоплата и оплата по счёту для компаний.`}
+  illustration={{ src: '/img/info/dostavka-suvenirov.jpg', small: '/img/info/dostavka-suvenirov.webp',
+    width: 1200, height: 630, alt: 'Футболка и кружка с принтом в коробке для доставки' }}
+  useIllustrationForShare
 >
-  <p slot="intro">Заказ можно забрать в мастерской или получить с доставкой по Калининграду. Дату, итоговую стоимость и способ получения согласуем до оплаты.</p>
+  <p slot="intro">Заказы от <strong>{rub(FREE_CITY_DELIVERY_FROM)}</strong> привезём по Калининграду бесплатно. Если вам удобнее забрать заказ самим, приезжайте на второй этаж ТЦ «Экватор».</p>
 
   <div class="delivery">
     <section aria-labelledby="delivery-title">
@@ -22,6 +25,7 @@ import { site } from '@/data/site';
       <a href="/kontakty">График работы и маршрут</a>
       <h3>Доставка по Калининграду</h3>
       <p>{DELIVERY_NOTE}</p>
+      <p>В заявке выберите «Доставка». Адрес можно оставить в комментарии. До оплаты мы согласуем с вами дату и общую сумму.</p>
     </section>
 
     <section aria-labelledby="payment-title">
@@ -34,8 +38,9 @@ import { site } from '@/data/site';
     </section>
 
     <section aria-labelledby="production-title">
-      <h2 id="production-title">Сколько занимает изготовление</h2>
-      <p>Обычно 1–3 рабочих дня после утверждения макета и внесения предоплаты. Точный срок зависит от тиража и загрузки мастерской. Если заказ нужен к определённому дню, сообщите дату при оформлении заявки.</p>
+      <h2 id="production-title">Когда будет готов заказ</h2>
+      <p>Обычно печатаем за 1–3 рабочих дня после того, как вы утвердите макет и внесёте предоплату.</p>
+      <p>Если заказ нужен к празднику, укажите дату в заявке. Проверим, успеем ли напечатать весь тираж, и скажем, когда его можно забрать.</p>
       <a href="/public-offer">Публичная оферта</a>
     </section>
   </div>
@@ -52,6 +57,7 @@ import { site } from '@/data/site';
   }
   section { border-top: 1px solid var(--line); padding-top: 1.25rem; }
   h2 { font: 700 clamp(1.65rem, 2.8vw, 2.3rem)/1.1 'Merch Oswald', var(--font); margin-bottom: 1rem; }
+  section p + p { margin-top: .75rem; }
   h3 { font-weight: 700; margin-block: 1rem .25rem; }
   a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: .2em; }
 </style>

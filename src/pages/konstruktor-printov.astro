@@ -4,29 +4,31 @@ import { site } from '@/data/site';
 import { editorUrl } from '@/lib/editor-links';
 
 const examples = [
-  { product: 'tshirt', title: 'Футболка', text: 'Разместите логотип на груди или добавьте надпись на спину.', image: 'tshirt-front', width: 256, height: 244 },
-  { product: 'mug', title: 'Кружка', text: 'Добавьте фотографию и короткое поздравление для подарка.', image: 'mug', width: 256, height: 228 },
-  { product: 'shopper', title: 'Шоппер', text: 'Подберите размер иллюстрации для печати на сумке.', image: 'shopper', width: 137, height: 256 },
+  { product: 'tshirt', title: 'Футболка', text: 'Примерьте рисунок на груди или на спине.', alt: 'Принт с чайкой на чёрной футболке', height: 233 },
+  { product: 'mug', title: 'Кружка', text: 'Добавьте к фотографии имя или короткое поздравление.', alt: 'Белая кружка с рисунком маяка', height: 316 },
+  { product: 'shopper', title: 'Шоппер', text: 'Посмотрите, как будет выглядеть иллюстрация на сумке.', alt: 'Светлый шоппер с принтом морской волны', height: 260 },
 ];
 ---
 
 <InfoPage
   path="/konstruktor-printov"
   heading="Конструктор принтов"
-  title="Онлайн-конструктор принтов на одежде и кружках — Мастерская сувениров"
-  description="Создайте макет для печати на футболке, кружке или шоппере. Добавьте фото, рисунок или надпись, проверьте размер принта и положите изделие в корзину."
+  title="Онлайн-конструктор принтов на футболках и кружках | Калининград"
+  description="Создайте макет футболки, кружки или шоппера онлайн. Загрузите фото, добавьте надпись и посмотрите цену до заказа. Печатаем в Калининграде от одной штуки."
+  illustration={{ src: '/img/constructor/studio.webp', small: '/img/constructor/studio-small.webp',
+    width: 1040, height: 783, alt: 'Макет принта с маяком на белой футболке и кружке' }}
 >
-  <p slot="intro">Примерьте свой принт на изделии, проверьте его размер и расположение. Готовый макет можно добавить в корзину вместе с изделием.</p>
+  <p slot="intro">Загрузите фото или наберите текст. Примерьте рисунок на футболке, кружке или шоппере. Пока вы работаете над макетом, редактор показывает цену. Печатаем в Калининграде от одной штуки.</p>
   <a slot="intro" class="editor-button" href={site.constructorUrl}>Открыть конструктор <span aria-hidden="true">↗</span></a>
 
   <div class="guide">
     <section aria-labelledby="examples-title">
       <h2 id="examples-title">Выберите изделие для макета</h2>
       <ul class="examples" role="list">
-        {examples.map(({ product, title, text, image, width, height }) => (
+        {examples.map(({ product, title, text, alt, height }) => (
           <li>
             <a href={editorUrl(product)}>
-              <img src={`/editor-module/assets/products/catalog/${image}.webp`} alt="" {width} {height} loading="lazy" decoding="async" />
+              <img src={`/img/constructor/${product}.webp`} {alt} width="320" {height} loading="lazy" decoding="async" />
               <span>{title} <span aria-hidden="true">↗</span></span>
             </a>
             <p>{text}</p>
@@ -38,11 +40,14 @@ const examples = [
     <section class="steps" aria-labelledby="steps-title">
       <h2 id="steps-title">Как подготовить макет</h2>
       <ol>
-        <li>Выберите изделие и сторону печати, если у модели их несколько.</li>
-        <li>Загрузите изображение, добавьте текст или выберите шаблон. Разместите элементы в области печати и проверьте размер.</li>
-        <li>Нажмите «В корзину», укажите количество и добавьте позицию. Перед печатью согласуем макет и итоговую стоимость.</li>
+        <li>Выберите изделие и сторону печати. Например, на футболке рисунок можно разместить на груди или на спине.</li>
+        <li>Загрузите JPG, PNG или WebP до 25 МБ. Для рисунка без фона подойдёт PNG с прозрачностью. Надпись можно набрать прямо в редакторе.</li>
+        <li>Проверьте, помещается ли рисунок в область печати. Откройте предпросмотр, чтобы увидеть макет целиком.</li>
+        <li>Нажмите «В корзину» и укажите тираж. Перед печатью мы согласуем с вами макет и итоговую стоимость.</li>
       </ol>
-      <p>Нужна помощь с макетом? <a href="/kontakty">Свяжитесь с мастерской</a>.</p>
+      <h2>Что делать, если фото получается размытым</h2>
+      <p>Попробуйте уменьшить принт или загрузить исходный снимок с телефона. В мессенджерах фотографии часто теряют качество. Если сомневаетесь, <a href="/kontakty">пришлите нам файл</a>. Подскажем, какого размера его лучше напечатать.</p>
+      <a href="/dostavka">Сроки печати, доставка и оплата ↗</a>
     </section>
   </div>
 </InfoPage>
@@ -77,9 +82,11 @@ const examples = [
   }
   .examples li { padding: 1rem; background: var(--sky-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
   .examples a { display: grid; gap: .65rem; font-weight: 700; text-underline-offset: .2em; }
-  .examples img { width: 100%; height: 10rem; object-fit: contain; }
+  .examples img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: .55rem; }
   .examples p { margin: .45rem 0 0; }
   .steps { margin-top: clamp(1.75rem, 4vw, 3rem); max-width: 46rem; }
   .steps li + li { margin-top: .6rem; }
+  .steps h2 + p { margin-bottom: 1rem; }
+  .steps ol + h2 { margin-top: 2rem; }
   .steps a { font-weight: 600; text-underline-offset: .2em; }
 </style>

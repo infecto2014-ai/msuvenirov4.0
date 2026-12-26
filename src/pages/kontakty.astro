@@ -10,20 +10,36 @@ const address = `${site.address.city}, ${site.address.street}, ${site.address.pl
 <InfoPage
   path="/kontakty"
   heading="Контакты"
-  title="Контакты и адрес в Калининграде — Мастерская сувениров"
-  description={`${address}. ${site.hours}. Телефон ${site.phone}, мессенджеры и маршрут до мастерской.`}
+  title="Контакты Мастерской сувениров в Калининграде | ТЦ «Экватор»"
+  description={`Мастерская сувениров, ${address}. ${site.hours}. Звоните ${site.phone} или пишите в Telegram и MAX.`}
+  illustration={{ src: '/img/info/kaliningrad-master.jpg', small: '/img/info/kaliningrad-master.webp',
+    width: 1200, height: 630, alt: 'Метка Мастерской сувениров на схеме города' }}
+  useIllustrationForShare
 >
-  <p slot="intro">В мастерской можно посмотреть образцы печати, обсудить макет и забрать заказ. Перед визитом проверьте график работы.</p>
-  <div slot="intro" class="contacts"><a href={site.phoneHref}>{site.phone}</a><a href={site.social.telegram}>Telegram</a><a href={site.social.max}>MAX</a></div>
+  <p slot="intro">Ждём вас на втором этаже ТЦ «Экватор» с {site.opens} до {site.closes}. Наш адрес в Калининграде — {site.address.street}.</p>
+  <div slot="intro"><HolidayHours /></div>
+  <div slot="intro" class="contacts">
+    <a href={site.phoneHref}>{site.phone}</a>
+    <a href={site.social.telegram}>Telegram</a>
+    <a href={site.social.max}>MAX</a>
+  </div>
 
-  <div class="holiday"><HolidayHours /></div>
   <MerchLocation />
+  <section class="visit">
+    <h2>Как обсудить заказ</h2>
+    <p>В мастерской можно посмотреть образцы печати и обсудить макет. Если удобнее переписываться, пришлите рисунок в мессенджер или на <a href={`mailto:${site.email}`}>{site.email}</a>. Напишите, на чём хотите печатать, сколько штук нужно и к какому дню.</p>
+    <a href="/dostavka">Как забрать и оплатить заказ ↗</a>
+  </section>
 </InfoPage>
 
 <style>
   .contacts { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin-top: 1rem; font-weight: 650; }
   .contacts a { color: inherit; text-decoration: underline; text-underline-offset: .25em; padding-block: .5rem; }
-  .holiday {
+  .visit h2 { font: 700 clamp(1.65rem, 2.8vw, 2.3rem)/1.1 'Merch Oswald', var(--font); }
+  .visit p { max-width: 46rem; margin-block: 1rem; overflow-wrap: anywhere; }
+  .visit a { font-weight: 600; text-underline-offset: .2em; }
+  .visit {
+    padding-block: 1rem 4rem;
     max-width: var(--layout-max);
     margin-inline: auto;
     padding-inline: clamp(1.125rem, 3.5vw, 3.9rem);

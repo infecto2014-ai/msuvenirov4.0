@@ -166,6 +166,8 @@ function checkCatalog(scope, canonical) {
 }
 
 async function checkSchema() {
+  check(readFileSync(join(dir, 'og-image.jpg')).equals(readFileSync(join(dir, site.shareCover.src))),
+    'по старому адресу обложки должна открываться текущая версия');
   const urls = [], descriptions = new Set();
   const totals = {};
   for (const file of readdirSync(dir).filter(f => f.endsWith('.html'))) {
@@ -198,11 +200,26 @@ async function checkSchema() {
     check(meta('locale') === 'ru_RU' && meta('type') === 'website' && meta('site_name') === site.name && /[а-яё]/i.test(meta('title')), 'Open Graph');
     check(!descriptions.has(meta('description')), 'повтор описания');
     descriptions.add(meta('description'));
-    local(meta('image'), true);
+    const cover = meta('image');
+    local(cover, true);
+    const twitter = select('name', 'twitter:image');
+    check(twitter.length === 1 && attr(twitter[0], 'content') === cover, 'обложки Twitter и Open Graph различаются');
+    check(!raw.includes('/og-image.jpg'), 'устаревшая обложка в метаданных или JSON-LD');
+    if (['/kontakty', '/dostavka', '/konstruktor-printov'].includes(route)) {
+      check(!select('id', 'also-order-title').length, 'блок допродажи на информационной странице');
+      check(select('class', 'info-illustration').some(n => n.tagName === 'img' && attr(n, 'alt')?.trim() &&
+        attr(n, 'width') && attr(n, 'height')), 'нет иллюстрации с описанием и размерами');
+      check(meta('image:width') === '1200' && meta('image:height') === '630' && !!meta('image:alt'), 'описание обложки');
+      check(ofType('ContactPage').length === Number(route === '/kontakty'), 'тип страницы контактов');
+    }
+    if (['/', '/konstruktor-printov'].includes(route)) {
+      check(cover === origin + site.shareCover.src && meta('image:width') === String(site.shareCover.width) &&
+        meta('image:height') === String(site.shareCover.height) && meta('image:alt') === site.shareCover.alt, 'фирменная обложка мастерской');
+    }
     check(!/https?:\/\/(?:localhost|127\.0\.0\.1|[^/" ]+\.github\.io)|\uFFFD/i.test(raw), 'тестовый домен или кодировка');
     assert.deepEqual(ofType('LocalBusiness'), [localBusiness()], file + ' — данные компании');
     assert.deepEqual(ofType('WebSite'), [website()], file + ' — WebSite');
-    const pages = ['WebPage','CollectionPage','AboutPage'].flatMap(ofType);
+    const pages = ['WebPage','CollectionPage','AboutPage','ContactPage'].flatMap(ofType);
     check(pages.length === 1 && pages[0].url === canonical && pages[0].isPartOf?.['@id'] === origin + '/#website', 'сущность страницы');
     for (const e of entities) {
       if (e.image) local(e.image, true);

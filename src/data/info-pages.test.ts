@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { relatedProducts } from './related-products';
 import { site } from './site';
 
 const source = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -22,4 +23,11 @@ test('условия доставки, адрес и график приходя
   expect(source('pages/dostavka.astro')).toContain('{DELIVERY_NOTE}');
   expect(source('pages/kontakty.astro')).toContain('<HolidayHours />');
   expect(source('pages/kontakty.astro')).toContain('<MerchLocation />');
+});
+
+test('на информационных страницах нет блока сопутствующих товаров', () => {
+  for (const route of ['/dostavka', '/kontakty', '/konstruktor-printov']) {
+    expect(relatedProducts(route)).toEqual([]);
+  }
+  expect(relatedProducts('/pechat-na-futbolkah').length).toBeGreaterThan(0);
 });
