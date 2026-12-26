@@ -17,6 +17,8 @@ import { ACCEPT } from '../elements/image.js';
 import { weight as collageWeight } from '../elements/collage-type.js';
 import { photoFonts } from '../elements/photo-template.js';
 import { ensureFont } from '../fonts/fonts.js';
+import { usedAreas } from '../export/export.js';
+import { minimumQuantity, quoteEstimate, rub } from '../order/order.js';
 
 export async function createApp(root, options = {}) {
   root.classList.add('kz');
@@ -42,12 +44,12 @@ export async function createApp(root, options = {}) {
   const redoB = h('button', { class: 'kz-ib', title: 'Повторить (Ctrl+Shift+Z)', 'aria-label': 'Повторить', html: icon('redo'), onclick: () => store.redo() });
   const previewB = h('button', { class: 'kz-ib', title: 'Просмотр без рамок', 'aria-label': 'Просмотр без рамок', 'aria-pressed': 'false', html: icon('eye'), onclick: () => setPreview(!root.classList.contains('is-preview')) });
   const saved = h('span', { class: 'kz-saved', role: 'status', 'aria-live': 'polite' });
-  const finishLabel = 'Оформить заявку';
   const previewLabel = h('span', null, 'Просмотр');
   previewB.classList.add('kz-preview');
   previewB.append(previewLabel);
-  const doneB = h('button', { class: 'kz-btn kz-btn-primary kz-done', 'aria-label': finishLabel, onclick: () => openFinish() },
-    h('span', { class: 'kz-wide' }, finishLabel), h('span', { class: 'kz-short' }, 'Далее'), h('span', { html: icon('back', 18) }));
+  const orderTotal = h('span', { class: 'kz-order-total', role: 'status' }, 'Добавьте нанесение');
+  const doneB = h('button', { class: 'kz-btn kz-btn-primary kz-done', type: 'button', disabled: true, 'aria-haspopup': 'dialog', onclick: () => openFinish() }, 'В корзину');
+  const checkout = h('div', { class: 'kz-checkout' }, orderTotal, doneB);
 
   const top = options.navigation || h('header', null, h('img', { class: 'kz-logo', src: editorAsset('../styles/logo.svg'), alt: 'Мастерская сувениров' }));
   top.classList.add('kz-top');
@@ -57,7 +59,7 @@ export async function createApp(root, options = {}) {
   const orderLink = top.querySelector('[data-order]');
   top.insertBefore(brand, top.querySelector('.print-context') || orderLink);
   top.insertBefore(saved, orderLink);
-  top.append(doneB);
+  top.append(checkout);
   const sidesBar = h('div', { class: 'kz-sidesbar' }, sideTabs);
 
   const panelId = uid('kz-panel-');
@@ -88,7 +90,7 @@ export async function createApp(root, options = {}) {
     if (mobile() && !root.classList.contains('is-preview')) {
       const row = root.classList.contains('has-selection') ? propsActions : productRow;
       if (historyTools.parentElement !== row) row.prepend(historyTools);
-    } else top.insertBefore(historyTools, orderLink || doneB);
+    } else top.insertBefore(historyTools, orderLink || checkout);
   }
   placeHistory();
 
@@ -589,11 +591,31 @@ export async function createApp(root, options = {}) {
     }
   }
 
+  let orderFrame;
+  function drawOrderTotal() {
+    const { doc, product } = S;
+    const used = usedAreas(doc, product);
+    const quantity = Math.max(minimumQuantity(doc, product), doc.order?.quantity || 1);
+    const quote = quoteEstimate(doc, product, quantity, options.quote, used);
+    const label = quote ? `Итого ${rub(quote.total)}` : used.length ? 'Индивидуальный расчёт' : 'Добавьте нанесение';
+    if (orderTotal.textContent !== label) orderTotal.textContent = label;
+    doneB.disabled = !used.length;
+  }
+
+  let openingFinish = false;
   async function openFinish() {
-    await actions.flushMeasurements();
-    toast.classList.remove('is-on');
-    const m = await import('./finish.js');
-    m.openFinish(app);
+    if (openingFinish || root.querySelector('.kz-modal')) return;
+    openingFinish = true;
+    try {
+      await actions.flushMeasurements();
+      toast.classList.remove('is-on');
+      const m = await import('./finish.js');
+      m.openFinish(app);
+    } catch (error) {
+      notify(error.message || 'Не удалось открыть параметры заказа.', 'error');
+    } finally {
+      openingFinish = false;
+    }
   }
 
   // ---------- файлы: выбор, перетаскивание, вставка ----------
@@ -729,6 +751,12 @@ export async function createApp(root, options = {}) {
   // ---------- реакция на изменения ----------
   store.subscribe((what) => {
     if (!S.product) return;
+    if (['load', 'doc', 'color'].includes(what) && orderFrame === undefined) {
+      orderFrame = requestAnimationFrame(() => {
+        orderFrame = undefined;
+        drawOrderTotal();
+      });
+    }
     if (what==='load') {
       tools.inert = false;
       for (const button of toolBtns) button.disabled = false;

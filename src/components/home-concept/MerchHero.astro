@@ -1,4 +1,10 @@
 ---
+import DeliveryLink from '@/components/DeliveryLink.astro';
+import HolidayHours from '@/components/HolidayHours.astro';
+import { rub } from '@/data/pricing';
+import { offer } from '@/lib/gift-offers';
+const shirt = offer('textile','tshirt-unisex','/pechat-na-futbolkah',{ print1: 'a6' },'tshirt-calc');
+const mugPrice = offer('mugs','mug','/pechat-na-kruzhkah',{ variant: 'white' });
 import type { getImage } from 'astro:assets';
 import Icon from '../ui/Icon.astro';
 import { site } from '@/data/site';
@@ -20,7 +26,14 @@ const { avif, webp, sizes, fabric } = Astro.props;
       <h1 id="print-title">
         <span>Печать</span> <span>на одежде</span> <span>и сувенирах</span>
       </h1>
-      <p>От одной футболки или кружки. Простой макет подготовим бесплатно.</p>
+      <p><a href={shirt.href}>Футболка с принтом А6 — {rub(shirt.price)}</a><br />
+        <a href={mugPrice.href}>Белая кружка с фото — {rub(mugPrice.price)}</a></p>
+      <div class="quick-facts">
+        <div>С готовым макетом — в среднем за 30 минут.</div>
+        <DeliveryLink />
+        <HolidayHours seasonalLink />
+        <div class="hero-ratings">{site.ratings.map(r => <a href={r.href} target="_blank" rel="noopener noreferrer" title={'Проверено ' + r.checked}>{r.platform.replace(' Карты', '')} {r.rating.toFixed(1).replace('.', ',')}</a>)}</div>
+      </div>
     </div>
 
     <div class="scene" data-fabric={fabric}>
@@ -99,6 +112,11 @@ const { avif, webp, sizes, fabric } = Astro.props;
             mug.querySelector('img').alt = '';
             scene.querySelector('.mug').append(mug);
             scene.classList.replace('preparing', 'develop');
+            if (matchMedia('(max-width: 47.99rem)').matches) {
+              for (const animation of scene.getAnimations?.({ subtree: true }) ?? []) {
+                if ('animationName' in animation) animation.playbackRate = 3.2;
+              }
+            }
           };
           Promise.all([photo.decode(), blank.decode()]).then(develop).catch(() => {
             blank.remove();
@@ -188,6 +206,15 @@ const { avif, webp, sizes, fabric } = Astro.props;
     transform-origin: center;
   }
   h1 span:last-child { display: block; color: var(--merch-lime); }
+  .quick-facts { margin-top: .45rem; line-height: 1.35; font-size: clamp(.86rem,1.14vw,1.05rem); max-width: min(91vw, 27em); margin-inline: auto; }
+  .quick-facts :global(a.delivery-link) { color: var(--merch-lime); text-decoration: underline; }
+  .hero-ratings { display: flex; flex-wrap: wrap; gap: .45rem 1rem; justify-content: center; font-weight: 600; }
+  .hero-ratings a::before { content: '★'; color: var(--merch-lime); }
+  .copy p a:hover, .hero-ratings a:hover { text-decoration: underline; }
+  @media (min-width: 48rem) {
+    .quick-facts { max-width: min(39vw, 27em); margin-inline: 0; }
+    .hero-ratings { justify-content: flex-start; }
+  }
   .copy p {
     margin: .87em auto 0;
     max-width: 19em;
@@ -329,7 +356,9 @@ const { avif, webp, sizes, fabric } = Astro.props;
       grid-row: 1;
       width: min(96%, 35rem);
     }
-    .actions .corporate { min-height: 3rem; }
+    .actions .corporate { min-height: 3rem; align-self: center; padding-inline: .85rem; }
+    .quick-facts :global(a.delivery-link) { font-size: .83rem; text-wrap: balance; }
+    .actions { padding-bottom: 1.3rem; }
   }
   @media (max-width: 47.99rem) and (max-height: 53rem) {
     .scene { max-width: max(75vw, 100dvh - 20rem); }
@@ -382,13 +411,6 @@ const { avif, webp, sizes, fabric } = Astro.props;
     }
     @media (max-width: 47.99rem) {
       .still-life { translate: 0 calc(var(--travel, 0px) * .16); }
-    }
-    h1 span { animation: headline-in .55s cubic-bezier(.18,.78,.28,1) backwards; }
-    h1 span:nth-child(2) { animation-delay: .08s; }
-    h1 span:last-child { animation-delay: .16s; }
-    @keyframes headline-in {
-      from { opacity: 0; translate: -.32em .1em; clip-path: inset(0 100% -15% -10%); }
-      to { opacity: 1; translate: 0; clip-path: inset(0 -20% -15% -10%); }
     }
     .actions a { transition: background-color .22s; }
     .actions :global(svg) { transition: translate .22s; }

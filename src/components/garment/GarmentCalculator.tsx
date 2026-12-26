@@ -1,3 +1,5 @@
+import SizePicker from './SizePicker';
+import { withEditorSizes, sizedDetails, sizeSummary, type Sizes } from '@/lib/order-options';
 import { textileUrlPreset } from '@/lib/textile-url';
 import CartButton from '../islands/CartButton';
 import { cartPreset } from '@/lib/cart-edit';
@@ -22,7 +24,7 @@ interface Props {
   kind: GarmentKind;
 }
 
-type RestoreDetail = CalcApplyDetail & { itemId?: string };
+type RestoreDetail = CalcApplyDetail & { itemId?: string; sizes?: Sizes };
 
 const smallestRun = (product: Product, sel: Selection) => Math.max(product.qty.min, product.minQty?.(sel) ?? 1);
 const quantityLabel = (qty: number) => qty.toLocaleString('ru-RU');
@@ -52,7 +54,8 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     return format ? [{ format, zone, index }] : [];
   });
   const print = prints[active];
-  const editor = !tile?.own && editorForSelection(product.id, selection.options, selection.qty, { side: print?.zone.id, format: print?.format.id });
+  const [sizes, setSizes] = useState<Sizes>({});
+  const editor = withEditorSizes(!tile?.own && editorForSelection(product.id, selection.options, selection.qty, { side: print?.zone.id, format: print?.format.id }), product.id, sizes, selection.qty);
   useLayoutEffect(() => syncEditorLinks(editor), [editor]);
   const activeFormats = printFormats(product, print?.zone);
   const minimum = smallestRun(product, selection);
@@ -65,14 +68,15 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
   const needsSizing = kind === 'own' || kind === 'polo' || kind === 'hoodie' || kind === 'workwear' || kind === 'sport';
   const separateSides = singlePrintPerSide(kind, product.id);
   const total = quote ? `${quote.from ? 'от ' : ''}${rub(quote.total)}` : isIndividual && prints.length ? 'Индивидуально' : '—';
-  const orderable = !!prints.length && !quote?.error;
+  const summary = tile?.own ? '' : sizeSummary(product.id, sizes, selection.qty);
+  const orderable = !!prints.length && !quote?.error && summary !== null;
   const details = [tile?.own ? 'Только нанесение' : color?.label, sublimation ? 'Сублимация' : 'Печать DTF',
     ...prints.map(({ zone, format }) => `${zone.label} · ${format.label}`)].filter(Boolean).join(' · ');
   const saved = items.some(matchesSaved);
 
   function matchesSaved(item: EstimateItem) {
     const calc = item.calc;
-    return item.id === editingId && item.qty === selection.qty && calc?.cat === category &&
+    return item.id === editingId && item.details === sizedDetails(summary, details) && item.qty === selection.qty && calc?.cat === category &&
       calc.product === product.id &&
       product.options?.every(group => calc.sel.options[group.id] === selection.options[group.id]) &&
       prints.every(({ zone, index }) => calc.sel.options[`place${index + 1}`] === zone.id);
@@ -81,6 +85,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
   function select(next: Selection, announce = false, target = product) {
     const min = smallestRun(target, next);
     const qty = Math.max(min, target.qty.individualAbove ? next.qty : Math.min(next.qty, target.qty.max));
+    if (qty === 1 && selection.qty !== 1) setSizes({});
     setSelection({ ...next, qty });
     setQuantityRaised(announce && qty > next.qty);
   }
@@ -110,6 +115,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
 
   function pickTile(next: CalcTile) {
     if (next.id === tile?.id) return;
+    setSizes({});
     const target = getProduct(next.product);
     const nextGroups = printGroups(target);
     const options = Object.fromEntries(nextGroups.map((group, index) => {
@@ -135,7 +141,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     if (!orderable) return;
     if (separate || !getEstimate().some(matchesSaved)) {
       const item: Omit<EstimateItem, 'id'> = {
-        title: itemName, details, qty: sel.qty, unitPrice: quote?.unit ?? 0, total: quote?.total ?? 0, from: quote?.from,
+        title: itemName, sizes: summary ? sizes : undefined, details: sizedDetails(summary, details), qty: sel.qty, unitPrice: quote?.unit ?? 0, total: quote?.total ?? 0, from: quote?.from,
         note: isIndividual ? 'Индивидуальный расчёт тиража' : undefined,
         calc: { cat: category, product: product.id, sel },
       };
@@ -157,6 +163,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
       setProductId(target.id);
       select(next, false, target);
       const row = preset.itemId ? getEstimate().find(item => item.id === preset.itemId) : undefined;
+      setSizes(preset.sizes ?? row?.sizes ?? {});
       const calc = row && !row.design ? garmentEstimateSelection(row, category, tiles) : undefined;
       setEditingId(row && calc?.product === target.id ? row.id : '');
       setQuantityInput(undefined);
@@ -228,12 +235,13 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
           </div>
         </div>
         <p id={`${id}-qty-hint`} class="tc-hint" aria-live="polite">{quantityHint}</p>
+        {!tile?.own && <SizePicker product={product.id} qty={selection.qty} value={sizes} onChange={setSizes} />}
       </div>
       <figure class="tc-preview">
         <GarmentViews kind={kind} product={product.id} prints={prints} active={active} onSelect={setActive} color={color} />
         <figcaption>
           <b>{print ? `${print.zone.label} · ${kind === 'cap' ? 'тариф ' + print.format.label : sizeLabel(print.format)}` : 'Без нанесений'}</b>
-          <PrintStudioLink href={editor} remember={() => ({ studioPreset: { product: product.id, ...selection, itemId: editingId } })} />
+          <PrintStudioLink href={editor} remember={() => ({ studioPreset: { product: product.id, ...selection, itemId: editingId, sizes } })} />
         </figcaption>
       </figure>
       <div class="tc-settings">
@@ -273,7 +281,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
         </section>
         {(sample || needsSizing || linenShopper) && <details class="gc-note"><summary>Особенности печати</summary><p>{tile?.own ? ownNote : linenShopper ? 'Светлая ткань для сублимации, 330 г/м².' : 'Размеры на фото ориентировочные. Перед печатью проверим место между швами, карманами и застёжками.'}</p></details>}
         <CalculationSummary category={category} quote={quote} product={product} selection={sel} onQuantity={setQuantity}
-          chatQuote={{ title: itemName, details }}
+          chatQuote={{ title: itemName, details: sizedDetails(summary, details) }}
           prints={prints.map(({ zone, format }, index) => ({
             label: zone.label, size: kind === 'cap' ? 'Тариф ' + format.label : sizeLabel(format),
             edit: () => focusPrint(index),
@@ -292,7 +300,10 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
           <p class="gc-breakdown">{quote?.error || (isIndividual ? `Для тиража больше ${product.qty.max} шт. подготовим индивидуальный расчёт.` : 'Добавьте принт для расчёта стоимости.')}</p>}
       </aside>
     </div>
-    <CalculatorEstimate items={items} editingId={editingId} onQuantity={setQuantity}
+    <CalculatorEstimate items={items} editingId={editingId} onQuantity={(qty, row) => {
+        setQuantity(qty);
+        setSizes(row.sizes ?? {});
+      }}
       canEdit={row => !!garmentEstimateSelection(row, category, tiles)} />
   </div>;
 }

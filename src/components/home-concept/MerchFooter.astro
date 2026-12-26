@@ -1,5 +1,6 @@
 ---
 import LegalLinks from '../LegalLinks.astro';
+import InfoFooterLinks from '../InfoFooterLinks.astro';
 import Logo from '@/components/Logo.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { site } from '@/data/site';
@@ -21,6 +22,9 @@ const socials = [
         <p data-arrive>Печатаем на одежде и сувенирах в Калининграде с {site.founded} года.</p>
         <a href="/price" class="footer-price">Цены на печать ↗</a>
         <a href="/smeta" class="footer-price">Корзина и расчёты ↗</a>
+        <nav class="footer-info" aria-label="Информация о заказе">
+          <ul role="list"><InfoFooterLinks /></ul>
+        </nav>
         <ul class="footer-social" role="list" aria-label="Соцсети и мессенджеры мастерской" data-arrive>
           {socials.map(({ label, href }) => (
             <li><a href={href} target="_blank" rel="noopener noreferrer">{label} <span aria-hidden="true">↗</span></a></li>
@@ -69,6 +73,20 @@ const socials = [
 
 <style>
   .footer-brand .footer-price { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+  .footer-info ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+  }
+  .footer-info :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
   .merch-footer {
     position: relative;
     border-top: 1px solid rgb(255 255 255 / .2);
@@ -202,7 +220,7 @@ const socials = [
     font-size: .82rem;
   }
 
-  .merch-footer a:focus-visible {
+  .merch-footer :global(a:focus-visible) {
     outline-color: var(--merch-lime);
   }
 

@@ -22,6 +22,19 @@ export function portfolioWorkId(src: string) {
   return `work-${src.replace(/^\/portfolio\//, '').replace(/\.webp$/, '')}`;
 }
 
+export function portfolioCaption(work: PortfolioItem) {
+  return [work.tech, work.caption ?? work.example?.caption].filter(Boolean).join(' · ');
+}
+
+export const corporatePortfolioWorks = [
+  'corporate-polo',
+  'branded-caps',
+  'portfolio-7',
+  'v-pole-mug-batch',
+  'doma-u-sada-name-badges',
+].map((id) => portfolio.find((work) => work.src === `/portfolio/${id}.webp`))
+  .filter((work): work is PortfolioItem => work !== undefined);
+
 export const portfolioCalculators = {
   futbolki: { href: '/pechat-na-futbolkah#tshirt-calc', filter: 'Футболки', label: 'Рассчитать печать на футболках' },
   kruzhki: { href: '/pechat-na-kruzhkah#calc', filter: 'Кружки', label: 'Рассчитать печать на кружках' },

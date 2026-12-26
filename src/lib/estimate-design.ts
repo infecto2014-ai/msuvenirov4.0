@@ -1,3 +1,4 @@
+import { sizeSummary, sizedDetails, type Sizes } from './order-options';
 import { addToEstimate, getEstimate, savedOrderFiles, updateEstimateItem, type EstimateItem } from './estimate';
 import { editorPriceFields, type EditorDoc, type Placement } from './editor-price';
 import { readDesign, removeDesign, writeDesign } from './editor-storage';
@@ -7,6 +8,7 @@ import { site } from '@/data/site';
 
 export interface EditorPayload {
   doc: EditorDoc;
+  sizes?: Sizes;
   productTitle: string;
   colorName?: string;
   quantity: number;
@@ -70,11 +72,13 @@ export async function saveEstimateDesign(payload: EditorPayload, itemId: string 
     key, productId: doc.productId, color: doc.color,
     placements: mapped,
   };
+  const summary = payload.sizes && sizeSummary(doc.productId === 'tshirt' ? 'tshirt-unisex' : doc.productId, payload.sizes, quantity);
   const item = {
+    sizes: payload.sizes,
     title: ({ mug: 'Кружка белая 330 мл', 'mug-chameleon': 'Кружка-хамелеон 330 мл', tshirt: 'Футболка унисекс' }[doc.productId])
       || payload.productTitle || doc.productId,
-    details: [payload.colorName, doc.order.size, placements.some(p => p.proofOnly) && 'Эскиз для сверки № ' + key.slice(0, 8),
-      ...placements.map(p => p.sideTitle + ' · ' + p.areaTitle), doc.name && doc.name !== payload.productTitle ? doc.name : null].filter(Boolean).join(', '),
+    details: sizedDetails(summary ?? null, [payload.colorName, !summary && doc.order.size, placements.some(p => p.proofOnly) && 'Эскиз для сверки № ' + key.slice(0, 8),
+      ...placements.map(p => p.sideTitle + ' · ' + p.areaTitle), doc.name && doc.name !== payload.productTitle ? doc.name : null].filter(Boolean).join(', ')),
     qty: quantity, ...editorPriceFields(payload), design,
   };
   const commit = async () => {

@@ -1,0 +1,85 @@
+---
+import InfoPage from '@/components/InfoPage.astro';
+import { site } from '@/data/site';
+import { editorUrl } from '@/lib/editor-links';
+
+const examples = [
+  { product: 'tshirt', title: 'Футболка', text: 'Разместите логотип на груди или добавьте надпись на спину.', image: 'tshirt-front', width: 256, height: 244 },
+  { product: 'mug', title: 'Кружка', text: 'Добавьте фотографию и короткое поздравление для подарка.', image: 'mug', width: 256, height: 228 },
+  { product: 'shopper', title: 'Шоппер', text: 'Подберите размер иллюстрации для печати на сумке.', image: 'shopper', width: 137, height: 256 },
+];
+---
+
+<InfoPage
+  path="/konstruktor-printov"
+  heading="Конструктор принтов"
+  title="Онлайн-конструктор принтов на одежде и кружках — Мастерская сувениров"
+  description="Создайте макет для печати на футболке, кружке или шоппере. Добавьте фото, рисунок или надпись, проверьте размер принта и положите изделие в корзину."
+>
+  <p slot="intro">Примерьте свой принт на изделии, проверьте его размер и расположение. Готовый макет можно добавить в корзину вместе с изделием.</p>
+  <a slot="intro" class="editor-button" href={site.constructorUrl}>Открыть конструктор <span aria-hidden="true">↗</span></a>
+
+  <div class="guide">
+    <section aria-labelledby="examples-title">
+      <h2 id="examples-title">Выберите изделие для макета</h2>
+      <ul class="examples" role="list">
+        {examples.map(({ product, title, text, image, width, height }) => (
+          <li>
+            <a href={editorUrl(product)}>
+              <img src={`/editor-module/assets/products/catalog/${image}.webp`} alt="" {width} {height} loading="lazy" decoding="async" />
+              <span>{title} <span aria-hidden="true">↗</span></span>
+            </a>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">Как подготовить макет</h2>
+      <ol>
+        <li>Выберите изделие и сторону печати, если у модели их несколько.</li>
+        <li>Загрузите изображение, добавьте текст или выберите шаблон. Разместите элементы в области печати и проверьте размер.</li>
+        <li>Нажмите «В корзину», укажите количество и добавьте позицию. Перед печатью согласуем макет и итоговую стоимость.</li>
+      </ol>
+      <p>Нужна помощь с макетом? <a href="/kontakty">Свяжитесь с мастерской</a>.</p>
+    </section>
+  </div>
+</InfoPage>
+
+<style>
+  .guide {
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding: 0 clamp(1.125rem, 3.5vw, 3.9rem) clamp(2.5rem, 6vw, 5rem);
+  }
+  .editor-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 44px;
+    padding-inline: 1.1rem;
+    margin-top: .8rem;
+    background: var(--merch-lime);
+    color: var(--merch-ink);
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: var(--radius-pill);
+  }
+  .editor-button:hover { text-decoration: underline; text-underline-offset: .2em; }
+  h2 { font: 700 clamp(1.65rem, 2.8vw, 2.3rem)/1.1 'Merch Oswald', var(--font); margin-bottom: 1rem; }
+  .examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+  }
+  .examples li { padding: 1rem; background: var(--sky-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .examples a { display: grid; gap: .65rem; font-weight: 700; text-underline-offset: .2em; }
+  .examples img { width: 100%; height: 10rem; object-fit: contain; }
+  .examples p { margin: .45rem 0 0; }
+  .steps { margin-top: clamp(1.75rem, 4vw, 3rem); max-width: 46rem; }
+  .steps li + li { margin-top: .6rem; }
+  .steps a { font-weight: 600; text-underline-offset: .2em; }
+</style>

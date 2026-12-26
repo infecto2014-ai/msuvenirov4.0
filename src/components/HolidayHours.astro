@@ -1,0 +1,25 @@
+---
+import { site } from '@/data/site';
+interface Props { seasonalLink?: boolean }
+const { seasonalLink } = Astro.props;
+---
+<div class="holiday-hours" data-holiday-hours>
+  {seasonalLink && <a class="holiday-link" href="/novogodnie-podarki" data-december>К Новому году — уточнить сроки ↗</a>}
+  <strong>1 и 2 января — выходные.</strong> С 3 января ежедневно {site.opens}–{site.closes}.
+</div>
+<script>
+  function updateHours() {
+    document.querySelectorAll<HTMLElement>('[data-december]').forEach(node => {
+      node.hidden = Date.now() >= Date.parse('2027-01-01T00:00:00+02:00');
+    });
+    const finished = Date.now() >= Date.parse('2027-01-11T00:00:00+02:00');
+    document.querySelectorAll<HTMLElement>('[data-holiday-hours]').forEach(node => node.hidden = finished);
+  }
+  updateHours();
+  window.addEventListener('pageshow', updateHours);
+</script>
+<style>
+  .holiday-hours .holiday-link:not([hidden]) { display: block; margin-bottom: .35rem; text-decoration: underline; text-underline-offset: .2em; }
+  .holiday-link[hidden] { display: none !important; }
+  .holiday-hours { margin-block: .55rem; font-size: clamp(.85rem, 1.15vw, 1rem); line-height: 1.4; text-wrap: pretty; }
+</style>

@@ -65,7 +65,7 @@ export default function EstimateLibrary() {
         <div class="et-online">
           {items.length > 0 && <p>В корзине уже есть позиции. Расчёт добавится к ним, прежние файлы сохранятся.</p>}
           <div class="et-actions">
-            <button type="button" class="et-primary" onClick={add}>Добавить в корзину</button>
+            <button type="button" class="et-primary" onClick={add}>Повторить заказ</button>
             <a href="/smeta">Вернуться в корзину</a>
           </div>
           <EstimateTools key={code} code={encodeEstimate(rows)} preview onSaved={refresh} />
@@ -80,7 +80,7 @@ export default function EstimateLibrary() {
           {list ? <a href={estimatePath(entry)} onClick={() => window.scrollTo(0,0)}>{list[0].title} · {list[0].qty}{list.length > 1 ? ' и ещё ' + (list.length - 1) : ''} · {total(list)} ↗</a> : <span>Вариант недоступен</span>}
           <button type="button" aria-label={'Удалить вариант ' + (i+1)} onClick={() => forget(entry)}>Удалить</button>
         </li>;
-      })}</ol> : <p>Здесь появятся варианты, которые вы сохраните в этом браузере.</p>}
+      })}</ol> : <p>Чтобы повторить заказ позже, сохраните расчёт в этом браузере перед отправкой заявки.</p>}
     </section>
   </div>;
 }

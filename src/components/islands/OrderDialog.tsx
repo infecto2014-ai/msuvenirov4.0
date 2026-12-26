@@ -1,3 +1,4 @@
+import { orderPreferences } from '@/lib/order-options';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   ESTIMATE_EVENT,
@@ -77,6 +78,9 @@ export default function OrderDialog({ audienceOrderLabel, deferred }: { audience
   const [corporateComment, setCorporateComment] = useState('');
   const [quantity, setQuantity] = useState('');
   const [date, setDate] = useState('');
+  const [receipt, setReceipt] = useState('');
+  const [channel, setChannel] = useState('');
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Kaliningrad' }).format(new Date());
   const [draftFiles, setFilesState] = useState<OrderAttachment[]>([]);
   // A standalone quote never writes to the shared estimate or its IndexedDB attachments.
   const [standalone, setStandalone] = useState(false);
@@ -243,7 +247,8 @@ export default function OrderDialog({ audienceOrderLabel, deferred }: { audience
   const corporate = direction === undefined ? undefined : { direction, quantity, date };
   const groupGift = direction === giftInquiry;
   const corporateTitle = audienceOrderLabel || groupGift ? 'Рассчитать тираж' : 'Запросить КП';
-  const description = corporate ? corporateComment : [product, comment.trim()].filter(Boolean).join('\n').slice(0, 2000);
+  const preferences = orderPreferences(corporate ? '' : date, receipt, channel);
+  const description = [preferences, corporate ? '' : product, (corporate ? corporateComment : comment).trim()].filter(Boolean).join('\n');
   const shareCode = useMemo(() => hasEstimate && !fixRun ? encodeEstimate(items) : null, [items, fixRun]);
   const amount = estimateAmount(items, fixRun);
 
@@ -255,7 +260,11 @@ export default function OrderDialog({ audienceOrderLabel, deferred }: { audience
       setInvalidTry((n) => n + 1);
       return;
     }
-    if (corporate && !dialog.current?.querySelector<HTMLInputElement>('[name="corporate_date"]')?.reportValidity()) return;
+    if (!dialog.current?.querySelector<HTMLInputElement>('input[type="date"]')?.reportValidity()) return;
+    if (description.length > 2000) {
+      setStatus({ kind: 'error', message: 'Сократите комментарий на ' + (description.length - 2000) + ' симв.' });
+      return;
+    }
     const selectedFiles = files.map(f => f.file);
     const invalidFiles = validateFiles(selectedFiles);
     if (invalidFiles) {
@@ -290,10 +299,12 @@ export default function OrderDialog({ audienceOrderLabel, deferred }: { audience
       }
       setStatus({ kind: 'done', method, cleanupFailed });
       setContactInput('');
+      setDate('');
+      setReceipt('');
+      setChannel('');
       if (corporate) {
         setCorporateComment('');
         setQuantity('');
-        setDate('');
       } else {
         setComment('');
       }
@@ -517,9 +528,30 @@ export default function OrderDialog({ audienceOrderLabel, deferred }: { audience
               </label>
               <label class="order-field">
                 <span class="order-label">{groupGift ? 'К какой дате нужны подарки' : 'Дата готовности'} <small>необязательно</small></span>
-                <input class="order-input" type="date" name="corporate_date" value={date} onInput={(e) => setDate(e.currentTarget.value)} />
+                <input class="order-input" type="date" name="corporate_date" min={today} value={date} onInput={(e) => setDate(e.currentTarget.value)} />
               </label>
             </div>}
+
+            <div class="order-corporate-fields order-options">
+              {!corporate && <label class="order-field">
+                <span class="order-label">К какой дате нужен заказ</span>
+                <input class="order-input" type="date" name="needed_by" min={today} value={date} onInput={e => setDate(e.currentTarget.value)} />
+              </label>}
+              <label class="order-field">
+                <span class="order-label">Как получить заказ</span>
+                <select class="order-input" name="receipt" value={receipt} onChange={e => setReceipt(e.currentTarget.value)}>
+                  <option value="">Решу позже</option><option>Самовывоз</option><option>Доставка</option>
+                </select>
+              </label>
+              <label class="order-field">
+                <span class="order-label">Как с вами связаться</span>
+                <select class="order-input" name="reply" value={channel} onChange={e => setChannel(e.currentTarget.value)}>
+                  <option value="">Любым способом</option><option>Звонок</option><option>Telegram</option><option>MAX</option>
+                </select>
+              </label>
+            </div>
+            {channel && method === 'email' && <p class="order-hint">Укажите номер телефона для связи в комментарии или в поле контакта.</p>}
+            {['2027-01-01','2027-01-02'].includes(date) && <p class="order-hint">1 и 2 января мастерская закрыта. Согласуем выдачу до праздников или с 3 января.</p>}
 
             <label class="order-field order-message">
               <span class="order-label">{hasEstimate ? 'Комментарий к заказу' : 'Что хотите напечатать?'} <small>необязательно</small></span>
@@ -619,7 +651,7 @@ export default function OrderDialog({ audienceOrderLabel, deferred }: { audience
 
             <ConsentField id="order-consent" checked={consent} invalid={touched && !consent} onChange={setConsent} />
             {!orderIntakeEnabled && (import.meta.env.PUBLIC_ORDER_DEMO === 'true' && items.some(i => i.design)
-              ? <p class="order-legal">Это демонстрационная версия. Для переноса выберите «Редактировать макет», затем «Оформить заявку» и «Скачать проект». На основном сайте файл можно открыть в разделе «Проекты». <a href="https://msuvenirov.ru/konstruktor">Открыть рабочий конструктор</a>.</p>
+              ? <p class="order-legal">Это демонстрационная версия. Для переноса выберите «Редактировать макет», затем «В корзину» и «Скачать проект». На основном сайте файл можно открыть в разделе «Проекты». <a href="https://msuvenirov.ru/konstruktor">Открыть рабочий конструктор</a>.</p>
               : <p class="order-legal">Онлайн-заявки пока недоступны. <a href={site.phoneHref}>Позвоните нам</a>.</p>)}
             <button type="submit" class="order-btn" disabled={!orderIntakeEnabled || status.kind === 'sending' || fixRun}>
               {status.kind === 'sending' ? 'Отправляем…' : <>Отправить заявку <span aria-hidden="true">↗</span></>}

@@ -1,0 +1,31 @@
+---
+import InfoPage from '@/components/InfoPage.astro';
+import HolidayHours from '@/components/HolidayHours.astro';
+import MerchLocation from '@/components/home-concept/MerchLocation.astro';
+import { site } from '@/data/site';
+
+const address = `${site.address.city}, ${site.address.street}, ${site.address.place}`;
+---
+
+<InfoPage
+  path="/kontakty"
+  heading="Контакты"
+  title="Контакты и адрес в Калининграде — Мастерская сувениров"
+  description={`${address}. ${site.hours}. Телефон ${site.phone}, мессенджеры и маршрут до мастерской.`}
+>
+  <p slot="intro">В мастерской можно посмотреть образцы печати, обсудить макет и забрать заказ. Перед визитом проверьте график работы.</p>
+  <div slot="intro" class="contacts"><a href={site.phoneHref}>{site.phone}</a><a href={site.social.telegram}>Telegram</a><a href={site.social.max}>MAX</a></div>
+
+  <div class="holiday"><HolidayHours /></div>
+  <MerchLocation />
+</InfoPage>
+
+<style>
+  .contacts { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin-top: 1rem; font-weight: 650; }
+  .contacts a { color: inherit; text-decoration: underline; text-underline-offset: .25em; padding-block: .5rem; }
+  .holiday {
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding-inline: clamp(1.125rem, 3.5vw, 3.9rem);
+  }
+</style>

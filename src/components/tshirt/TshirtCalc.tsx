@@ -1,3 +1,5 @@
+import SizePicker from '../garment/SizePicker';
+import { withEditorSizes, sizedDetails, sizeSummary, type Sizes } from '@/lib/order-options';
 import { textileUrlPreset } from '@/lib/textile-url';
 import CartButton from '../islands/CartButton';
 import { cartPreset } from '@/lib/cart-edit';
@@ -41,14 +43,18 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
   const modified = useRef(false);
   const [editingId, setEditingId] = useState('');
   const section = useRef<HTMLElement>(null);
+  const [sizes, setSizes] = useState<Sizes>({});
   const { item, min, quote, product } = garmentQuote(config);
-  const matches = (row: EstimateItem) => row.id === editingId && row.qty === item.qty &&
+  const summary = config.model === 'own' ? '' : sizeSummary(item.calc!.product, sizes, item.qty);
+  item.details = sizedDetails(summary, item.details);
+  if (summary) item.sizes = sizes;
+  const matches = (row: EstimateItem) => row.id === editingId && row.qty === item.qty && row.details === item.details &&
     row.calc?.product === item.calc!.product && JSON.stringify(row.calc.sel.options) === JSON.stringify(item.calc!.sel.options);
   const saved = items.some(matches);
   const applications = printCount(config.prints);
   const color = GARMENT_COLORS.find(c => c.id === config.color)!;
   const print = config.prints[active];
-  const editor = config.model === 'adult' && editorForSelection('tshirt-unisex', item.calc!.sel.options, item.qty, { side: print?.place, format: print?.format });
+  const editor = withEditorSizes(config.model === 'adult' && editorForSelection('tshirt-unisex', item.calc!.sel.options, item.qty, { side: print?.place, format: print?.format }), item.calc!.product, sizes, item.qty);
   useLayoutEffect(() => syncEditorLinks(editor), [editor]);
   const tinted = config.model !== 'own' && color.id !== 'white';
   const channels = color.swatch!.slice(1).match(/../g)!.map(hex => {
@@ -64,6 +70,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     const qty = garmentQuote(next).item.qty;
     modified.current = true;
     if (announceMinimum || next.qty !== config.qty) setQtyRaised(announceMinimum && qty > next.qty);
+    if (next.model !== config.model || (qty === 1 && config.qty !== 1)) setSizes({});
     setConfig({ ...next, qty });
   }
   function setPrint(index: number, patch: Partial<Print>) {
@@ -77,7 +84,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
     )?.focus());
   }
   function save(thenOrder: boolean, separate = false) {
-    if (!print) return;
+    if (!print || summary === null) return;
     if (separate || !getEstimate().some(matches)) setEditingId(saveCalculation(separate ? '' : editingId, item));
     if (thenOrder) openOrder({ estimate: true, source: 'tshirt-calc' });
   }
@@ -102,6 +109,9 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       const preset = textileUrlPreset(location.search);
       if (preset && ['tshirt-unisex', 'tshirt-kids'].includes(preset.product)) update(fromPreset(preset), true);
     }
+    const edit = previous?.itemId ?? cart?.itemId;
+    if (previous?.sizes) setSizes(previous.sizes);
+    else if (edit) setSizes(getEstimate().find(row => row.id === edit)?.sizes ?? {});
     refresh();
     // Only accept edits after restoring a configuration on browser back.
     setReady(true);
@@ -114,6 +124,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       const next = fromPreset(JSON.parse(data));
       e.preventDefault();
       update(next);
+      setSizes({});
       setEditingId('');
       setActive(0);
       setQtyRaised(false);
@@ -138,12 +149,16 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
       if ((!modified.current || !print) && !getEstimate().length) return;
       event.preventDefault();
       event.stopPropagation();
+      if (summary === null) {
+        section.current?.querySelector<HTMLInputElement>('.garment-grid input')?.focus();
+        return;
+      }
       if (modified.current && print) save(true);
       else openOrder({ estimate: true });
     };
     document.addEventListener('click', inquiry, true);
     return () => document.removeEventListener('click', inquiry, true);
-  }, [config, editingId, active]);
+  }, [config, editingId, active, sizes]);
   const canAdd = config.prints.length < maxDesigns && applications < MAX_PRINTS;
   const canPair = print?.place === 'both' || applications < MAX_PRINTS;
   function changePlace(place: Print['place']) {
@@ -172,6 +187,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
             <button type="button" aria-label="Увеличить тираж" disabled={!ready || item.qty === Number.MAX_SAFE_INTEGER} onClick={() => update({ ...config, qty: item.qty + 1 })}>+</button>
           </div></div>
         </div>
+        {config.model !== 'own' && <SizePicker product={item.calc!.product} qty={item.qty} value={sizes} onChange={next => { modified.current = true; setSizes(next); }} />}
         {qtyRaised && <p class="stc-note" role="status">Для этого цвета тираж увеличен до {min} шт.</p>}
       </div>
       <figure class="stc-preview">
@@ -186,7 +202,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
         <TshirtViews front={front} back={back} tinted={tinted} fabric={fabric} prints={config.prints} active={active} onSelect={setActive} />
         <figcaption>
           <b>{print ? `${places[print.place]} · ${format.size}` : 'Футболка без нанесений'}</b>
-          <PrintStudioLink href={editor} remember={() => ({ studioTshirt: { config, active, itemId: editingId } })} />
+          <PrintStudioLink href={editor} remember={() => ({ studioTshirt: { config, active, itemId: editingId, sizes } })} />
         </figcaption>
       </figure>
       <div class="stc-settings">
@@ -241,15 +257,19 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
         <p class="stc-detail">{!print ? 'Добавьте принт для расчёта' : item.note ? 'Для тиража свыше 50 шт. рассчитаем цену индивидуально.' :
           rub(item.unitPrice) + ' за штуку'}</p>
         <div class="stc-actions">
-          <CartButton disabled={!ready || !print} editingId={editingId} saved={saved} save={() => save(false)} />
-          <button type="button" class="tc-order" disabled={!ready || !print} onClick={() => save(true)}>Оставить заявку ↗</button>
+          <CartButton disabled={!ready || !print || summary === null} editingId={editingId} saved={saved} save={() => save(false)} />
+          <button type="button" class="tc-order" disabled={!ready || !print || summary === null} onClick={() => save(true)}>Оставить заявку ↗</button>
         </div>
       </aside>
     </div>
-    <CalculatorEstimate items={items} editingId={editingId} onQuantity={qty => update({ ...config, qty })}
+    <CalculatorEstimate items={items} editingId={editingId} onQuantity={(qty, row) => {
+        update({ ...config, qty });
+        setSizes(row.sizes ?? {});
+      }}
       canEdit={row => row.calc?.cat === 'textile' && ['tshirt-unisex', 'tshirt-kids'].includes(row.calc.product)}
       onEdit={(preset, id) => {
         update(fromPreset(preset));
+        setSizes(items.find(row => row.id === id)?.sizes ?? {});
         setEditingId(id);
         setActive(0);
         setQtyRaised(false);

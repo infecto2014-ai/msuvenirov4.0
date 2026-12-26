@@ -8,12 +8,14 @@ import CatalogFaq from '@/components/CatalogFaq.astro';
 import CatalogContact from '@/components/CatalogContact.astro';
 import PhotoGiftCard from '@/components/objects/PhotoGiftCard.astro';
 import { giftCards, giftImage } from '@/data/photo-gifts';
+import { giftPagePath, giftPages } from '@/data/photo-gift-pages';
 import { site } from '@/data/site';
 import { breadcrumbs, faqPage } from '@/lib/schema';
 import '@/styles/merch-home.css';
 import '@/styles/object-pages.css';
 
 const path = '/fotopodarki';
+const detailPaths = new Map(giftPages.map(page => [page.cardId, giftPagePath(page)]));
 const description = 'Печатаем фото на подушках, пазлах, магнитах и ёлочных шарах в Калининграде от одной штуки. Рассчитайте цену онлайн и пришлите снимок для макета.';
 const faq = [
   {
@@ -41,7 +43,8 @@ const schema = [
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: giftCards.map((card, index) => ({
-        '@type': 'ListItem', position: index + 1, name: card.title, url: site.url + path + '#' + card.id,
+        '@type': 'ListItem', position: index + 1, name: card.title,
+        url: site.url + (detailPaths.get(card.id) ?? path + '#' + card.id),
       })),
     },
   },
@@ -80,7 +83,7 @@ const coverAlt = 'Подушка с портретом собаки, фотоп�
         {giftCards.map(card => <a href={'#' + card.id}>{card.title}</a>)}
         <a href={boxedMug.href}>{boxedMug.name} <span aria-hidden="true">↗</span></a>
       </nav>
-      <div class="gift-grid">{giftCards.map(card => <PhotoGiftCard {card} />)}</div>
+      <div class="gift-grid">{giftCards.map(card => <PhotoGiftCard {card} detailHref={detailPaths.get(card.id)} />)}</div>
       <a class="ob-link season-link" href="/novogodnie-podarki">Новогодняя витрина ↗</a>
     </section>
     <CatalogFaq title="О фотоподарках" {faq} />

@@ -165,8 +165,8 @@ const unitRubles = (price: number) => price < 1 ? round(price) : Math.round(pric
 const rubleFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
 export const rub = (n: number): string => n > 0 && n < 1 ? '< 1 ₽' : rubleFormat.format(n) + ' ₽';
 
-export const FREE_CITY_DELIVERY_ABOVE = 5000;
-export const DELIVERY_NOTE = `По Калининграду доставляем по тарифу Яндекса. Заказы дороже ${rub(FREE_CITY_DELIVERY_ABOVE)} доставляем по городу бесплатно.`;
+export const FREE_CITY_DELIVERY_FROM = 5000;
+export const DELIVERY_NOTE = `По Калининграду доставляем по тарифу Яндекса. Заказы от ${rub(FREE_CITY_DELIVERY_FROM)} доставляем по городу бесплатно.`;
 
 /** Labels for price tiers: exact print runs for presets, ranges for free quantities. */
 export const qtyLabels = (from: number[], qty: QtyConfig): string[] => {

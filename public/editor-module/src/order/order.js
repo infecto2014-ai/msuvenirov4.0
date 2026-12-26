@@ -22,6 +22,19 @@ export const CONTACTS = {
   vk: 'https://vk.com/msuvenirov39',
 };
 
+const colorMinimum = { tshirt: 5, hoodie: 5, cap: 10 };
+export const rub = amount => amount.toLocaleString('ru-RU') + ' ₽';
+
+export function minimumQuantity(doc, product) {
+  const colored = doc.color && !['white', 'black'].includes(doc.color);
+  return product.colorMinimum?.(doc.color) ?? ((colored && colorMinimum[product.id]) || product.minQty || 1);
+}
+
+export function quoteEstimate(doc, product, quantity, quote, used) {
+  if (!used.length) return null;
+  return quote ? quote(estimatePayload(doc, product, quantity, used)) : estimate(doc, product, quantity);
+}
+
 const tierIndex = (tiers, qty) => {
   let i = 0;
   tiers.forEach((t, k) => qty >= t && (i = k));
@@ -85,8 +98,8 @@ export function estimate(doc, product, quantity = 1) {
 }
 
 /** Снимок для общей сметы. Каждой зоне соответствует одно вложение. */
-export function estimatePayload(doc, product, quantity) {
-  const placements = usedAreas(doc, product).map(({ side, area }) => {
+export function estimatePayload(doc, product, quantity, used = usedAreas(doc, product)) {
+  const placements = used.map(({ side, area }) => {
     const { x, y, w, h } = designBox(doc, side.id, area);
     const frame = printFrame(doc, side.id, area);
     const dpi = area.proofOnly ? null : feasibleDpi(frame);

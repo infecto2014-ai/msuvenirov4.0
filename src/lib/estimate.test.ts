@@ -505,3 +505,19 @@ test('смета пересчитывает календарь при загру
   setEstimateQty('midi', 50);
   expect(getEstimate()[0].total).toBe(35000 + 50 * 170);
 });
+
+test('размеры не подменяют обычный текст и не расходятся с тиражом', async () => {
+  const { getEstimate, saveCalculation, setEstimateQty, estimateQuantity } = await load(null);
+  const { initialConfig, tshirtOrder } = await import('./tshirt-order');
+  const { encodeEstimate } = await import('./shared-estimate');
+  const shirt = tshirtOrder(initialConfig).item;
+  expect(encodeEstimate([{ ...shirt, details: 'Размер: А6 · Белый' }])).not.toBeNull();
+  const id = saveCalculation('', { ...shirt, details: 'Размер: M · Белый', sizes: { M: 1 } });
+  setEstimateQty(id, 3);
+  expect(getEstimate()[0]).toMatchObject({ qty: 3, details: 'Размеры: M × 3 · Белый', sizes: { M: 3 } });
+  saveCalculation(id, { ...tshirtOrder({ ...initialConfig, qty: 3 }).item, sizes: { S: 1, M: 2 },
+    details: 'Размеры: S × 1, M × 2 · Белый' });
+  expect(estimateQuantity(getEstimate()[0]).rules).toBeUndefined();
+  expect(setEstimateQty(id, 5)).toBeUndefined();
+  expect(getEstimate()[0].qty).toBe(3);
+});

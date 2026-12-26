@@ -40,3 +40,12 @@ export function giftQuote(set: string, qty: number, budget?: number) {
   const average = Math.round(total / (qty * 10)) * 10;
   return { rows, total, average, within: budget === undefined ? undefined : total <= budget * qty };
 }
+
+const boxed = (qty: number) => giftQuote('photo', qty)!.rows;
+export const personalSets = [
+  { name: 'Паре', copy: 'Две белые кружки в коробках', rows: boxed(2) },
+  { name: 'Папе', copy: 'Кружка в коробке и брелок с фото',
+    rows: [...boxed(1), item('gifts', 'keychain-acrylic', 1, { variant: 'std' }, '40 × 56 мм')!] },
+  { name: 'Учителю', copy: 'Кружка в коробке и фотомагнит',
+    rows: [...boxed(1), item('gifts', 'photo-magnet', 1, { variant: 'square' }, '105 × 105 мм')!] },
+];

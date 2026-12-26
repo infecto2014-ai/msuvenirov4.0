@@ -211,3 +211,15 @@ test('снятые фотоподарки и устаревшие цены ос�
   expect((await sendOrder({ ...p, items: [{ ...gift('ball'), unitPrice: 550, total: 550 }] })).ok).toBe(true);
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+test('форма передаёт желаемую дату, получение, канал связи и размер без запроса в сеть', async () => {
+  vi.stubEnv('PUBLIC_ORDER_INTAKE_ENABLED', 'true');
+  const { orderPreferences } = await import('./order-options');
+  const fetch = vi.fn(async (_url: string, _init: RequestInit) => ({ ok: true, json: async () => ({ success: true }) }));
+  vi.stubGlobal('fetch', fetch);
+  const comment = orderPreferences('2027-01-03', 'Самовывоз', 'Telegram');
+  await sendOrder({ ...p, comment, items: [{ ...item(1350), details: 'Размер: L · Белый · А6 на груди' }] });
+  const body = fetch.mock.calls[0][1].body as FormData;
+  expect(body.get('comment')).toBe('Нужно к 03.01.2027\nПолучение: Самовывоз\nСвязь: Telegram');
+  expect(JSON.parse(String(body.get('estimate')))[0].details).toContain('Размер: L');
+});

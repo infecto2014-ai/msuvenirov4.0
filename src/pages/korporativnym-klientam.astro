@@ -1,13 +1,14 @@
 ---
 import GiftSets from '@/components/GiftSets.astro';
 import WorkPhotoDialog from '@/components/WorkPhotoDialog.astro';
+import DeliveryLink from '@/components/DeliveryLink.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
 import { corporateLanding as page } from '@/data/corporate-landing';
 import { shirtBatch } from '@/data/price-examples';
 import { audiences, audienceImage } from '@/data/audiences';
-import { portfolio } from '@/data/portfolio';
+import { corporatePortfolioWorks } from '@/data/portfolio';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
 import { site } from '@/data/site';
 import { localService, breadcrumbs, faqPage } from '@/lib/schema';
@@ -23,9 +24,6 @@ const photos = {
   kits: { file: 'gift', alt: 'Поло, кружка и блокнот с синими волнами в открытой подарочной коробке' },
   events: { file: 'event', alt: 'Три круглых значка и бейдж на синей ленте с волнами' },
 };
-const works = ['corporate-polo', 'branded-caps', 'portfolio-7'].map((id) =>
-  portfolio.find(work => work.src === `/portfolio/${id}.webp`)!
-);
 const schema = [
   breadcrumbs([{ name: 'Главная', href: '/' }, { name: 'Компаниям', href: path }]),
   faqPage(page.faq),
@@ -41,7 +39,7 @@ const schema = [
       <header class="team-wrap">
         <h1 class="team-display" id="team-title">{page.h1}</h1>
         <div class="team-hero-line">
-          <p>{page.lead}</p>
+          <p>{page.lead}<br /><DeliveryLink /></p>
           <a class="team-button" data-order="" data-corporate-inquiry="" data-follow-direction href={site.phoneHref}>
             {page.request.button} <span aria-hidden="true">↗</span>
           </a>
@@ -106,14 +104,17 @@ const schema = [
           <a href="/portfolio">Все работы <span aria-hidden="true">↗</span></a>
         </header>
         <ul role="list" class="team-gallery">
-          {works.map((work, index) => (
+          {corporatePortfolioWorks.map((work, index) => (
             <li><figure>
               <a data-work-photo data-title={work.title} href={work.src} aria-label={`Открыть фото: ${work.title}`}>
                 <img src={work.src} srcset={portfolioSrcset(work.src)}
                   sizes={`auto, (max-width: 45rem) ${index === 0 ? '92vw' : '45vw'}, (min-width: 90rem) 27rem, 31vw`}
                   alt={work.alt ?? work.title} loading="lazy" decoding="async" width="480" height="360" />
               </a>
-              <figcaption>{work.title}</figcaption>
+              <figcaption>
+                <strong>{work.title}</strong>
+                <p>{work.caption ?? work.example?.caption}</p>
+              </figcaption>
             </figure></li>
           ))}
         </ul>

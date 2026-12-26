@@ -1,0 +1,57 @@
+---
+import HolidayHours from '@/components/HolidayHours.astro';
+import InfoPage from '@/components/InfoPage.astro';
+import { DELIVERY_NOTE } from '@/data/pricing';
+import { site } from '@/data/site';
+---
+
+<InfoPage
+  path="/dostavka"
+  heading="Доставка и оплата"
+  title="Доставка и оплата заказов в Калининграде — Мастерская сувениров"
+  description="Самовывоз из ТЦ «Экватор», доставка по Калининграду и условия оплаты заказов Мастерской сувениров."
+>
+  <p slot="intro">Заказ можно забрать в мастерской или получить с доставкой по Калининграду. Дату, итоговую стоимость и способ получения согласуем до оплаты.</p>
+
+  <div class="delivery">
+    <section aria-labelledby="delivery-title">
+      <h2 id="delivery-title">Как получить заказ</h2>
+      <h3>Самовывоз</h3>
+      <p>{site.address.city}, {site.address.street}, {site.address.place}. {site.hours}.</p>
+      <HolidayHours />
+      <a href="/kontakty">График работы и маршрут</a>
+      <h3>Доставка по Калининграду</h3>
+      <p>{DELIVERY_NOTE}</p>
+    </section>
+
+    <section aria-labelledby="payment-title">
+      <h2 id="payment-title">Как оплатить</h2>
+      <h3>Частным клиентам</h3>
+      <p>После согласования заказа внесите предоплату 50%. Остаток можно оплатить при получении. В мастерской принимаем наличные, банковские карты и оплату по QR-коду.</p>
+      <h3>Организациям</h3>
+      <p>Выставляем счёт без НДС и предоставляем закрывающие документы. Срок оплаты согласуем в договоре.</p>
+      <a href="/korporativnym-klientam">Условия для компаний</a>
+    </section>
+
+    <section aria-labelledby="production-title">
+      <h2 id="production-title">Сколько занимает изготовление</h2>
+      <p>Обычно 1–3 рабочих дня после утверждения макета и внесения предоплаты. Точный срок зависит от тиража и загрузки мастерской. Если заказ нужен к определённому дню, сообщите дату при оформлении заявки.</p>
+      <a href="/public-offer">Публичная оферта</a>
+    </section>
+  </div>
+</InfoPage>
+
+<style>
+  .delivery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: clamp(1.2rem, 3vw, 3rem);
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding: 0 clamp(1.125rem, 3.5vw, 3.9rem) clamp(2.5rem, 6vw, 5rem);
+  }
+  section { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  h2 { font: 700 clamp(1.65rem, 2.8vw, 2.3rem)/1.1 'Merch Oswald', var(--font); margin-bottom: 1rem; }
+  h3 { font-weight: 700; margin-block: 1rem .25rem; }
+  a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: .2em; }
+</style>

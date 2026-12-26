@@ -2,12 +2,10 @@
 import { h, download } from '../core/util.js';
 import { icon } from './icons.js';
 import { usedAreas, mockupSVG, rasterize } from '../export/export.js';
-import { estimate, estimatePayload, estimateFiles } from '../order/order.js';
+import { minimumQuantity, quoteEstimate, rub, estimatePayload, estimateFiles } from '../order/order.js';
 import { projectSnapshot, projectToBlob } from '../core/storage.js';
 import { orderPreview } from '../order/preview.js';
 import { dimensions } from '../editor/geometry.js';
-
-const rub = n => n.toLocaleString('ru-RU') + ' ₽';
 
 export function openFinish(app) {
   const { store, notify } = app;
@@ -32,9 +30,7 @@ export function openFinish(app) {
   };
   document.addEventListener('keydown', onKey);
 
-  const colored = doc.color && !['white', 'black'].includes(doc.color);
-  const colorMinimum = { tshirt: 5, hoodie: 5, cap: 10 };
-  const minQty = product.colorMinimum?.(doc.color) ?? ((colored && colorMinimum[product.id]) || product.minQty || 1);
+  const minQty = minimumQuantity(doc, product);
   const form = {
     quantity: Math.max(minQty, doc.order?.quantity || 1),
     size: doc.order?.size || product.sizes?.[2] || null,
@@ -43,7 +39,7 @@ export function openFinish(app) {
   const reference = app.options.calculatorReference;
   const status = h('div', { class: 'kz-order-status', role: 'status' });
   const drawPrice = () => {
-    const est = app.options.quote ? app.options.quote(estimatePayload(doc, product, form.quantity)) : estimate(doc, product, form.quantity);
+    const est = quoteEstimate(doc, product, form.quantity, app.options.quote, used);
     priceBox.replaceChildren();
     if (reference?.productId === product.id) {
       const sum = reference.total === null ? 'индивидуальный расчёт' : rub(reference.total);
@@ -74,19 +70,35 @@ export function openFinish(app) {
     store.change(d => { d.order = { ...(d.order || {}), quantity: form.quantity }; }, { history: false });
     drawPrice();
   };
-  const size = product.sizes ? h('select', { class: 'kz-select' }, product.sizes.map(value => h('option', { value }, value))) : null;
+  const catalogue = app.options.garmentLabels?.(product.id);
+  const labels = catalogue?.length ? [...catalogue] : product.sizes;
+  const run = app.options.sizeRun?.model === product.id ? app.options.sizeRun : null;
+  const mixed = run && !labels?.includes(run.label);
+  if (mixed) labels.unshift(run.label);
+  const size = labels ? h('select', { class: 'kz-select' }, labels.map(value => h('option', { value }, value))) : null;
   if (size) {
+    if (run && !doc.order?.sizeConfirmed) form.size = run.label;
+    if (form.size === '2XL' && labels.includes('XXL')) form.size = 'XXL';
+    if (!labels.includes(form.size)) {
+      size.prepend(h('option', { value: '' }, 'Уточнить размер'));
+      form.size = '';
+    }
     size.value = form.size;
     size.onchange = () => {
       form.size = size.value;
-      store.change(d => { d.order = { ...(d.order || {}), size: form.size }; }, { history: false });
+      store.change(d => { d.order = { ...(d.order || {}), size: form.size, sizeConfirmed: true }; }, { history: false });
     };
   }
-  const submit = h('button', { class: 'kz-btn kz-btn-primary', type: 'button' }, 'Перейти к заявке');
+  const submit = h('button', { class: 'kz-btn kz-btn-primary', type: 'button' }, 'В корзину');
   submit.onclick = async () => {
     if (working) return;
     if (!used.length) { notify('Добавьте рисунок, текст или фон зоны', 'error'); return; }
     if (!Number.isSafeInteger(form.quantity) || form.quantity < minQty) { quantity.focus(); notify('Проверьте тираж', 'error'); return; }
+    if (mixed && form.size === run.label && form.quantity !== run.qty) {
+      status.textContent = 'Для выбранных размеров нужен тираж ' + run.qty + ' шт. Верните его или выберите один размер для всего тиража.';
+      quantity.focus();
+      return;
+    }
     if (typeof app.options.onEstimate !== 'function') { notify('Не удалось подключить форму. Откройте конструктор на сайте мастерской.', 'error'); return; }
     working = true;
     const fields = sheet.querySelectorAll('input,select,button');
@@ -104,14 +116,14 @@ export function openFinish(app) {
       status.textContent = 'Готовим превью всех сторон изделия…';
       payload.preview = await orderPreview(snapshot, product);
       await app.options.onEstimate(payload);
-      status.textContent = 'Макет прикреплён к заявке';
+      status.textContent = 'Макет добавлен в корзину';
     } catch (error) {
       status.textContent = error.message;
       notify(error.message || 'Не удалось подготовить макет. Попробуйте ещё раз.', 'error');
     } finally {
       working = false;
       fields.forEach(el => { el.disabled = false; });
-      submit.textContent = 'Перейти к заявке';
+      submit.textContent = 'В корзину';
       sheet.removeAttribute('aria-busy');
       submit.focus();
     }
@@ -126,8 +138,8 @@ export function openFinish(app) {
       views.append(h('figure', null, canvas, h('figcaption', null, product.title + ' · ' + side.title)));
     }
   }
-  const sheet = h('div', { class: 'kz-finish', role: 'dialog', tabindex: -1, 'aria-modal': 'true', 'aria-label': 'Заявка в мастерскую' },
-    h('header', null, h('h3', null, 'Заявка в мастерскую'), h('button', { class: 'kz-ib', 'aria-label': 'Закрыть', html: icon('close', 20), onclick: close })),
+  const sheet = h('div', { class: 'kz-finish', role: 'dialog', tabindex: -1, 'aria-modal': 'true', 'aria-label': 'Параметры заказа' },
+    h('header', null, h('h3', null, 'Параметры заказа'), h('button', { class: 'kz-ib', 'aria-label': 'Закрыть', html: icon('close', 20), onclick: close })),
     h('div', { class: 'kz-finish-body' }, views,
       h('section', { class: 'kz-sec kz-order' },
         h('p', { class: 'kz-note' }, 'К заявке приложим макет и превью изделия со всех сторон.',

@@ -54,7 +54,9 @@ export interface PortfolioItem {
   /** Description of the visible photograph for search and assistive technology. */
   alt?: string;
   /** e.g. "DTF-печать", "Сублимация" */
-  tech: string;
+  tech?: string;
+  /** Details of the work that complement its title. */
+  caption?: string;
   example?: { caption: string; href: string; label: string };
   tags: string[];
 }

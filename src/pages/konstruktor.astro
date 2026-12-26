@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Logo from '@/components/Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
 import '@/styles/merch-home.css';
 import { site } from '@/data/site';
 ---
@@ -20,7 +21,9 @@ import { site } from '@/data/site';
   <header class="editor-nav" slot="header">
     <a href="/" aria-label="Мастерская сувениров — на главную"><Logo inverse size={40}/></a>
     <span class="print-context" hidden></span>
-    <a href="/smeta" target="_blank" rel="noopener" data-order="" data-cart-link>Корзина</a>
+    <a href="/smeta" target="_blank" rel="noopener" data-order="" data-cart-link aria-label="Корзина" title="Корзина">
+      <Icon name="shopping-bag" size={21} /><span class="editor-cart-label">Корзина</span>
+    </a>
   </header>
   <div id="konstruktor"><p role="status">Открываем конструктор…</p>
     <noscript>Для редактирования включите JavaScript. Обсудить макет можно по телефону <a href={site.phoneHref}>{site.phone}</a>.</noscript>
@@ -30,6 +33,7 @@ import { site } from '@/data/site';
   .editor-nav, #konstruktor { width: min(100%, var(--layout-max)); margin-inline: auto; }
   .editor-nav:not(:global(.kz-top)) { display: flex; align-items: center; gap: 1rem; padding-inline: 1rem; min-height: 60px; background: #171717; color: white; }
   .editor-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: inherit; text-decoration: none; }
+  .editor-nav [data-order] { gap: .35rem; }
   .editor-nav:not(:global(.kz-top)) [data-order] { margin-left: auto; }
   .print-context { font-size: .85rem; }
   #konstruktor { --font: inherit; height: 100dvh; min-height: 0; }
@@ -41,6 +45,7 @@ import { site } from '@/data/site';
 </script>
 <script>
   import { site } from '@/data/site';
+  import { editorSizes, sizeLabels, sizeSummary } from '@/lib/order-options';
   import { getEstimate } from '@/lib/estimate';
   import { editDesignUrl } from '@/lib/editor-links';
   import { editorVariants } from '@/lib/editor-catalog';
@@ -56,6 +61,7 @@ import { site } from '@/data/site';
   async function start() {
     const root = document.querySelector<HTMLElement>('#konstruktor')!;
     const navigation = document.querySelector<HTMLElement>('.editor-nav')!;
+    const cartUrl = navigation.querySelector<HTMLAnchorElement>('[data-cart-link]')!.href;
     const fallback = navigation.cloneNode(true);
     const params = new URLSearchParams(location.search);
     const itemId = params.get('item');
@@ -74,6 +80,11 @@ import { site } from '@/data/site';
       const { mountKonstruktor } = await window.loadKonstruktor();
       root.replaceChildren();
       const model = initialDoc?.productId || params.get('product') || 'tshirt';
+      const garment = model === 'tshirt' ? 'tshirt-unisex' : model === 'hoodie' ? 'hoodie' : '';
+      const qty = initialDoc?.order.quantity ?? Number(params.get('quantity'));
+      const sizes = item ? item.sizes : editorSizes(garment, params.get('sizes'), qty);
+      const distribution = sizes && sizeSummary(garment, sizes, qty);
+      const chosen = sizes ? Object.keys(sizes) : [];
       const side = params.get('side');
       const formats = params.get('prints')?.split(',') ?? params.getAll('format');
       const reference = itemId || params.has('project') ? null :
@@ -93,12 +104,18 @@ import { site } from '@/data/site';
         quantity: initialDoc?.order.quantity || Number(params.get('quantity')) || undefined,
         returnUrl: fromSite ? previous.href : sourcePage ?? siteRoot,
         quote: editorQuote,
+        garmentLabels: (product: string) => sizeLabels(product === 'tshirt' ? 'tshirt-unisex' : product),
+        sizeRun: distribution && { model, qty, label: chosen.length === 1 ? chosen[0] : distribution },
         calculatorReference: reference,
         async onEstimate(payload: EditorPayload) {
+          const selected = payload.doc.order.size;
+          const product = payload.doc.productId === 'tshirt' ? 'tshirt-unisex' : payload.doc.productId;
+          if (selected && sizeLabels(product).includes(selected)) payload.sizes = { [selected]: payload.quantity };
+          else if (product === garment && distribution && selected === distribution && payload.quantity === qty) payload.sizes = sizes;
           const savedId = await saveEstimateDesign(payload, itemId, item ? item.design?.key : undefined);
           if (!savedId) throw new Error('Не удалось сохранить позицию сметы.');
           history.replaceState(null, '', editDesignUrl(savedId));
-          location.assign((pages[payload.doc.productId] ?? '/') + '#zakaz');
+          location.assign(cartUrl);
         },
       });
       if (fromSite && history.length > 1) {

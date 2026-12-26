@@ -1,0 +1,12 @@
+.garment-sizes { scroll-margin-block: 6rem 10rem; margin: .85rem 0 0; padding: 0; min-width: 0; border: 0; color: inherit; }
+.garment-sizes legend { padding: 0; margin-bottom: .45rem; font-size: .9rem; font-weight: 680; }
+.garment-options { display: flex; flex-wrap: wrap; gap: .35rem; }
+.garment-sizes button, .garment-sizes input { font: inherit; font-size: .875rem; font-weight: 600; border-radius: .55rem; background: white; color: #171718; border: 1px solid #bbb; min-height: 2.6rem; padding: .3rem .6rem; }
+.garment-sizes button { min-width: 2.65rem; cursor: pointer; }
+.garment-sizes button[aria-pressed=true] { background: var(--merch-lime, #ccff37); border-color: #171718; }
+.garment-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(4.6rem,1fr)); gap: .42rem; }
+.garment-grid label { display: grid; gap: .2rem; font-size: .8rem; font-weight: 600; }
+.garment-grid input { width: 100%; min-width: 0; font-size: 1rem; }
+.garment-sizes small { display: block; margin-top: .4rem; font-size: .8rem; line-height: 1.35; }
+.garment-sizes .size-error { color: #a12010; font-weight: 650; }
+.garment-grid input { scroll-margin-block: 6rem 10rem; }

@@ -13,7 +13,7 @@ import './CalculatorEstimate.css';
 type Props = {
   items: EstimateItem[];
   editingId: string;
-  onQuantity: (qty: number) => void;
+  onQuantity: (qty: number, row: EstimateItem) => void;
   canEdit: (item: EstimateItem) => boolean;
   onEdit?: (preset: CalcApplyDetail, id: string) => void;
 };
@@ -29,7 +29,7 @@ export default function CalculatorEstimate({ items, editingId, onQuantity, canEd
   useLayoutEffect(() => {
     const last = previous.current;
     previous.current = current;
-    if (current && current.id === last?.id && current.qty !== last.qty) onQuantity(current.qty);
+    if (current && current.id === last?.id && current.qty !== last.qty) onQuantity(current.qty, current);
   }, [current]);
 
   if (!items.length) return null;

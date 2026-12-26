@@ -1,4 +1,6 @@
 ---
+import DeliveryLink from '@/components/DeliveryLink.astro';
+import HolidayHours from '@/components/HolidayHours.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
@@ -142,6 +144,9 @@ const itemTypes = [
             <p class="hero-location">Калининград <span aria-hidden="true">/</span> Новый год 2027</p>
             <h1 itemprop="name" class="ob-headline">Новогодние подарки <br /><em>с вашим фото</em></h1>
             <p itemprop="description">Портрет внуков — на шар для ёлки. Шутку для Тайного Санты — на кружку. Напечатаем ваше фото, надпись или логотип.</p>
+            <DeliveryLink />
+            <HolidayHours />
+            <div class="holiday-timing" data-urgent>Срок до праздника зависит от тиража. По согласованию за день напечатаем до 30 кружек или до 10 предметов одежды. <a href={site.phoneHref}>Уточнить время выдачи</a></div>
             <div class="hero-actions">
               <a class="ob-button" href="#podbor">Подобрать подарок <span aria-hidden="true">↓</span></a>
               <a class="hero-link" href="#team">Для класса и коллег <span aria-hidden="true">↘</span></a>
@@ -194,6 +199,12 @@ const itemTypes = [
               <option value="above1500">Больше 1 500 ₽</option>
             </select>
           </label>
+          <label>Когда забрать
+            <select name="pickup">
+              <option value="">Любой день</option>
+              <option value="today">Сегодня по согласованию</option>
+            </select>
+          </label>
           <label>Изделие
             <select name="type">
               <option value="">Любое изделие</option>
@@ -211,7 +222,7 @@ const itemTypes = [
         <p class="picker-empty" hidden>По этому сочетанию ничего не нашлось. Измените бюджет или выберите другое изделие.</p>
         <div class="gift-grid">
           {catalog.map(item => (
-            <article itemprop="itemListElement" itemscope itemtype="https://schema.org/Offer" id={item.id} class="gift-card" data-gift data-type={item.type} data-audiences={item.audiences} data-price={item.price}>
+            <article itemprop="itemListElement" itemscope itemtype="https://schema.org/Offer" id={item.id} class="gift-card" data-gift data-today={item.type === 'mug' || ['tshirt','hoodie'].includes(item.id) ? 'yes' : 'no'} data-type={item.type} data-audiences={item.audiences} data-price={item.price}>
               <OfferMeta price={item.price} image={item.image} />
               <img src={item.image} width="768" height="512" loading="lazy" decoding="async" alt={item.alt} />
               <div class="gift-copy">
@@ -258,15 +269,26 @@ const itemTypes = [
       if (!form || !status || !empty || !section) return;
       const cards = [...this.querySelectorAll<HTMLElement>('[data-gift]')];
       const audience = form.querySelector<HTMLSelectElement>('[name="audience"]')!;
+      const pickup = form.querySelector<HTMLSelectElement>('[name="pickup"]')!;
+      const closed = () => {
+        const now = Date.now();
+        return now >= Date.parse('2027-01-01T00:00:00+02:00') && now < Date.parse('2027-01-03T00:00:00+02:00');
+      };
       const budget = form.querySelector<HTMLSelectElement>('[name="budget"]')!;
       const type = form.querySelector<HTMLSelectElement>('[name="type"]')!;
       const update = () => {
+        const unavailable = closed();
+        pickup.disabled = unavailable;
+        pickup.options[1].hidden = unavailable;
+        if (unavailable) pickup.value = '';
+        const timing = document.querySelector<HTMLElement>('[data-urgent]');
+        if (timing) timing.hidden = unavailable;
         let count = 0;
         for (const card of cards) {
           const price = Number(card.dataset.price);
           const withinBudget = budget.value === 'above1500' ? price > 1500 : !budget.value || price <= Number(budget.value);
           const forAudience = !audience.value || card.dataset.audiences?.split(' ').includes(audience.value);
-          const matches = withinBudget && forAudience && (!type.value || card.dataset.type === type.value);
+          const matches = (!pickup.value || card.dataset.today === 'yes') && withinBudget && forAudience && (!type.value || card.dataset.type === type.value);
           card.hidden = !matches;
           if (matches) count++;
         }
@@ -274,10 +296,13 @@ const itemTypes = [
         empty.hidden = count > 0;
       };
 
+      window.addEventListener('pageshow', update);
+      document.addEventListener('visibilitychange', update);
       form.addEventListener('change', update);
       form.addEventListener('reset', () => requestAnimationFrame(update));
       form.addEventListener('submit', event => event.preventDefault());
       const setQuickChoice = (id: string) => {
+        pickup.value = '';
         audience.value = id === 'santa' ? 'santa' : id === 'family' ? 'family' : '';
         budget.value = id === 'santa' ? '1000' : '';
         type.value = id === 'gifts' ? 'ornament' : id === 'textile' ? 'textile' : '';
@@ -410,6 +435,8 @@ const itemTypes = [
   .team-copy .ob-title { margin: 0; }
   .selection-top p { max-width: 41ch; margin: 0; color: var(--ob-muted); }
   .selection-top .ob-link { margin-top: .25rem; display: inline-flex; gap: .35rem; align-items: center; min-height: 2.75rem; }
+  .holiday-timing { margin-bottom: 1.15rem; font-size: .96rem; line-height: 1.45; max-width: 36em; }
+  .holiday-timing a { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
   holiday-picker { display: block; }
 
   #podbor,
@@ -419,7 +446,7 @@ const itemTypes = [
 
   .picker {
     display: grid;
-    grid-template-columns: 1fr .85fr 1.15fr auto;
+    grid-template-columns: 1fr .85fr 1.24fr 1fr auto;
     align-items: end;
     gap: 1rem;
   }

@@ -170,3 +170,16 @@
   .cart-side { position: static; }
   .cart-checkout, .cart-checkout p, .cart-amount strong { color: black; background: none; padding-inline: 0; }
 }
+
+.cart-checkout .cart-delivery { color: var(--merch-lime); font-weight: 620; }
+.cart-delivery a { color: inherit; text-underline-offset: .18em; }
+.cart-gifts { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1rem; }
+.cart-gifts b { width: 100%; font-size: .9rem; }
+.cart-gifts button { padding: .7rem .95rem; border: 1px solid currentColor; border-radius: 2rem; background: transparent; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
+.cart-gifts button:hover { background: var(--merch-lime); }
+
+.cart-sets { margin: 1rem 0; border-block: 1px solid #ddd; }
+.cart-sets summary { cursor: pointer; font-weight: 650; padding-block: .9rem; }
+.cart-sets button { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; padding: .8rem .35rem; background: transparent; color: inherit; border: 0; border-top: 1px solid #ddd; font: inherit; font-size: .94rem; text-align: left; cursor: pointer; }
+.cart-sets strong { white-space: nowrap; }
+.cart-sets button:hover { background: var(--merch-lime); }

@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import { breadcrumbs } from '@/lib/schema';
+import '@/styles/merch-home.css';
+
+interface Props {
+  path: string;
+  heading: string;
+  title: string;
+  description: string;
+}
+
+const { path, heading, title, description } = Astro.props;
+const schema = [breadcrumbs([{ name: 'Главная', href: '/' }, { name: heading, href: path }])];
+---
+
+<BaseLayout {path} {title} {description} {schema} homeConcept>
+  <ConceptHeader slot="header" />
+  <header class="info-intro">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <a href="/">Главная</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{heading}</span>
+    </nav>
+    <h1>{heading}</h1>
+    <slot name="intro" />
+  </header>
+  <slot />
+  <MerchFooter slot="footer" />
+</BaseLayout>
+
+<style>
+  .info-intro {
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding: 1.5rem clamp(1.125rem, 3.5vw, 3.9rem) clamp(1.65rem, 4vw, 3.6rem);
+  }
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .65rem;
+    font-size: .875rem;
+    color: var(--merch-muted);
+  }
+  .crumbs a { text-underline-offset: .22em; }
+  h1 {
+    width: fit-content;
+    margin-block: clamp(1.5rem, 4vw, 3.2rem) 1rem;
+    font: 700 clamp(2.6rem, 6.5vw, 6rem)/1.05 'Merch Oswald', var(--font);
+    letter-spacing: -.048em;
+    transform: skewX(-11deg);
+    transform-origin: left bottom;
+    background: linear-gradient(transparent 84%, var(--merch-lime) 84%);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .info-intro :global(p) {
+    max-width: 46rem;
+    font-size: clamp(1rem, 1.45vw, 1.3rem);
+  }
+</style>

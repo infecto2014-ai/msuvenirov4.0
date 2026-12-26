@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
 import MerchFooter from '@/components/home-concept/MerchFooter.astro';
-import { portfolio, portfolioCalculator, portfolioCalculators, portfolioWorkId } from '@/data/portfolio';
+import { portfolio, portfolioCalculator, portfolioCalculators, portfolioCaption, portfolioWorkId } from '@/data/portfolio';
 import { portfolioCases } from '@/data/portfolio-cases';
 import dimensions from '@/data/portfolio-images.json';
 import { portfolioSrcset } from '@/lib/portfolio-srcset';
@@ -71,7 +71,7 @@ const examples = {
               </a>
               <figcaption>
                 <h2>{work.title}</h2>
-                <p data-pf-caption>{work.example?.caption ? `${work.tech} · ${work.example.caption}` : work.tech}</p>
+                <p data-pf-caption>{portfolioCaption(work)}</p>
                 <div class="pf-actions">
                   <a class="pf-similar" href={site.phoneHref} data-order="" data-order-product={`Пример из портфолио · ${work.title}`} data-pf-similar aria-label={`Хочу так же: ${work.title}`}>Хочу так же</a>
                   {calculator && <a class="pf-calc-link" href={calculator.href}>{calculator.label}</a>}
@@ -93,7 +93,7 @@ const examples = {
               <img src={work.src.replace('/portfolio/', '/portfolio/scroll/')} width="96" height="96" loading="lazy" decoding="async" alt="" />
             </a>
             <div>
-              <span>{work.tech}</span>
+              {work.tech && <span>{work.tech}</span>}
               <h3>{work.title}</h3>
             </div>
             <p>{result}</p>

@@ -1,5 +1,6 @@
 // Client-side estimate ("смета"): several calculator lines sent as one order.
 // Stored in localStorage; every change is broadcast with a window event.
+import { sizedDetails, sizeSummary, type Sizes } from './order-options';
 import { trackGoal } from './analytics';
 import { ESTIMATE_EVENT, ESTIMATE_KEY, ESTIMATE_MAX_LINES, retiredItemKind, savedCard } from './estimate-count';
 import { editorPriceFields } from './editor-price';
@@ -12,6 +13,7 @@ import { rub, findProduct, notebookStockError, NOTEBOOK_SHEETS, type Product, ty
 export interface EstimateItem {
   id: string;
   design?: EstimateDesign;
+  sizes?: Sizes;
   title: string;
   details: string;
   qty: number;
@@ -279,7 +281,7 @@ export function estimateQuantity(item: EstimateItem) {
   const { calc, qty } = item;
   const product = calc && findProduct(calc.cat, calc.product);
   const shopperMin = shopperOrderMinimum(item);
-  const rules: QtyConfig | undefined = item.design
+  const rules: QtyConfig | undefined = Object.keys(item.sizes ?? {}).length > 1 ? undefined : item.design
     ? { min: shopperMin ?? 1, max: 1_000_000, default: 1 }
     : calc && product?.id === calc.product ? product.qtyFor?.(calc.sel) ?? product.qty : undefined;
   const minQty = rules && Math.max(rules.orderMin ?? rules.min, calc ? product?.minQty?.(calc.sel) ?? 0 : 0);
@@ -302,7 +304,15 @@ export const setEstimateQty = (id: string, qty: number) => {
     if (!Number.isSafeInteger(qty) || qty < 1 || qty > 1_000_000) return;
     qty = Math.max(qty, shopperOrderMinimum(it) ?? 1);
     const price = editorPriceFields({ doc: it.design, quantity: qty, placements: it.design.placements });
-    return updateEstimateItem(id, { ...it, ...price, qty }, true) ? qty : undefined;
+    const updated = { ...it, ...price, qty };
+    const labels = Object.keys(it.sizes ?? {});
+    if (labels.length > 1 && qty !== it.qty) return;
+    if (labels.length === 1 && qty !== it.qty) {
+      updated.sizes = { [labels[0]]: qty };
+      const product = it.design.productId === 'tshirt' ? 'tshirt-unisex' : it.design.productId;
+      updated.details = sizedDetails(sizeSummary(product, updated.sizes, qty), it.details.split(' · ').slice(1).join(' · '));
+    }
+    return updateEstimateItem(id, updated, true) ? qty : undefined;
   }
   if (!it?.calc) return;
   const p: Product | undefined = findProduct(it.calc.cat, it.calc.product);
@@ -313,12 +323,18 @@ export const setEstimateQty = (id: string, qty: number) => {
   if (p.id === 'flyers' && (!Number.isSafeInteger(qty) || qty < minimum)) return;
   const requested = Math.max(Math.round(qty), minimum);
   const q = roundUpFixedRun(rules, rules.individualAbove ? requested : Math.min(requested, rules.max));
+  const sizes = Object.keys(it.sizes ?? {});
+  if (sizes.length > 1 && q !== it.qty) return; // Edit mixed runs in the size grid.
   const sel = { ...it.calc.sel, qty: q };
   const quote = q > rules.max ? undefined : p.quote(sel);
   const next: EstimateItem = quote && !quote.error
     ? { ...it, qty: q, unitPrice: quote.unit, total: quote.total, from: quote.from, note: undefined, calc: { ...it.calc, sel } }
     : { ...it, qty: q, unitPrice: 0, total: 0, from: undefined,
       note: quote?.error ?? 'Цена за такой тираж — индивидуально, менеджер посчитает', calc: { ...it.calc, sel } };
+  if (sizes.length === 1 && q !== it.qty) {
+    next.sizes = { [sizes[0]]: q };
+    next.details = sizedDetails(sizeSummary(p.id, next.sizes, q), it.details.split(' · ').slice(1).join(' · '));
+  }
   if (p.id === 'dtf-sheet' && q !== it.qty) {
     next.details = it.details.split(' · ').filter(part => !part.startsWith('Раскладка DTF на ')).join(' · ');
   }

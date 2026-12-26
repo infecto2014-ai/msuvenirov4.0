@@ -1,0 +1,10 @@
+---
+import { FREE_CITY_DELIVERY_FROM, rub } from '@/data/pricing';
+---
+<a class="delivery-link" href="/dostavka">Бесплатная доставка по Калининграду <span>от {rub(FREE_CITY_DELIVERY_FROM)} <i aria-hidden="true">↗</i></span></a>
+<style>
+  .delivery-link { display: inline-block; margin-block: .55rem .15rem; font: 650 clamp(.87rem, 1.2vw, 1.06rem)/1.4 'Onest Variable', sans-serif; color: inherit; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+  .delivery-link span { white-space: nowrap; }
+  .delivery-link i { font-style: normal; }
+  .delivery-link:hover { text-decoration-thickness: 2px; }
+</style>

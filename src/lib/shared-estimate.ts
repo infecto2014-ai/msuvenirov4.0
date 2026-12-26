@@ -1,4 +1,5 @@
 import { defaultSelection, findProduct, NOTEBOOK_SHEETS, type Selection } from '@/data/pricing';
+import { sizeSummary, sizedDetails, type Sizes } from './order-options';
 import { editorQuote } from './editor-price';
 import { ESTIMATE_MAX_LINES, retiredItemKind } from './estimate-count';
 import type { EstimateItem } from './estimate';
@@ -13,7 +14,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 // Both directions use the same allowlist. No title, price, arbitrary strings or artwork identifiers.
 function restore(raw: unknown): Row | null {
-  if (!Array.isArray(raw) || raw.length !== 5) return null;
+  if (!Array.isArray(raw) || (raw.length !== 5 && raw.length !== 6)) return null;
   const [cat, id, qty, options, dims] = raw;
   if (typeof cat !== 'string' || typeof id !== 'string' || !id || !Number.isSafeInteger(qty) ||
       qty < 1 || qty > 1_000_000 || !isObject(options) || !isObject(dims)) return null;
@@ -69,7 +70,14 @@ function restore(raw: unknown): Row | null {
   if (quote?.error && !rules.individualOther) return null;
   const note = !quote || quote.error ? 'Индивидуальный расчёт тиража' : undefined;
   if (!note && (!quote || !Number.isFinite(quote.total) || quote.total <= 0)) return null;
-  return { title: p.name, details: details.join(' · '), calc, qty, note, from: quote?.from,
+  let sizes = '';
+  if (raw.length === 6) {
+    if (cat !== 'textile' || sel.options.blank === 'own' || !isObject(raw[5])) return null;
+    const valid = sizeSummary(id, raw[5] as Sizes, qty);
+    if (!valid) return null;
+    sizes = valid;
+  }
+  return { title: p.name, ...(sizes && { sizes: raw[5] as Sizes }), details: sizedDetails(sizes, details.join(' · ')), calc, qty, note, from: quote?.from,
     total: note ? 0 : quote!.total, unitPrice: note ? 0 : quote!.unit };
 }
 
@@ -78,10 +86,11 @@ function pack(item: Row) {
   const c = d ? editorQuote({ doc: d, placements: d.placements, quantity: item.qty })?.calc : item.calc;
   if (!c) return null;
   const raw = [c.cat, c.product, item.qty, c.sel.options, c.sel.dims];
+  if (item.sizes) raw.push(item.sizes);
   const checked = restore(raw);
   if (!checked?.calc || checked.total !== item.total || !!checked.note !== !!item.note) return null;
   const { cat, product, sel } = checked.calc;
-  return [cat, product, sel.qty, sel.options, sel.dims];
+  return [cat, product, sel.qty, sel.options, sel.dims, ...raw.slice(5)];
 }
 
 export function encodeEstimate(items: Row[]): string | null {

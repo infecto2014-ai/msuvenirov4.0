@@ -1,6 +1,9 @@
 import { useState } from 'preact/hooks';
-import { FREE_CITY_DELIVERY_ABOVE, rub } from '@/data/pricing';
-import { clearEstimate, estimateAmount, estimateTotal, flyerRunError, openOrder, shopperRunError, type EstimateItem } from '@/lib/estimate';
+import { deliveryMessage } from '@/lib/order-options';
+import { objectDetails } from '../objects/object-model';
+import { findProduct, mugBoxPrice, rub } from '@/data/pricing';
+import { personalSets } from '@/lib/gift-sets';
+import { appendCalculation, setEstimateQty, updateEstimateItem, clearEstimate, estimateAmount, estimateTotal, flyerRunError, openOrder, shopperRunError, type EstimateItem } from '@/lib/estimate';
 import { pluralLines } from '@/lib/estimate-count';
 import { encodeEstimate } from '@/lib/shared-estimate';
 import { CartLines } from './CalculatorEstimate';
@@ -16,6 +19,20 @@ export default function Cart({ items, onSaved }: { items: EstimateItem[]; onSave
   const invalid = items.some(item => flyerRunError(item) || shopperRunError(item));
   const pending = items.filter(item => item.note).length;
   const code = encodeEstimate(items);
+
+  const mug = items.find(row => row.calc?.cat === 'mugs' && row.calc.product === 'mug' && !row.design && !row.note && !row.from &&
+    (row.qty === 1 || !row.calc.sel.options.extras?.includes('mug-box')));
+  const boxed = mug?.calc?.sel.options.extras?.includes('mug-box');
+  function addBox() {
+    if (!mug?.calc || boxed) return;
+    const product = findProduct('mugs', 'mug')!;
+    const { sel } = mug.calc;
+    const extras = Array.isArray(sel.options.extras) ? sel.options.extras : [];
+    const next = { ...sel, qty: mug.qty, options: { ...sel.options, extras: [...extras, 'mug-box'] } };
+    const quote = product.quote(next);
+    if (quote.error || !updateEstimateItem(mug.id, { ...mug, calc: { ...mug.calc, sel: next },
+      details: objectDetails(product, next), total: quote.total, unitPrice: quote.unit })) setError('Проверьте параметры кружки.');
+  }
 
   function clear() {
     if (!confirm) return;
@@ -56,6 +73,23 @@ export default function Cart({ items, onSaved }: { items: EstimateItem[]; onSave
       <div class="calc-estimate cart-lines">
         <CartLines items={items} Thumbnail={CartThumbnail} />
       </div>
+      {mug && (!boxed || mug.qty === 1) && <div class="cart-gifts">
+        <b>{mug.details}</b>
+        {!boxed && <button type="button" onClick={addBox}>{mug.qty === 1 ? 'Добавить коробку' : 'Коробка для каждой кружки'} · +{rub(mugBoxPrice * mug.qty)}</button>}
+        {mug.qty === 1 && <button type="button" onClick={() => setEstimateQty(mug.id, 2)}>Добавить вторую такую же кружку</button>}
+      </div>}
+      <details class="cart-sets">
+        <summary>Добавить готовый подарок</summary>
+        {personalSets.map(set => <button type="button" key={set.name} onClick={() => {
+          try {
+            appendCalculation(set.rows, 'set');
+            setError('');
+          } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось добавить набор.'); }
+        }}>
+          <span><b>{set.name}</b> · {set.copy}</span>
+          <strong>+{rub(estimateTotal(set.rows))}</strong>
+        </button>)}
+      </details>
       <a class="cart-more" href="/#print-series"><span aria-hidden="true">＋</span> Добавить ещё изделие</a>
     </div>
     <aside class="cart-side" aria-label="Итого по заказу">
@@ -67,9 +101,7 @@ export default function Cart({ items, onSaved }: { items: EstimateItem[]; onSave
         <p>{invalid ? 'Проверьте минимальный тираж перед отправкой заявки.' : pending
           ? 'Цену позиций по запросу и срок уточнит мастер.' : 'Мастер подтвердит стоимость и срок перед печатью.'}</p>
         {!invalid && !pending && items.every(i => !i.from) && estimateTotal(items) > 0 &&
-          <p class="cart-delivery">{estimateTotal(items) > FREE_CITY_DELIVERY_ABOVE
-            ? 'Доставка по Калининграду бесплатна.'
-            : 'По Калининграду — по тарифу Яндекса. Бесплатно при заказе дороже ' + rub(FREE_CITY_DELIVERY_ABOVE) + '.'}</p>}
+          <p class="cart-delivery"><a href="/dostavka">{deliveryMessage(estimateTotal(items))}</a></p>}
         <button type="button" class="cart-cta" onClick={() => openOrder({ estimate: true })}>
           Оформить заявку <span aria-hidden="true">↗</span>
         </button>

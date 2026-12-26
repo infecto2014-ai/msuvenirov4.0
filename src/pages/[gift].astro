@@ -1,0 +1,163 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ConceptHeader from '@/components/home-concept/ConceptHeader.astro';
+import MerchFooter from '@/components/home-concept/MerchFooter.astro';
+import CatalogContact from '@/components/CatalogContact.astro';
+import CatalogFaq from '@/components/CatalogFaq.astro';
+import { giftCards } from '@/data/photo-gifts';
+import { giftPageOffers, giftPagePath, giftPagePhotos, giftPages } from '@/data/photo-gift-pages';
+import { rub } from '@/data/pricing';
+import { breadcrumbs, faqPage, localService } from '@/lib/schema';
+import '@/styles/merch-home.css';
+import '@/styles/object-pages.css';
+
+export function getStaticPaths() {
+  return giftPages.map(page => ({ params: { gift: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const path = giftPagePath(page);
+const card = giftCards.find(item => item.id === page.cardId)!;
+const { cover, photos } = giftPagePhotos(page, card);
+const offers = giftPageOffers(card);
+const quotes = offers.flatMap(offer => offer.rows);
+const cheapest = quotes.reduce((min, row) => row.price < min.price ? row : min);
+const price = (quotes.some(row => row.price > cheapest.price) ? 'От ' : '') + rub(cheapest.price);
+const title = page.name + ' на заказ в Калининграде';
+const crumbs = [
+  { name: 'Главная', href: '/' },
+  { name: 'Фотоподарки', href: '/fotopodarki' },
+  { name: page.name, href: path },
+];
+const schema = [
+  breadcrumbs(crumbs),
+  localService({ name: page.name, description: page.description, url: path, image: cover.src }),
+  faqPage(page.faq),
+];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<BaseLayout homeConcept relatedAfterCalculator {path} {title} description={page.description} {schema}
+  shareImage={cover.src} shareImageWidth={cover.width} shareImageHeight={cover.height} shareImageAlt={cover.alt}>
+  <ConceptHeader slot="header" />
+  <div class="object-page gift-detail">
+    <header class="ob-hero">
+      <div class="ob-shell">
+        <nav class="ob-crumbs" aria-label="Хлебные крошки">
+          <a href="/">Главная</a><span aria-hidden="true">/</span>
+          <a href="/fotopodarki">Фотоподарки</a><span aria-hidden="true">/</span>
+          <span aria-current="page">{page.name}</span>
+        </nav>
+        <div class="ob-cover">
+          <div class="ob-cover-copy">
+            <h1 class="ob-headline">{page.name}</h1>
+            <p class="ob-lead">{page.lead}</p>
+            <p class="hero-price"><strong>{price}</strong> за штуку</p>
+            <div class="ob-cover-actions">
+              <a class="ob-button" href={base + cheapest.href}>Рассчитать стоимость <span aria-hidden="true">↗</span></a>
+              <a class="ob-link" href="#varianty">Варианты и цены</a>
+            </div>
+          </div>
+          <figure class="hero-figure">
+            <img src={base + cover.src} alt={cover.alt} width={cover.width} height={cover.height} fetchpriority="high" />
+            <figcaption class="ob-caption">{cover.href
+              ? <a class="ob-link" href={cover.href}>{cover.caption} <span aria-hidden="true">↗</span></a>
+              : cover.caption}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </header>
+
+    <section class="ob-shell ob-section details" aria-labelledby="varianty">
+      <div>
+        <h2 class="ob-title" id="varianty">Варианты и цены</h2>
+        <p class="rate-note">Стоимость за 1 шт. Количество можно изменить в калькуляторе.</p>
+        {offers.map(offer => <>
+          {offer.heading && <h3 class="rate-heading">{offer.heading}</h3>}
+          <ul class="rates" role="list">
+            {offer.rows.map(row => <li class="rate">
+              <span>{row.label}</span>
+              <strong>{rub(row.price)}</strong>
+              <a class="ob-look-link" href={base + row.href}
+                aria-label={`Рассчитать: ${offer.heading ? offer.heading + ', ' : ''}${row.label}`}>Рассчитать <span aria-hidden="true">↗</span></a>
+            </li>)}
+          </ul>
+        </>)}
+      </div>
+      <div class="file">
+        <h2>Что прислать для печати</h2>
+        <p>{page.advice}</p>
+        {photos.length > 0 && <div class:list={['examples', { single: photos.length === 1 }]}>
+          {photos.map(photo => <figure>
+            <img src={base + photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+            <figcaption class="ob-caption">{photo.href
+              ? <a class="ob-link" href={photo.href}>{photo.caption} <span aria-hidden="true">↗</span></a>
+              : photo.caption}</figcaption>
+          </figure>)}
+        </div>}
+      </div>
+    </section>
+
+    <CatalogFaq title="Вопросы о заказе" faq={page.faq} />
+    <nav class="ob-shell more-gifts" aria-labelledby="more-gifts-title">
+      <h2 id="more-gifts-title">Другие фотоподарки</h2>
+      <ul role="list">
+        {giftPages.filter(other => other.slug !== page.slug).map(other =>
+          <li><a class="ob-link" href={giftPagePath(other)}>{other.name}</a></li>)}
+        <li><a class="ob-link" href="/fotopodarki#katalog">Весь каталог</a></li>
+      </ul>
+    </nav>
+    <CatalogContact title="Пришлите фото или рисунок" copy="Укажите количество и дату, к которой нужен заказ. Согласуем макет и дату выдачи в ТЦ «Экватор»."
+      product={card.title} headingId="gift-contact-title" />
+  </div>
+  <MerchFooter slot="footer" />
+</BaseLayout>
+
+<style>
+  .gift-detail .ob-crumbs { flex-wrap: wrap; }
+  .gift-detail .ob-headline { font-size: clamp(3.2rem, 6.2vw, 7.3rem); margin-bottom: 1.15rem; }
+  .gift-detail .ob-cover { padding-bottom: clamp(1.7rem, 3.5vw, 3.5rem); }
+  .gift-detail .ob-cover-copy { padding-block: .8rem; }
+  .gift-detail .ob-cover-actions { margin-top: 1.15rem; }
+  .hero-price { margin-block: 1.1rem 0; color: var(--ob-muted); }
+  .hero-price strong { margin-right: .25rem; color: var(--merch-ink); font-size: clamp(1.45rem, 2.2vw, 2.1rem); }
+  figure { margin: 0; }
+  .hero-figure img { width: 100%; max-height: 34rem; display: block; object-fit: contain; }
+  .details { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(1.7rem, 5vw, 6rem); }
+  .details .ob-title { margin-bottom: .7rem; }
+  #varianty { scroll-margin-top: calc(var(--merch-header-size) + 1rem); }
+  .rate-note { color: var(--ob-muted); margin: 0 0 1.25rem; }
+  .rate-heading, .file h2, .more-gifts h2 {
+    font: 680 clamp(1.55rem, 2.7vw, 2.55rem)/1.15 var(--ob-display);
+    letter-spacing: -.025em;
+    margin: 0 0 .6rem;
+  }
+  .rate-heading { font-size: clamp(1.25rem, 2vw, 1.75rem); margin-top: 1.4rem; }
+  .rates { padding: 0; margin: 0; list-style: none; }
+  .rate {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    gap: .45rem .9rem;
+    align-items: baseline;
+    padding-block: .75rem;
+    border-block-start: 1px solid var(--ob-line);
+  }
+  .rates:last-child { border-block-end: 1px solid var(--ob-line); }
+  .rate strong { white-space: nowrap; }
+  .rate a { margin: 0; }
+  .file { padding: clamp(1.1rem, 2.5vw, 2.2rem); background: var(--ob-fog); align-self: start; }
+  .file p { margin: 0; }
+  .examples { display: grid; gap: 1.25rem .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); margin-top: 1.35rem; }
+  .examples img { width: 100%; height: auto; display: block; aspect-ratio: 1; object-fit: contain; }
+  .examples.single img { aspect-ratio: 3 / 2; }
+  .more-gifts { padding-block: 0 3rem; }
+  .more-gifts ul { display: flex; flex-wrap: wrap; list-style: none; margin: .8rem 0 0; padding: 0; gap: .75rem 1.4rem; }
+  @media (max-width: 46rem) {
+    .gift-detail .ob-cover { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+    .details { grid-template-columns: minmax(0, 1fr); }
+    .hero-figure img { max-height: 26rem; }
+  }
+  @media (max-width: 24rem) {
+    .rate { grid-template-columns: minmax(0, 1fr) max-content; }
+    .rate a { grid-column: 1 / -1; justify-self: start; }
+  }
+</style>
