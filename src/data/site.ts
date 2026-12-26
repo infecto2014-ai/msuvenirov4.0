@@ -48,7 +48,7 @@ export const site = {
    */
   ratings: [
     { platform: 'Авито', checked: '2026-11-01', rating: 5.0, href: 'https://www.avito.ru/brands/i75765968/all/predlozheniya_uslug' },
-    { platform: 'Яндекс Карты', checked: '2026-12-11', rating: 4.9, href: 'https://yandex.ru/maps/org/105530576058/reviews/' },
+    { platform: 'Яндекс Карты', checked: '2026-12-26', rating: 5.0, href: 'https://yandex.ru/maps/org/105530576058/reviews/' },
     { platform: '2ГИС', checked: '2026-12-13', rating: 4.8, href: 'https://2gis.ru/kaliningrad/firm/70000001042531447/tab/reviews' },
   ],
   metrikaId: 108361089,
