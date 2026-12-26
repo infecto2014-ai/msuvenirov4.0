@@ -54,6 +54,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     return format ? [{ format, zone, index }] : [];
   });
   const print = prints[active];
+  const [ready, setReady] = useState(false);
   const [sizes, setSizes] = useState<Sizes>({});
   const editor = withEditorSizes(!tile?.own && editorForSelection(product.id, selection.options, selection.qty, { side: print?.zone.id, format: print?.format.id }), product.id, sizes, selection.qty);
   useLayoutEffect(() => syncEditorLinks(editor), [editor]);
@@ -180,6 +181,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
     apply(calculatorReturnState()?.studioPreset ?? cartPreset());
     apply(takeCalcPreset(window));
     refresh();
+    setReady(true);
     window.addEventListener(ESTIMATE_EVENT, refresh);
     window.addEventListener(CALC_APPLY_EVENT, handlePreset);
     return () => {
@@ -199,7 +201,7 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
   const ownNote = sublimation ? 'Для сублимации подходит светлая ткань с полиэстером.' : 'Проверим ткань, швы и место печати.';
   return <div ref={root} id="calc" tabIndex={-1} class="tc garment-calc">
     <div class="tc-grid">
-      <fieldset class="tc-model tc-field">
+      <fieldset class="tc-model tc-field" disabled={!ready}>
         <legend>Изделие</legend>
         <div class="gc-pills gc-models">
           {tiles.map(option => <button key={option.id} type="button" aria-pressed={tile?.id === option.id} onClick={() => pickTile(option)}>{option.label}</button>)}
@@ -213,8 +215,8 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
             : <div class="gc-stock-note">{tile?.own ? 'Печать на вашей вещи' : linenShopper ? 'Шоппер цвета льна' : itemName}</div>}
           <div class="gc-quantity"><span>Количество, шт.</span>
           <div class="tc-qty">
-            <button type="button" aria-label="Уменьшить тираж" disabled={selection.qty <= minimum} onClick={() => setQuantity(selection.qty - 1)}>−</button>
-            <input type="number" aria-label="Тираж, штук" min={minimum} max={product.qty.individualAbove ? undefined : product.qty.max}
+            <button type="button" aria-label="Уменьшить тираж" disabled={!ready || selection.qty <= minimum} onClick={() => setQuantity(selection.qty - 1)}>−</button>
+            <input type="number" disabled={!ready} aria-label="Тираж, штук" min={minimum} max={product.qty.individualAbove ? undefined : product.qty.max}
               step="1" inputMode="numeric" value={quantityInput ?? selection.qty} aria-describedby={`${id}-qty-hint`}
               onInput={event => {
                 const { value, valueAsNumber } = event.currentTarget;
@@ -229,13 +231,13 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
                 setQuantityInput(undefined);
               }} />
             <button type="button" aria-label="Увеличить тираж"
-              disabled={selection.qty >= (product.qty.individualAbove ? Number.MAX_SAFE_INTEGER : product.qty.max)}
+              disabled={!ready || selection.qty >= (product.qty.individualAbove ? Number.MAX_SAFE_INTEGER : product.qty.max)}
               onClick={() => setQuantity(selection.qty + 1)}>+</button>
           </div>
           </div>
         </div>
         <p id={`${id}-qty-hint`} class="tc-hint" aria-live="polite">{quantityHint}</p>
-        {!tile?.own && <SizePicker product={product.id} qty={selection.qty} value={sizes} onChange={setSizes} />}
+        {!tile?.own && <SizePicker ready={ready} product={product.id} qty={selection.qty} value={sizes} onChange={setSizes} />}
       </div>
       <figure class="tc-preview">
         <GarmentViews kind={kind} product={product.id} prints={prints} active={active} onSelect={setActive} color={color} />
@@ -290,11 +292,11 @@ export default function GarmentCalculator({ category, tiles, kind }: Props) {
         <CalculatorFiles />
       </div>
       <aside class="tc-result" id={`${id}-result`} aria-label="Расчёт стоимости" tabIndex={-1}>
-        <div class="tc-total" aria-live="polite"><span>Итого за {quantityLabel(selection.qty)} шт.</span>
+        <div class="tc-total" aria-live="polite"><span>{ready ? `Итого за ${quantityLabel(selection.qty)} шт.` : 'Расчёт загружается…'}</span>
           <strong class={isIndividual ? 'tc-individual' : undefined}>{total}</strong></div>
         <div class="tc-actions">
-          <CartButton class="tc-save" disabled={!orderable} editingId={editingId} saved={saved} save={() => save(false)} />
-          <button type="button" class="tc-order" disabled={!orderable} onClick={() => save(true)}>Оставить заявку ↗</button>
+          <CartButton class="tc-save" disabled={!ready || !orderable} editingId={editingId} saved={saved} save={() => save(false)} />
+          <button type="button" class="tc-order" disabled={!ready || !orderable} onClick={() => save(true)}>Оставить заявку ↗</button>
         </div>
         {quote && !quote.error ? <p class="gc-breakdown">{quote.from ? 'от ' : ''}{quote.unit * selection.qty !== quote.total ? '≈ ' : ''}{rub(quote.unit)} за штуку</p> :
           <p class="gc-breakdown">{quote?.error || (isIndividual ? `Для тиража больше ${product.qty.max} шт. подготовим индивидуальный расчёт.` : 'Добавьте принт для расчёта стоимости.')}</p>}

@@ -187,7 +187,7 @@ export default function TshirtCalc({ front, back }: { front: Photo; back: Photo 
             <button type="button" aria-label="Увеличить тираж" disabled={!ready || item.qty === Number.MAX_SAFE_INTEGER} onClick={() => update({ ...config, qty: item.qty + 1 })}>+</button>
           </div></div>
         </div>
-        {config.model !== 'own' && <SizePicker product={item.calc!.product} qty={item.qty} value={sizes} onChange={next => { modified.current = true; setSizes(next); }} />}
+        {config.model !== 'own' && <SizePicker ready={ready} product={item.calc!.product} qty={item.qty} value={sizes} onChange={next => { modified.current = true; setSizes(next); }} />}
         {qtyRaised && <p class="stc-note" role="status">Для этого цвета тираж увеличен до {min} шт.</p>}
       </div>
       <figure class="stc-preview">

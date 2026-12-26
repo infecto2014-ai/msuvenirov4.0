@@ -65,12 +65,14 @@ async function earlyQuantity(page, direct) {
     }
     const input = page.locator('astro-island[ssr] #stc-qty');
     await input.waitFor();
+    assert.ok(await page.locator('.garment-options button').first().isDisabled(), 'Размер доступен до загрузки калькулятора');
     assert.ok(await input.isDisabled(), 'Editing before hydration can silently reset quantity');
   } finally {
     releaseModule();
   }
   const qty = page.locator('astro-island:not([ssr]) #stc-qty:enabled');
   assert.ok(intercepted, 'Calculator module was not delayed');
+  await page.locator('.garment-options button:enabled').first().waitFor();
   await qty.fill('3');
   await qty.press('Tab');
   assert.equal(await qty.inputValue(), '3');
